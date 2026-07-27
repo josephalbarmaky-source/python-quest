@@ -1,0 +1,7 @@
+dist/
+node_modules/
+playwright-report/
+coverage/
+*.min.js
+README.md
+docs/**
