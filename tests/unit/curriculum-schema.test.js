@@ -2,8 +2,11 @@ import { describe, expect, test } from "vitest";
 import {
   MINUTES_BY_KIND,
   normalizeLevel,
+  validateLevel,
   validateCurriculum,
 } from "../../src/curriculum/schema.js";
+import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
+import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
 
 function makeLevel(overrides = {}) {
   const id = overrides.id ?? 1;
@@ -15,12 +18,14 @@ function makeLevel(overrides = {}) {
     kind: "lesson",
     title: `Level ${id}`,
     objective: `Build a small learner step for level ${id}`,
+    permittedThroughLevel: id,
     lesson: {
       what: `Learn one idea at level ${id}.`,
       why: `So we can use it in the next mission.`,
       example: {
         code: 'print("ok")',
         stdout: "ok",
+        explanation: "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -89,21 +94,16 @@ describe("normalizeLevel", () => {
 });
 
 describe("validateCurriculum", () => {
-  const fixtureValidations = {
-    "level-01": { id: "level-01", cases: [{ id: "visible" }] },
-    "level-02": { id: "level-02", cases: [{ id: "visible" }] },
-    "level-03": { id: "level-03", cases: [{ id: "visible" }] },
-    "level-04": { id: "level-04", cases: [{ id: "visible" }, { id: "hidden" }] },
-    "level-05": { id: "level-05", cases: [{ id: "visible" }] },
-  };
-
   test("validates unique ids and slugs", () => {
     const levels = [
       makeLevel({ id: 1, slug: "level-a" }),
       makeLevel({ id: 2, slug: "level-a" }),
     ];
 
-    const result = validateCurriculum(levels, fixtureValidations);
+    const result = validateCurriculum(levels, {
+      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
+    });
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("duplicate level slug level-a");
   });
@@ -117,7 +117,13 @@ describe("validateCurriculum", () => {
       },
     });
 
-    const result = validateCurriculum([level], fixtureValidations);
+    const result = validateCurriculum([level], {
+      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-03": { id: "level-03", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-04": { id: "level-04", cases: [{ id: "visible", visibility: "visible" }] },
+    });
+
     expect(result.ok).toBe(false);
     expect(result.errors).toContain(
       "level 4 references unknown validation missing-validation",
@@ -146,10 +152,13 @@ describe("validateCurriculum", () => {
     });
 
     const result = validateCurriculum(
-      [invalidCheckpoint, validCheckpoint],
+      [
+        invalidCheckpoint,
+        validCheckpoint,
+      ],
       {
-        ...fixtureValidations,
-        "level-05": { id: "level-05", cases: [{ id: "visible" }] },
+        "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
+        "level-05": { id: "level-05", cases: [{ id: "visible", visibility: "visible" }] },
       },
     );
 
@@ -165,7 +174,12 @@ describe("validateCurriculum", () => {
       makeLevel({ id: 5 }),
     ];
 
-    const result = validateCurriculum(levels, fixtureValidations, {
+    const result = validateCurriculum(levels, {
+      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-03": { id: "level-03", cases: [{ id: "visible", visibility: "visible" }] },
+      "level-05": { id: "level-05", cases: [{ id: "visible", visibility: "visible" }] },
+    }, {
       requireContiguous: true,
     });
 
@@ -173,5 +187,46 @@ describe("validateCurriculum", () => {
     expect(result.errors).toContain("levels must be exactly 50");
     expect(result.errors).toContain("levels must be contiguous");
     expect(result.errors).toContain("level 5 must be checkpoint or final");
+  });
+
+  test("unit-1 has canonical metadata", () => {
+    const validations = {
+      "level-01": unit01Validations[0],
+      "level-02": unit01Validations[1],
+      "level-03": unit01Validations[2],
+      "level-04": unit01Validations[3],
+      "level-05": unit01Validations[4],
+    };
+
+    expect(unit01.map((level) => level.id)).toEqual([1, 2, 3, 4, 5]);
+    expect(unit01[0]).toMatchObject({
+      slug: "first-message",
+      kind: "lesson",
+      title: "First Message",
+      reward: { xp: 10, badgeId: null },
+    });
+    expect(unit01[4]).toMatchObject({
+      kind: "checkpoint",
+      title: "Checkpoint: Hero Card",
+      reward: { xp: 30, badgeId: "Signal Starter" },
+    });
+    expect(unit01[4].challenge.hints).toHaveLength(3);
+
+    for (const level of unit01) {
+      expect(validateLevel(level).ok).toBe(true);
+    }
+
+    const result = validateCurriculum([
+      unit01[0],
+      unit01[1],
+      unit01[2],
+      unit01[3],
+      unit01[4],
+    ], validations, {
+      requireContiguous: false,
+      requireAllLevels: false,
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errors).toContain("missing level 10");
   });
 });
