@@ -21,9 +21,11 @@ function renderOnboarding(elements) {
   );
 }
 
-function runtimeMessage(state) {
+function runtimeMessage(state, diagnostic) {
   if (state.runtime.status === "failed") {
-    return "Python engine is unavailable. Retry Python.";
+    return diagnostic
+      ? `Python engine is unavailable. Retry Python. ${diagnostic}`
+      : "Python engine is unavailable. Retry Python.";
   }
   if (state.runtime.status === "running") {
     return "Python is running your code...";
@@ -46,6 +48,8 @@ function runtimeMessage(state) {
 export function createController({ elements, initialState, storage, runtime = null }) {
   let state = initialState;
   let started = false;
+  let runtimeOperation = null;
+  let runtimeDiagnostic = null;
 
   function render() {
     const level = selectCurrentLevel(state);
@@ -58,12 +62,17 @@ export function createController({ elements, initialState, storage, runtime = nu
     elements.unitStatus.textContent = `Unit ${level.unitId} · Level ${level.id}`;
     elements.xpStatus.textContent = `${progress.xp} XP`;
     elements.progressStatus.textContent = `${progress.completed}/50 complete`;
-    elements.runtimeStatus.textContent = runtime?.status === "failed"
-      ? "Python engine is unavailable. Retry Python."
-      : runtimeMessage(state);
+    elements.runtimeStatus.textContent = runtimeMessage(
+      state,
+      runtimeDiagnostic,
+    );
     elements.onboardingHost.hidden = state.onboardingComplete;
     elements.levelShell.hidden = !state.onboardingComplete;
-    elements.runButton.disabled = true;
+    elements.runButton.textContent =
+      state.runtime.status === "failed" ? "Retry Python" : "Run";
+    elements.runButton.disabled =
+      state.runtime.status !== "ready" &&
+      state.runtime.status !== "failed";
   }
 
   function dispatch(action) {
@@ -80,6 +89,66 @@ export function createController({ elements, initialState, storage, runtime = nu
     dispatch({ type: ACTIONS.ONBOARDING_COMPLETED });
     if (state !== before) {
       saveProgress(storage, state);
+      void startRuntime();
+    }
+  }
+
+  function diagnosticFor(error) {
+    const wasm =
+      typeof WebAssembly === "object" ? "available" : "missing";
+    const workerFeature =
+      typeof Worker === "function" ? "available" : "missing";
+    const detail =
+      typeof error?.message === "string"
+        ? error.message.replace(/\s+/g, " ").slice(0, 240)
+        : "Runtime initialization failed";
+    return `Diagnostic: WebAssembly ${wasm}; Worker ${workerFeature}; ${detail}`;
+  }
+
+  function startRuntime(retry = false) {
+    if (!runtime || runtimeOperation) {
+      return runtimeOperation;
+    }
+    if (!retry && runtime.status === "ready") {
+      dispatch({ type: ACTIONS.RUNTIME_STATUS_CHANGED, status: "ready" });
+      return Promise.resolve();
+    }
+    runtimeDiagnostic = null;
+    dispatch({ type: ACTIONS.RUNTIME_STATUS_CHANGED, status: "loading" });
+    const startMethod = retry
+      ? runtime.retry ?? runtime.reset ?? runtime.start
+      : runtime.start;
+    const operation = Promise.resolve()
+      .then(() => startMethod.call(runtime))
+      .then(() => {
+        if (started) {
+          dispatch({
+            type: ACTIONS.RUNTIME_STATUS_CHANGED,
+            status: "ready",
+          });
+        }
+      })
+      .catch((error) => {
+        if (started) {
+          runtimeDiagnostic = diagnosticFor(error);
+          dispatch({
+            type: ACTIONS.RUNTIME_STATUS_CHANGED,
+            status: "failed",
+          });
+        }
+      })
+      .finally(() => {
+        if (runtimeOperation === operation) {
+          runtimeOperation = null;
+        }
+      });
+    runtimeOperation = operation;
+    return operation;
+  }
+
+  function retryRuntime() {
+    if (state.runtime.status === "failed") {
+      void startRuntime(true);
     }
   }
 
@@ -89,8 +158,12 @@ export function createController({ elements, initialState, storage, runtime = nu
     }
     started = true;
     elements.startButton.addEventListener("click", completeOnboarding);
+    elements.runButton.addEventListener("click", retryRuntime);
     renderOnboarding(elements);
     render();
+    if (state.onboardingComplete) {
+      void startRuntime();
+    }
   }
 
   function destroy() {
@@ -99,6 +172,8 @@ export function createController({ elements, initialState, storage, runtime = nu
     }
     started = false;
     elements.startButton.removeEventListener("click", completeOnboarding);
+    elements.runButton.removeEventListener("click", retryRuntime);
+    runtime?.destroy?.();
   }
 
   return { start, destroy, dispatch, getState: () => state };
