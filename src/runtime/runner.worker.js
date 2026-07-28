@@ -1,5 +1,6 @@
 import { loadPyodide } from "pyodide";
 
+import { PYTHON_HARNESS_SOURCE } from "./harness.py.js";
 import { assertMainToWorkerMessage } from "./protocol.js";
 
 const REMOVED_CAPABILITIES = Object.freeze([
@@ -66,6 +67,7 @@ export function createWorkerBootstrap({
           new Uint8Array(message.interruptBuffer),
         );
       }
+      runtime.runPython(PYTHON_HARNESS_SOURCE);
       for (const capability of REMOVED_CAPABILITIES) {
         removeCapability(scope, capability);
       }
@@ -93,6 +95,82 @@ export function createWorkerBootstrap({
       sendMessage({
         type: "fatal",
         error: normalizeError(error),
+      });
+      return;
+    }
+    if (message.type === "run") {
+      if (state !== "ready" || !runtime) {
+        sendMessage({
+          type: "fatal",
+          requestId: message.requestId,
+          error: {
+            name: "RuntimeNotReadyError",
+            message: "Python source policy is not ready",
+          },
+        });
+        return;
+      }
+      state = "running";
+      sendMessage({
+        type: "status",
+        requestId: message.requestId,
+        status: "running",
+      });
+      const startedAt = performance.now();
+      let policy;
+      try {
+        const payloadName = "__pq_policy_payload_json";
+        runtime.globals.set(
+          payloadName,
+          JSON.stringify({
+            code: message.code,
+            level: message.level,
+            validation: message.validation,
+          }),
+        );
+        try {
+          policy = JSON.parse(
+            runtime.runPython(
+              `_pq_analyze_source_json(${payloadName})`,
+            ),
+          );
+        } finally {
+          runtime.globals.delete(payloadName);
+        }
+      } catch (error) {
+        state = "failed";
+        sendMessage({
+          type: "fatal",
+          requestId: message.requestId,
+          error: normalizeError(error),
+        });
+        return;
+      }
+      state = "ready";
+      sendMessage({
+        type: "result",
+        requestId: message.requestId,
+        result: {
+          requestId: message.requestId,
+          status: "failed",
+          visible: {
+            stdout: "",
+            stderr: "",
+            inputs: [],
+            error: policy.error,
+            durationMs: performance.now() - startedAt,
+            truncated: false,
+          },
+          grading: {
+            sourcePassed: policy.ok,
+            visiblePassed: false,
+            hiddenPassed: false,
+            failureCode: policy.ok
+              ? "execution_pending"
+              : policy.failureCode,
+            feedbackKey: policy.feedbackKey,
+          },
+        },
       });
       return;
     }
