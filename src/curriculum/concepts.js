@@ -221,6 +221,7 @@ const CONCEPT_UNLOCKS = [
         {
           id: "target:subscript",
           targetKind: "subscript",
+          receiverType: "dict",
           operators: ["Add", "Sub"],
         },
       ],

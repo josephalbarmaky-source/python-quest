@@ -3844,6 +3844,7 @@ describe("Unit 5 - Map Room", () => {
     expect(profileFor(22).augAssignRules).toContainEqual({
       id: "target:subscript",
       targetKind: "subscript",
+      receiverType: "dict",
       operators: ["Add", "Sub"],
     });
 

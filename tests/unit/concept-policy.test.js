@@ -233,6 +233,7 @@ const EXPECTED_MILESTONES = [
       {
         id: "target:subscript",
         targetKind: "subscript",
+        receiverType: "dict",
         operators: ["Add", "Sub"],
       },
     ],
@@ -612,6 +613,23 @@ describe("concept policy profiles", () => {
         targetKind: "learnerFunction",
         arity: "declaredPositional",
       });
+    const subscriptRules = profileFor(22).augAssignRules.filter(
+      ({ targetKind }) => targetKind === "subscript",
+    );
+    expect(subscriptRules).toEqual([
+      {
+        id: "target:subscript",
+        targetKind: "subscript",
+        receiverType: "dict",
+        operators: ["Add", "Sub"],
+      },
+    ]);
+    expect(
+      subscriptRules.some(
+        ({ receiverType }) =>
+          receiverType === undefined || receiverType === "list",
+      ),
+    ).toBe(false);
     expect(profileFor(43).augAssignRules).toEqual([
       {
         id: "target:name",
@@ -621,6 +639,7 @@ describe("concept policy profiles", () => {
       {
         id: "target:subscript",
         targetKind: "subscript",
+        receiverType: "dict",
         operators: ["Add", "Sub"],
       },
     ]);
@@ -633,6 +652,7 @@ describe("concept policy profiles", () => {
       {
         id: "target:subscript",
         targetKind: "subscript",
+        receiverType: "dict",
         operators: ["Add", "Sub"],
       },
       {
