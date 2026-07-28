@@ -6340,3 +6340,133 @@ describe("Unit 7 - Safety Cabin", () => {
     }
   });
 });
+
+const UNIT_08_REFERENCE_SOLUTIONS = {
+  "level-36.py": 'import math\n\nprint(math.sqrt(81))\n',
+  "level-37.py": 'import math\n\ndef tiles_needed(area, per_box):\n    return math.ceil(area / per_box)\n\nprint(tiles_needed(10, 4))\n',
+  "level-38.py": 'import random\n\ndef roll(seed_value):\n    random.seed(seed_value)\n    return random.randint(1, 6)\n\nprint(roll(4))\n',
+  "level-39.py": 'from statistics import mean as average\n\ndef average_score(values):\n    return average(values)\n\nprint(average_score([3, 6, 9]))\n',
+  "level-40.py": 'import math\nimport random\nfrom statistics import mean\n\ndef forecast(values, seed):\n    random.seed(seed)\n    rounded_average = math.ceil(mean(values))\n    index = random.randint(0, len(values) - 1)\n    chosen_value = values[index]\n    return (rounded_average, chosen_value)\n\nresult = forecast([2, 5, 9], 4)\nprint(result[0])\nprint(result[1])\n',
+};
+
+const loadUnit08Modules = async () => {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-08-module-observatory.js"),
+      import("../../src/curriculum/validations/unit-08.js"),
+      import("../fixtures/near-misses/unit-08.js"),
+    ]);
+  return { levels, validations, nearMisses };
+};
+
+describe("Unit 8 - Module Observatory", () => {
+  test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
+    const [{ validateLevel }, { default: levels }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/units/unit-08-module-observatory.js"),
+    ]);
+
+    expect(levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }))).toEqual([
+      { id: 36, slug: "import-a-module", unitId: 8, kind: "lesson", title: "Import a Module", objective: "Import `math` and call a function through its module namespace.", permittedThroughLevel: 36, introducedConcepts: ["C_MATH_SQRT"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 37, slug: "math-toolkit", unitId: 8, kind: "lesson", title: "Math Toolkit", objective: "Use `math.ceil` inside a reusable function.", permittedThroughLevel: 37, introducedConcepts: ["C_MATH_CEIL"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 38, slug: "predictable-randomness", unitId: 8, kind: "lesson", title: "Predictable Randomness", objective: "Seed `random` and generate a reproducible integer.", permittedThroughLevel: 38, introducedConcepts: ["C_RANDOM"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 39, slug: "selective-imports-and-aliases", unitId: 8, kind: "lesson", title: "Selective Imports and Aliases", objective: "Import `statistics.mean` with an alias and use it in a function.", permittedThroughLevel: 39, introducedConcepts: ["C_STATISTICS_MEAN"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 40, slug: "mission-forecast", unitId: 8, kind: "checkpoint", title: "Checkpoint: Mission Forecast", objective: "Combine full module imports, a selective import, math, deterministic random, and a returned tuple.", permittedThroughLevel: 39, introducedConcepts: [], reward: { xp: 30, badgeId: "Module Scout" }, estimatedMinutes: 15 },
+    ]);
+    expect(levels.map(({ lesson }) => lesson)).toEqual([
+      {
+        what: "A module groups reusable tools under a name. `import math` makes its functions available as `math.function()`.",
+        why: "Imports let programs reuse trusted library code.",
+        example: { code: "import math\nprint(math.sqrt(49))", stdout: "7.0", explanation: "It shows a module-qualified call with data different from the mission." },
+      },
+      {
+        what: "`math.ceil(number)` rounds upward to the next whole number, unless the number is already whole.",
+        why: "Rounding up is useful when partial boxes, trips, or days still require a whole unit.",
+        example: { code: "import math\nprint(math.ceil(7 / 3))", stdout: "3", explanation: "The example uses the new idea with different data from your mission." },
+      },
+      {
+        what: "The `random` module produces pseudo-random values. Setting the same seed resets it to the same sequence, which makes behavior testable.",
+        why: "Games use randomness, while tests need repeatable results.",
+        example: { code: "import random\nrandom.seed(2)\nprint(random.randint(1, 3))", stdout: "1", explanation: "It shows that the same seed and bounds reproduce the same roll." },
+      },
+      {
+        what: "`from module import name as alias` brings in one tool under a chosen local name. The module prefix is no longer used for that tool.",
+        why: "Selective imports can make focused code concise and readable.",
+        example: { code: "from statistics import mean as center\nprint(center([2, 4]))", stdout: "3", explanation: "It shows that the alias, rather than the module prefix, is used at the call site." },
+      },
+      {
+        what: "Modules can work together inside your own function: one summarizes data, one rounds it, and one makes a reproducible choice.",
+        why: "Library composition solves larger tasks without reinventing every tool.",
+        example: { code: "import math\nimport random\nfrom statistics import mean\nrandom.seed(2)\naverage = math.ceil(mean([1, 4]))\nindex = random.randint(0, 1)\nprint(average)\nprint(index)", stdout: "3\n0", explanation: "It composes the three known module tools with data different from the checkpoint." },
+      },
+    ]);
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("stores exact import policies, coupled module workflows, and trusted cases", async () => {
+    const [{ normalizeValidation }, { validations }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/validations/unit-08.js"),
+    ]);
+
+    expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
+      { id: "level-36", policy: { permittedThroughLevel: 36, allowedImports: ["math"], fileAccess: false } },
+      { id: "level-37", policy: { permittedThroughLevel: 37, allowedImports: ["math"], fileAccess: false } },
+      { id: "level-38", policy: { permittedThroughLevel: 38, allowedImports: ["random"], fileAccess: false } },
+      { id: "level-39", policy: { permittedThroughLevel: 39, allowedImports: ["statistics"], fileAccess: false } },
+      { id: "level-40", policy: { permittedThroughLevel: 39, allowedImports: ["math", "random", "statistics"], fileAccess: false } },
+    ]);
+    expect(validations[0].source.require).toContainEqual({
+      kind: "relationship", type: "qualifiedCallDestination", scope: "module", receiver: "math", name: "sqrt", arguments: [{ kind: "literal", value: 81 }], destination: "print",
+    });
+    expect(validations[1].source.require).toContainEqual({
+      kind: "relationship", type: "qualifiedCallDestination", scope: "function", function: "tiles_needed", receiver: "math", name: "ceil", arguments: [{ kind: "binOp", operator: "Div", left: { kind: "name", name: "area" }, right: { kind: "name", name: "per_box" } }], destination: "return",
+    });
+    expect(validations[2].source.require).toContainEqual({
+      kind: "relationship", type: "orderedQualifiedCalls", function: "roll", before: { receiver: "random", name: "seed", arguments: [{ kind: "name", name: "seed_value" }] }, after: { receiver: "random", name: "randint", arguments: [{ kind: "literal", value: 1 }, { kind: "literal", value: 6 }] },
+    });
+    expect(validations[3].source.require).toContainEqual({
+      kind: "relationship", type: "qualifiedCallDestination", scope: "function", function: "average_score", receiver: null, name: "average", arguments: [{ kind: "name", name: "values" }], destination: "return",
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship", type: "indexedTupleReturn", function: "forecast", collection: "values", index: "index", selected: "chosen_value", elements: ["rounded_average", "chosen_value"],
+    });
+    expect(validations[2].cases.slice(1).map(({ assertions }) => assertions[0].reference)).toEqual([
+      "seededRandint",
+      "seededRandint",
+    ]);
+    expect(validations[4].cases.slice(1).map(({ assertions }) => assertions[0].reference)).toEqual([
+      "ceilMeanAndSeededIndex",
+      "ceilMeanAndSeededIndex",
+    ]);
+    for (const validation of validations) {
+      expect(normalizeValidation(validation)).toEqual(validation);
+    }
+  });
+
+  test("keeps Module Observatory relationships closed and discriminated", async () => {
+    const { normalizeValidation } = await import("../../src/curriculum/schema.js");
+    const { validations } = await import("../../src/curriculum/validations/unit-08.js");
+
+    expect(() => normalizeValidation({ ...validations[0], source: { require: [{ ...validations[0].source.require[1], callback: "grade" }], forbid: [] } })).toThrow("unknown qualifiedCallDestination relationship keys");
+    expect(() => normalizeValidation({ ...validations[2], source: { require: [{ ...validations[2].source.require[3], before: { ...validations[2].source.require[3].before, name: "randint", arguments: validations[2].source.require[3].after.arguments } }], forbid: [] } })).toThrow("orderedQualifiedCalls.before.receiver must differ from orderedQualifiedCalls.after.receiver or name");
+    expect(() => normalizeValidation({ ...validations[4], source: { require: [{ ...validations[4].source.require.at(-1), elements: ["chosen_value", "rounded_average"] }], forbid: [] } })).toThrow("indexedTupleReturn.elements must preserve selected value second");
+  });
+
+  test("stores the six required near misses and exact reference solutions with final LF", async () => {
+    const { nearMisses } = await loadUnit08Modules();
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "hard-coded-sqrt", "normal-rounding", "seed-outside-function", "missing-average-alias", "checkpoint-raw-mean", "checkpoint-unseeded-index",
+    ]);
+    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
+    const filenames = readdirSync(directory).filter((filename) => /^level-(3[6-9]|40)\.py$/.test(filename)).sort();
+    expect(filenames).toEqual(Object.keys(UNIT_08_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(UNIT_08_REFERENCE_SOLUTIONS)) {
+      const contents = readFileSync(`${directory}/${filename}`, "utf8");
+      expect(contents).toBe(expected);
+      expect(contents.endsWith("\n")).toBe(true);
+    }
+  });
+});
