@@ -1,0 +1,117 @@
+import { getLevel } from "../curriculum/index.js";
+import { TOTAL_LEVELS } from "../persistence/defaults.js";
+
+function isLevelId(value) {
+  return Number.isInteger(value) && value >= 1 && value <= TOTAL_LEVELS;
+}
+
+function completedCount(state) {
+  return Object.keys(state.completed).length;
+}
+
+export function selectCurrentLevel(state) {
+  return getLevel(state.currentLevelId);
+}
+
+export function selectCanNavigateTo(state, levelId) {
+  return isLevelId(levelId) && levelId <= state.highestUnlockedLevelId;
+}
+
+export function selectProgress(state) {
+  const completed = completedCount(state);
+  return {
+    completed,
+    total: TOTAL_LEVELS,
+    percent: Math.round((completed / TOTAL_LEVELS) * 100),
+    xp: state.xp,
+    badges: [...state.badges],
+  };
+}
+
+export function selectCurrentUnit(state) {
+  return selectCurrentLevel(state).unitId;
+}
+
+export function selectNextLevel(state) {
+  const levelId = state.currentLevelId;
+  if (!state.completed[levelId] || levelId >= TOTAL_LEVELS) {
+    return null;
+  }
+  const nextLevelId = levelId + 1;
+  return selectCanNavigateTo(state, nextLevelId) ? getLevel(nextLevelId) : null;
+}
+
+export function selectNavigation(state) {
+  const next = selectNextLevel(state);
+  return {
+    previous: state.currentLevelId > 1 ? state.currentLevelId - 1 : null,
+    next: next?.id ?? null,
+    canAdvance: next !== null,
+  };
+}
+
+export function selectResolvedStarter(state, level) {
+  const draft = state.drafts[level.id];
+  if (draft) {
+    return { code: draft.code, baseSnapshot: draft.baseSnapshot };
+  }
+
+  const starter = level.challenge.starter;
+  if (starter.kind === "inline") {
+    return { code: starter.code, baseSnapshot: null };
+  }
+
+  const snapshot = state.projectSnapshots[starter.fromLevelId];
+  if (snapshot) {
+    return {
+      code: `${snapshot.code}${starter.append}`,
+      baseSnapshot: { levelId: starter.fromLevelId, revision: snapshot.revision },
+    };
+  }
+
+  return { code: starter.code, baseSnapshot: null };
+}
+
+export function selectLineageStatus(state, level = selectCurrentLevel(state)) {
+  const starter = level.challenge.starter;
+  if (starter.kind !== "carry-forward") {
+    return {
+      isProject: false,
+      upstream: null,
+      baseSnapshot: null,
+      isOutdated: false,
+      canUseLatest: false,
+    };
+  }
+
+  const draft = state.drafts[level.id];
+  const upstream = state.projectSnapshots[starter.fromLevelId] ?? null;
+  const baseSnapshot = draft?.baseSnapshot ?? null;
+  const isOutdated = Boolean(
+    upstream && baseSnapshot && upstream.revision > baseSnapshot.revision,
+  );
+  return {
+    isProject: true,
+    upstream,
+    baseSnapshot,
+    isOutdated,
+    canUseLatest: isOutdated,
+  };
+}
+
+export function selectEffectiveMotion(state, prefersReducedMotion = false) {
+  if (state.settings.motion === "reduced") {
+    return "reduced";
+  }
+  if (state.settings.motion === "full") {
+    return "full";
+  }
+  return prefersReducedMotion ? "reduced" : "full";
+}
+
+export function selectRootAttributes(state, prefersReducedMotion = false) {
+  return {
+    "data-motion": selectEffectiveMotion(state, prefersReducedMotion),
+    "data-font-scale": state.settings.fontScale,
+  };
+}
