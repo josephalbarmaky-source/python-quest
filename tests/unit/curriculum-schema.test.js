@@ -1,3 +1,5 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import * as curriculumSchema from "../../src/curriculum/schema.js";
 import { concepts } from "../../src/curriculum/concepts.js";
@@ -1144,5 +1146,550 @@ describe("Unit 1 corrective gate", () => {
       },
     ]);
     expect(unit01NearMisses.filter(({ levelId }) => levelId === 5)).toHaveLength(5);
+  });
+});
+
+const UNIT_02_LEVELS = [
+  {
+    id: 6,
+    slug: "ask-the-player",
+    unitId: 2,
+    kind: "lesson",
+    title: "Ask the Player",
+    objective: "Read one text value with `input()` and use it in output.",
+    permittedThroughLevel: 6,
+    introducedConcepts: ["C_INPUT"],
+    lesson: {
+      what: "`input()` pauses for one answer and returns that answer as text. In Python Quest, the mission supplies test answers automatically.",
+      why: "Input lets the same program respond to different people.",
+      example: {
+        code: 'city = input()\nprint(f"Next stop: {city}")',
+        stdout: "Next stop: Lyon",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Read one name and print `Welcome, NAME!`.",
+      constraints: [
+        "Require one assigned `input()` call and an f-string using that variable.",
+        "Visible input `Mira` -> `Welcome, Mira!`; hidden `Ada` and `Bo` must produce matching greetings.",
+        "Exactly one input must be consumed.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "name = input()\n# Greet the supplied name with an f-string.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-06",
+      hints: [
+        "`input()` already gives you text.",
+        "Store the answer, then place that variable in an f-string.",
+        'Use the shape `print(f"Welcome, {name}!")`.',
+      ],
+      feedback: {
+        "printing-the-word-name": "Put the variable in braces inside an f-string.",
+        "calling-input-twice": "This mission provides exactly one answer.",
+      },
+      success: "Your program answered a real traveler.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 7,
+    slug: "text-into-numbers",
+    unitId: 2,
+    kind: "lesson",
+    title: "Text into Numbers",
+    objective: "Convert input text with `int()` and multiply two numbers.",
+    permittedThroughLevel: 7,
+    introducedConcepts: ["C_INT_CONVERSION"],
+    lesson: {
+      what: "`input()` returns text, even when the answer looks numeric. `int(text)` converts whole-number text into a number.",
+      why: "Conversion lets user answers participate in calculations.",
+      example: {
+        code: "age = int(input())\nprint(age + 1)",
+        stdout: "10",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Read width and height, convert both with `int()`, and print the rectangular area.",
+      constraints: [
+        "Require two input calls, two conversions using `int`, and multiplication.",
+        "Visible `4`, `3` -> `12`; hidden `7`, `5` -> `35` and `1`, `9` -> `9`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "width_text = input()\nheight_text = input()\n\n# Convert both answers, then print their product.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-07",
+      hints: [
+        "Convert each stored text answer before multiplying.",
+        "Area is width times height.",
+        "A conversion line can look like `width = int(width_text)`.",
+      ],
+      feedback: {
+        "concatenated-text-such-as-43": "Convert both answers before using `*`.",
+        "one-input-call": "The mission supplies width first and height second.",
+      },
+      success: "Text became numbers, and the area checks out.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 8,
+    slug: "true-or-false",
+    unitId: 2,
+    kind: "lesson",
+    title: "True or False",
+    objective: "Produce booleans with greater-than and equality comparisons.",
+    permittedThroughLevel: 8,
+    introducedConcepts: ["C_COMPARISON"],
+    lesson: {
+      what: "A comparison asks a yes-or-no question. Python answers with the boolean values `True` or `False`.",
+      why: "Decisions start with questions the program can evaluate.",
+      example: {
+        code: "coins = 8\nprint(coins >= 5)",
+        stdout: "True",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print two booleans: `number > 10`, then `number == 10`.",
+      constraints: [
+        "Require `Gt` and `Eq` comparisons.",
+        "Visible `12` -> `True\nFalse`; hidden `10` -> `False\nTrue` and `4` -> `False\nFalse`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "number = int(input())\n\n# Print whether number is greater than 10.\n# Then print whether number is exactly 10.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-08",
+      hints: [
+        "Each comparison can go directly inside `print()`.",
+        "Greater-than uses `>`.",
+        "Equality asks with `==`, not `=`.",
+      ],
+      feedback: {
+        "assignment-in-comparison": "Use `==` to ask whether values are equal.",
+        "quoted-booleans": "Print the comparisons themselves, not text that says True or False.",
+      },
+      success: "Your program can now answer yes-or-no questions.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 9,
+    slug: "choose-a-path",
+    unitId: 2,
+    kind: "lesson",
+    title: "Choose a Path",
+    objective: "Use `if`, `elif`, and `else` to choose one of three outputs.",
+    permittedThroughLevel: 9,
+    introducedConcepts: ["C_CONDITIONAL"],
+    lesson: {
+      what: "`if` tests the first condition, `elif` tests another only when needed, and `else` handles everything left. Only the first matching branch runs.",
+      why: "Branches let one program handle different situations.",
+      example: {
+        code: 'light = 2\nif light == 0:\n    print("dark")\nelse:\n    print("lit")',
+        stdout: "lit",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print `hot`, `mild`, or `cold` using one `if`/`elif`/`else` chain.",
+      constraints: [
+        "Require the canonical `ifElifElseChain` relationship (nested `If` in `orelse` plus a final else block).",
+        "Visible `30` -> `hot`; hidden `20` -> `mild`, `15` -> `mild`, and `5` -> `cold`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "temperature = int(input())\n\n# Above 25: hot\n# From 15 through 25: mild\n# Below 15: cold",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-09",
+      hints: [
+        "Test the hottest range first.",
+        "After `temperature > 25` fails, test `temperature >= 15`.",
+        "The final `else` needs no condition.",
+      ],
+      feedback: {
+        "missing-colons": "Each branch heading ends with a colon.",
+        "separate-if-blocks": "Use one chain so only one label prints.",
+      },
+      success: "The trail now changes when the conditions change.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 10,
+    slug: "gatekeeper",
+    unitId: 2,
+    kind: "checkpoint",
+    title: "Checkpoint: Gatekeeper",
+    objective: "Combine input, integer conversion, comparisons, branching, variables, and f-string output.",
+    permittedThroughLevel: 9,
+    introducedConcepts: [],
+    lesson: {
+      what: "Interactive programs read values, convert them when needed, choose a branch, and format the result.",
+      why: "This pattern powers forms, menus, and simple games.",
+      example: {
+        code: 'name = "Ada"\nage = 16\nif age < 16:\n    label = "junior"\nelse:\n    label = "senior"\nprint(f"{name}: {label}")',
+        stdout: "Ada: senior",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Assign the correct rank with `if`/`elif`/`else`, then print `NAME: RANK`.",
+      constraints: [
+        "Require two inputs, `int`, an assigned `rank`, a three-way conditional, and an f-string.",
+        "Visible `Mia`, `9` -> `Mia: apprentice`; hidden `Arun`, `15` -> `Arun: scout`, `Sol`, `18` -> `Sol: explorer`, and boundary age `13` -> `scout`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'name = input()\nage = int(input())\nrank = ""\n\n# Under 13: apprentice\n# From 13 through 17: scout\n# 18 or older: explorer\n\nprint(f"{name}: {rank}")',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-10",
+      hints: [
+        "Handle the youngest range first.",
+        "The middle branch begins only after under-13 has failed.",
+        "Assign one of the three words to `rank`; keep the final print.",
+      ],
+      feedback: {
+        "age-13-labeled-apprentice": "Check the exact boundary: apprentice means under 13.",
+        "printing-in-every-branch-plus-final-print": "Assign `rank` in the branches and print once.",
+      },
+      success: "The gatekeeper recognizes every traveler.",
+    },
+    reward: { xp: 30, badgeId: "Path Chooser" },
+    estimatedMinutes: 15,
+  },
+];
+
+const inputCase = (id, visibility, inputs, stdout) => ({
+  id,
+  visibility,
+  inputs,
+  seedFiles: {},
+  setup: [],
+  assertions: [
+    { type: "stdoutExact", value: stdout },
+    { type: "inputsConsumed", count: inputs.length },
+  ],
+});
+
+const UNIT_02_VALIDATIONS = [
+  {
+    id: "level-06",
+    policy: {
+      permittedThroughLevel: 6,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "name", valueNode: "Call" },
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsHaveArgumentNode",
+          call: "print",
+          argumentIndex: 0,
+          node: "JoinedStr",
+          count: 1,
+        },
+        {
+          kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: ["Welcome, {name}!"],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["Mira"], "Welcome, Mira!"),
+      inputCase("hidden-ada", "hidden", ["Ada"], "Welcome, Ada!"),
+      inputCase("hidden-bo", "hidden", ["Bo"], "Welcome, Bo!"),
+    ],
+  },
+  {
+    id: "level-07",
+    policy: {
+      permittedThroughLevel: 7,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 2, max: 2, argCount: 0 },
+        { kind: "call", name: "int", min: 2, max: 2, argCount: 1 },
+        {
+          kind: "operator",
+          node: "BinOp",
+          operator: "Mult",
+          withinCall: "print",
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["4", "3"], "12"),
+      inputCase("hidden-7x5", "hidden", ["7", "5"], "35"),
+      inputCase("hidden-1x9", "hidden", ["1", "9"], "9"),
+    ],
+  },
+  {
+    id: "level-08",
+    policy: {
+      permittedThroughLevel: 8,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "operator", node: "Compare", operator: "Gt" },
+        { kind: "operator", node: "Compare", operator: "Eq" },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["12"], "True\nFalse"),
+      inputCase("hidden-equal", "hidden", ["10"], "False\nTrue"),
+      inputCase("hidden-low", "hidden", ["4"], "False\nFalse"),
+    ],
+  },
+  {
+    id: "level-09",
+    policy: {
+      permittedThroughLevel: 9,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "relationship", type: "ifElifElseChain" },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["30"], "hot"),
+      inputCase("hidden-mild", "hidden", ["20"], "mild"),
+      inputCase("hidden-boundary-15", "hidden", ["15"], "mild"),
+      inputCase("hidden-cold", "hidden", ["5"], "cold"),
+    ],
+  },
+  {
+    id: "level-10",
+    policy: {
+      permittedThroughLevel: 9,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 2, max: 2, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        { kind: "assignment", target: "rank" },
+        { kind: "relationship", type: "ifElifElseChain" },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsHaveArgumentNode",
+          call: "print",
+          argumentIndex: 0,
+          node: "JoinedStr",
+          count: 1,
+        },
+        {
+          kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: ["{name}: {rank}"],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["Mia", "9"], "Mia: apprentice"),
+      inputCase("hidden-scout", "hidden", ["Arun", "15"], "Arun: scout"),
+      inputCase("hidden-explorer", "hidden", ["Sol", "18"], "Sol: explorer"),
+      inputCase("hidden-boundary-13", "hidden", ["Mia", "13"], "Mia: scout"),
+    ],
+  },
+];
+
+const UNIT_02_NEAR_MISSES = [
+  {
+    levelId: 6,
+    code: 'name = input()\nprint(f"Welcome, Mira!")',
+    expectedFailure: "hard-coded-name",
+    probe: {
+      inputs: ["Ada"],
+      expectedStdout: "Welcome, Ada!",
+      actualStdout: "Welcome, Mira!",
+    },
+  },
+  {
+    levelId: 7,
+    code: "width_text = input()\nheight_text = input()\nprint(width_text + height_text)",
+    expectedFailure: "missing-int-conversion",
+    probe: {
+      inputs: ["4", "3"],
+      expectedStdout: "12",
+      actualStdout: "43",
+    },
+  },
+  {
+    levelId: 8,
+    code: 'number = int(input())\nprint("True")\nprint("False")',
+    expectedFailure: "quoted-booleans",
+    probe: {
+      inputs: ["10"],
+      expectedStdout: "False\nTrue",
+      actualStdout: "True\nFalse",
+    },
+  },
+  {
+    levelId: 9,
+    code: 'temperature = int(input())\nlabel = ""\nif temperature > 25:\n    label = "hot"\nif temperature <= 25:\n    if temperature >= 15:\n        label = "mild"\n    else:\n        label = "cold"\nprint(label)',
+    expectedFailure: "separate-if-blocks",
+    probe: {
+      inputs: ["30"],
+      expectedStdout: "hot",
+      actualStdout: "hot",
+    },
+  },
+  {
+    levelId: 10,
+    code: 'name = input()\nage = int(input())\nrank = ""\nif age < 13:\n    rank = "scout"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
+    expectedFailure: "wrong-under-13-branch",
+    probe: {
+      inputs: ["Mia", "9"],
+      expectedStdout: "Mia: apprentice",
+      actualStdout: "Mia: scout",
+    },
+  },
+  {
+    levelId: 10,
+    code: 'name = input()\nage = int(input())\nrank = ""\nif age <= 13:\n    rank = "apprentice"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
+    expectedFailure: "age-13-apprentice",
+    probe: {
+      inputs: ["Mia", "13"],
+      expectedStdout: "Mia: scout",
+      actualStdout: "Mia: apprentice",
+    },
+  },
+  {
+    levelId: 10,
+    code: 'name = input()\nage = int(input())\nrank = ""\nif age < 13:\n    rank = "apprentice"\nelif age <= 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
+    expectedFailure: "age-18-scout",
+    probe: {
+      inputs: ["Sol", "18"],
+      expectedStdout: "Sol: explorer",
+      actualStdout: "Sol: scout",
+    },
+  },
+];
+
+const UNIT_02_REFERENCE_SOLUTIONS = {
+  "level-06.py": 'name = input()\nprint(f"Welcome, {name}!")\n',
+  "level-07.py": "width_text = input()\nheight_text = input()\nwidth = int(width_text)\nheight = int(height_text)\nprint(width * height)\n",
+  "level-08.py": "number = int(input())\nprint(number > 10)\nprint(number == 10)\n",
+  "level-09.py": 'temperature = int(input())\n\nif temperature > 25:\n    print("hot")\nelif temperature >= 15:\n    print("mild")\nelse:\n    print("cold")\n',
+  "level-10.py": 'name = input()\nage = int(input())\nrank = ""\n\nif age < 13:\n    rank = "apprentice"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\n\nprint(f"{name}: {rank}")\n',
+};
+
+async function loadUnit02Modules() {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-02-forked-path.js"),
+      import("../../src/curriculum/validations/unit-02.js"),
+      import("../fixtures/near-misses/unit-02.js"),
+    ]);
+  return { levels, validations, nearMisses };
+}
+
+describe("Unit 2 - Forked Path", () => {
+  test("has the exact five learner records and checkpoint reward", async () => {
+    const { levels } = await loadUnit02Modules();
+
+    expect(levels).toEqual(UNIT_02_LEVELS);
+    expect(levels.map(({ challenge }) => challenge.hints)).toEqual(
+      UNIT_02_LEVELS.map(({ challenge }) => challenge.hints),
+    );
+    expect(levels.at(-1).reward).toEqual({ xp: 30, badgeId: "Path Chooser" });
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("uses exact cases, queues, boundaries, and chain relationships", async () => {
+    const { validations } = await loadUnit02Modules();
+
+    expect(validations).toEqual(UNIT_02_VALIDATIONS);
+    for (const validation of validations) {
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+    }
+    expect(
+      validations.flatMap(({ source }) =>
+        source.require.filter(({ kind }) => kind === "relationship"),
+      ).filter(({ type }) => type === "ifElifElseChain"),
+    ).toEqual([
+      { kind: "relationship", type: "ifElifElseChain" },
+      { kind: "relationship", type: "ifElifElseChain" },
+    ]);
+    expect(
+      validations.flatMap(({ source }) =>
+        source.require.filter(({ kind }) => kind === "node"),
+      ).some(({ node }) => node === "elif"),
+    ).toBe(false);
+  });
+
+  test("stores the exact seven near misses and checkpoint branch probes", async () => {
+    const { nearMisses } = await loadUnit02Modules();
+
+    expect(nearMisses).toEqual(UNIT_02_NEAR_MISSES);
+    expect(
+      nearMisses
+        .filter(({ levelId }) => levelId === 10)
+        .map(({ probe }) => probe.inputs[1]),
+    ).toEqual(["9", "13", "18"]);
+  });
+
+  test("stores the exact reference solution inventory and text with final LF", () => {
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-(0[6-9]|10)\.py$/.test(filename))
+      .sort();
+
+    expect(filenames).toEqual(Object.keys(UNIT_02_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(
+      UNIT_02_REFERENCE_SOLUTIONS,
+    )) {
+      expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
+    }
   });
 });
