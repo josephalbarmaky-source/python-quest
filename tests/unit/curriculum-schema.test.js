@@ -4054,3 +4054,1042 @@ describe("Unit 5 - Map Room", () => {
     }
   });
 });
+
+const UNIT_06_LEVELS = [
+  {
+    id: 26,
+    slug: "name-a-reusable-action",
+    unitId: 6,
+    kind: "lesson",
+    title: "Name a Reusable Action",
+    objective: "Define and call a no-argument function.",
+    permittedThroughLevel: 26,
+    introducedConcepts: [
+      "C_FUNCTION",
+      "C_NO_ARGUMENT_CALL",
+      "C_PASS",
+    ],
+    lesson: {
+      what: "A function gives a name to a reusable block of code. Defining it stores the steps; calling it runs them.",
+      why: "Functions prevent repeated code and divide work into understandable pieces.",
+      example: {
+        code: 'def wave():\n    print("hello")\n\nwave()',
+        stdout: "hello",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Make `signal()` print `Trail clear`, then call it once.",
+      constraints: [
+        "Require `FunctionDef` named `signal`, `print` inside its body, and one top-level call.",
+        "Visible stdout is exactly `Trail clear`.",
+        "`pass` may remain only if another statement performs the work.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'def signal():\n    # Replace this line with the mission output.\n    pass\n\n# Call signal once.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-26",
+      hints: [
+        "Indented lines belong to the function.",
+        "Replace `pass` with a print call.",
+        "After the definition, call `signal()` without arguments.",
+      ],
+      feedback: {
+        "never-calling-function": "Defining stores the steps; call the function to run them.",
+        "unindented-body": "Indent the function body by four spaces.",
+      },
+      success: "Your first reusable action answered the call.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 27,
+    slug: "give-it-parameters",
+    unitId: 6,
+    kind: "lesson",
+    title: "Give It Parameters",
+    objective: "Accept a parameter and use the argument supplied by each call.",
+    permittedThroughLevel: 27,
+    introducedConcepts: [
+      "C_FUNCTION_PARAMETERS",
+      "C_POSITIONAL_ARGUMENTS",
+    ],
+    lesson: {
+      what: "A parameter is a function's local name for an incoming value. A call supplies an argument for that parameter.",
+      why: "Parameters let one function handle many values.",
+      example: {
+        code: 'def show(item):\n    print(f"Item: {item}")\n\nshow("map")',
+        stdout: "Item: map",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Use the parameter so any name receives the correct greeting.",
+      constraints: [
+        "Require function `greet` with one parameter and an f-string using it.",
+        "Visible call output is `Welcome, Mira!`.",
+        "Hidden direct calls `greet(\"Ada\")` and `greet(\"Bo\")` capture stdout.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'def greet(name):\n    # Print Welcome, NAME!\n    pass\n\ngreet("Mira")',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-27",
+      hints: [
+        "The parameter `name` changes for each call.",
+        "Use that name inside an f-string in the function.",
+        "The key line can start `print(f\"Welcome, {name}`.",
+      ],
+      feedback: {
+        "hard-coded-mira": "Hidden calls use other names; use the parameter.",
+        "returning-without-printing": "This mission asks the function to print.",
+      },
+      success: "One function now welcomes every traveler.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 28,
+    slug: "send-a-value-back",
+    unitId: 6,
+    kind: "lesson",
+    title: "Send a Value Back",
+    objective: "Return a computed value and use it outside the function.",
+    permittedThroughLevel: 28,
+    introducedConcepts: ["C_RETURN"],
+    lesson: {
+      what: "`return` ends a function call and sends one value back to the caller. The caller can print, store, or combine that value.",
+      why: "Returned results make functions composable.",
+      example: {
+        code: "def triple(n):\n    return n * 3\n\nprint(triple(4))",
+        stdout: "12",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Implement `double` with a return value.",
+      constraints: [
+        "Require a `Return` whose expression uses the parameter and multiplication.",
+        "Visible stdout is exactly `12`.",
+        "Hidden direct calls check `double(0) == 0`, `double(9) == 18`, and `double(-3) == -6`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "def double(number):\n    # Return twice the number.\n    pass\n\nprint(double(6))",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-28",
+      hints: [
+        "Do not print inside `double`; send a value back.",
+        "Use the parameter in a multiplication expression.",
+        "The function line you need begins `return number *`.",
+      ],
+      feedback: {
+        "printing-inside-function": "The hidden checks inspect the returned value.",
+        "returning-literal-12": "Use the parameter so other numbers work.",
+      },
+      success: "Your function returned a reusable result.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 29,
+    slug: "helpful-defaults",
+    unitId: 6,
+    kind: "lesson",
+    title: "Helpful Defaults",
+    objective: "Give a function parameter a default value.",
+    permittedThroughLevel: 29,
+    introducedConcepts: ["C_DEFAULT_PARAMETERS"],
+    lesson: {
+      what: "A default parameter supplies a value when the caller leaves that argument out. A caller can still provide a replacement.",
+      why: "Defaults make common calls short while preserving flexibility.",
+      example: {
+        code: 'def label(name, mark="+"):\n    return f"{mark}{name}"\n\nprint(label("camp"))',
+        stdout: "+camp",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Return a badge string that uses the default symbol or a supplied replacement.",
+      constraints: [
+        "Require two parameters with one default and a return f-string using both.",
+        "Visible stdout is exactly `* Mira *`.",
+        "Hidden direct calls check `badge(\"Sol\", \"#\") == \"# Sol #\"` and `badge(\"Ada\") == \"* Ada *\"`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'def badge(name, symbol="*"):\n    # Return: SYMBOL NAME SYMBOL\n    pass\n\nprint(badge("Mira"))',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-29",
+      hints: [
+        "The default is already in the function heading.",
+        "Build the returned text from both parameters.",
+        "Return `f\"{symbol} {name} {symbol}\"`.",
+      ],
+      feedback: {
+        "always-using-star-literal": "Use `symbol` so a caller can replace the default.",
+        "printing-instead-of-returning": "The challenge checks the returned string.",
+      },
+      success: "The function is simple by default and flexible on demand.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 30,
+    slug: "route-analyzer",
+    unitId: 6,
+    kind: "checkpoint",
+    title: "Checkpoint: Route Analyzer",
+    objective: "Define a function with parameters/default, loop over a list, use a conditional, and return a tuple.",
+    permittedThroughLevel: 29,
+    introducedConcepts: [],
+    lesson: {
+      what: "A well-shaped function accepts data, performs its own calculation, and returns a result without depending on fixed outside values.",
+      why: "This makes logic testable and reusable.",
+      example: {
+        code: "def count_large(values, limit=10):\n    count = 0\n    for value in values:\n        if value >= limit:\n            count += 1\n    return count\nprint(count_large([4, 12, 15]))",
+        stdout: "2",
+        explanation: "It demonstrates a parameterized accumulator returning one value rather than the checkpoint's tuple.",
+      },
+    },
+    challenge: {
+      brief: "Complete `analyze`.",
+      constraints: [
+        "Require named function, two parameters with one default, one loop, one conditional, accumulators, and tuple return.",
+        "Visible stdout is exactly `15\n2`.",
+        "Hidden direct calls check empty, custom-target, and boundary data.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    # Add every step to total.\n    # Count values greater than or equal to target.\n    # Return (total, reached).\n    pass\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-30",
+      hints: [
+        "One loop can update both accumulators.",
+        "Increase `reached` only when a value meets the target.",
+        "After the loop, `return (total, reached)`.",
+      ],
+      feedback: {
+        "return-inside-loop": "Return after every list item has been visited.",
+        "fixed-target-5": "Compare against the `target` parameter.",
+      },
+      success: "The route analyzer works beyond its example.",
+    },
+    reward: { xp: 30, badgeId: "Function Smith" },
+    estimatedMinutes: 15,
+  },
+];
+
+const unit06StdoutCase = (id, visibility, stdout) => ({
+  id,
+  visibility,
+  inputs: [],
+  seedFiles: {},
+  setup: [],
+  assertions: [
+    { type: "stdoutExact", value: stdout },
+    { type: "inputsConsumed", count: 0 },
+  ],
+});
+
+const unit06CallCase = (id, assertion) => ({
+  id,
+  visibility: "hidden",
+  inputs: [],
+  seedFiles: {},
+  setup: [],
+  assertions: [assertion],
+});
+
+const UNIT_06_VALIDATIONS = [
+  {
+    id: "level-26",
+    policy: {
+      permittedThroughLevel: 26,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        {
+          kind: "function",
+          name: "signal",
+          parameters: [],
+          defaults: [],
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "signal",
+          node: "Call",
+          name: "print",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "signal",
+          min: 1,
+          max: 1,
+          argCount: 0,
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit06StdoutCase("visible", "visible", "Trail clear"),
+    ],
+  },
+  {
+    id: "level-27",
+    policy: {
+      permittedThroughLevel: 27,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        {
+          kind: "function",
+          name: "greet",
+          parameters: ["name"],
+          defaults: [],
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "greet",
+          node: "Call",
+          name: "print",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "greet",
+          parameter: "name",
+          container: "JoinedStr",
+          role: "formattedValue",
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "greet",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit06StdoutCase("visible", "visible", "Welcome, Mira!"),
+      unit06CallCase("hidden-ada", {
+        type: "callStdout",
+        function: "greet",
+        args: ["Ada"],
+        value: "Welcome, Ada!",
+      }),
+      unit06CallCase("hidden-bo", {
+        type: "callStdout",
+        function: "greet",
+        args: ["Bo"],
+        value: "Welcome, Bo!",
+      }),
+    ],
+  },
+  {
+    id: "level-28",
+    policy: {
+      permittedThroughLevel: 28,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        {
+          kind: "function",
+          name: "double",
+          parameters: ["number"],
+          defaults: [],
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "double",
+          parameter: "number",
+          container: "BinOp",
+          role: "operand",
+          operator: "Mult",
+        },
+        {
+          kind: "relationship",
+          type: "functionReturn",
+          function: "double",
+          valueNode: "BinOp",
+          operator: "Mult",
+          location: "functionBody",
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "double",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+      ],
+      forbid: [
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "double",
+          node: "Call",
+          name: "print",
+          min: 1,
+        },
+      ],
+    },
+    cases: [
+      unit06StdoutCase("visible", "visible", "12"),
+      unit06CallCase("hidden-zero", {
+        type: "callReturn",
+        function: "double",
+        args: [0],
+        value: 0,
+      }),
+      unit06CallCase("hidden-nine", {
+        type: "callReturn",
+        function: "double",
+        args: [9],
+        value: 18,
+      }),
+      unit06CallCase("hidden-negative", {
+        type: "callReturn",
+        function: "double",
+        args: [-3],
+        value: -6,
+      }),
+    ],
+  },
+  {
+    id: "level-29",
+    policy: {
+      permittedThroughLevel: 29,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        {
+          kind: "function",
+          name: "badge",
+          parameters: ["name", "symbol"],
+          defaults: ["*"],
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "badge",
+          parameter: "name",
+          container: "JoinedStr",
+          role: "formattedValue",
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "badge",
+          parameter: "symbol",
+          container: "JoinedStr",
+          role: "formattedValue",
+        },
+        {
+          kind: "relationship",
+          type: "functionReturn",
+          function: "badge",
+          valueNode: "JoinedStr",
+          location: "functionBody",
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "badge",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+      ],
+      forbid: [
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "badge",
+          node: "Call",
+          name: "print",
+          min: 1,
+        },
+      ],
+    },
+    cases: [
+      unit06StdoutCase("visible", "visible", "* Mira *"),
+      unit06CallCase("hidden-custom-symbol", {
+        type: "callReturn",
+        function: "badge",
+        args: ["Sol", "#"],
+        value: "# Sol #",
+      }),
+      unit06CallCase("hidden-default-symbol", {
+        type: "callReturn",
+        function: "badge",
+        args: ["Ada"],
+        value: "* Ada *",
+      }),
+    ],
+  },
+  {
+    id: "level-30",
+    policy: {
+      permittedThroughLevel: 29,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        {
+          kind: "function",
+          name: "analyze",
+          parameters: ["steps", "target"],
+          defaults: [5],
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "analyze",
+          parameter: "steps",
+          container: "For",
+          role: "iterable",
+        },
+        {
+          kind: "relationship",
+          type: "functionParameterDataflow",
+          function: "analyze",
+          parameter: "target",
+          container: "Compare",
+          role: "comparator",
+          operator: "GtE",
+        },
+        {
+          kind: "relationship",
+          type: "functionLoopNesting",
+          function: "analyze",
+          loop: "For",
+          iterable: "steps",
+          target: "step",
+          initializers: [
+            { target: "total", value: 0 },
+            { target: "reached", value: 0 },
+          ],
+          conditional: {
+            left: "step",
+            operator: "GtE",
+            right: "target",
+          },
+          unconditionalUpdates: [
+            {
+              target: "total",
+              operator: "Add",
+              value: { kind: "name", name: "step" },
+            },
+          ],
+          conditionalUpdates: [
+            {
+              target: "reached",
+              operator: "Add",
+              value: { kind: "literal", value: 1 },
+            },
+          ],
+        },
+        {
+          kind: "relationship",
+          type: "functionReturn",
+          function: "analyze",
+          valueNode: "Tuple",
+          elements: ["total", "reached"],
+          location: "afterLoop",
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "analyze",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "module",
+          node: "Call",
+          name: "print",
+          min: 2,
+          max: 2,
+          argCount: 1,
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit06StdoutCase("visible", "visible", "15\n2"),
+      unit06CallCase("hidden-empty", {
+        type: "callReturn",
+        function: "analyze",
+        args: [[], 5],
+        value: [0, 0],
+      }),
+      unit06CallCase("hidden-tens", {
+        type: "callReturn",
+        function: "analyze",
+        args: [[10, 1, 10]],
+        value: [21, 2],
+      }),
+      unit06CallCase("hidden-boundary", {
+        type: "callReturn",
+        function: "analyze",
+        args: [[2, 3], 3],
+        value: [5, 1],
+      }),
+    ],
+  },
+];
+
+const UNIT_06_NEAR_MISSES = [
+  {
+    levelId: 26,
+    code: 'def signal():\n    print("Trail clear")',
+    expectedFailure: "define-without-call",
+    probe: {
+      inputs: [],
+      expectedStdout: "Trail clear",
+      actualStdout: "",
+    },
+  },
+  {
+    levelId: 27,
+    code: 'def greet(name):\n    print("Welcome, Mira!")\n\ngreet("Mira")',
+    expectedFailure: "hard-coded-parameter-output",
+    probe: {
+      function: "greet",
+      args: ["Ada"],
+      expectedStdout: "Welcome, Ada!",
+      actualStdout: "Welcome, Mira!",
+    },
+  },
+  {
+    levelId: 28,
+    code: "def double(number):\n    print(number * 2)\n\nprint(double(6))",
+    expectedFailure: "print-instead-of-return",
+    probe: {
+      function: "double",
+      args: [9],
+      expectedReturn: 18,
+      actualReturn: null,
+      actualStdout: "18",
+    },
+  },
+  {
+    levelId: 29,
+    code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
+    expectedFailure: "ignored-custom-default-argument",
+    probe: {
+      function: "badge",
+      args: ["Sol", "#"],
+      expectedReturn: "# Sol #",
+      actualReturn: "* Sol *",
+    },
+  },
+  {
+    levelId: 30,
+    code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n        return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+    expectedFailure: "return-inside-loop",
+    probe: {
+      function: "analyze",
+      args: [[3, 7, 5]],
+      expectedReturn: [15, 2],
+      actualReturn: [3, 0],
+    },
+  },
+  {
+    levelId: 30,
+    code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= 5:\n            reached += 1\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+    expectedFailure: "fixed-target",
+    probe: {
+      function: "analyze",
+      args: [[2, 3], 3],
+      expectedReturn: [5, 1],
+      actualReturn: [5, 0],
+    },
+  },
+  {
+    levelId: 30,
+    code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n    return (reached, total)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+    expectedFailure: "reversed-tuple-return",
+    probe: {
+      function: "analyze",
+      args: [[3, 7, 5]],
+      expectedReturn: [15, 2],
+      actualReturn: [2, 15],
+    },
+  },
+];
+
+const UNIT_06_REFERENCE_SOLUTIONS = {
+  "level-26.py": 'def signal():\n    print("Trail clear")\n\nsignal()\n',
+  "level-27.py": 'def greet(name):\n    print(f"Welcome, {name}!")\n\ngreet("Mira")\n',
+  "level-28.py": "def double(number):\n    return number * 2\n\nprint(double(6))\n",
+  "level-29.py": 'def badge(name, symbol="*"):\n    return f"{symbol} {name} {symbol}"\n\nprint(badge("Mira"))\n',
+  "level-30.py": "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])\n",
+};
+
+async function loadUnit06Modules() {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-06-function-forge.js"),
+      import("../../src/curriculum/validations/unit-06.js"),
+      import("../fixtures/near-misses/unit-06.js"),
+    ]);
+  return { levels, validations, nearMisses };
+}
+
+describe("Unit 6 - Function Forge", () => {
+  test("has the exact five learner records, concepts, boundaries, and badge", async () => {
+    const { levels } = await loadUnit06Modules();
+
+    expect(levels).toEqual(UNIT_06_LEVELS);
+    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
+      .toEqual([26, 27, 28, 29, 29]);
+    expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
+      ["C_FUNCTION", "C_NO_ARGUMENT_CALL", "C_PASS"],
+      ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
+      ["C_RETURN"],
+      ["C_DEFAULT_PARAMETERS"],
+      [],
+    ]);
+    expect(levels.at(-1).reward).toEqual({
+      xp: 30,
+      badgeId: "Function Smith",
+    });
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("preserves pass scaffolding while requiring executable function work", async () => {
+    const { levels, validations } = await loadUnit06Modules();
+
+    expect(profileFor(26).statements).toContain("Pass");
+    expect(levels[0].challenge.starter.code).toContain("    pass");
+    expect(validations[0].source.require).toContainEqual({
+      kind: "relationship",
+      type: "scopedNode",
+      scope: "function",
+      function: "signal",
+      node: "Call",
+      name: "print",
+      min: 1,
+      max: 1,
+      argCount: 1,
+    });
+    expect(
+      validations[0].source.forbid.some(({ node }) => node === "Pass"),
+    ).toBe(false);
+  });
+
+  test("uses exact signatures, direct-call cases, and stdout-versus-return contracts", async () => {
+    const { validations } = await loadUnit06Modules();
+
+    expect(validations).toEqual(UNIT_06_VALIDATIONS);
+    for (const validation of validations) {
+      expect(curriculumSchema.normalizeValidation(validation))
+        .toEqual(validation);
+    }
+    expect(
+      validations.map(({ source }) =>
+        source.require.find(({ kind }) => kind === "function"),
+      ),
+    ).toEqual([
+      { kind: "function", name: "signal", parameters: [], defaults: [] },
+      { kind: "function", name: "greet", parameters: ["name"], defaults: [] },
+      { kind: "function", name: "double", parameters: ["number"], defaults: [] },
+      {
+        kind: "function",
+        name: "badge",
+        parameters: ["name", "symbol"],
+        defaults: ["*"],
+      },
+      {
+        kind: "function",
+        name: "analyze",
+        parameters: ["steps", "target"],
+        defaults: [5],
+      },
+    ]);
+    expect(validations.map(({ cases }) => cases.length))
+      .toEqual([1, 3, 4, 3, 4]);
+    expect(
+      validations[1].cases.slice(1).map(({ assertions }) => assertions[0].type),
+    ).toEqual(["callStdout", "callStdout"]);
+    expect(
+      validations.slice(2).flatMap(({ cases }) =>
+        cases.slice(1).map(({ assertions }) => assertions[0].type),
+      ),
+    ).toEqual([
+      "callReturn",
+      "callReturn",
+      "callReturn",
+      "callReturn",
+      "callReturn",
+      "callReturn",
+      "callReturn",
+      "callReturn",
+    ]);
+    expect(validations[2].source.forbid).toContainEqual({
+      kind: "relationship",
+      type: "scopedNode",
+      scope: "function",
+      function: "double",
+      node: "Call",
+      name: "print",
+      min: 1,
+    });
+  });
+
+  test("locks parameter dataflow, return shape and location, and checkpoint loop nesting", async () => {
+    const { validations } = await loadUnit06Modules();
+
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship",
+      type: "functionLoopNesting",
+      function: "analyze",
+      loop: "For",
+      iterable: "steps",
+      target: "step",
+      initializers: [
+        { target: "total", value: 0 },
+        { target: "reached", value: 0 },
+      ],
+      conditional: {
+        left: "step",
+        operator: "GtE",
+        right: "target",
+      },
+      unconditionalUpdates: [
+        {
+          target: "total",
+          operator: "Add",
+          value: { kind: "name", name: "step" },
+        },
+      ],
+      conditionalUpdates: [
+        {
+          target: "reached",
+          operator: "Add",
+          value: { kind: "literal", value: 1 },
+        },
+      ],
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship",
+      type: "functionReturn",
+      function: "analyze",
+      valueNode: "Tuple",
+      elements: ["total", "reached"],
+      location: "afterLoop",
+    });
+    expect(
+      validations.flatMap(({ source }) =>
+        source.require.filter(
+          ({ type }) => type === "functionParameterDataflow",
+        ),
+      ),
+    ).toHaveLength(6);
+  });
+
+  test("keeps every Unit 6 relationship closed, typed, and JSON-safe", () => {
+    const relationships = [
+      {
+        kind: "relationship",
+        type: "scopedNode",
+        scope: "module",
+        node: "Call",
+        name: "signal",
+        min: 1,
+        max: 1,
+        argCount: 0,
+      },
+      {
+        kind: "relationship",
+        type: "functionParameterDataflow",
+        function: "double",
+        parameter: "number",
+        container: "BinOp",
+        role: "operand",
+        operator: "Mult",
+      },
+      {
+        kind: "relationship",
+        type: "functionReturn",
+        function: "analyze",
+        valueNode: "Tuple",
+        elements: ["total", "reached"],
+        location: "afterLoop",
+      },
+      UNIT_06_VALIDATIONS[4].source.require.find(
+        ({ type }) => type === "functionLoopNesting",
+      ),
+    ];
+    const canonical = makeValidation("level-30", {
+      source: { require: relationships, forbid: [] },
+    });
+
+    expect(curriculumSchema.normalizeValidation(canonical).source.require)
+      .toEqual(relationships);
+    for (const relationship of relationships) {
+      expect(() =>
+        curriculumSchema.normalizeValidation(makeValidation("level-30", {
+          source: {
+            require: [{ ...relationship, callback: "grade" }],
+            forbid: [],
+          },
+        })),
+      ).toThrow(`unknown ${relationship.type} relationship keys`);
+    }
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-26", {
+        source: {
+          require: [{
+            ...relationships[0],
+            function: "signal",
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("module scopedNode must not include function");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-28", {
+        source: {
+          require: [{
+            ...relationships[1],
+            container: "JoinedStr",
+            role: "formattedValue",
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("JoinedStr parameter dataflow must use formattedValue without operator");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-30", {
+        source: {
+          require: [{
+            ...relationships[3],
+            conditionalUpdates: [{
+              target: "reached",
+              operator: "Add",
+              value: {
+                kind: "literal",
+                value: 1,
+                callback: "grade",
+              },
+            }],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow(
+      "functionLoopNesting.conditionalUpdates[0].value has unknown keys",
+    );
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-29", {
+        source: {
+          require: [{
+            kind: "function",
+            name: "badge",
+            parameters: ["name", "symbol"],
+            defaults: [{ callback: "grade" }],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("function matcher.defaults[0] must be a JSON scalar");
+  });
+
+  test("stores exact required near misses with three checkpoint failures", async () => {
+    const { nearMisses } = await loadUnit06Modules();
+
+    expect(nearMisses).toEqual(UNIT_06_NEAR_MISSES);
+    expect(nearMisses.filter(({ levelId }) => levelId === 30))
+      .toHaveLength(3);
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "define-without-call",
+      "hard-coded-parameter-output",
+      "print-instead-of-return",
+      "ignored-custom-default-argument",
+      "return-inside-loop",
+      "fixed-target",
+      "reversed-tuple-return",
+    ]);
+  });
+
+  test("stores the exact reference solution inventory and text with final LF", () => {
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-(2[6-9]|30)\.py$/.test(filename))
+      .sort();
+
+    expect(filenames).toEqual(Object.keys(UNIT_06_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(
+      UNIT_06_REFERENCE_SOLUTIONS,
+    )) {
+      expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
+    }
+  });
+});

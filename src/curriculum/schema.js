@@ -185,6 +185,47 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "operator",
     "call",
   ],
+  scopedNode: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "node",
+    "name",
+    "min",
+    "max",
+    "argCount",
+  ],
+  functionParameterDataflow: [
+    "kind",
+    "type",
+    "function",
+    "parameter",
+    "container",
+    "role",
+    "operator",
+  ],
+  functionReturn: [
+    "kind",
+    "type",
+    "function",
+    "valueNode",
+    "operator",
+    "elements",
+    "location",
+  ],
+  functionLoopNesting: [
+    "kind",
+    "type",
+    "function",
+    "loop",
+    "iterable",
+    "target",
+    "initializers",
+    "conditional",
+    "unconditionalUpdates",
+    "conditionalUpdates",
+  ],
 });
 
 const SETUP_KEYS = Object.freeze({
@@ -265,6 +306,16 @@ function ensureStringArray(value, label, { allowEmpty = true } = {}) {
   value.forEach((entry, index) => ensureString(entry, `${label}[${index}]`));
 }
 
+function ensureJsonScalar(value, label) {
+  assert(
+    value === null ||
+      typeof value === "string" ||
+      typeof value === "boolean" ||
+      (typeof value === "number" && Number.isFinite(value)),
+    `${label} must be a JSON scalar`,
+  );
+}
+
 function ensureUniqueNames(value, label, length) {
   ensureStringArray(value, label, { allowEmpty: false });
   assert(
@@ -272,6 +323,98 @@ function ensureUniqueNames(value, label, length) {
     `${label} must contain unique names`,
   );
   assert(value.length === length, `${label} must contain ${length} names`);
+}
+
+function validateFunctionLoopNesting(matcher) {
+  ensureString(matcher.function, "functionLoopNesting.function");
+  assert(
+    matcher.loop === "For" || matcher.loop === "While",
+    "functionLoopNesting.loop must be For or While",
+  );
+  ensureString(matcher.iterable, "functionLoopNesting.iterable");
+  ensureString(matcher.target, "functionLoopNesting.target");
+
+  assert(
+    Array.isArray(matcher.initializers) &&
+      matcher.initializers.length > 0,
+    "functionLoopNesting.initializers must be a non-empty array",
+  );
+  const initializerTargets = new Set();
+  matcher.initializers.forEach((initializer, index) => {
+    const label = `functionLoopNesting.initializers[${index}]`;
+    assertOnlyKeys(
+      initializer,
+      ["target", "value"],
+      `${label} has unknown keys`,
+    );
+    ensureString(initializer.target, `${label}.target`);
+    assert(
+      !initializerTargets.has(initializer.target),
+      "functionLoopNesting.initializers must have unique targets",
+    );
+    initializerTargets.add(initializer.target);
+    assert(
+      Number.isFinite(initializer.value),
+      `${label}.value must be finite`,
+    );
+  });
+
+  assertOnlyKeys(
+    matcher.conditional,
+    ["left", "operator", "right"],
+    "functionLoopNesting.conditional has unknown keys",
+  );
+  ensureString(
+    matcher.conditional.left,
+    "functionLoopNesting.conditional.left",
+  );
+  assert(
+    ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(
+      matcher.conditional.operator,
+    ),
+    "functionLoopNesting.conditional.operator must be a comparison operator",
+  );
+  ensureString(
+    matcher.conditional.right,
+    "functionLoopNesting.conditional.right",
+  );
+
+  const validateUpdates = (updates, field) => {
+    assert(
+      Array.isArray(updates) && updates.length > 0,
+      `functionLoopNesting.${field} must be a non-empty array`,
+    );
+    const targets = new Set();
+    updates.forEach((update, index) => {
+      const label = `functionLoopNesting.${field}[${index}]`;
+      assertOnlyKeys(
+        update,
+        ["target", "operator", "value"],
+        `${label} has unknown keys`,
+      );
+      ensureString(update.target, `${label}.target`);
+      assert(
+        initializerTargets.has(update.target),
+        `${label}.target must name an initializer`,
+      );
+      assert(
+        !targets.has(update.target),
+        `functionLoopNesting.${field} must have unique targets`,
+      );
+      targets.add(update.target);
+      assert(
+        update.operator === "Add" || update.operator === "Sub",
+        `${label}.operator must be Add or Sub`,
+      );
+      validateCollectionValueDescriptor(update.value, `${label}.value`);
+    });
+  };
+
+  validateUpdates(
+    matcher.unconditionalUpdates,
+    "unconditionalUpdates",
+  );
+  validateUpdates(matcher.conditionalUpdates, "conditionalUpdates");
 }
 
 function validateCollectionValueDescriptor(value, label) {
@@ -819,6 +962,128 @@ function validateMatcher(matcher) {
         "unpackFeedsOperator.operator must be Add, Sub, Mult, or Div",
       );
       ensureString(matcher.call, "unpackFeedsOperator.call");
+    } else if (matcher.type === "scopedNode") {
+      assert(
+        matcher.scope === "module" || matcher.scope === "function",
+        "scopedNode.scope must be module or function",
+      );
+      if (matcher.scope === "function") {
+        ensureString(matcher.function, "scopedNode.function");
+      } else {
+        assert(
+          matcher.function === undefined,
+          "module scopedNode must not include function",
+        );
+      }
+      ensureString(matcher.node, "scopedNode.node");
+      validateCountBounds(matcher);
+      if (matcher.node === "Call") {
+        ensureString(matcher.name, "scopedNode.name");
+        if (matcher.argCount !== undefined) {
+          assert(
+            Number.isInteger(matcher.argCount) &&
+              matcher.argCount >= 0,
+            "scopedNode.argCount must be an integer >= 0",
+          );
+        }
+      } else {
+        assert(
+          matcher.name === undefined &&
+            matcher.argCount === undefined,
+          "non-Call scopedNode must not include name or argCount",
+        );
+      }
+    } else if (matcher.type === "functionParameterDataflow") {
+      ensureString(
+        matcher.function,
+        "functionParameterDataflow.function",
+      );
+      ensureString(
+        matcher.parameter,
+        "functionParameterDataflow.parameter",
+      );
+      const combinations = {
+        JoinedStr: ["formattedValue"],
+        BinOp: ["operand"],
+        For: ["iterable"],
+        Compare: ["left", "comparator"],
+      };
+      const roles = combinations[matcher.container];
+      assert(
+        roles,
+        "functionParameterDataflow.container must be JoinedStr, BinOp, For, or Compare",
+      );
+      assert(
+        roles.includes(matcher.role),
+        `functionParameterDataflow.role is invalid for ${matcher.container}`,
+      );
+      if (matcher.container === "BinOp") {
+        assert(
+          ["Add", "Sub", "Mult", "Div"].includes(matcher.operator),
+          "BinOp parameter dataflow requires an arithmetic operator",
+        );
+      } else if (matcher.container === "Compare") {
+        assert(
+          ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(
+            matcher.operator,
+          ),
+          "Compare parameter dataflow requires a comparison operator",
+        );
+      } else if (matcher.container === "JoinedStr") {
+        assert(
+          matcher.role === "formattedValue" &&
+            matcher.operator === undefined,
+          "JoinedStr parameter dataflow must use formattedValue without operator",
+        );
+      } else {
+        assert(
+          matcher.operator === undefined,
+          "For parameter dataflow must not include operator",
+        );
+      }
+    } else if (matcher.type === "functionReturn") {
+      ensureString(matcher.function, "functionReturn.function");
+      assert(
+        ["BinOp", "JoinedStr", "Tuple"].includes(matcher.valueNode),
+        "functionReturn.valueNode must be BinOp, JoinedStr, or Tuple",
+      );
+      assert(
+        matcher.location === "functionBody" ||
+          matcher.location === "afterLoop",
+        "functionReturn.location must be functionBody or afterLoop",
+      );
+      if (matcher.valueNode === "BinOp") {
+        assert(
+          ["Add", "Sub", "Mult", "Div"].includes(matcher.operator),
+          "BinOp functionReturn requires an arithmetic operator",
+        );
+        assert(
+          matcher.elements === undefined,
+          "BinOp functionReturn must not include elements",
+        );
+      } else if (matcher.valueNode === "Tuple") {
+        ensureStringArray(
+          matcher.elements,
+          "functionReturn.elements",
+          { allowEmpty: false },
+        );
+        assert(
+          new Set(matcher.elements).size === matcher.elements.length,
+          "functionReturn.elements must contain unique names",
+        );
+        assert(
+          matcher.operator === undefined,
+          "Tuple functionReturn must not include operator",
+        );
+      } else {
+        assert(
+          matcher.operator === undefined &&
+            matcher.elements === undefined,
+          "JoinedStr functionReturn must not include operator or elements",
+        );
+      }
+    } else if (matcher.type === "functionLoopNesting") {
+      validateFunctionLoopNesting(matcher);
     }
     return;
   }
@@ -860,10 +1125,25 @@ function validateMatcher(matcher) {
   } else if (matcher.kind === "function") {
     ensureString(matcher.name, "function matcher.name");
     ensureStringArray(matcher.parameters, "function matcher.parameters");
-    assert(
-      Number.isInteger(matcher.defaults) || Array.isArray(matcher.defaults),
-      "function matcher.defaults must be an integer or array",
-    );
+    if (Number.isInteger(matcher.defaults)) {
+      assert(
+        matcher.defaults >= 0 &&
+          matcher.defaults <= matcher.parameters.length,
+        "function matcher.defaults must fit the parameter list",
+      );
+    } else {
+      assert(
+        Array.isArray(matcher.defaults),
+        "function matcher.defaults must be an integer or array",
+      );
+      assert(
+        matcher.defaults.length <= matcher.parameters.length,
+        "function matcher.defaults must fit the parameter list",
+      );
+      matcher.defaults.forEach((value, index) =>
+        ensureJsonScalar(value, `function matcher.defaults[${index}]`),
+      );
+    }
   } else if (matcher.kind === "class") {
     ensureString(matcher.name, "class matcher.name");
     if (matcher.methods !== undefined) {
