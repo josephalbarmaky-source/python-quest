@@ -1,8 +1,16 @@
 export const PYTHON_HARNESS_SOURCE = String.raw`
 import ast as _pq_ast
 import builtins as _pq_builtins
+import io as _pq_io
 import json as _pq_json
+import math as _pq_math
+import os as _pq_os
+import random as _pq_random
 import re as _pq_re
+import shutil as _pq_shutil
+import time as _pq_time
+import traceback as _pq_traceback
+import types as _pq_types
 
 _PQ_FUTURE_MESSAGE = (
     "That tool appears later on the trail. "
@@ -1679,6 +1687,1107 @@ def _pq_analyze_source(payload):
         "feedbackKey": None,
         "error": None,
     }
+
+
+_PQ_CASE_STDOUT_BYTES = 16 * 1024
+_PQ_CASE_STDERR_BYTES = 16 * 1024
+_PQ_ATTEMPT_STDOUT_BYTES = 64 * 1024
+_PQ_MAX_INPUT_CALLS = 8
+_PQ_MAX_FILES = 8
+_PQ_MAX_FILE_BYTES = 32 * 1024
+_PQ_MAX_FILES_BYTES = 64 * 1024
+_PQ_MAX_CASES = 6
+_PQ_WORKSPACE_ROOT = "/tmp/python-quest"
+_PQ_RUNTIME_MESSAGES = {
+    "SyntaxError": _PQ_SYNTAX_MESSAGES["SyntaxError"],
+    "IndentationError": _PQ_SYNTAX_MESSAGES["IndentationError"],
+    "NameError": (
+        "Python does not know that name yet. "
+        "Check spelling and whether you assigned it first."
+    ),
+    "TypeError": (
+        "These values cannot be used together in that way. "
+        "Check whether text needs conversion."
+    ),
+    "ValueError": (
+        "The value has the right general type, "
+        "but Python cannot convert or use its contents."
+    ),
+    "IndexError": (
+        "That list position does not exist. "
+        "Remember that the first position is 0."
+    ),
+    "KeyError": (
+        "That dictionary does not contain the requested key. "
+        "Check its exact spelling."
+    ),
+    "ZeroDivisionError": "A number cannot be divided by zero.",
+    "EOFError": (
+        "The program asked for more input than this mission provides."
+    ),
+}
+
+
+class HarnessError(Exception):
+    pass
+
+
+class ResourceLimitError(Exception):
+    pass
+
+
+def _pq_normalize_output(value):
+    normalized = value.replace("\r\n", "\n").replace("\r", "\n")
+    return normalized[:-1] if normalized.endswith("\n") else normalized
+
+
+def _pq_utf8_prefix(value, byte_limit):
+    encoded = value.encode("utf-8")
+    if len(encoded) <= byte_limit:
+        return value, len(encoded), False
+    prefix = encoded[:max(0, byte_limit)]
+    while prefix:
+        try:
+            return prefix.decode("utf-8"), len(prefix), True
+        except UnicodeDecodeError as error:
+            prefix = prefix[:error.start]
+    return "", 0, True
+
+
+class _PQLimitedStream:
+    def __init__(self, byte_limit):
+        self.byte_limit = max(0, byte_limit)
+        self.byte_count = 0
+        self.parts = []
+        self.capture_stack = []
+        self.truncated = False
+
+    def write(self, value):
+        text = value if isinstance(value, str) else str(value)
+        remaining = self.byte_limit - self.byte_count
+        accepted, accepted_bytes, truncated = _pq_utf8_prefix(
+            text, remaining
+        )
+        target = (
+            self.capture_stack[-1]
+            if self.capture_stack
+            else self.parts
+        )
+        if accepted:
+            target.append(accepted)
+        self.byte_count += accepted_bytes
+        self.truncated = self.truncated or truncated
+        return len(text)
+
+    def flush(self):
+        return None
+
+    def push_capture(self):
+        capture = []
+        self.capture_stack.append(capture)
+        return capture
+
+    def pop_capture(self, capture):
+        if not self.capture_stack or self.capture_stack[-1] is not capture:
+            raise HarnessError("stdout capture stack became inconsistent")
+        self.capture_stack.pop()
+        return _pq_normalize_output("".join(capture))
+
+    def normalized(self):
+        return _pq_normalize_output("".join(self.parts))
+
+    def clear_visible(self):
+        self.parts.clear()
+
+
+class _PQInputQueue:
+    def __init__(self, values):
+        if not isinstance(values, list) or not all(
+            isinstance(value, str) for value in values
+        ):
+            raise HarnessError("case inputs must be strings")
+        self.values = values
+        self.index = 0
+        self.records = []
+
+    def __call__(self, prompt=""):
+        if (
+            self.index >= len(self.values)
+            or self.index >= _PQ_MAX_INPUT_CALLS
+        ):
+            raise EOFError(
+                "The program asked for more input than this mission provides."
+            )
+        prompt_text = prompt if isinstance(prompt, str) else str(prompt)
+        answer = self.values[self.index]
+        self.index += 1
+        self.records.append({
+            "prompt": prompt_text,
+            "answer": answer,
+        })
+        return answer
+
+
+def _pq_safe_component(value, label):
+    if not isinstance(value, str) or not _pq_re.fullmatch(
+        r"[A-Za-z0-9_-]+", value
+    ):
+        raise HarnessError(f"{label} must be a safe path component")
+    return value
+
+
+class _PQQuotaWriter:
+    def __init__(self, manager, path, handle):
+        self.manager = manager
+        self.path = path
+        self.handle = handle
+        self.written_bytes = 0
+
+    def write(self, value):
+        if not isinstance(value, str):
+            raise TypeError("write() argument must be str")
+        added = len(value.encode("utf-8"))
+        prospective = self.written_bytes + added
+        if prospective > _PQ_MAX_FILE_BYTES:
+            raise ResourceLimitError(
+                "A learner file exceeded the 32 KiB limit."
+            )
+        other_bytes = self.manager.total_bytes(exclude=self.path)
+        if other_bytes + prospective > _PQ_MAX_FILES_BYTES:
+            raise ResourceLimitError(
+                "Learner files exceeded the 64 KiB combined limit."
+            )
+        result = self.handle.write(value)
+        self.handle.flush()
+        self.written_bytes = prospective
+        return result
+
+    def flush(self):
+        return self.handle.flush()
+
+    def close(self):
+        return self.handle.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, error_type, error, traceback):
+        self.close()
+        return False
+
+
+class _PQSafeFiles:
+    def __init__(self, root):
+        self.root = _pq_os.path.realpath(root)
+        self.handles = []
+
+    def resolve(self, path):
+        if not _pq_safe_path(path):
+            raise ResourceLimitError(
+                "File paths must stay inside the mission workspace."
+            )
+        candidate = _pq_os.path.normpath(
+            _pq_os.path.join(self.root, *path.split("/"))
+        )
+        if _pq_os.path.commonpath([self.root, candidate]) != self.root:
+            raise ResourceLimitError(
+                "File paths must stay inside the mission workspace."
+            )
+        current = self.root
+        for part in path.split("/"):
+            current = _pq_os.path.join(current, part)
+            if _pq_os.path.lexists(current) and _pq_os.path.islink(current):
+                raise ResourceLimitError(
+                    "Symbolic links are unavailable in the mission workspace."
+                )
+        return candidate
+
+    def files(self):
+        found = []
+        for directory, directories, filenames in _pq_os.walk(
+            self.root, followlinks=False
+        ):
+            for name in list(directories) + list(filenames):
+                candidate = _pq_os.path.join(directory, name)
+                if _pq_os.path.islink(candidate):
+                    raise ResourceLimitError(
+                        "Symbolic links are unavailable in the mission workspace."
+                    )
+            for filename in filenames:
+                found.append(_pq_os.path.join(directory, filename))
+        return found
+
+    def total_bytes(self, exclude=None):
+        return sum(
+            _pq_os.path.getsize(path)
+            for path in self.files()
+            if path != exclude
+        )
+
+    def enforce_workspace_quota(self):
+        files = self.files()
+        if len(files) > _PQ_MAX_FILES:
+            raise ResourceLimitError(
+                "The mission workspace exceeded the 8-file limit."
+            )
+        total = 0
+        for path in files:
+            size = _pq_os.path.getsize(path)
+            if size > _PQ_MAX_FILE_BYTES:
+                raise ResourceLimitError(
+                    "A learner file exceeded the 32 KiB limit."
+                )
+            total += size
+        if total > _PQ_MAX_FILES_BYTES:
+            raise ResourceLimitError(
+                "Learner files exceeded the 64 KiB combined limit."
+            )
+
+    def seed(self, seed_files):
+        if not isinstance(seed_files, dict):
+            raise HarnessError("seedFiles must be an object")
+        for path, contents in seed_files.items():
+            if not isinstance(contents, str):
+                raise HarnessError("seed file contents must be strings")
+            resolved = self.resolve(path)
+            parent = _pq_os.path.dirname(resolved)
+            _pq_os.makedirs(parent, exist_ok=True)
+            with _pq_builtins.open(
+                resolved, "w", encoding="utf-8", newline=""
+            ) as handle:
+                handle.write(contents)
+        self.enforce_workspace_quota()
+
+    def open(self, path, mode="r"):
+        if mode not in {"r", "w"}:
+            raise ResourceLimitError(
+                "Only read and write text modes are available."
+            )
+        resolved = self.resolve(path)
+        if mode == "r":
+            handle = _pq_builtins.open(
+                resolved, "r", encoding="utf-8", newline=""
+            )
+            self.handles.append(handle)
+            return handle
+        exists = _pq_os.path.exists(resolved)
+        if not exists and len(self.files()) >= _PQ_MAX_FILES:
+            raise ResourceLimitError(
+                "The mission workspace exceeded the 8-file limit."
+            )
+        handle = _pq_builtins.open(
+            resolved, "w", encoding="utf-8", newline=""
+        )
+        writer = _PQQuotaWriter(self, resolved, handle)
+        self.handles.append(writer)
+        return writer
+
+    def read_bytes(self, path):
+        resolved = self.resolve(path)
+        with _pq_builtins.open(resolved, "rb") as handle:
+            return handle.read()
+
+    def exists(self, path):
+        return _pq_os.path.isfile(self.resolve(path))
+
+    def close_all(self):
+        for handle in reversed(self.handles):
+            try:
+                handle.close()
+            except Exception:
+                pass
+        self.handles.clear()
+
+
+def _pq_plain(value, seen=None):
+    if seen is None:
+        seen = set()
+    if value is None or isinstance(value, (str, bool, int)):
+        return value
+    if isinstance(value, float):
+        if not _pq_math.isfinite(value):
+            raise HarnessError("value is not JSON-safe")
+        return value
+    identity = id(value)
+    if identity in seen:
+        raise HarnessError("value is cyclic and cannot be inspected")
+    if isinstance(value, (list, tuple)):
+        seen.add(identity)
+        try:
+            return [_pq_plain(item, seen) for item in value]
+        finally:
+            seen.remove(identity)
+    if isinstance(value, dict):
+        if not all(isinstance(key, str) for key in value):
+            raise HarnessError("dictionary keys must be strings")
+        seen.add(identity)
+        try:
+            return {
+                key: _pq_plain(item, seen)
+                for key, item in value.items()
+            }
+        finally:
+            seen.remove(identity)
+    raise HarnessError(
+        f"{type(value).__name__} cannot be converted to plain data"
+    )
+
+
+def _pq_copy_plain(value):
+    return _pq_json.loads(
+        _pq_json.dumps(_pq_plain(value), separators=(",", ":"))
+    )
+
+
+def _pq_is_reference(value):
+    return (
+        isinstance(value, dict)
+        and set(value) == {"ref"}
+        and isinstance(value["ref"], str)
+    )
+
+
+def _pq_public_segment(segment):
+    if not segment or segment.startswith("_"):
+        raise HarnessError("private reference paths are unavailable")
+    return segment
+
+
+def _pq_resolve_path(root, path):
+    if not isinstance(path, str) or not path:
+        raise HarnessError("reference path must be a non-empty string")
+    segments = path.split(".")
+    current = root
+    for index, raw_segment in enumerate(segments):
+        segment = _pq_public_segment(raw_segment)
+        if index == 0 and isinstance(current, dict):
+            if segment not in current:
+                raise HarnessError(f"unknown reference {path}")
+            current = current[segment]
+            continue
+        if isinstance(current, dict):
+            if segment not in current:
+                raise HarnessError(f"unknown reference {path}")
+            current = current[segment]
+        elif isinstance(current, (list, tuple)) and segment.isdigit():
+            position = int(segment)
+            if position >= len(current):
+                raise HarnessError(f"unknown reference {path}")
+            current = current[position]
+        else:
+            if not hasattr(current, segment):
+                raise HarnessError(f"unknown reference {path}")
+            current = getattr(current, segment)
+    return current
+
+
+def _pq_resolve_reference(reference, bindings):
+    if not _pq_is_reference(reference):
+        raise HarnessError("expected a binding reference")
+    return _pq_resolve_path(bindings, reference["ref"])
+
+
+def _pq_resolve_argument(value, bindings):
+    if _pq_is_reference(value):
+        return _pq_resolve_reference(value, bindings)
+    if isinstance(value, list):
+        return [_pq_resolve_argument(item, bindings) for item in value]
+    if isinstance(value, dict):
+        return {
+            key: _pq_resolve_argument(item, bindings)
+            for key, item in value.items()
+        }
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return value
+    raise HarnessError("setup arguments must contain only plain data")
+
+
+def _pq_add_binding(bindings, name, value):
+    if name is None:
+        return
+    if not isinstance(name, str) or not _pq_re.fullmatch(
+        r"[A-Za-z_][A-Za-z0-9_]*", name
+    ):
+        raise HarnessError("setup binding name is invalid")
+    if name in bindings:
+        raise HarnessError(f"duplicate setup binding {name}")
+    bindings[name] = value
+
+
+def _pq_require_public_name(name, label):
+    if (
+        not isinstance(name, str)
+        or not _pq_re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name)
+        or name.startswith("_")
+    ):
+        raise HarnessError(f"{label} must be a public name")
+    return name
+
+
+def _pq_namespace_symbol(namespace, name, expected_type=None):
+    name = _pq_require_public_name(name, "symbol")
+    if name not in namespace:
+        raise HarnessError(f"unknown learner symbol {name}")
+    value = namespace[name]
+    if expected_type is None:
+        return value
+    predicates = {
+        "function": lambda item: isinstance(
+            item, _pq_types.FunctionType
+        ),
+        "class": lambda item: isinstance(item, type),
+        "string": lambda item: isinstance(item, str),
+        "number": lambda item: (
+            isinstance(item, (int, float))
+            and not isinstance(item, bool)
+        ),
+        "list": lambda item: isinstance(item, list),
+        "tuple": lambda item: isinstance(item, tuple),
+        "dictionary": lambda item: isinstance(item, dict),
+        "set": lambda item: isinstance(item, set),
+        "instance": lambda item: not isinstance(
+            item,
+            (
+                str, bool, int, float, list, tuple, dict, set,
+                _pq_types.FunctionType, type,
+            ),
+        ),
+    }
+    predicate = predicates.get(expected_type)
+    if predicate is None:
+        raise HarnessError(f"unknown symbol type {expected_type}")
+    return value if predicate(value) else None
+
+
+def _pq_seeded_rand_int(seed):
+    return _pq_random.Random(seed).randint(1, 6)
+
+
+def _pq_ceil_mean_and_seeded_index(values, seed):
+    if not isinstance(values, (list, tuple)) or not values:
+        raise HarnessError(
+            "ceilMeanAndSeededIndex requires a non-empty sequence"
+        )
+    rounded_average = _pq_math.ceil(sum(values) / len(values))
+    index = _pq_random.Random(seed).randint(0, len(values) - 1)
+    return [rounded_average, values[index]]
+
+
+def _pq_trusted_reference(name, args):
+    canonical_name = (
+        "seededRandInt" if name == "seededRandint" else name
+    )
+    references = {
+        "seededRandInt": _pq_seeded_rand_int,
+        "ceilMeanAndSeededIndex": _pq_ceil_mean_and_seeded_index,
+    }
+    function = references.get(canonical_name)
+    if function is None:
+        raise HarnessError(f"unknown trusted reference {name}")
+    return function(*args)
+
+
+def _pq_capture_call(stdout, function, args):
+    capture = stdout.push_capture()
+    try:
+        result = function(*args)
+    finally:
+        captured = stdout.pop_capture(capture)
+    return result, captured
+
+
+def _pq_execute_setup(
+    operation,
+    namespace,
+    bindings,
+    stdout,
+):
+    if not isinstance(operation, dict):
+        raise HarnessError("setup operation must be an object")
+    kind = operation.get("op")
+    if kind == "bindValue":
+        _pq_add_binding(
+            bindings,
+            operation.get("bind"),
+            _pq_copy_plain(operation.get("value")),
+        )
+        return
+    if kind == "construct":
+        class_name = _pq_require_public_name(
+            operation.get("className"), "className"
+        )
+        constructor = _pq_namespace_symbol(
+            namespace, class_name, "class"
+        )
+        if constructor is None:
+            raise HarnessError(f"{class_name} is not a class")
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in operation.get("args", [])
+        ]
+        _pq_add_binding(
+            bindings, operation.get("bind"), constructor(*args)
+        )
+        return
+    if kind == "callFunction":
+        function_name = _pq_require_public_name(
+            operation.get("function"), "function"
+        )
+        function = _pq_namespace_symbol(
+            namespace, function_name, "function"
+        )
+        if function is None:
+            raise HarnessError(f"{function_name} is not a function")
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in operation.get("args", [])
+        ]
+        if operation.get("captureStdoutAs") is not None:
+            result, captured = _pq_capture_call(
+                stdout, function, args
+            )
+            _pq_add_binding(
+                bindings,
+                operation.get("captureStdoutAs"),
+                captured,
+            )
+        else:
+            result = function(*args)
+        _pq_add_binding(bindings, operation.get("bind"), result)
+        return
+    if kind == "callMethod":
+        target = _pq_resolve_reference(
+            operation.get("target"), bindings
+        )
+        method_name = _pq_require_public_name(
+            operation.get("method"), "method"
+        )
+        method = getattr(target, method_name, None)
+        if not callable(method):
+            raise HarnessError(f"unknown learner method {method_name}")
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in operation.get("args", [])
+        ]
+        _pq_add_binding(
+            bindings, operation.get("bind"), method(*args)
+        )
+        return
+    if kind == "snapshot":
+        value = _pq_resolve_reference(
+            operation.get("target"), bindings
+        )
+        _pq_add_binding(
+            bindings,
+            operation.get("bind"),
+            _pq_copy_plain(value),
+        )
+        return
+    if kind == "instrumentFunctions":
+        names = operation.get("names")
+        if not isinstance(names, list) or not names:
+            raise HarnessError(
+                "instrumentFunctions names must be non-empty"
+            )
+        trace = []
+        for name in names:
+            function_name = _pq_require_public_name(
+                name, "instrumented function"
+            )
+            original = _pq_namespace_symbol(
+                namespace, function_name, "function"
+            )
+            if original is None:
+                raise HarnessError(
+                    f"{function_name} is not a function"
+                )
+
+            def wrapper(*args, __name=function_name,
+                        __function=original, **kwargs):
+                trace.append(__name)
+                return __function(*args, **kwargs)
+
+            wrapper.__name__ = original.__name__
+            wrapper.__doc__ = original.__doc__
+            wrapper.__module__ = original.__module__
+            namespace[function_name] = wrapper
+        _pq_add_binding(bindings, operation.get("bind"), trace)
+        return
+    raise HarnessError(f"unknown setup operation {kind}")
+
+
+def _pq_expected_value(expectation, bindings):
+    if _pq_is_reference(expectation):
+        return _pq_resolve_reference(expectation, bindings)
+    return _pq_resolve_argument(expectation, bindings)
+
+
+def _pq_values_equal(actual, expected):
+    return _pq_plain(actual) == _pq_plain(expected)
+
+
+def _pq_class_scenario(assertion, namespace, bindings):
+    class_name = _pq_require_public_name(
+        assertion.get("className"), "className"
+    )
+    constructor = _pq_namespace_symbol(
+        namespace, class_name, "class"
+    )
+    if constructor is None:
+        raise HarnessError(f"{class_name} is not a class")
+    args = [
+        _pq_resolve_argument(argument, bindings)
+        for argument in assertion.get("args", [])
+    ]
+    instance = constructor(*args)
+    scenario_bindings = dict(bindings)
+    for step in assertion.get("steps", []):
+        kind = step.get("op")
+        if kind == "call":
+            method_name = _pq_require_public_name(
+                step.get("method"), "scenario method"
+            )
+            method = getattr(instance, method_name, None)
+            if not callable(method):
+                raise HarnessError(
+                    f"unknown scenario method {method_name}"
+                )
+            step_args = [
+                _pq_resolve_argument(argument, scenario_bindings)
+                for argument in step.get("args", [])
+            ]
+            _pq_add_binding(
+                scenario_bindings,
+                step.get("bind"),
+                method(*step_args),
+            )
+        elif kind == "inspectAttribute":
+            attribute = _pq_require_public_name(
+                step.get("attribute"), "scenario attribute"
+            )
+            if not hasattr(instance, attribute):
+                raise HarnessError(
+                    f"unknown scenario attribute {attribute}"
+                )
+            _pq_add_binding(
+                scenario_bindings,
+                step.get("bind"),
+                getattr(instance, attribute),
+            )
+        elif kind == "inspectReturn":
+            _pq_resolve_reference(
+                step.get("actual"), scenario_bindings
+            )
+        else:
+            raise HarnessError(
+                f"unknown classScenario step {kind}"
+            )
+    for expectation in (
+        assertion.get("returns", [])
+        + assertion.get("attributes", [])
+    ):
+        actual = _pq_resolve_reference(
+            expectation.get("actual"), scenario_bindings
+        )
+        if "value" in expectation:
+            expected = _pq_expected_value(
+                expectation["value"], scenario_bindings
+            )
+        elif "expected" in expectation:
+            expected = _pq_resolve_reference(
+                expectation["expected"], scenario_bindings
+            )
+        else:
+            raise HarnessError(
+                "classScenario expectation has no expected value"
+            )
+        if not _pq_values_equal(actual, expected):
+            return False
+    return True
+
+
+def _pq_evaluate_assertion(
+    assertion,
+    namespace,
+    bindings,
+    stdout,
+    stderr,
+    input_queue,
+    safe_files,
+):
+    if not isinstance(assertion, dict):
+        raise HarnessError("assertion must be an object")
+    kind = assertion.get("type")
+    if kind == "stdoutExact":
+        return stdout.normalized() == assertion.get("value")
+    if kind == "stderrExact":
+        return stderr.normalized() == assertion.get("value")
+    if kind == "inputsConsumed":
+        return input_queue.index == assertion.get("count")
+    if kind == "symbolExists":
+        return _pq_namespace_symbol(
+            namespace,
+            assertion.get("symbol"),
+            assertion.get("symbolType"),
+        ) is not None
+    if kind == "namespaceValue":
+        path = assertion.get("path")
+        root = path.split(".", 1)[0] if isinstance(path, str) else ""
+        scope = bindings if root in bindings else namespace
+        actual = _pq_resolve_path(scope, path)
+        return _pq_values_equal(actual, assertion.get("value"))
+    if kind == "callReturn":
+        function_name = _pq_require_public_name(
+            assertion.get("function"), "function"
+        )
+        function = _pq_namespace_symbol(
+            namespace, function_name, "function"
+        )
+        if function is None:
+            raise HarnessError(f"{function_name} is not a function")
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in assertion.get("args", [])
+        ]
+        actual = function(*args)
+        if "reference" in assertion:
+            expected = _pq_trusted_reference(
+                assertion["reference"], args
+            )
+        elif "value" in assertion:
+            expected = assertion["value"]
+        else:
+            raise HarnessError(
+                "callReturn requires value or reference"
+            )
+        return _pq_values_equal(actual, expected)
+    if kind == "callStdout":
+        function_name = _pq_require_public_name(
+            assertion.get("function"), "function"
+        )
+        function = _pq_namespace_symbol(
+            namespace, function_name, "function"
+        )
+        if function is None:
+            raise HarnessError(f"{function_name} is not a function")
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in assertion.get("args", [])
+        ]
+        _, captured = _pq_capture_call(stdout, function, args)
+        return captured == assertion.get("value")
+    if kind == "classScenario":
+        return _pq_class_scenario(
+            assertion, namespace, bindings
+        )
+    if kind == "fileExact":
+        expected = assertion.get("value")
+        if not isinstance(expected, str):
+            raise HarnessError("fileExact value must be a string")
+        try:
+            actual = safe_files.read_bytes(assertion.get("path"))
+        except FileNotFoundError:
+            return False
+        return actual == expected.encode("utf-8")
+    if kind == "fileAbsent":
+        return not safe_files.exists(assertion.get("path"))
+    if kind == "fileCountAtMost":
+        return len(safe_files.files()) <= assertion.get("count")
+    if kind == "bindingValue":
+        actual = _pq_resolve_reference(
+            assertion.get("actual"), bindings
+        )
+        expected = _pq_expected_value(
+            assertion.get("value"), bindings
+        )
+        return _pq_values_equal(actual, expected)
+    if kind == "sameIdentity":
+        left = _pq_resolve_reference(
+            assertion.get("left"), bindings
+        )
+        right = _pq_resolve_reference(
+            assertion.get("right"), bindings
+        )
+        return left is right
+    if kind == "notMutated":
+        actual = _pq_resolve_reference(
+            assertion.get("actual"), bindings
+        )
+        before = _pq_resolve_reference(
+            assertion.get("before"), bindings
+        )
+        return _pq_values_equal(actual, before)
+    if kind == "callOrder":
+        trace = _pq_resolve_reference(
+            assertion.get("trace"), bindings
+        )
+        return _pq_values_equal(trace, assertion.get("names"))
+    if kind == "referenceEqual":
+        actual = _pq_resolve_path(
+            namespace, assertion.get("actualPath")
+        )
+        args = [
+            _pq_resolve_argument(argument, bindings)
+            for argument in assertion.get("args", [])
+        ]
+        expected = _pq_trusted_reference(
+            assertion.get("reference"), args
+        )
+        return _pq_values_equal(actual, expected)
+    raise HarnessError(f"unknown assertion type {kind}")
+
+
+def _pq_error_details(error, stderr):
+    raw_traceback = "".join(
+        _pq_traceback.format_exception(
+            type(error), error, error.__traceback__
+        )
+    )
+    stderr.write(raw_traceback)
+    normalized = stderr.normalized()
+    lines = normalized.splitlines()
+    technical = "\n".join(lines[-6:])
+    error_type = type(error).__name__
+    message = _PQ_RUNTIME_MESSAGES.get(
+        error_type,
+        str(error) or "Python execution stopped with an error.",
+    )
+    return {
+        "type": error_type,
+        "message": message,
+        "traceback": technical,
+    }
+
+
+def _pq_case_result(
+    outcome,
+    stdout,
+    stderr,
+    input_queue,
+    started_at,
+    error=None,
+    failed_assertion=None,
+):
+    return {
+        "outcome": outcome,
+        "stdoutBytes": stdout.byte_count,
+        "failedAssertion": failed_assertion,
+        "visible": {
+            "stdout": stdout.normalized(),
+            "stderr": stderr.normalized(),
+            "inputs": input_queue.records,
+            "error": error,
+            "durationMs": max(
+                0, (_pq_time.perf_counter() - started_at) * 1000
+            ),
+            "truncated": stdout.truncated or stderr.truncated,
+        },
+    }
+
+
+def _pq_prepare_workspace(request_id, case_id):
+    safe_request = _pq_safe_component(
+        request_id, "requestId"
+    )
+    safe_case = _pq_safe_component(case_id, "case id")
+    attempt_root = _pq_os.path.join(
+        _PQ_WORKSPACE_ROOT, safe_request
+    )
+    workspace = _pq_os.path.join(attempt_root, safe_case)
+    if _pq_os.path.lexists(workspace):
+        if _pq_os.path.islink(workspace):
+            raise ResourceLimitError(
+                "Symbolic links are unavailable in the mission workspace."
+            )
+        _pq_shutil.rmtree(workspace)
+    _pq_os.makedirs(workspace, exist_ok=False)
+    return attempt_root, workspace
+
+
+def _pq_run_case(payload):
+    started_at = _pq_time.perf_counter()
+    test_case = payload.get("case")
+    if not isinstance(test_case, dict):
+        raise HarnessError("case must be an object")
+    case_id = test_case.get("id")
+    stdout_limit = payload.get(
+        "stdoutLimit", _PQ_CASE_STDOUT_BYTES
+    )
+    if (
+        not isinstance(stdout_limit, int)
+        or stdout_limit < 0
+        or stdout_limit > _PQ_CASE_STDOUT_BYTES
+    ):
+        raise HarnessError("stdout limit is invalid")
+    stdout = _PQLimitedStream(stdout_limit)
+    stderr = _PQLimitedStream(_PQ_CASE_STDERR_BYTES)
+    input_queue = _PQInputQueue(test_case.get("inputs", []))
+    attempt_root = None
+    workspace = None
+    safe_files = None
+    previous_directory = _pq_os.getcwd()
+    try:
+        attempt_root, workspace = _pq_prepare_workspace(
+            payload.get("requestId"), case_id
+        )
+        safe_files = _PQSafeFiles(workspace)
+        safe_files.seed(test_case.get("seedFiles", {}))
+        _pq_os.chdir(workspace)
+        level = payload.get("level")
+        validation = payload.get("validation")
+        if not isinstance(level, dict) or not isinstance(
+            validation, dict
+        ):
+            raise HarnessError("case payload is invalid")
+        policy = validation.get("policy")
+        if not isinstance(policy, dict):
+            raise HarnessError("validation policy is invalid")
+
+        def print_function(*values, sep=" ", end="\n",
+                           file=None, flush=False):
+            if file is not None:
+                raise TypeError(
+                    "print file redirection is unavailable"
+                )
+            stdout.write(sep.join(str(value) for value in values))
+            stdout.write(end)
+            if flush:
+                stdout.flush()
+
+        restricted = _pq_restricted_builtins(
+            policy.get("permittedThroughLevel"),
+            policy.get("allowedImports", []),
+            policy.get("fileAccess", False),
+            print_function,
+            input_queue,
+            safe_files.open,
+        )
+        namespace = {
+            "__builtins__": restricted,
+            "__name__": "__main__",
+        }
+        code = payload.get("code")
+        filename = f"<level-{level.get('id')}>"
+        tree = _pq_ast.parse(code, filename=filename, mode="exec")
+        compiled = _pq_builtins.compile(
+            tree, filename=filename, mode="exec"
+        )
+        _pq_builtins.exec(compiled, namespace, namespace)
+        bindings = {}
+        setup = test_case.get("setup", [])
+        assertions = test_case.get("assertions", [])
+        if not isinstance(setup, list) or not isinstance(
+            assertions, list
+        ):
+            raise HarnessError(
+                "case setup and assertions must be arrays"
+            )
+        if test_case.get("visibility") == "hidden" and setup:
+            stdout.clear_visible()
+        for operation in setup:
+            _pq_execute_setup(
+                operation, namespace, bindings, stdout
+            )
+        if stdout.truncated:
+            return _pq_case_result(
+                "output_limit",
+                stdout,
+                stderr,
+                input_queue,
+                started_at,
+                error={
+                    "type": "ResourceLimitError",
+                    "message": (
+                        "Captured output exceeded the allowed limit."
+                    ),
+                    "traceback": "",
+                },
+            )
+        for assertion in assertions:
+            if not _pq_evaluate_assertion(
+                assertion,
+                namespace,
+                bindings,
+                stdout,
+                stderr,
+                input_queue,
+                safe_files,
+            ):
+                return _pq_case_result(
+                    "assertion_failed",
+                    stdout,
+                    stderr,
+                    input_queue,
+                    started_at,
+                    failed_assertion=assertion.get("type"),
+                )
+            if stdout.truncated:
+                return _pq_case_result(
+                    "output_limit",
+                    stdout,
+                    stderr,
+                    input_queue,
+                    started_at,
+                    error={
+                        "type": "ResourceLimitError",
+                        "message": (
+                            "Captured output exceeded the allowed limit."
+                        ),
+                        "traceback": "",
+                    },
+                )
+        safe_files.enforce_workspace_quota()
+        return _pq_case_result(
+            "passed",
+            stdout,
+            stderr,
+            input_queue,
+            started_at,
+        )
+    except HarnessError as error:
+        details = _pq_error_details(error, stderr)
+        return _pq_case_result(
+            "harness_error",
+            stdout,
+            stderr,
+            input_queue,
+            started_at,
+            error=details,
+        )
+    except Exception as error:
+        details = _pq_error_details(error, stderr)
+        return _pq_case_result(
+            "runtime_error",
+            stdout,
+            stderr,
+            input_queue,
+            started_at,
+            error=details,
+        )
+    finally:
+        if safe_files is not None:
+            safe_files.close_all()
+        try:
+            _pq_os.chdir(previous_directory)
+        finally:
+            if workspace and _pq_os.path.lexists(workspace):
+                if _pq_os.path.islink(workspace):
+                    _pq_os.unlink(workspace)
+                else:
+                    _pq_shutil.rmtree(workspace)
+            if (
+                attempt_root
+                and _pq_os.path.isdir(attempt_root)
+                and not _pq_os.listdir(attempt_root)
+            ):
+                _pq_os.rmdir(attempt_root)
+
+
+def _pq_run_case_json(payload_json):
+    payload = _pq_json.loads(payload_json)
+    return _pq_json.dumps(
+        _pq_run_case(payload), separators=(",", ":")
+    )
 
 
 def _pq_analyze_source_json(payload_json):

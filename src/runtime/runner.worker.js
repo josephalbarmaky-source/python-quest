@@ -49,6 +49,290 @@ export function createWorkerBootstrap({
   let state = "idle";
   let runtime = null;
 
+  function runPythonJson(functionName, payload) {
+    const payloadName = "__pq_runtime_payload_json";
+    runtime.globals.set(payloadName, JSON.stringify(payload));
+    try {
+      return JSON.parse(
+        runtime.runPython(`${functionName}(${payloadName})`),
+      );
+    } finally {
+      runtime.globals.delete(payloadName);
+    }
+  }
+
+  function harnessErrorVisible(message, durationMs = 0) {
+    return {
+      stdout: "",
+      stderr: "",
+      inputs: [],
+      error: {
+        type: "HarnessError",
+        message,
+        traceback: "",
+      },
+      durationMs,
+      truncated: false,
+    };
+  }
+
+  function sendResult(requestId, result) {
+    state = "ready";
+    sendMessage({
+      type: "result",
+      requestId,
+      result,
+    });
+  }
+
+  function resultForVisibleFailure(requestId, caseResult) {
+    const outcomes = {
+      assertion_failed: {
+        status: "failed",
+        failureCode: "visible_mismatch",
+      },
+      output_limit: {
+        status: "error",
+        failureCode: "output_limit",
+      },
+      runtime_error: {
+        status: "error",
+        failureCode: "runtime_exception",
+      },
+      harness_error: {
+        status: "error",
+        failureCode: "harness_error",
+      },
+    };
+    const outcome = outcomes[caseResult.outcome] ?? {
+      status: "error",
+      failureCode: "harness_error",
+    };
+    return {
+      requestId,
+      status: outcome.status,
+      visible: caseResult.visible,
+      grading: {
+        sourcePassed: true,
+        visiblePassed: false,
+        hiddenPassed: false,
+        failureCode: outcome.failureCode,
+        feedbackKey: null,
+      },
+    };
+  }
+
+  function validateCases(validation) {
+    const cases = validation?.cases;
+    if (!Array.isArray(cases)) {
+      return "Validation cases must be an array.";
+    }
+    if (cases.length === 0 || cases.length > 6) {
+      return "A validation must contain between 1 and 6 cases.";
+    }
+    const visibleCases = cases.filter(
+      (testCase) => testCase?.visibility === "visible",
+    );
+    if (visibleCases.length !== 1) {
+      return "A validation must contain exactly one visible case.";
+    }
+    return null;
+  }
+
+  function executeRun(message) {
+    state = "running";
+    sendMessage({
+      type: "status",
+      requestId: message.requestId,
+      status: "running",
+    });
+    const startedAt = performance.now();
+    let policy;
+    try {
+      policy = runPythonJson("_pq_analyze_source_json", {
+        code: message.code,
+        level: message.level,
+        validation: message.validation,
+      });
+    } catch (error) {
+      state = "failed";
+      sendMessage({
+        type: "fatal",
+        requestId: message.requestId,
+        error: normalizeError(error),
+      });
+      return;
+    }
+    if (!policy.ok) {
+      sendResult(message.requestId, {
+        requestId: message.requestId,
+        status: "failed",
+        visible: {
+          stdout: "",
+          stderr: "",
+          inputs: [],
+          error: policy.error,
+          durationMs: performance.now() - startedAt,
+          truncated: false,
+        },
+        grading: {
+          sourcePassed: false,
+          visiblePassed: false,
+          hiddenPassed: false,
+          failureCode: policy.failureCode,
+          feedbackKey: policy.feedbackKey,
+        },
+      });
+      return;
+    }
+    const caseError = validateCases(message.validation);
+    if (caseError) {
+      sendResult(message.requestId, {
+        requestId: message.requestId,
+        status: "error",
+        visible: harnessErrorVisible(
+          caseError,
+          performance.now() - startedAt,
+        ),
+        grading: {
+          sourcePassed: true,
+          visiblePassed: false,
+          hiddenPassed: false,
+          failureCode: "harness_error",
+          feedbackKey: null,
+        },
+      });
+      return;
+    }
+
+    const cases = message.validation.cases;
+    const visibleCase = cases.find(
+      (testCase) => testCase.visibility === "visible",
+    );
+    const hiddenCases = cases.filter(
+      (testCase) => testCase.visibility === "hidden",
+    );
+    let remainingOutputBytes = 64 * 1024;
+    let visibleResult;
+    try {
+      visibleResult = runPythonJson("_pq_run_case_json", {
+        requestId: message.requestId,
+        code: message.code,
+        level: message.level,
+        validation: message.validation,
+        case: visibleCase,
+        stdoutLimit: Math.min(16 * 1024, remainingOutputBytes),
+      });
+    } catch (error) {
+      state = "failed";
+      sendMessage({
+        type: "fatal",
+        requestId: message.requestId,
+        error: normalizeError(error),
+      });
+      return;
+    }
+    remainingOutputBytes = Math.max(
+      0,
+      remainingOutputBytes - visibleResult.stdoutBytes,
+    );
+    if (visibleResult.outcome !== "passed") {
+      sendResult(
+        message.requestId,
+        resultForVisibleFailure(message.requestId, visibleResult),
+      );
+      return;
+    }
+
+    if (hiddenCases.length > 0) {
+      sendMessage({
+        type: "progress",
+        requestId: message.requestId,
+        stage: "hidden-checking",
+        completedCases: 1,
+        totalCases: cases.length,
+      });
+    }
+    for (const hiddenCase of hiddenCases) {
+      let hiddenResult;
+      try {
+        hiddenResult = runPythonJson("_pq_run_case_json", {
+          requestId: message.requestId,
+          code: message.code,
+          level: message.level,
+          validation: message.validation,
+          case: hiddenCase,
+          stdoutLimit: Math.min(
+            16 * 1024,
+            remainingOutputBytes,
+          ),
+        });
+      } catch (error) {
+        state = "failed";
+        sendMessage({
+          type: "fatal",
+          requestId: message.requestId,
+          error: normalizeError(error),
+        });
+        return;
+      }
+      remainingOutputBytes = Math.max(
+        0,
+        remainingOutputBytes - hiddenResult.stdoutBytes,
+      );
+      if (hiddenResult.outcome === "harness_error") {
+        sendResult(message.requestId, {
+          requestId: message.requestId,
+          status: "error",
+          visible: {
+            ...visibleResult.visible,
+            error: {
+              type: "HarnessError",
+              message: "Validation could not be completed.",
+              traceback: "",
+            },
+          },
+          grading: {
+            sourcePassed: true,
+            visiblePassed: true,
+            hiddenPassed: false,
+            failureCode: "harness_error",
+            feedbackKey: null,
+          },
+        });
+        return;
+      }
+      if (hiddenResult.outcome !== "passed") {
+        sendResult(message.requestId, {
+          requestId: message.requestId,
+          status: "failed",
+          visible: visibleResult.visible,
+          grading: {
+            sourcePassed: true,
+            visiblePassed: true,
+            hiddenPassed: false,
+            failureCode: "hidden_mismatch",
+            feedbackKey: null,
+          },
+        });
+        return;
+      }
+    }
+
+    sendResult(message.requestId, {
+      requestId: message.requestId,
+      status: "passed",
+      visible: visibleResult.visible,
+      grading: {
+        sourcePassed: true,
+        visiblePassed: true,
+        hiddenPassed: true,
+        failureCode: null,
+        feedbackKey: null,
+      },
+    });
+  }
+
   async function initialize(message) {
     state = "loading";
     sendMessage({
@@ -110,68 +394,7 @@ export function createWorkerBootstrap({
         });
         return;
       }
-      state = "running";
-      sendMessage({
-        type: "status",
-        requestId: message.requestId,
-        status: "running",
-      });
-      const startedAt = performance.now();
-      let policy;
-      try {
-        const payloadName = "__pq_policy_payload_json";
-        runtime.globals.set(
-          payloadName,
-          JSON.stringify({
-            code: message.code,
-            level: message.level,
-            validation: message.validation,
-          }),
-        );
-        try {
-          policy = JSON.parse(
-            runtime.runPython(
-              `_pq_analyze_source_json(${payloadName})`,
-            ),
-          );
-        } finally {
-          runtime.globals.delete(payloadName);
-        }
-      } catch (error) {
-        state = "failed";
-        sendMessage({
-          type: "fatal",
-          requestId: message.requestId,
-          error: normalizeError(error),
-        });
-        return;
-      }
-      state = "ready";
-      sendMessage({
-        type: "result",
-        requestId: message.requestId,
-        result: {
-          requestId: message.requestId,
-          status: "failed",
-          visible: {
-            stdout: "",
-            stderr: "",
-            inputs: [],
-            error: policy.error,
-            durationMs: performance.now() - startedAt,
-            truncated: false,
-          },
-          grading: {
-            sourcePassed: policy.ok,
-            visiblePassed: false,
-            hiddenPassed: false,
-            failureCode: policy.ok
-              ? "execution_pending"
-              : policy.failureCode,
-            feedbackKey: policy.feedbackKey,
-          },
-        },
-      });
+      executeRun(message);
       return;
     }
     if (message.type !== "init") {
