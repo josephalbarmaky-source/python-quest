@@ -1,0 +1,5 @@
+width_text = input()
+height_text = input()
+width = int(width_text)
+height = int(height_text)
+print(width * height)
