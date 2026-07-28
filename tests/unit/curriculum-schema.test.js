@@ -6962,3 +6962,70 @@ describe("Unit 10 - Final Expedition", () => {
     }
   });
 });
+
+describe("curriculum index", () => {
+  test("aggregates complete curriculum records with complete contracts", async () => {
+    const {
+      levels,
+      validations,
+      getLevel,
+      getValidation,
+      getConceptProfile,
+    } = await import("../../src/curriculum/index.js");
+
+    expect(levels.map(({ id }) => id)).toEqual(
+      Array.from({ length: 50 }, (_, index) => index + 1),
+    );
+    expect(levels.map(({ unitId }) => unitId)).toEqual(
+      Array.from({ length: 50 }, (_, index) => Math.floor(index / 5) + 1),
+    );
+    expect(validations.map(({ id }) => id)).toEqual(
+      Array.from({ length: 50 }, (_, index) => `level-${String(index + 1).padStart(2, "0")}`),
+    );
+
+    expect(new Set(validations.map(({ id }) => id)).size).toBe(50);
+    expect(levels.reduce((sum, { reward }) => sum + reward.xp, 0)).toBe(720);
+
+    const badges = levels
+      .map(({ reward }) => reward.badgeId)
+      .filter((badge) => badge !== null);
+    expect(badges.length).toBe(10);
+    expect(new Set(badges).size).toBe(10);
+
+    expect(levels.filter(({ id }) => id % 5 === 0).map(({ id }) => id)).toEqual([
+      5,
+      10,
+      15,
+      20,
+      25,
+      30,
+      35,
+      40,
+      45,
+      50,
+    ]);
+
+    const validationById = new Map(
+      validations.map((validation) => [validation.id, validation]),
+    );
+
+    for (const level of levels) {
+      const levelValidation = getValidation(level.challenge.validationId);
+      expect(levelValidation).toBe(validationById.get(level.challenge.validationId));
+      expect(levelValidation.id).toBe(level.challenge.validationId);
+      expect(levelValidation.cases.length).toBeGreaterThanOrEqual(1);
+      expect(levelValidation.cases.length).toBeLessThanOrEqual(6);
+      expect(levelValidation.cases.filter(({ visibility }) => visibility === "visible")).toHaveLength(
+        1,
+      );
+      expect(level.challenge.hints).toHaveLength(3);
+      expect(getLevel(level.id)).toBe(level);
+      expect(getConceptProfile(level.id).levelId).toBe(level.id);
+    }
+
+    expect(() => getLevel(0)).toThrow();
+    expect(() => getLevel(51)).toThrow();
+    expect(() => getLevel(2.5)).toThrow();
+    expect(() => getValidation("missing")).toThrow();
+  });
+});

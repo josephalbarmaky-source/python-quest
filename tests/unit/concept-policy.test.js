@@ -674,3 +674,21 @@ describe("concept policy profiles", () => {
     expect(Object.isFrozen(profile.augAssignRules[0].operators)).toBe(true);
   });
 });
+
+describe("curriculum index concept policy accessor", () => {
+  test("getConceptProfile delegates exactly to canonical concept profile", async () => {
+    const { getConceptProfile } = await import("../../src/curriculum/index.js");
+
+    for (const levelId of [1, 11, 12, 26, 43, 50]) {
+      expect(getConceptProfile(levelId)).toEqual(profileFor(levelId));
+    }
+  });
+
+  test("getConceptProfile rejects out-of-range level ids", async () => {
+    const { getConceptProfile } = await import("../../src/curriculum/index.js");
+
+    expect(() => getConceptProfile(0)).toThrow();
+    expect(() => getConceptProfile(51)).toThrow();
+    expect(() => getConceptProfile(2.5)).toThrow();
+  });
+});
