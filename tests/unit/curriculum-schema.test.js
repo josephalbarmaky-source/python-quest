@@ -6470,3 +6470,272 @@ describe("Unit 8 - Module Observatory", () => {
     }
   });
 });
+
+const UNIT_09_REFERENCE_SOLUTIONS = {
+  "level-41.py": 'class Beacon:\n    pass\n\nbeacon = Beacon()\nprint("Beacon ready")\n',
+  "level-42.py": 'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nexplorer = Explorer("Mira")\nprint(explorer.name)\n',
+  "level-43.py": 'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f"I am {self.name}"\n\nexplorer = Explorer("Mira")\nprint(explorer.introduce())\n',
+  "level-44.py": 'class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self, amount):\n        self.count += amount\n\n    def total(self):\n        return self.count\n\ncounter = Counter()\ncounter.add(2)\ncounter.add(3)\nprint(counter.total())\n',
+  "level-45.py": 'class QuestPack:\n    def __init__(self):\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\npack = QuestPack()\npack.add("water", 2)\npack.add("rope", 1)\npack.add("water", 3)\nprint(pack.inventory["water"])\nprint(pack.total())\n',
+};
+
+const loadUnit09Modules = async () => {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-09-workshop.js"),
+      import("../../src/curriculum/validations/unit-09.js"),
+      import("../fixtures/near-misses/unit-09.js"),
+    ]);
+  return { levels, validations, nearMisses };
+};
+
+describe("Unit 9 - Workshop", () => {
+  test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
+    const [{ validateLevel }, { default: levels }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/units/unit-09-workshop.js"),
+    ]);
+
+    const levelRecords = levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({
+      id,
+      slug,
+      unitId,
+      kind,
+      title,
+      objective,
+      permittedThroughLevel,
+      introducedConcepts,
+      reward,
+      estimatedMinutes,
+    }));
+
+    expect(levelRecords).toEqual([
+      { id: 41, slug: "make-a-class", unitId: 9, kind: "lesson", title: "Make a Class", objective: "Define a class and create an instance.", permittedThroughLevel: 41, introducedConcepts: ["C_CLASS"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 42, slug: "initialize-attributes", unitId: 9, kind: "lesson", title: "Initialize Attributes", objective: "Store constructor data on self in __init__.", permittedThroughLevel: 42, introducedConcepts: ["C_INIT", "C_SELF", "C_PUBLIC_ATTRIBUTE"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 43, slug: "add-methods", unitId: 9, kind: "lesson", title: "Add Methods", objective: "Define an instance method that reads object state and returns a value.", permittedThroughLevel: 43, introducedConcepts: ["C_INSTANCE_METHOD"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 44, slug: "change-object-state", unitId: 9, kind: "lesson", title: "Change Object State", objective: "Update an attribute in one method and read it through another.", permittedThroughLevel: 44, introducedConcepts: ["C_ATTRIBUTE_AUG_ASSIGN"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
+      { id: 45, slug: "checkpoint-quest-pack-class", unitId: 9, kind: "checkpoint", title: "Checkpoint: Quest Pack Class", objective: "Build a class backed by a dictionary, with methods that update and summarize state.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 30, badgeId: "Object Builder" }, estimatedMinutes: 15 },
+    ]);
+    expect(levels.map(({ lesson }) => lesson)).toEqual([
+      {
+        what: "A class describes a kind of object. Calling the class creates an instance that follows that description.",
+        why: "Classes group related data and behavior under one model.",
+        example: {
+          code: "class Camp:\n    pass\n\ncamp = Camp()\nprint(\"created\")",
+          stdout: "created",
+          explanation: "It shows that defining a class and instantiating it are separate actions.",
+        },
+      },
+      {
+        what: "`__init__` runs when an instance is created. Assigning `self.name = name` stores data on that particular object.",
+        why: "Attributes let different instances carry different state.",
+        example: {
+          code: 'class Camp:\n    def __init__(self, name):\n        self.name = name\n\ncamp = Camp("Pine")\nprint(camp.name)',
+          stdout: "Pine",
+          explanation: "The example shows constructor input surviving as instance state.",
+        },
+      },
+      {
+        what: "A method is a function defined inside a class. It receives `self`, so it can use that instance's attributes.",
+        why: "Methods keep behavior next to the data it uses.",
+        example: {
+          code: 'class Lamp:\n    def __init__(self, color):\n        self.color = color\n\n    def label(self):\n        return f"Lamp: {self.color}"\n\nprint(Lamp("blue").label())',
+          stdout: "Lamp: blue",
+          explanation: "It shows a method reading its own instance.",
+        },
+      },
+      {
+        what: "A method can change attributes on `self`. Later method calls see the updated state on that same instance.",
+        why: "Stateful objects model counters, players, inventories, and other things that change.",
+        example: {
+          code: 'class Lamp:\n    def __init__(self):\n        self.fuel = 0\n\n    def refill(self, amount):\n        self.fuel += amount\n\nlamp = Lamp()\nlamp.refill(4)\nprint(lamp.fuel)',
+          stdout: "4",
+          explanation: "It shows a method changing state that a later read can observe.",
+        },
+      },
+      {
+        what: "A practical class owns its data, exposes clear methods, and keeps repeated update logic in one place.",
+        why: "This is the core model for the final project.",
+        example: {
+          code: 'class Scoreboard:\n    def __init__(self):\n        self.scores = {}\n\n    def add(self, name, score):\n        self.scores[name] = score\n\nboard = Scoreboard()\nboard.add("Ada", 4)\nprint(board.scores["Ada"])',
+          stdout: "4",
+          explanation: "It models dictionary state without solving duplicate accumulation or total.",
+        },
+      },
+    ]);
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("stores exact class contracts, constructor rules, and hidden behavior checks", async () => {
+    const [{ normalizeValidation }, { validations }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/validations/unit-09.js"),
+    ]);
+
+    expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
+      { id: "level-41", policy: { permittedThroughLevel: 41, allowedImports: [], fileAccess: false } },
+      { id: "level-42", policy: { permittedThroughLevel: 42, allowedImports: [], fileAccess: false } },
+      { id: "level-43", policy: { permittedThroughLevel: 43, allowedImports: [], fileAccess: false } },
+      { id: "level-44", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+      { id: "level-45", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+    ]);
+    expect(validations[0].source.require).toContainEqual({ kind: "class", name: "Beacon" });
+    expect(validations[0].source.require).toContainEqual({
+      kind: "call",
+      name: "Beacon",
+      argCount: 0,
+      min: 1,
+      max: 1,
+    });
+    expect(validations[0].source.require).toContainEqual({ kind: "assignment", target: "beacon", valueNode: "Call" });
+    expect(validations[0].cases[0].assertions).toContainEqual({
+      type: "stdoutExact",
+      value: "Beacon ready",
+    });
+    expect(validations[1].source.require).toContainEqual({
+      kind: "class",
+      name: "Explorer",
+      methods: ["__init__"],
+    });
+    expect(validations[1].cases[1].assertions).toContainEqual({
+      type: "classScenario",
+      className: "Explorer",
+      args: ["Ada"],
+      steps: [{ op: "inspectAttribute", attribute: "name", bind: "name" }],
+      returns: [{ actual: { ref: "name" }, value: "Ada" }],
+      attributes: [],
+    });
+    expect(validations[2].cases[0].assertions).toContainEqual({
+      type: "classScenario",
+      className: "Explorer",
+      args: ["Mira"],
+      steps: [{ op: "call", method: "introduce", args: [], bind: "message" }],
+      returns: [{ actual: { ref: "message" }, value: "I am Mira" }],
+      attributes: [],
+    });
+    expect(validations[3].source.require).toContainEqual({ kind: "operator", node: "AugAssign", operator: "Add" });
+    expect(validations[3].cases[0].assertions).toContainEqual({
+      type: "classScenario",
+      className: "Counter",
+      args: [],
+      steps: [
+        { op: "call", method: "add", args: [2], bind: "scenarioFirst" },
+        { op: "call", method: "add", args: [3], bind: "scenarioSecond" },
+        { op: "call", method: "total", args: [], bind: "scenarioTotal" },
+      ],
+      returns: [{ actual: { ref: "scenarioTotal" }, value: 5 }],
+      attributes: [],
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "class",
+      name: "QuestPack",
+      methods: ["__init__", "add", "total"],
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship",
+      type: "dictionaryIteration",
+      dictionary: "self.inventory",
+      mode: "keys",
+      targets: ["item"],
+      valueLookup: "self.inventory[item]",
+      printTemplate: "item={self.inventory[item]}",
+    });
+    expect(validations[4].cases[0].assertions).toContainEqual({
+      type: "classScenario",
+      className: "QuestPack",
+      args: [],
+      steps: [
+        { op: "call", method: "add", args: ["water", 2], bind: "scenarioFirst" },
+        { op: "call", method: "add", args: ["rope", 1], bind: "scenarioSecond" },
+        { op: "call", method: "add", args: ["water", 3], bind: "scenarioThird" },
+        { op: "call", method: "total", args: [], bind: "scenarioTotal" },
+        { op: "inspectAttribute", attribute: "inventory", bind: "inventoryFromScenario" },
+      ],
+      returns: [{ actual: { ref: "scenarioTotal" }, value: 6 }],
+      attributes: [{ actual: { ref: "inventoryFromScenario" }, value: { water: 5, rope: 1 } }],
+    });
+    for (const validation of validations) {
+      expect(normalizeValidation(validation)).toEqual(validation);
+    }
+  });
+
+  test("keeps Workshop assertions and relationships closed and discriminated", async () => {
+    const { normalizeValidation } = await import("../../src/curriculum/schema.js");
+    const { validations } = await import("../../src/curriculum/validations/unit-09.js");
+
+    expect(() =>
+      normalizeValidation({
+        ...validations[1],
+        source: {
+          require: [{ ...validations[1].source.require[1], defaults: ["A", "B", "C"] }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("function matcher.defaults must fit the parameter list");
+    expect(() =>
+      normalizeValidation({
+        ...validations[4],
+        source: {
+          require: [{
+            ...validations[4].source.require.at(-1),
+            value: 1,
+          }],
+          forbid: [],
+        },
+        cases: [
+          {
+            id: "visible",
+            visibility: "visible",
+            inputs: [],
+            seedFiles: {},
+            setup: [],
+            assertions: [
+              { type: "stdoutExact", value: "5\n6" },
+              { type: "inputsConsumed", count: 0 },
+            ],
+          },
+        ],
+      }),
+    ).toThrow("unknown dictionaryIteration relationship keys");
+    expect(() =>
+      normalizeValidation({
+        ...validations[4],
+        source: {
+          require: [{ ...validations[4].source.require[1], printTemplate: 1 }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("dictionaryIteration.printTemplate must be a non-empty string");
+    const reference = validations[3].cases[1].assertions.at(-1);
+    expect(() =>
+      normalizeValidation({
+        ...validations[3],
+        cases: [{ ...validations[3].cases[1], assertions: [{ ...reference, actual: 1 }] }],
+      }),
+    ).toThrow("bindingValue.actual must be a reference");
+  });
+
+  test("stores the five required near misses and exact reference solutions with final LF", async () => {
+    const { nearMisses } = await loadUnit09Modules();
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "assigning-class-not-instance",
+      "local-constructor-variable",
+      "hard-coded-introduction",
+      "shared-global-count",
+      "duplicate-replacement",
+    ]);
+    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
+    const expectedReferenceSolutionFiles = Object.keys(UNIT_09_REFERENCE_SOLUTIONS);
+    const filenames = readdirSync(directory)
+      .filter((filename) => expectedReferenceSolutionFiles.includes(filename))
+      .sort();
+    expect(filenames).toEqual(expectedReferenceSolutionFiles);
+    for (const [filename, expected] of Object.entries(UNIT_09_REFERENCE_SOLUTIONS)) {
+      const contents = readFileSync(`${directory}/${filename}`, "utf8");
+      expect(contents).toBe(expected);
+      expect(contents.endsWith("\n")).toBe(true);
+    }
+  });
+});
