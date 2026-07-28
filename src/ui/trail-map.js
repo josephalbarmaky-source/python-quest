@@ -66,15 +66,18 @@ export function renderTrailMap({ mapHost, unitSelector, levels, state, onSelect 
 
 export function openMobileTrailMap({ dialogHost, levels, state, onSelect = null, trigger = null }) {
   const { document } = dialogHost.ownerDocument.defaultView;
+  let dialog = null;
   const content = buildMap(document, levels, state, (levelId) => {
+    dialog?.close("cancel");
     onSelect?.(levelId);
   });
   content.classList.add("mobile-trail-map");
-  return openDialog(dialogHost, {
+  dialog = openDialog(dialogHost, {
     title: "All levels",
     description: "Choose an unlocked mission from the trail.",
     content,
     cancelLabel: "Close",
     trigger,
   });
+  return dialog;
 }

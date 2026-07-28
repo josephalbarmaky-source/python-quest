@@ -15,12 +15,12 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   const { document } = host.ownerDocument.defaultView;
   const lesson = document.createElement("article");
   lesson.className = "lesson-anatomy";
+  const title = createElement(document, "h2", `Level ${level.id}: ${level.title}`);
 
   const mission = createSection(document, "Mission");
   const kind = level.kind === "checkpoint" || level.kind === "final" ? "Checkpoint" : "Lesson";
   mission.append(
     createElement(document, "p", kind),
-    createElement(document, "h2", `Level ${level.id}: ${level.title}`),
     createElement(document, "p", level.objective),
   );
 
@@ -65,7 +65,7 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   }
   hints.append(hintList);
 
-  lesson.append(mission, what, why, example, challenge, constraints, reward, hints);
+  lesson.append(title, mission, what, why, example, challenge, constraints, reward, hints);
   host.replaceChildren(lesson);
   return lesson;
 }

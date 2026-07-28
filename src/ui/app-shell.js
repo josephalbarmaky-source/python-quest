@@ -73,12 +73,18 @@ export function createAppShell(root) {
     className: "unit-selector",
     ariaLabel: "Unit selector",
   });
+  const allLevelsButton = element(document, "button", {
+    type: "button",
+    className: "secondary-button all-levels-button",
+    textContent: "All levels",
+  });
   const trailNav = element(document, "nav", {
     className: "trail-nav field-card",
     ariaLabel: "Quest trail",
   }, [
     element(document, "h2", { textContent: "Trail map" }),
     unitSelector,
+    allLevelsButton,
     mapHost,
   ]);
 
@@ -94,13 +100,19 @@ export function createAppShell(root) {
     }, [
       element(document, "header", { className: "mission-heading" }, [
         element(document, "p", { className: "mission-kicker", textContent: "Current mission" }),
-        element(document, "h2", { textContent: "Level 1" }),
       ]),
       lessonHost,
     ]),
   ]);
 
   const editorHost = region(document, "editor-region", "Python code editor", "Your code");
+  const editorTabModeStatus = element(document, "p", {
+    className: "editor-tab-mode-status",
+    ariaLive: "polite",
+    textContent:
+      "Tab inserts four spaces in the editor. Press Ctrl+M to move focus out with Tab.",
+  });
+  editorHost.append(editorTabModeStatus);
   const runButton = element(document, "button", {
     type: "button",
     className: "primary-button",
@@ -118,15 +130,18 @@ export function createAppShell(root) {
   }, [runButton, resetButton]);
   const stdout = element(document, "pre", {
     className: "console-output stdout",
+    role: "region",
     ariaLabel: "Standard output",
     textContent: "(no output)",
   });
   const stderr = element(document, "pre", {
     className: "console-output stderr",
+    role: "region",
     ariaLabel: "Standard error",
   });
   const inputTranscript = element(document, "div", {
     className: "input-transcript",
+    role: "region",
     ariaLabel: "Input transcript",
   });
   const consoleHost = region(document, "console-region", "Program console", "Console");
@@ -196,9 +211,11 @@ export function createAppShell(root) {
     trailNav,
     mapHost,
     unitSelector,
+    allLevelsButton,
     main,
     lessonHost,
     editorHost,
+    editorTabModeStatus,
     controlsHost,
     runButton,
     resetButton,

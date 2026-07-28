@@ -23,7 +23,7 @@ import {
 import { renderEditorControls } from "../ui/editor-view.js";
 import { renderFeedback } from "../ui/feedback-view.js";
 import { renderLesson } from "../ui/lesson-view.js";
-import { renderTrailMap } from "../ui/trail-map.js";
+import { openMobileTrailMap, renderTrailMap } from "../ui/trail-map.js";
 
 const ONBOARDING_COPY =
   "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
@@ -263,6 +263,21 @@ export function createController({
       onChange: changeSettings,
       onReset: requestFullReset,
     });
+  }
+
+  function showMobileTrailMap() {
+    openMobileTrailMap({
+      dialogHost: elements.dialogHost,
+      levels,
+      state,
+      onSelect: goToLevel,
+      trigger: elements.allLevelsButton,
+    });
+  }
+
+  function skipToMission(event) {
+    event.preventDefault();
+    elements.main.focus();
   }
 
   function focusFeedback() {
@@ -637,9 +652,16 @@ export function createController({
       },
       onDraftChange: saveDraft,
       onRun: runCurrentLevel,
+      onTabFocusModeChange: (enabled) => {
+        elements.editorTabModeStatus.textContent = enabled
+          ? "Tab focus mode is on. Press Tab to move focus out of the editor."
+          : "Tab focus mode is off. Tab inserts four spaces in the editor.";
+      },
     });
     elements.startButton.addEventListener("click", completeOnboarding);
     elements.settingsButton.addEventListener("click", showSettings);
+    elements.allLevelsButton.addEventListener("click", showMobileTrailMap);
+    elements.skipLink.addEventListener("click", skipToMission);
     render();
     if (state.onboardingComplete) {
       void startRuntime();
@@ -659,6 +681,8 @@ export function createController({
       completeOnboarding,
     );
     elements.settingsButton.removeEventListener("click", showSettings);
+    elements.allLevelsButton.removeEventListener("click", showMobileTrailMap);
+    elements.skipLink.removeEventListener("click", skipToMission);
     runtime?.destroy?.();
   }
 
