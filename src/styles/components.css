@@ -105,6 +105,12 @@ button:disabled {
   padding: var(--space-3);
 }
 
+.feedback-host,
+.hints-host {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .lesson-anatomy {
   display: grid;
   gap: var(--space-4);

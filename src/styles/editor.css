@@ -1,0 +1,64 @@
+.cm-editor {
+  min-height: 260px;
+  font-size: 0.95rem;
+}
+
+.cm-editor.cm-focused {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.run-controls {
+  align-items: stretch;
+}
+
+.hint-button,
+.retry-runtime {
+  width: 100%;
+}
+
+.input-transcript {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.input-row {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-left: 3px solid var(--coral);
+  background: var(--sand-0);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+
+.console-progress {
+  color: var(--python-blue);
+  font-weight: 700;
+}
+
+.console-error {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 2px solid var(--brick);
+  color: var(--brick);
+}
+
+.feedback-card {
+  padding: var(--space-3);
+  border: 2px solid var(--ink);
+}
+
+.success-feedback {
+  border-color: var(--forest);
+}
+
+.failure-feedback {
+  border-color: var(--brick);
+}
+
+.storage-warning {
+  padding: var(--space-2);
+  border: 2px solid var(--coral);
+}

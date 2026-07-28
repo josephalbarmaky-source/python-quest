@@ -1,0 +1,119 @@
+import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
+import { search, searchKeymap } from "@codemirror/search";
+import { Compartment, EditorState } from "@codemirror/state";
+import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { python } from "@codemirror/lang-python";
+import { EditorView, lineNumbers, highlightActiveLine, keymap } from "@codemirror/view";
+import { CSP_NONCE } from "../app/security.js";
+import { createEditorKeymap } from "./keymap.js";
+
+const editorTheme = EditorView.theme({
+  "&": {
+    minHeight: "260px",
+    border: "2px solid #14213d",
+    backgroundColor: "#fffdf7",
+    color: "#14213d",
+  },
+  ".cm-content": { fontFamily: '"IBM Plex Mono", monospace', padding: "12px 0" },
+  ".cm-gutters": { borderRight: "1px solid #516079", backgroundColor: "#f4e7c8", color: "#516079" },
+  ".cm-activeLine": { backgroundColor: "#fff3d8" },
+  ".cm-cursor": { borderLeftColor: "#2867b2" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { backgroundColor: "#d8e7f8" },
+});
+
+export function createEditor(parent, {
+  code = "",
+  onChange = null,
+  onDraftChange = null,
+  onRun = null,
+  onTabFocusModeChange = null,
+  debounceMs = 400,
+} = {}) {
+  const readOnly = new Compartment();
+  const editable = new Compartment();
+  let suppressChanges = false;
+  let pendingCode = null;
+  let timer = null;
+
+  function clearTimer() {
+    if (timer !== null) {
+      globalThis.clearTimeout(timer);
+      timer = null;
+    }
+  }
+
+  function flush() {
+    clearTimer();
+    if (pendingCode !== null) {
+      const draft = pendingCode;
+      pendingCode = null;
+      onDraftChange?.(draft);
+    }
+  }
+
+  function scheduleDraft(nextCode) {
+    onChange?.(nextCode);
+    pendingCode = nextCode;
+    clearTimer();
+    if (onDraftChange) {
+      timer = globalThis.setTimeout(flush, debounceMs);
+    }
+  }
+
+  const state = EditorState.create({
+    doc: code,
+    extensions: [
+      lineNumbers(),
+      history(),
+      search(),
+      python(),
+      bracketMatching(),
+      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      highlightActiveLine(),
+      editorTheme,
+      EditorView.cspNonce.of(CSP_NONCE),
+      readOnly.of(EditorState.readOnly.of(false)),
+      editable.of(EditorView.editable.of(true)),
+      createEditorKeymap({ onRun, onTabFocusModeChange }),
+      keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+      EditorView.updateListener.of((update) => {
+        if (update.docChanged && !suppressChanges) {
+          scheduleDraft(update.state.doc.toString());
+        }
+      }),
+    ],
+  });
+  const view = new EditorView({ state, parent });
+
+  return {
+    view,
+    getCode() {
+      return view.state.doc.toString();
+    },
+    setCode(nextCode) {
+      if (typeof nextCode !== "string" || nextCode === view.state.doc.toString()) {
+        return;
+      }
+      suppressChanges = true;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: nextCode } });
+      suppressChanges = false;
+    },
+    setReadOnly(value) {
+      const readOnlyValue = value === true;
+      view.dispatch({
+        effects: [
+          readOnly.reconfigure(EditorState.readOnly.of(readOnlyValue)),
+          editable.reconfigure(EditorView.editable.of(!readOnlyValue)),
+        ],
+      });
+    },
+    flush,
+    focus() {
+      view.focus();
+    },
+    destroy() {
+      clearTimer();
+      view.destroy();
+    },
+  };
+}
