@@ -1,0 +1,217 @@
+function element(document, tagName, properties = {}, children = []) {
+  const node = document.createElement(tagName);
+  Object.assign(node, properties);
+  for (const child of children) {
+    node.append(child);
+  }
+  return node;
+}
+
+function region(document, id, label, heading) {
+  const host = element(document, "section", {
+    id,
+    className: "shell-region",
+    role: "region",
+    ariaLabel: label,
+  });
+  host.append(element(document, "h2", { textContent: heading }));
+  return host;
+}
+
+export function createAppShell(root) {
+  if (!(root instanceof root.ownerDocument.defaultView.HTMLElement)) {
+    throw new Error("createAppShell requires an HTML root element");
+  }
+
+  const { document } = root.ownerDocument.defaultView;
+  const skipLink = element(document, "a", {
+    className: "skip-link",
+    href: "#main-content",
+    textContent: "Skip to current mission",
+  });
+  const runtimeStatus = element(document, "p", {
+    className: "runtime-status",
+    ariaLive: "polite",
+  });
+  const unitStatus = element(document, "p", { className: "unit-status" });
+  const xpStatus = element(document, "p", { className: "xp-status" });
+  const progressStatus = element(document, "p", { className: "progress-status" });
+  const settingsButton = element(document, "button", {
+    type: "button",
+    className: "settings-button",
+    textContent: "Settings",
+  });
+  const header = element(document, "header", { className: "app-header" }, [
+    element(document, "div", { className: "product-mark" }, [
+      element(document, "span", { className: "compass-mark", ariaHidden: "true" }),
+      element(document, "div", {}, [
+        element(document, "h1", { textContent: "Python Quest" }),
+        runtimeStatus,
+      ]),
+    ]),
+    element(document, "div", { className: "top-status" }, [
+      unitStatus,
+      xpStatus,
+      progressStatus,
+      settingsButton,
+    ]),
+  ]);
+
+  const onboardingHost = element(document, "section", {
+    id: "onboarding",
+    className: "onboarding-card field-card",
+    ariaLabel: "Welcome to Python Quest",
+  });
+  const startButton = element(document, "button", {
+    type: "button",
+    className: "primary-button",
+    textContent: "Start level 1",
+  });
+
+  const mapHost = element(document, "div", { className: "map-host" });
+  const unitSelector = element(document, "div", {
+    className: "unit-selector",
+    ariaLabel: "Unit selector",
+  });
+  const trailNav = element(document, "nav", {
+    className: "trail-nav field-card",
+    ariaLabel: "Quest trail",
+  }, [
+    element(document, "h2", { textContent: "Trail map" }),
+    unitSelector,
+    mapHost,
+  ]);
+
+  const lessonHost = element(document, "div", { className: "lesson-host" });
+  const main = element(document, "main", {
+    id: "main-content",
+    className: "mission-main",
+    tabIndex: -1,
+  }, [
+    element(document, "section", {
+      className: "mission-card field-card",
+      ariaLabel: "Current mission",
+    }, [
+      element(document, "header", { className: "mission-heading" }, [
+        element(document, "p", { className: "mission-kicker", textContent: "Current mission" }),
+        element(document, "h2", { textContent: "Level 1" }),
+      ]),
+      lessonHost,
+    ]),
+  ]);
+
+  const editorHost = region(document, "editor-region", "Python code editor", "Your code");
+  const runButton = element(document, "button", {
+    type: "button",
+    className: "primary-button",
+    textContent: "Run",
+    disabled: true,
+  });
+  const resetButton = element(document, "button", {
+    type: "button",
+    className: "secondary-button",
+    textContent: "Reset starter",
+  });
+  const controlsHost = element(document, "div", {
+    className: "run-controls",
+    ariaLabel: "Run controls",
+  }, [runButton, resetButton]);
+  const stdout = element(document, "pre", {
+    className: "console-output stdout",
+    ariaLabel: "Standard output",
+    textContent: "(no output)",
+  });
+  const stderr = element(document, "pre", {
+    className: "console-output stderr",
+    ariaLabel: "Standard error",
+  });
+  const inputTranscript = element(document, "div", {
+    className: "input-transcript",
+    ariaLabel: "Input transcript",
+  });
+  const consoleHost = region(document, "console-region", "Program console", "Console");
+  consoleHost.append(
+    element(document, "p", { className: "console-label", textContent: "Stdout" }),
+    stdout,
+    element(document, "p", { className: "console-label", textContent: "Stderr" }),
+    stderr,
+    inputTranscript,
+  );
+  const feedbackHost = element(document, "section", {
+    id: "feedback-region",
+    className: "feedback-host",
+    ariaLive: "polite",
+    role: "status",
+    ariaLabel: "Run feedback",
+  });
+  const hintsHost = element(document, "section", {
+    className: "hints-host",
+    ariaLabel: "Hints",
+  });
+  const previousButton = element(document, "button", {
+    type: "button",
+    className: "secondary-button",
+    textContent: "Previous",
+    disabled: true,
+  });
+  const nextButton = element(document, "button", {
+    type: "button",
+    className: "primary-button",
+    textContent: "Next",
+    disabled: true,
+  });
+  const navigationHost = element(document, "nav", {
+    className: "level-navigation",
+    ariaLabel: "Level navigation",
+  }, [previousButton, nextButton]);
+  const workspace = element(document, "aside", {
+    className: "workspace",
+    ariaLabel: "Code and results",
+  }, [editorHost, controlsHost, consoleHost, feedbackHost, hintsHost, navigationHost]);
+
+  const levelShell = element(document, "div", {
+    className: "app-layout",
+    hidden: true,
+  }, [trailNav, main, workspace]);
+  const dialogHost = element(document, "div", { id: "dialog-host" });
+  const footer = element(document, "footer", {
+    className: "app-footer",
+    textContent: "Python Quest runs locally in your browser.",
+  });
+
+  root.replaceChildren(skipLink, header, onboardingHost, levelShell, dialogHost, footer);
+
+  return {
+    root,
+    skipLink,
+    header,
+    runtimeStatus,
+    unitStatus,
+    xpStatus,
+    progressStatus,
+    settingsButton,
+    onboardingHost,
+    startButton,
+    levelShell,
+    trailNav,
+    mapHost,
+    unitSelector,
+    main,
+    lessonHost,
+    editorHost,
+    controlsHost,
+    runButton,
+    resetButton,
+    consoleHost,
+    stdout,
+    stderr,
+    inputTranscript,
+    feedbackHost,
+    hintsHost,
+    previousButton,
+    nextButton,
+    navigationHost,
+    dialogHost,
+    footer,
+  };
+}

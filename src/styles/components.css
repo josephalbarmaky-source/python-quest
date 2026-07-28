@@ -1,0 +1,106 @@
+.field-card,
+.shell-region,
+.feedback-host,
+.hints-host {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--shadow-ink);
+}
+
+.field-card,
+.shell-region {
+  padding: var(--space-4);
+}
+
+.mission-card,
+.onboarding-card {
+  clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 0 100%);
+}
+
+.onboarding-card {
+  width: min(100%, 680px);
+  margin: clamp(var(--space-6), 10vh, var(--space-7)) auto;
+}
+
+.primary-button,
+.secondary-button,
+.settings-button {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+}
+
+.primary-button {
+  background: var(--python-blue);
+  color: var(--paper);
+}
+
+.secondary-button,
+.settings-button {
+  background: var(--sand-1);
+  color: var(--ink);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.compass-mark {
+  display: inline-grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: conic-gradient(from 45deg, transparent 0 25%, var(--sun) 25% 50%, transparent 50% 75%, var(--coral) 75%);
+}
+
+.compass-mark::after {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  content: "";
+  transform: rotate(45deg);
+}
+
+.product-mark h1 {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.runtime-status,
+.unit-status,
+.xp-status,
+.progress-status,
+.mission-kicker,
+.console-label {
+  margin-bottom: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.xp-status {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.console-output {
+  min-height: 3rem;
+  padding: var(--space-3);
+  border: 1px solid var(--ink-muted);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.stderr:not(:empty) {
+  color: #ffd8d2;
+}
+
+.feedback-host,
+.hints-host {
+  min-height: var(--target-min);
+  padding: var(--space-3);
+}
