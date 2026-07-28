@@ -1,22 +1,51 @@
+import { getValidation, levels } from "../curriculum/index.js";
+import { createEditor } from "../editor/create-editor.js";
+import { normalizeResult } from "../grading/result-normalizer.js";
 import { saveProgress } from "../persistence/progress-store.js";
 import { ACTIONS, reduce } from "../state/reducer.js";
 import {
   selectCurrentLevel,
+  selectNavigation,
   selectProgress,
+  selectResolvedStarter,
   selectRootAttributes,
 } from "../state/selectors.js";
+import { renderConsole } from "../ui/console-view.js";
+import { openDialog } from "../ui/dialog.js";
+import { renderEditorControls } from "../ui/editor-view.js";
+import { renderFeedback } from "../ui/feedback-view.js";
+import { renderLesson } from "../ui/lesson-view.js";
+import { renderTrailMap } from "../ui/trail-map.js";
 
-const ONBOARDING_COPY = "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
+const ONBOARDING_COPY =
+  "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
+const STORAGE_WARNING =
+  "Progress cannot be saved in this browser session";
+const PERSISTED_ACTIONS = new Set([
+  ACTIONS.ONBOARDING_COMPLETED,
+  ACTIONS.SELECT_LEVEL,
+  ACTIONS.DRAFT_CHANGED,
+  ACTIONS.HINT_REVEALED,
+  ACTIONS.LEVEL_PASSED,
+  ACTIONS.RESET_DRAFT,
+  ACTIONS.PROJECT_USE_LATEST,
+  ACTIONS.SETTINGS_CHANGED,
+  ACTIONS.RESET_ALL,
+]);
 
 function renderOnboarding(elements) {
   elements.onboardingHost.replaceChildren(
-    Object.assign(document.createElement("p"), { textContent: ONBOARDING_COPY }),
+    Object.assign(document.createElement("p"), {
+      textContent: ONBOARDING_COPY,
+    }),
     Object.assign(document.createElement("ol"), {
-      innerHTML: "<li>Read one tiny lesson.</li><li>Change the starter code and press Run.</li><li>Pass the checks to unlock the next mission.</li>",
+      innerHTML:
+        "<li>Read one tiny lesson.</li><li>Change the starter code and press Run.</li><li>Pass the checks to unlock the next mission.</li>",
     }),
     elements.startButton,
     Object.assign(document.createElement("details"), {
-      innerHTML: "<summary>How code running works</summary><p>Python runs in a Worker with a virtual filesystem, isolated from this page. This app is for your own learning code, not hostile code from strangers.</p>",
+      innerHTML:
+        "<summary>How code running works</summary><p>Python runs in a Worker with a virtual filesystem, isolated from this page. This app is for your own learning code, not hostile code from strangers.</p>",
     }),
   );
 }
@@ -45,16 +74,119 @@ function runtimeMessage(state, diagnostic) {
   return "Python engine starts when your quest begins.";
 }
 
-export function createController({ elements, initialState, storage, runtime = null }) {
+export function createController({
+  elements,
+  initialState,
+  storage,
+  runtime = null,
+  now = () => new Date().toISOString(),
+}) {
   let state = initialState;
   let started = false;
   let runtimeOperation = null;
   let runtimeDiagnostic = null;
+  let storageWarning = null;
+  let editor = null;
+  let currentCode = "";
+  let navigate = null;
+  let activeRequestId = null;
+  let activeRunLevelId = null;
+
+  function persist() {
+    const result = saveProgress(storage, state);
+    storageWarning = result.ok ? null : STORAGE_WARNING;
+    return result.ok;
+  }
+
+  function starterCode(level) {
+    const starter = level.challenge.starter;
+    if (starter.kind === "inline") {
+      return starter.code;
+    }
+    const snapshot = state.projectSnapshots[starter.fromLevelId];
+    return snapshot
+      ? `${snapshot.code}${starter.append}`
+      : starter.code;
+  }
+
+  function syncEditor({ focusMain = false } = {}) {
+    const level = selectCurrentLevel(state);
+    currentCode = selectResolvedStarter(state, level).code;
+    editor?.setCode(currentCode);
+    if (focusMain) {
+      elements.main.focus();
+    }
+  }
+
+  function goToLevel(levelId) {
+    if (typeof navigate === "function") {
+      navigate(levelId);
+    } else {
+      dispatch({ type: ACTIONS.SELECT_LEVEL, levelId });
+    }
+  }
+
+  function revealHint() {
+    const levelId = state.currentLevelId;
+    const hintIndex = state.revealedHints[levelId] ?? 0;
+    if (hintIndex >= 3) {
+      return;
+    }
+    dispatch({
+      type: ACTIONS.HINT_REVEALED,
+      levelId,
+      hintIndex,
+    });
+  }
+
+  function saveDraft(code = editor?.getCode() ?? currentCode) {
+    currentCode = code;
+    dispatch({
+      type: ACTIONS.DRAFT_CHANGED,
+      levelId: state.currentLevelId,
+      code,
+      updatedAt: now(),
+    });
+  }
+
+  function requestReset() {
+    const level = selectCurrentLevel(state);
+    if (currentCode === starterCode(level)) {
+      return;
+    }
+    openDialog(elements.dialogHost, {
+      title: "Reset starter?",
+      description:
+        "This replaces the current draft with the mission starter. Attempts, hints, XP, completion, and unlocks stay unchanged.",
+      confirmLabel: "Reset starter",
+      destructive: true,
+      trigger: elements.resetButton,
+      onConfirm: () => {
+        dispatch({
+          type: ACTIONS.RESET_DRAFT,
+          levelId: level.id,
+          confirmed: true,
+          updatedAt: now(),
+        });
+      },
+    });
+  }
+
+  function focusFeedback() {
+    elements.feedbackHost.tabIndex = -1;
+    elements.feedbackHost.focus();
+  }
 
   function render() {
     const level = selectCurrentLevel(state);
     const progress = selectProgress(state);
+    const navigation = selectNavigation(state);
     const attributes = selectRootAttributes(state, false);
+    const runResult = state.runtime.result;
+    const visible = runResult?.visible ?? {};
+    const hiddenChecking =
+      state.runtime.progress?.stage === "hidden-checking";
+
     for (const [name, value] of Object.entries(attributes)) {
       elements.root.setAttribute(name, value);
     }
@@ -68,19 +200,89 @@ export function createController({ elements, initialState, storage, runtime = nu
     );
     elements.onboardingHost.hidden = state.onboardingComplete;
     elements.levelShell.hidden = !state.onboardingComplete;
-    elements.runButton.textContent =
-      state.runtime.status === "failed" ? "Retry Python" : "Run";
-    elements.runButton.disabled =
-      state.runtime.status !== "ready" &&
-      state.runtime.status !== "failed";
+
+    renderLesson(elements.lessonHost, level, {
+      revealedHints: state.revealedHints[level.id] ?? 0,
+    });
+    renderTrailMap({
+      mapHost: elements.mapHost,
+      unitSelector: elements.unitSelector,
+      levels,
+      state,
+      onSelect: goToLevel,
+    });
+    renderConsole(elements, {
+      inputs: visible.inputs,
+      stdout: visible.stdout,
+      stderr: visible.stderr,
+      error: visible.error,
+      hiddenChecking,
+    });
+    renderFeedback(elements.feedbackHost, {
+      status:
+        runResult?.status === "passed"
+          ? "passed"
+          : runResult
+            ? "failed"
+            : "idle",
+      message: runResult
+        ? [runResult.message, runResult.diagnostic]
+            .filter(Boolean)
+            .join(" ")
+        : "",
+      expected: runResult?.expected ?? null,
+      actual: runResult?.actual ?? null,
+      hints: level.challenge.hints,
+      revealedHints: state.revealedHints[level.id] ?? 0,
+      storageWarning,
+      firstPassXp: runResult?.firstPassXp ?? null,
+      onRunAgain: runCurrentLevel,
+      onShowHint: revealHint,
+    });
+    renderEditorControls(elements, {
+      runtimeStatus: state.runtime.status,
+      canReset: currentCode !== starterCode(level),
+      canPrevious: navigation.previous !== null,
+      canNext: navigation.canAdvance,
+      revealedHints: state.revealedHints[level.id] ?? 0,
+      onRun: runCurrentLevel,
+      onStop: stopCurrentRun,
+      onReset: requestReset,
+      onPrevious: () => goToLevel(navigation.previous),
+      onNext: () => goToLevel(navigation.next),
+      onShowHint: revealHint,
+      onRetry: retryRuntime,
+    });
+    editor?.setReadOnly(
+      state.runtime.status === "running" ||
+        state.runtime.status === "stopping",
+    );
   }
 
   function dispatch(action) {
-    const nextState = reduce(state, action);
-    if (nextState !== state) {
-      state = nextState;
-      render();
+    const priorLevelId = state.currentLevelId;
+    if (
+      action.type === ACTIONS.SELECT_LEVEL &&
+      action.levelId !== priorLevelId
+    ) {
+      editor?.flush();
     }
+    const nextState = reduce(state, action);
+    if (nextState === state) {
+      return state;
+    }
+    state = nextState;
+    const levelChanged = state.currentLevelId !== priorLevelId;
+    const draftReset =
+      action.type === ACTIONS.RESET_DRAFT ||
+      action.type === ACTIONS.PROJECT_USE_LATEST;
+    if (levelChanged || draftReset) {
+      syncEditor({ focusMain: levelChanged });
+    }
+    if (PERSISTED_ACTIONS.has(action.type)) {
+      persist();
+    }
+    render();
     return state;
   }
 
@@ -88,7 +290,6 @@ export function createController({ elements, initialState, storage, runtime = nu
     const before = state;
     dispatch({ type: ACTIONS.ONBOARDING_COMPLETED });
     if (state !== before) {
-      saveProgress(storage, state);
       void startRuntime();
     }
   }
@@ -110,7 +311,10 @@ export function createController({ elements, initialState, storage, runtime = nu
       return runtimeOperation;
     }
     if (!retry && runtime.status === "ready") {
-      dispatch({ type: ACTIONS.RUNTIME_STATUS_CHANGED, status: "ready" });
+      dispatch({
+        type: ACTIONS.RUNTIME_STATUS_CHANGED,
+        status: "ready",
+      });
       return Promise.resolve();
     }
     runtimeDiagnostic = null;
@@ -152,14 +356,149 @@ export function createController({ elements, initialState, storage, runtime = nu
     }
   }
 
+  async function runCurrentLevel() {
+    if (!runtime || state.runtime.status !== "ready") {
+      return;
+    }
+    editor?.flush();
+    const level = selectCurrentLevel(state);
+    const validation = getValidation(level.challenge.validationId);
+    const code = editor?.getCode() ?? currentCode;
+    saveDraft(code);
+    const firstPass = !state.completed[level.id];
+    dispatch({ type: ACTIONS.RUN_STARTED, levelId: level.id });
+    persist();
+    activeRunLevelId = level.id;
+
+    try {
+      const running = runtime.run({ level, validation, code });
+      activeRequestId = runtime.check().activeRequestId;
+      const result = await running;
+      if (
+        activeRequestId !== result.requestId ||
+        activeRunLevelId !== level.id
+      ) {
+        return;
+      }
+      const normalized = normalizeResult({
+        level,
+        validation,
+        runtimeStatus: "ready",
+        result,
+      });
+      const presented = {
+        ...normalized,
+        firstPassXp:
+          normalized.verified && firstPass ? level.reward.xp : null,
+      };
+      dispatch({
+        type: ACTIONS.RUN_FINISHED,
+        levelId: level.id,
+        result: presented,
+      });
+      if (normalized.verified) {
+        dispatch({
+          type: ACTIONS.LEVEL_PASSED,
+          levelId: level.id,
+          result: {
+            verified: true,
+            passingCode: code,
+            passedAt: now(),
+          },
+        });
+      }
+      focusFeedback();
+    } catch (error) {
+      const normalized = normalizeResult({
+        level,
+        validation,
+        runtimeStatus: runtime?.status ?? state.runtime.status,
+        error,
+      });
+      if (state.runtime.status === "running") {
+        dispatch({
+          type: ACTIONS.RUN_FINISHED,
+          levelId: level.id,
+          result: normalized,
+        });
+      } else {
+        dispatch({
+          type: ACTIONS.RUNTIME_STATUS_CHANGED,
+          status: state.runtime.status,
+          result: normalized,
+        });
+      }
+      focusFeedback();
+    } finally {
+      activeRequestId = null;
+      activeRunLevelId = null;
+    }
+  }
+
+  function stopCurrentRun() {
+    if (state.runtime.status === "running") {
+      runtime?.stop?.();
+    }
+  }
+
+  function handleRuntimeState(snapshot) {
+    if (!snapshot || typeof snapshot.status !== "string") {
+      return;
+    }
+    if (snapshot.status === "ready" && activeRequestId !== null) {
+      return;
+    }
+    runtimeDiagnostic = snapshot.error?.message
+      ? diagnosticFor(snapshot.error)
+      : null;
+    dispatch({
+      type: ACTIONS.RUNTIME_STATUS_CHANGED,
+      status: snapshot.status,
+    });
+  }
+
+  function handleRuntimeProgress(progress) {
+    if (
+      state.runtime.status !== "running" ||
+      activeRequestId === null ||
+      progress?.requestId !== activeRequestId ||
+      progress.stage !== "hidden-checking"
+    ) {
+      return;
+    }
+    dispatch({
+      type: ACTIONS.RUN_PROGRESS,
+      progress: {
+        requestId: progress.requestId,
+        stage: progress.stage,
+        completedCases: progress.completedCases,
+        totalCases: progress.totalCases,
+      },
+    });
+  }
+
+  function setNavigate(handler) {
+    navigate = typeof handler === "function" ? handler : null;
+  }
+
   function start() {
     if (started) {
       return;
     }
     started = true;
-    elements.startButton.addEventListener("click", completeOnboarding);
-    elements.runButton.addEventListener("click", retryRuntime);
     renderOnboarding(elements);
+    const initialLevel = selectCurrentLevel(state);
+    currentCode = selectResolvedStarter(state, initialLevel).code;
+    editor = createEditor(elements.editorHost, {
+      code: currentCode,
+      onChange: (code) => {
+        currentCode = code;
+        render();
+      },
+      onDraftChange: saveDraft,
+      onRun: runCurrentLevel,
+    });
+    elements.startButton.addEventListener("click", completeOnboarding);
     render();
     if (state.onboardingComplete) {
       void startRuntime();
@@ -171,10 +510,23 @@ export function createController({ elements, initialState, storage, runtime = nu
       return;
     }
     started = false;
-    elements.startButton.removeEventListener("click", completeOnboarding);
-    elements.runButton.removeEventListener("click", retryRuntime);
+    editor?.flush();
+    editor?.destroy();
+    editor = null;
+    elements.startButton.removeEventListener(
+      "click",
+      completeOnboarding,
+    );
     runtime?.destroy?.();
   }
 
-  return { start, destroy, dispatch, getState: () => state };
+  return {
+    start,
+    destroy,
+    dispatch,
+    getState: () => state,
+    setNavigate,
+    handleRuntimeState,
+    handleRuntimeProgress,
+  };
 }

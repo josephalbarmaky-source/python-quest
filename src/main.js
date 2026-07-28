@@ -6,6 +6,15 @@ const indexURL = new URL(
   import.meta.env.BASE_URL + "assets/pyodide/",
   location.origin,
 ).href;
-const runtime = createRunnerClient({ indexURL });
+let app = null;
+const runtime = createRunnerClient({
+  indexURL,
+  onStateChange(snapshot) {
+    app?.handleRuntimeState(snapshot);
+  },
+  onProgress(progress) {
+    app?.handleRuntimeProgress(progress);
+  },
+});
 
-bootstrap({ runtime });
+app = bootstrap({ runtime });
