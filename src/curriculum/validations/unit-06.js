@@ -155,6 +155,10 @@ export const validations = [
           valueNode: "BinOp",
           operator: "Mult",
           parameters: ["number"],
+          operands: [
+            { kind: "parameter", name: "number" },
+            { kind: "literal", value: 2 },
+          ],
           location: "functionBody",
         },
         {
@@ -223,6 +227,7 @@ export const validations = [
           function: "badge",
           valueNode: "JoinedStr",
           parameters: ["name", "symbol"],
+          template: "{symbol} {name} {symbol}",
           location: "functionBody",
         },
         {
