@@ -20,7 +20,10 @@ export const PYODIDE_ASSETS = [
 ];
 
 const csp = `default-src 'self';\n  script-src 'self' 'wasm-unsafe-eval';\n  worker-src 'self';\n  connect-src 'self';\n  style-src 'self' '${`'`}${CSP_NONCE}${`'`}`;
-const defaultCsp = `${csp};\n  font-src 'self';\n  img-src 'self' data:;\n  object-src 'none';\n  base-uri 'none';\n  frame-ancestors 'none';\n  form-action 'none'`;
+const defaultCsp = `${csp};\n  font-src 'self';\n  img-src 'self' data:;\n  object-src 'none';\n  base-uri 'none';\n  frame-ancestors 'none';\n  form-action 'none'`.replaceAll(
+  "\n",
+  " ",
+);
 
 export default defineConfig({
   build: {

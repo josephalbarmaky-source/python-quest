@@ -50,6 +50,7 @@ export function bootstrap({ root, storage, runtime = null, window = globalThis.w
   return {
     ...controller,
     elements,
+    runtime,
     destroy() {
       router?.destroy();
       controller.destroy();
