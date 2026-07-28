@@ -10,7 +10,7 @@ const HIDDEN_PROGRESS = "Example passed. Checking another input...";
 
 const referenceCode = new Map(
   await Promise.all(
-    [1, 6].map(async (levelId) => [
+    [1, 5, 6, 46, 47].map(async (levelId) => [
       levelId,
       await readFile(
         new URL(
@@ -100,6 +100,45 @@ function prefixThroughLevelFive(levelSixCode) {
   };
 }
 
+function prefixState(lastCompletedLevelId, currentLevelId, draftCode) {
+  return {
+    schemaVersion: 1,
+    onboardingComplete: true,
+    currentLevelId,
+    highestUnlockedLevelId: currentLevelId,
+    completed: Object.fromEntries(
+      Array.from({ length: lastCompletedLevelId }, (_, index) => {
+        const levelId = index + 1;
+        return [levelId, completion(levelId)];
+      }),
+    ),
+    drafts: {
+      [currentLevelId]: {
+        code: draftCode,
+        updatedAt: FIXED_TIME,
+        baseSnapshot: null,
+      },
+    },
+    attempts: {},
+    revealedHints: {},
+    projectSnapshots: {},
+    xp: 0,
+    badges: [],
+    settings: { motion: "system", fontScale: "normal" },
+  };
+}
+
+async function seedProgress(page, state) {
+  await page.addInitScript(
+    ({ key, value }) => {
+      if (localStorage.getItem(key) === null) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+    },
+    { key: STORAGE_KEY, value: state },
+  );
+}
+
 test("public grading gates progression and preserves completion after a replay failure", async ({
   page,
 }) => {
@@ -174,13 +213,13 @@ test("public level 6 run announces hidden checking once and ignores stale progre
           worker.postMessage = (message, transfer) => {
             if (message?.type === "run") {
               window.__pythonQuestActiveRequestId = message.requestId;
-              window.setTimeout(() => {
+              window.__pythonQuestReleaseRun = () => {
                 if (transfer === undefined) {
                   nativePostMessage(message);
                 } else {
                   nativePostMessage(message, transfer);
                 }
-              }, 120);
+              };
               return;
             }
             if (transfer === undefined) {
@@ -229,6 +268,8 @@ test("public level 6 run announces hidden checking once and ignores stale progre
     beforeStale,
   );
 
+  await page.evaluate(() => window.__pythonQuestReleaseRun());
+
   await expect(page.locator(".success-feedback")).toBeVisible({
     timeout: 10_000,
   });
@@ -243,4 +284,183 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   expect(saved.completed["6"].passingCode).toBe(referenceCode.get(6));
   expect(saved.highestUnlockedLevelId).toBe(7);
   expect(saved.xp).toBe(80);
+});
+
+test("checkpoint completion awards once and waits for Rest or Continue", async ({
+  page,
+}) => {
+  await seedProgress(
+    page,
+    prefixState(4, 5, referenceCode.get(5)),
+  );
+  await page.goto("/");
+  await waitForRuntime(page);
+  await page
+    .getByRole("button", { name: "Run", exact: true })
+    .click();
+
+  const celebration = page.locator(".celebration-card");
+  await expect(celebration).toBeVisible();
+  await expect(celebration).toContainText("30 XP awarded.");
+  await expect(celebration).toContainText("Signal Starter");
+  await expect(celebration).toContainText("Unit 1 complete");
+  await expect(page.locator(".xp-status")).toHaveText("70 XP");
+  await expect(
+    page.getByRole("heading", { name: /Level 5:/ }),
+  ).toBeVisible();
+
+  await celebration
+    .getByRole("button", { name: "Rest here" })
+    .click();
+  await expect(celebration).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { name: /Level 5:/ }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Run", exact: true })
+    .click();
+  await expect(celebration).toBeVisible();
+  await expect(celebration).toContainText(
+    "Replay complete. XP is awarded only on first completion.",
+  );
+  await expect(page.locator(".xp-status")).toHaveText("70 XP");
+  const replayed = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key));
+  }, STORAGE_KEY);
+  expect(replayed.badges).toEqual(["Signal Starter"]);
+  expect(replayed.xp).toBe(70);
+
+  await celebration
+    .getByRole("button", { name: "Continue to level 6" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: /Level 6:/ }),
+  ).toBeVisible();
+});
+
+test("project lineage preserves downstream work and repairs authoritative snapshots", async ({
+  page,
+}) => {
+  await seedProgress(
+    page,
+    prefixState(45, 46, referenceCode.get(46)),
+  );
+  await page.goto("/");
+  await waitForRuntime(page);
+  await page
+    .getByRole("button", { name: "Run", exact: true })
+    .click();
+  await expect(page.locator(".success-feedback")).toBeVisible();
+
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Level 47:/ }),
+  ).toBeVisible();
+  await setEditorCode(page, referenceCode.get(47));
+  await page.waitForTimeout(450);
+  const level47BeforeReplay = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+  }, STORAGE_KEY);
+  expect(level47BeforeReplay.baseSnapshot).toEqual({
+    levelId: 46,
+    revision: 1,
+  });
+
+  await page.getByRole("button", { name: "Previous" }).click();
+  await expect(
+    page.getByRole("heading", { name: /Level 46:/ }),
+  ).toBeVisible();
+  await setEditorCode(page, referenceCode.get(46));
+  await page
+    .getByRole("button", { name: "Run", exact: true })
+    .click();
+  await expect(page.locator(".success-feedback")).toBeVisible();
+  await page.getByRole("button", { name: "Next" }).click();
+
+  await expect(page.locator(".cm-content")).toContainText(
+    "class QuestPack",
+  );
+  await expect(
+    page.getByRole("button", {
+      name: "Use latest previous stage",
+    }),
+  ).toBeVisible();
+  const unchanged = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+  }, STORAGE_KEY);
+  expect(unchanged.code).toBe(referenceCode.get(47));
+  expect(unchanged.baseSnapshot.revision).toBe(1);
+
+  await page
+    .getByRole("button", { name: "Use latest previous stage" })
+    .click();
+  const latestDialog = page.getByRole("dialog", {
+    name: "Use latest previous stage?",
+  });
+  await latestDialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(".cm-content")).toContainText(
+    "class QuestPack",
+  );
+  expect(
+    await page.evaluate((key) => {
+      return JSON.parse(localStorage.getItem(key)).drafts["47"].code;
+    }, STORAGE_KEY),
+  ).toBe(referenceCode.get(47));
+
+  await page
+    .getByRole("button", { name: "Use latest previous stage" })
+    .click();
+  await latestDialog
+    .getByRole("button", { name: "Use latest previous stage" })
+    .click();
+  const replaced = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+  }, STORAGE_KEY);
+  expect(replaced.baseSnapshot).toEqual({
+    levelId: 46,
+    revision: 2,
+  });
+  expect(replaced.code).toBe(
+    `${referenceCode.get(46)}${getLevel(47).challenge.starter.append}`,
+  );
+
+  await page.evaluate((key) => {
+    const state = JSON.parse(localStorage.getItem(key));
+    state.projectSnapshots["46"] = {
+      code: "corrupt",
+      revision: 99,
+      savedAt: "not-a-date",
+    };
+    localStorage.setItem(key, JSON.stringify(state));
+  }, STORAGE_KEY);
+  await page.reload();
+  await page.locator("[data-action='show-hint']").click();
+  const reconstructed = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key)).projectSnapshots["46"];
+  }, STORAGE_KEY);
+  expect(reconstructed).toMatchObject({
+    code: referenceCode.get(46),
+    revision: 2,
+  });
+
+  await page.evaluate((key) => {
+    const state = JSON.parse(localStorage.getItem(key));
+    state.completed["46"].projectRevision = 0;
+    state.projectSnapshots["46"].revision = 0;
+    state.currentLevelId = 47;
+    localStorage.setItem(key, JSON.stringify(state));
+  }, STORAGE_KEY);
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: /Level 46:/ }),
+  ).toBeVisible();
+  await expect(page.locator("[data-level-id='47']")).toBeDisabled();
+  await page.locator("[data-action='show-hint']").click();
+  const truncated = await page.evaluate((key) => {
+    return JSON.parse(localStorage.getItem(key));
+  }, STORAGE_KEY);
+  expect(truncated.completed["46"]).toBeUndefined();
+  expect(truncated.projectSnapshots["46"]).toBeUndefined();
+  expect(truncated.highestUnlockedLevelId).toBe(46);
 });

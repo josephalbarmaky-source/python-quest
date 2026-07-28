@@ -102,3 +102,90 @@ export function openDestructiveDialog(host, options = {}) {
     ...options,
   });
 }
+
+function radioGroup(document, {
+  legend,
+  name,
+  value,
+  choices,
+  onChange,
+}) {
+  const fieldset = document.createElement("fieldset");
+  fieldset.className = "settings-group";
+  const heading = document.createElement("legend");
+  heading.textContent = legend;
+  fieldset.append(heading);
+  for (const choice of choices) {
+    const label = document.createElement("label");
+    label.className = "settings-option";
+    const input = document.createElement("input");
+    input.type = "radio";
+    input.name = name;
+    input.value = choice.value;
+    input.checked = value === choice.value;
+    input.addEventListener("change", () => {
+      if (input.checked) {
+        onChange?.(choice.value);
+      }
+    });
+    label.append(input, document.createTextNode(choice.label));
+    fieldset.append(label);
+  }
+  return fieldset;
+}
+
+export function openSettingsDialog(host, {
+  settings,
+  trigger = host.ownerDocument.activeElement,
+  onChange = null,
+  onReset = null,
+} = {}) {
+  const { document } = host.ownerDocument.defaultView;
+  const content = document.createElement("div");
+  content.className = "settings-content";
+  content.append(
+    radioGroup(document, {
+      legend: "Motion",
+      name: "motion",
+      value: settings.motion,
+      choices: [
+        { value: "system", label: "Follow system" },
+        { value: "full", label: "Full motion" },
+        { value: "reduced", label: "Reduced motion" },
+      ],
+      onChange: (motion) => onChange?.({ motion }),
+    }),
+    radioGroup(document, {
+      legend: "Text size",
+      name: "fontScale",
+      value: settings.fontScale,
+      choices: [
+        { value: "normal", label: "Normal" },
+        { value: "large", label: "Large (115%)" },
+      ],
+      onChange: (fontScale) => onChange?.({ fontScale }),
+    }),
+  );
+  const zoom = document.createElement("p");
+  zoom.textContent =
+    "Browser zoom remains available in addition to this text setting.";
+  const resetButton = document.createElement("button");
+  resetButton.type = "button";
+  resetButton.className = "danger-button settings-reset";
+  resetButton.textContent = "Reset all progress";
+  content.append(zoom, resetButton);
+
+  const dialog = openDialog(host, {
+    title: "Settings",
+    description:
+      "Changes apply immediately and stay in this browser.",
+    content,
+    cancelLabel: "Close",
+    trigger,
+  });
+  resetButton.addEventListener("click", () => {
+    dialog.close("cancel");
+    onReset?.();
+  });
+  return dialog;
+}

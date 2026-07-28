@@ -1,17 +1,25 @@
 import { getValidation, levels } from "../curriculum/index.js";
 import { createEditor } from "../editor/create-editor.js";
 import { normalizeResult } from "../grading/result-normalizer.js";
-import { saveProgress } from "../persistence/progress-store.js";
+import {
+  PROGRESS_STORAGE_KEY,
+  saveProgress,
+} from "../persistence/progress-store.js";
 import { ACTIONS, reduce } from "../state/reducer.js";
 import {
   selectCurrentLevel,
+  selectLineageStatus,
   selectNavigation,
   selectProgress,
   selectResolvedStarter,
-  selectRootAttributes,
 } from "../state/selectors.js";
+import { renderCelebration } from "../ui/celebration.js";
 import { renderConsole } from "../ui/console-view.js";
-import { openDialog } from "../ui/dialog.js";
+import {
+  openDestructiveDialog,
+  openDialog,
+  openSettingsDialog,
+} from "../ui/dialog.js";
 import { renderEditorControls } from "../ui/editor-view.js";
 import { renderFeedback } from "../ui/feedback-view.js";
 import { renderLesson } from "../ui/lesson-view.js";
@@ -21,6 +29,12 @@ const ONBOARDING_COPY =
   "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
 const STORAGE_WARNING =
   "Progress cannot be saved in this browser session";
+function normalizeEditorCode(code) {
+  return code.replace(/^[ \t\u00a0]+/gm, (indentation) =>
+    indentation.replaceAll("\u00a0", " "),
+  );
+}
+
 const PERSISTED_ACTIONS = new Set([
   ACTIONS.ONBOARDING_COMPLETED,
   ACTIONS.SELECT_LEVEL,
@@ -30,7 +44,6 @@ const PERSISTED_ACTIONS = new Set([
   ACTIONS.RESET_DRAFT,
   ACTIONS.PROJECT_USE_LATEST,
   ACTIONS.SETTINGS_CHANGED,
-  ACTIONS.RESET_ALL,
 ]);
 
 function renderOnboarding(elements) {
@@ -91,6 +104,7 @@ export function createController({
   let navigate = null;
   let activeRequestId = null;
   let activeRunLevelId = null;
+  let checkpointCelebration = null;
 
   function persist() {
     const result = saveProgress(storage, state);
@@ -140,11 +154,12 @@ export function createController({
   }
 
   function saveDraft(code = editor?.getCode() ?? currentCode) {
-    currentCode = code;
+    const normalizedCode = normalizeEditorCode(code);
+    currentCode = normalizedCode;
     dispatch({
       type: ACTIONS.DRAFT_CHANGED,
       levelId: state.currentLevelId,
-      code,
+      code: normalizedCode,
       updatedAt: now(),
     });
   }
@@ -172,6 +187,84 @@ export function createController({
     });
   }
 
+  function requestLatestProject() {
+    const level = selectCurrentLevel(state);
+    const lineage = selectLineageStatus(state, level);
+    if (!lineage.canUseLatest) {
+      return;
+    }
+    openDialog(elements.dialogHost, {
+      title: "Use latest previous stage?",
+      description:
+        "This replaces the entire current draft with the latest passing previous stage plus this mission's scaffold.",
+      confirmLabel: "Use latest previous stage",
+      destructive: true,
+      trigger: elements.controlsHost.querySelector(
+        "[data-action='use-latest-stage']",
+      ),
+      onConfirm: () => {
+        dispatch({
+          type: ACTIONS.PROJECT_USE_LATEST,
+          levelId: level.id,
+          confirmed: true,
+          updatedAt: now(),
+        });
+      },
+    });
+  }
+
+  function ensureLineageButton() {
+    let button = elements.controlsHost.querySelector(
+      "[data-action='use-latest-stage']",
+    );
+    if (!button) {
+      button = elements.controlsHost.ownerDocument.createElement("button");
+      button.type = "button";
+      button.className = "secondary-button";
+      button.dataset.action = "use-latest-stage";
+      button.textContent = "Use latest previous stage";
+      elements.controlsHost.append(button);
+    }
+    return button;
+  }
+
+  function changeSettings(settings) {
+    dispatch({
+      type: ACTIONS.SETTINGS_CHANGED,
+      settings,
+    });
+  }
+
+  function resetAllProgress() {
+    try {
+      storage?.removeItem(PROGRESS_STORAGE_KEY);
+      storageWarning = null;
+    } catch {
+      storageWarning = STORAGE_WARNING;
+    }
+    checkpointCelebration = null;
+    dispatch({ type: ACTIONS.RESET_ALL });
+    syncEditor();
+    render();
+    goToLevel(1);
+  }
+
+  function requestFullReset() {
+    openDestructiveDialog(elements.dialogHost, {
+      trigger: elements.settingsButton,
+      onConfirm: resetAllProgress,
+    });
+  }
+
+  function showSettings() {
+    openSettingsDialog(elements.dialogHost, {
+      settings: state.settings,
+      trigger: elements.settingsButton,
+      onChange: changeSettings,
+      onReset: requestFullReset,
+    });
+  }
+
   function focusFeedback() {
     elements.feedbackHost.tabIndex = -1;
     elements.feedbackHost.focus();
@@ -181,7 +274,10 @@ export function createController({
     const level = selectCurrentLevel(state);
     const progress = selectProgress(state);
     const navigation = selectNavigation(state);
-    const attributes = selectRootAttributes(state, false);
+    const attributes = {
+      "data-motion": state.settings.motion,
+      "data-font-scale": state.settings.fontScale,
+    };
     const runResult = state.runtime.result;
     const visible = runResult?.visible ?? {};
     const hiddenChecking =
@@ -189,6 +285,10 @@ export function createController({
 
     for (const [name, value] of Object.entries(attributes)) {
       elements.root.setAttribute(name, value);
+      elements.root.ownerDocument.documentElement.setAttribute(
+        name,
+        value,
+      );
     }
 
     elements.unitStatus.textContent = `Unit ${level.unitId} · Level ${level.id}`;
@@ -239,6 +339,28 @@ export function createController({
       onRunAgain: runCurrentLevel,
       onShowHint: revealHint,
     });
+    if (checkpointCelebration?.levelId === level.id) {
+      const reducedMotion =
+        state.settings.motion === "reduced" ||
+        (state.settings.motion === "system" &&
+          elements.root.ownerDocument.defaultView.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+          ).matches);
+      renderCelebration(elements.feedbackHost, {
+        level,
+        firstPass: checkpointCelebration.firstPass,
+        reducedMotion,
+        nextLevelId: level.id < 50 ? level.id + 1 : null,
+        onRest: () => {
+          checkpointCelebration = null;
+          render();
+        },
+        onContinue: () => {
+          checkpointCelebration = null;
+          goToLevel(level.id + 1);
+        },
+      });
+    }
     renderEditorControls(elements, {
       runtimeStatus: state.runtime.status,
       canReset: currentCode !== starterCode(level),
@@ -253,6 +375,11 @@ export function createController({
       onShowHint: revealHint,
       onRetry: retryRuntime,
     });
+    const lineageButton = ensureLineageButton();
+    const lineage = selectLineageStatus(state, level);
+    lineageButton.hidden = !lineage.canUseLatest;
+    lineageButton.disabled = state.runtime.status === "running";
+    lineageButton.onclick = requestLatestProject;
     editor?.setReadOnly(
       state.runtime.status === "running" ||
         state.runtime.status === "stopping",
@@ -273,6 +400,9 @@ export function createController({
     }
     state = nextState;
     const levelChanged = state.currentLevelId !== priorLevelId;
+    if (levelChanged) {
+      checkpointCelebration = null;
+    }
     const draftReset =
       action.type === ACTIONS.RESET_DRAFT ||
       action.type === ACTIONS.PROJECT_USE_LATEST;
@@ -363,7 +493,7 @@ export function createController({
     editor?.flush();
     const level = selectCurrentLevel(state);
     const validation = getValidation(level.challenge.validationId);
-    const code = editor?.getCode() ?? currentCode;
+    const code = normalizeEditorCode(editor?.getCode() ?? currentCode);
     saveDraft(code);
     const firstPass = !state.completed[level.id];
     dispatch({ type: ACTIONS.RUN_STARTED, levelId: level.id });
@@ -406,6 +536,16 @@ export function createController({
             passedAt: now(),
           },
         });
+        if (
+          level.kind === "checkpoint" ||
+          level.kind === "final"
+        ) {
+          checkpointCelebration = {
+            levelId: level.id,
+            firstPass,
+          };
+          render();
+        }
       }
       focusFeedback();
     } catch (error) {
@@ -499,6 +639,7 @@ export function createController({
       onRun: runCurrentLevel,
     });
     elements.startButton.addEventListener("click", completeOnboarding);
+    elements.settingsButton.addEventListener("click", showSettings);
     render();
     if (state.onboardingComplete) {
       void startRuntime();
@@ -517,6 +658,7 @@ export function createController({
       "click",
       completeOnboarding,
     );
+    elements.settingsButton.removeEventListener("click", showSettings);
     runtime?.destroy?.();
   }
 
