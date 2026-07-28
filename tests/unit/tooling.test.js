@@ -158,7 +158,7 @@ test("opens destructive dialogs with Cancel focused and restores focus on Escape
   host.remove();
 });
 
-test("renders checkpoint rewards with CSS-only celebration and skips it under reduced motion", () => {
+test("renders checkpoint rewards and suppresses celebration sparks under reduced motion", () => {
   const host = document.createElement("div");
 
   renderCelebration(host, { level: getLevel(5), firstPass: true, reducedMotion: false });
@@ -168,6 +168,11 @@ test("renders checkpoint rewards with CSS-only celebration and skips it under re
   expect(host.querySelectorAll(".celebration-spark")).not.toHaveLength(0);
 
   host.replaceChildren();
-  expect(renderCelebration(host, { level: getLevel(5), reducedMotion: true })).toBeNull();
-  expect(host.children).toHaveLength(0);
+  const reduced = renderCelebration(host, {
+    level: getLevel(5),
+    reducedMotion: true,
+  });
+  expect(reduced).not.toBeNull();
+  expect(host.textContent).toContain("Replay complete");
+  expect(host.querySelector(".celebration-sparks")).toBeNull();
 });

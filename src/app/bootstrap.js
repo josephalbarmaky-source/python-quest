@@ -1,10 +1,3 @@
-import "../styles/fonts.css";
-import "../styles/tokens.css";
-import "../styles/base.css";
-import "../styles/layout.css";
-import "../styles/components.css";
-import "../styles/motion.css";
-
 import { levels } from "../curriculum/index.js";
 import { loadProgress } from "../persistence/progress-store.js";
 import { createInitialState } from "../state/reducer.js";
