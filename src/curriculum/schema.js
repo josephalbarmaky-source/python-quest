@@ -1,4 +1,7 @@
-import { concepts } from "./concepts.js";
+import {
+  concepts,
+  permittedThroughLevelFor,
+} from "./concepts.js";
 
 const MINUTES_BY_KIND = Object.freeze({
   lesson: 6,
@@ -88,9 +91,36 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "valueType",
   ],
   executableStatementCount: ["kind", "type", "count"],
-  printUsesName: ["kind", "type", "name"],
-  joinedStrContainsNames: ["kind", "type", "call", "names"],
-  assignmentUsesOperator: ["kind", "type", "target", "node", "operator"],
+  callArgumentIsName: [
+    "kind",
+    "type",
+    "call",
+    "argumentIndex",
+    "name",
+  ],
+  callArgumentComputation: [
+    "kind",
+    "type",
+    "call",
+    "argumentIndex",
+    "operators",
+    "disallowedLiteralValues",
+    "requireOperatorContribution",
+  ],
+  assignmentValueComputation: [
+    "kind",
+    "type",
+    "target",
+    "operator",
+    "disallowedLiteralValues",
+    "requireOperatorContribution",
+  ],
+  callsMatchJoinedStrTemplates: [
+    "kind",
+    "type",
+    "call",
+    "templates",
+  ],
   returnUsesParameter: ["kind", "type", "function", "parameter"],
   callBeforeCall: ["kind", "type", "before", "after"],
   ifElifElseChain: ["kind", "type"],
@@ -269,11 +299,12 @@ export function normalizeLevel(rawLevel) {
   ensureString(rawLevel.title, "title");
   ensureString(rawLevel.objective, "objective");
 
+  const expectedPermittedThroughLevel = permittedThroughLevelFor(rawLevel.id);
   const permittedThroughLevel =
-    rawLevel.permittedThroughLevel ?? rawLevel.id;
+    rawLevel.permittedThroughLevel ?? expectedPermittedThroughLevel;
   assert(
-    permittedThroughLevel === rawLevel.id,
-    "permittedThroughLevel must equal id",
+    permittedThroughLevel === expectedPermittedThroughLevel,
+    `level ${rawLevel.id} permittedThroughLevel must be ${expectedPermittedThroughLevel}`,
   );
 
   const introducedConcepts = rawLevel.introducedConcepts ?? [];
@@ -284,6 +315,14 @@ export function normalizeLevel(rawLevel) {
     assert(!seenConcepts.has(conceptId), `duplicate introduced concept ${conceptId}`);
     seenConcepts.add(conceptId);
   });
+  const expectedConceptIds = concepts
+    .filter(({ unlockLevel }) => unlockLevel === rawLevel.id)
+    .map(({ id }) => id);
+  assert(
+    introducedConcepts.length === expectedConceptIds.length &&
+      expectedConceptIds.every((conceptId) => seenConcepts.has(conceptId)),
+    `introducedConcepts must exactly match concepts unlocking at level ${rawLevel.id}`,
+  );
 
   const lesson = rawLevel.lesson;
   assertOnlyKeys(lesson, LESSON_KEYS, "unknown lesson keys");
@@ -474,17 +513,54 @@ function validateMatcher(matcher) {
         Number.isInteger(matcher.count) && matcher.count >= 0,
         "executableStatementCount.count must be an integer >= 0",
       );
-    } else if (matcher.type === "printUsesName") {
-      ensureString(matcher.name, "printUsesName.name");
-    } else if (matcher.type === "joinedStrContainsNames") {
-      ensureString(matcher.call, "joinedStrContainsNames.call");
-      ensureStringArray(matcher.names, "joinedStrContainsNames.names", {
+    } else if (matcher.type === "callArgumentIsName") {
+      ensureString(matcher.call, "callArgumentIsName.call");
+      ensureString(matcher.name, "callArgumentIsName.name");
+      assert(
+        Number.isInteger(matcher.argumentIndex) && matcher.argumentIndex >= 0,
+        "callArgumentIsName.argumentIndex must be an integer >= 0",
+      );
+    } else if (matcher.type === "callArgumentComputation") {
+      ensureString(matcher.call, "callArgumentComputation.call");
+      assert(
+        Number.isInteger(matcher.argumentIndex) && matcher.argumentIndex >= 0,
+        "callArgumentComputation.argumentIndex must be an integer >= 0",
+      );
+      ensureStringArray(
+        matcher.operators,
+        "callArgumentComputation.operators",
+        { allowEmpty: false },
+      );
+      assert(
+        Array.isArray(matcher.disallowedLiteralValues) &&
+          matcher.disallowedLiteralValues.every(Number.isFinite),
+        "callArgumentComputation.disallowedLiteralValues must be finite numbers",
+      );
+      assert(
+        matcher.requireOperatorContribution === true,
+        "callArgumentComputation.requireOperatorContribution must be true",
+      );
+    } else if (matcher.type === "assignmentValueComputation") {
+      ensureString(matcher.target, "assignmentValueComputation.target");
+      ensureString(matcher.operator, "assignmentValueComputation.operator");
+      assert(
+        Array.isArray(matcher.disallowedLiteralValues) &&
+          matcher.disallowedLiteralValues.every(Number.isFinite),
+        "assignmentValueComputation.disallowedLiteralValues must be finite numbers",
+      );
+      assert(
+        matcher.requireOperatorContribution === true,
+        "assignmentValueComputation.requireOperatorContribution must be true",
+      );
+    } else if (matcher.type === "callsMatchJoinedStrTemplates") {
+      ensureString(matcher.call, "callsMatchJoinedStrTemplates.call");
+      ensureStringArray(
+        matcher.templates,
+        "callsMatchJoinedStrTemplates.templates",
+        {
         allowEmpty: false,
-      });
-    } else if (matcher.type === "assignmentUsesOperator") {
-      ensureString(matcher.target, "assignmentUsesOperator.target");
-      ensureString(matcher.node, "assignmentUsesOperator.node");
-      ensureString(matcher.operator, "assignmentUsesOperator.operator");
+        },
+      );
     } else if (matcher.type === "returnUsesParameter") {
       ensureString(matcher.function, "returnUsesParameter.function");
       ensureString(matcher.parameter, "returnUsesParameter.parameter");
@@ -653,12 +729,21 @@ function validateSetupOperation(operation, bindings) {
   pendingBindings.forEach((binding) => addBinding(bindings, binding));
 }
 
-function validateClassScenarioStep(step) {
+function addClassScenarioBinding(bindings, binding, label) {
+  ensureBindingName(binding, `${label}.bind`);
+  assert(
+    !bindings.has(binding),
+    `duplicate classScenario binding ${binding}`,
+  );
+  bindings.add(binding);
+}
+
+function validateClassScenarioStep(step, bindings) {
   assert(isPlainObject(step), "classScenario step must be an object");
   const keysByOperation = {
     call: ["op", "method", "args", "bind"],
-    inspectAttribute: ["op", "attribute", "value"],
-    inspectReturn: ["op", "value"],
+    inspectAttribute: ["op", "attribute", "bind"],
+    inspectReturn: ["op", "actual"],
   };
   const allowedKeys = keysByOperation[step.op];
   assert(allowedKeys, `unknown classScenario step ${step.op}`);
@@ -670,8 +755,49 @@ function validateClassScenarioStep(step) {
   if (step.op === "call") {
     ensureString(step.method, "classScenario call.method");
     assert(Array.isArray(step.args), "classScenario call.args must be an array");
+    validateArgumentReferences(
+      step.args,
+      "classScenario call.args",
+      bindings,
+    );
+    addClassScenarioBinding(bindings, step.bind, "classScenario call");
   } else if (step.op === "inspectAttribute") {
     ensureString(step.attribute, "classScenario inspectAttribute.attribute");
+    addClassScenarioBinding(
+      bindings,
+      step.bind,
+      "classScenario inspectAttribute",
+    );
+  } else if (step.op === "inspectReturn") {
+    validateReference(
+      step.actual,
+      "classScenario inspectReturn.actual",
+      bindings,
+    );
+  }
+}
+
+function validateClassScenarioExpectation(expectation, label, bindings) {
+  assertOnlyKeys(
+    expectation,
+    ["actual", "value", "expected"],
+    `unknown ${label} keys`,
+  );
+  validateReference(expectation.actual, `${label}.actual`, bindings);
+  const hasValue = Object.hasOwn(expectation, "value");
+  const hasExpected = Object.hasOwn(expectation, "expected");
+  assert(
+    hasValue !== hasExpected,
+    `${label} requires exactly one of value or expected`,
+  );
+  if (hasValue) {
+    validateArgumentReferences(
+      expectation.value,
+      `${label}.value`,
+      bindings,
+    );
+  } else {
+    validateReference(expectation.expected, `${label}.expected`, bindings);
   }
 }
 
@@ -722,8 +848,38 @@ function validateAssertion(assertion, bindings) {
   } else if (assertion.type === "classScenario") {
     ensureString(assertion.className, "classScenario.className");
     assert(Array.isArray(assertion.args), "classScenario.args must be an array");
+    validateArgumentReferences(
+      assertion.args,
+      "classScenario.args",
+      bindings,
+    );
     assert(Array.isArray(assertion.steps), "classScenario.steps must be an array");
-    assertion.steps.forEach(validateClassScenarioStep);
+    assert(
+      Array.isArray(assertion.returns),
+      "classScenario.returns must be an array",
+    );
+    assert(
+      Array.isArray(assertion.attributes),
+      "classScenario.attributes must be an array",
+    );
+    const scenarioBindings = new Set(bindings);
+    assertion.steps.forEach((step) =>
+      validateClassScenarioStep(step, scenarioBindings),
+    );
+    assertion.returns.forEach((expectation) =>
+      validateClassScenarioExpectation(
+        expectation,
+        "classScenario return",
+        scenarioBindings,
+      ),
+    );
+    assertion.attributes.forEach((expectation) =>
+      validateClassScenarioExpectation(
+        expectation,
+        "classScenario attribute",
+        scenarioBindings,
+      ),
+    );
   } else if (assertion.type === "fileExact") {
     ensureString(assertion.path, "fileExact.path");
     assert(typeof assertion.value === "string", "fileExact.value must be a string");
@@ -958,9 +1114,12 @@ export function validateCurriculum(levels, validations, options = {}) {
       return;
     }
 
-    if (validation.policy.permittedThroughLevel !== level.id) {
+    if (
+      validation.policy.permittedThroughLevel !==
+      level.permittedThroughLevel
+    ) {
       errors.push(
-        `validation ${validation.id} permittedThroughLevel must equal level ${level.id}`,
+        `validation ${validation.id} permittedThroughLevel must equal level boundary ${level.permittedThroughLevel}`,
       );
     }
 

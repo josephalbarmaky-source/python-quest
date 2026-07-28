@@ -1,10 +1,12 @@
 import { describe, expect, test } from "vitest";
-import {
+import * as conceptPolicy from "../../src/curriculum/concepts.js";
+
+const {
   concepts,
   conceptMilestones,
   profileFor,
   resetConceptProfilesForTests,
-} from "../../src/curriculum/concepts.js";
+} = conceptPolicy;
 
 const UNLOCK_LEVELS = [
   1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24,
@@ -65,136 +67,573 @@ const CONCEPT_IDS = [
   ["C_ATTRIBUTE_AUG_ASSIGN", 44],
 ];
 
-describe("concept policy profiles", () => {
-  test("milestones match every and only spec unlock row", () => {
-    expect(conceptMilestones.map(({ unlockLevel }) => unlockLevel)).toEqual(UNLOCK_LEVELS);
-  });
+const ARRAY_FIELDS = [
+  "calls",
+  "operators",
+  "assignments",
+  "statements",
+  "methods",
+  "literals",
+  "exceptions",
+  "names",
+];
 
-  test("the concept registry is complete, unique, and aligned to unlock rows", () => {
-    expect(concepts.map(({ id, unlockLevel }) => [id, unlockLevel])).toEqual(CONCEPT_IDS);
-    expect(new Set(concepts.map(({ id }) => id)).size).toBe(CONCEPT_IDS.length);
-    expect(concepts.every(({ unlockLevel }) => UNLOCK_LEVELS.includes(unlockLevel))).toBe(true);
-  });
+function milestone(unlockLevel, additions = {}) {
+  return {
+    unlockLevel,
+    additions: {
+      calls: additions.calls ?? [],
+      operators: additions.operators ?? [],
+      assignments: additions.assignments ?? [],
+      statements: additions.statements ?? [],
+      methods: additions.methods ?? [],
+      literals: additions.literals ?? [],
+      exceptions: additions.exceptions ?? [],
+      names: additions.names ?? [],
+      imports: additions.imports ?? {},
+      importForms: additions.importForms ?? [],
+      callArgCounts: additions.callArgCounts ?? {},
+      callRules: additions.callRules ?? [],
+      augAssignRules: additions.augAssignRules ?? [],
+      rangeArgCounts: additions.rangeArgCounts ?? [],
+    },
+  };
+}
 
-  test("comparison and membership unlock at their exact boundaries", () => {
-    expect(profileFor(7).operators).toEqual([
+const EXPECTED_MILESTONES = [
+  milestone(1, {
+    calls: ["print"],
+    statements: ["Expr"],
+    literals: ["Constant.String"],
+    callArgCounts: { print: [1] },
+    callRules: [
+      {
+        id: "builtin:print",
+        targetKind: "builtin",
+        name: "print",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(2, {
+    operators: [
       "UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized",
-    ]);
-    expect(profileFor(8).operators).toEqual([
-      "UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized",
-      "Eq", "NotEq", "Lt", "LtE", "Gt", "GtE",
-    ]);
-    expect(profileFor(23).operators).toEqual([
-      "UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized",
-      "Eq", "NotEq", "Lt", "LtE", "Gt", "GtE",
-    ]);
-    expect(profileFor(24).operators).toEqual([
-      "UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized",
-      "Eq", "NotEq", "Lt", "LtE", "Gt", "GtE", "In", "NotIn",
-    ]);
-  });
-
-  test("range arity expands at level 13 without unlocking a generic call operator", () => {
-    expect(profileFor(12).rangeArgCounts).toEqual([1]);
-    expect(profileFor(13).rangeArgCounts).toEqual([1, 2, 3]);
-    expect(profileFor(13).calls).toEqual(["print", "input", "int", "range"]);
-    expect(profileFor(13).operators).not.toContain("Call");
-  });
-
-  test("append does not broadly unlock attributes and dictionary iteration does not unlock keys()", () => {
-    expect(profileFor(17).methods).toEqual([]);
-    expect(profileFor(18).methods).toEqual(["append"]);
-    expect(profileFor(18).statements).toEqual([
-      "Expr", "Assign", "If", "While", "AugAssign", "For", "Subscript",
-    ]);
-    expect(profileFor(22).methods).toEqual(["append"]);
-    expect(profileFor(22).calls).toEqual(["print", "input", "int", "range", "len"]);
-    expect(profileFor(23).methods).toEqual(["append", "items"]);
-  });
-
-  test("imports preserve exact forms and qualified call names", () => {
-    expect(profileFor(35).importForms).toEqual([]);
-    expect(profileFor(36).importForms).toEqual([
+    ],
+    literals: ["Constant.Int"],
+  }),
+  milestone(3, {
+    assignments: ["Name"],
+    statements: ["Assign"],
+  }),
+  milestone(4, {
+    literals: ["JoinedStr", "FormattedValue"],
+  }),
+  milestone(6, {
+    calls: ["input"],
+    callArgCounts: { input: [0] },
+    callRules: [
+      {
+        id: "builtin:input",
+        targetKind: "builtin",
+        name: "input",
+        argCounts: [0],
+      },
+    ],
+  }),
+  milestone(7, {
+    calls: ["int"],
+    callArgCounts: { int: [1] },
+    callRules: [
+      {
+        id: "builtin:int",
+        targetKind: "builtin",
+        name: "int",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(8, {
+    operators: ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"],
+  }),
+  milestone(9, {
+    statements: ["If"],
+  }),
+  milestone(11, {
+    statements: ["While", "AugAssign"],
+    augAssignRules: [
+      {
+        id: "target:name",
+        targetKind: "name",
+        operators: ["Add", "Sub"],
+      },
+    ],
+  }),
+  milestone(12, {
+    calls: ["range"],
+    statements: ["For"],
+    callArgCounts: { range: [1] },
+    callRules: [
+      {
+        id: "builtin:range",
+        targetKind: "builtin",
+        name: "range",
+        argCounts: [1],
+      },
+    ],
+    rangeArgCounts: [1],
+  }),
+  milestone(13, {
+    callArgCounts: { range: [1, 2, 3] },
+    callRules: [
+      {
+        id: "builtin:range",
+        targetKind: "builtin",
+        name: "range",
+        argCounts: [1, 2, 3],
+      },
+    ],
+    rangeArgCounts: [1, 2, 3],
+  }),
+  milestone(16, {
+    calls: ["len"],
+    literals: ["List"],
+    callArgCounts: { len: [1] },
+    callRules: [
+      {
+        id: "builtin:len",
+        targetKind: "builtin",
+        name: "len",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(17, {
+    statements: ["Subscript"],
+    literals: ["Subscript.Integer", "Subscript.NegativeInteger"],
+  }),
+  milestone(18, {
+    methods: ["append"],
+    callArgCounts: { append: [1] },
+    callRules: [
+      {
+        id: "method:list.append",
+        targetKind: "method",
+        receiverType: "list",
+        name: "append",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(21, {
+    literals: ["Dict", "Subscript.DictionaryKey"],
+  }),
+  milestone(22, {
+    assignments: ["Subscript"],
+  }),
+  milestone(23, {
+    assignments: ["Tuple"],
+    methods: ["items"],
+    literals: ["Tuple"],
+    callArgCounts: { items: [0] },
+    callRules: [
+      {
+        id: "method:dict.items",
+        targetKind: "method",
+        receiverType: "dict",
+        name: "items",
+        argCounts: [0],
+      },
+    ],
+  }),
+  milestone(24, {
+    operators: ["In", "NotIn"],
+    literals: ["Set"],
+  }),
+  milestone(26, {
+    statements: ["FunctionDef", "Pass"],
+    callRules: [
+      {
+        id: "learner:function",
+        targetKind: "learnerFunction",
+        arity: "zero",
+      },
+    ],
+  }),
+  milestone(27, {
+    assignments: ["arguments", "arg"],
+    statements: ["arguments", "arg"],
+    callRules: [
+      {
+        id: "learner:function",
+        targetKind: "learnerFunction",
+        arity: "declaredPositional",
+      },
+    ],
+  }),
+  milestone(28, {
+    statements: ["Return"],
+  }),
+  milestone(29, {
+    assignments: ["defaults"],
+  }),
+  milestone(31, {
+    statements: ["Try", "ExceptHandler"],
+    exceptions: ["ZeroDivisionError"],
+    names: ["ZeroDivisionError"],
+  }),
+  milestone(32, {
+    exceptions: ["ValueError"],
+    names: ["ValueError"],
+  }),
+  milestone(33, {
+    calls: ["open"],
+    statements: ["With"],
+    methods: ["write"],
+    callArgCounts: { open: [1, 2], write: [1] },
+    callRules: [
+      {
+        id: "builtin:open",
+        targetKind: "builtin",
+        name: "open",
+        argCounts: [1, 2],
+      },
+      {
+        id: "method:textFile.write",
+        targetKind: "method",
+        receiverType: "textFile",
+        name: "write",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(34, {
+    methods: ["read", "strip"],
+    callArgCounts: { read: [0], strip: [0] },
+    callRules: [
+      {
+        id: "method:textFile.read",
+        targetKind: "method",
+        receiverType: "textFile",
+        name: "read",
+        argCounts: [0],
+      },
+      {
+        id: "method:str.strip",
+        targetKind: "method",
+        receiverType: "str",
+        name: "strip",
+        argCounts: [0],
+      },
+    ],
+  }),
+  milestone(36, {
+    calls: ["math.sqrt"],
+    statements: ["Import"],
+    methods: ["sqrt"],
+    imports: { math: ["sqrt"] },
+    importForms: [
       { kind: "import", module: "math", names: [], alias: false },
-    ]);
-    expect(profileFor(36).calls).toEqual([
-      "print", "input", "int", "range", "len", "Call", "open", "math.sqrt",
-    ]);
-    expect(profileFor(38).importForms).toEqual([
-      { kind: "import", module: "math", names: [], alias: false },
+    ],
+    callArgCounts: { "math.sqrt": [1] },
+    callRules: [
+      {
+        id: "module:math.sqrt",
+        targetKind: "moduleAttribute",
+        module: "math",
+        name: "sqrt",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(37, {
+    calls: ["math.ceil"],
+    methods: ["ceil"],
+    imports: { math: ["ceil"] },
+    callArgCounts: { "math.ceil": [1] },
+    callRules: [
+      {
+        id: "module:math.ceil",
+        targetKind: "moduleAttribute",
+        module: "math",
+        name: "ceil",
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(38, {
+    calls: ["random.seed", "random.randint"],
+    statements: ["Import"],
+    methods: ["seed", "randint"],
+    imports: { random: ["seed", "randint"] },
+    importForms: [
       { kind: "import", module: "random", names: [], alias: false },
-    ]);
-    expect(profileFor(38).statements).not.toContain("ImportFrom");
-    expect(profileFor(39).importForms).toEqual([
-      { kind: "import", module: "math", names: [], alias: false },
-      { kind: "import", module: "random", names: [], alias: false },
+    ],
+    callArgCounts: {
+      "random.seed": [1],
+      "random.randint": [2],
+    },
+    callRules: [
+      {
+        id: "module:random.seed",
+        targetKind: "moduleAttribute",
+        module: "random",
+        name: "seed",
+        argCounts: [1],
+      },
+      {
+        id: "module:random.randint",
+        targetKind: "moduleAttribute",
+        module: "random",
+        name: "randint",
+        argCounts: [2],
+      },
+    ],
+  }),
+  milestone(39, {
+    calls: ["mean"],
+    statements: ["ImportFrom"],
+    imports: { statistics: ["mean"] },
+    importForms: [
       {
         kind: "from",
         module: "statistics",
         names: ["mean"],
         alias: true,
       },
-    ]);
-    expect(profileFor(39).statements).toContain("ImportFrom");
+    ],
+    callArgCounts: { mean: [1] },
+    callRules: [
+      {
+        id: "imported:statistics.mean",
+        targetKind: "importedName",
+        module: "statistics",
+        name: "mean",
+        alias: true,
+        argCounts: [1],
+      },
+    ],
+  }),
+  milestone(41, {
+    statements: ["ClassDef"],
+    callRules: [
+      {
+        id: "learner:class",
+        targetKind: "learnerClass",
+        arity: "constructorSignature",
+      },
+    ],
+  }),
+  milestone(42, {
+    assignments: ["Attribute"],
+    statements: ["Attribute"],
+    methods: ["__init__"],
+    names: ["self"],
+  }),
+  milestone(43, {
+    statements: ["FunctionDef"],
+    methods: ["InstanceMethod"],
+    callRules: [
+      {
+        id: "learner:instanceMethod",
+        targetKind: "instanceMethod",
+        arity: "declaredPositionalExcludingSelf",
+      },
+    ],
+  }),
+  milestone(44, {
+    statements: ["AugAssign"],
+    augAssignRules: [
+      {
+        id: "target:publicAttribute",
+        targetKind: "publicAttribute",
+        operators: ["Add", "Sub"],
+      },
+    ],
+  }),
+];
+
+const DENIED_NAMES = [
+  "js", "pyodide", "micropip", "os", "sys", "pathlib", "subprocess",
+  "socket", "urllib", "requests", "webbrowser", "__import__", "eval",
+  "exec", "compile", "globals", "locals", "vars", "getattr", "setattr",
+  "delattr", "breakpoint", "help",
+];
+
+function appendUnique(current, additions) {
+  return [...new Set(current.concat(additions))];
+}
+
+function mergeRules(current, additions) {
+  const merged = current.map((rule) => structuredClone(rule));
+  for (const addition of additions) {
+    const index = merged.findIndex(({ id }) => id === addition.id);
+    if (index === -1) {
+      merged.push(structuredClone(addition));
+    } else {
+      merged[index] = structuredClone(addition);
+    }
+  }
+  return merged;
+}
+
+function expectedProfileFor(levelId) {
+  const profile = {
+    calls: [],
+    operators: [],
+    assignments: [],
+    statements: [],
+    methods: [],
+    literals: [],
+    exceptions: [],
+    names: [],
+    imports: {},
+    importForms: [],
+    callArgCounts: {},
+    callRules: [],
+    augAssignRules: [],
+    rangeArgCounts: [],
+  };
+
+  for (const { unlockLevel, additions } of EXPECTED_MILESTONES) {
+    if (unlockLevel > levelId) {
+      continue;
+    }
+    for (const field of ARRAY_FIELDS) {
+      profile[field] = appendUnique(profile[field], additions[field]);
+    }
+    for (const [moduleName, names] of Object.entries(additions.imports)) {
+      profile.imports[moduleName] = appendUnique(
+        profile.imports[moduleName] ?? [],
+        names,
+      );
+    }
+    profile.importForms = profile.importForms.concat(
+      structuredClone(additions.importForms),
+    );
+    for (const [target, counts] of Object.entries(additions.callArgCounts)) {
+      profile.callArgCounts[target] = [...counts];
+    }
+    profile.callRules = mergeRules(profile.callRules, additions.callRules);
+    profile.augAssignRules = mergeRules(
+      profile.augAssignRules,
+      additions.augAssignRules,
+    );
+    if (additions.rangeArgCounts.length > 0) {
+      profile.rangeArgCounts = [...additions.rangeArgCounts];
+    }
+  }
+
+  return {
+    levelId,
+    ...profile,
+    deniedNames: DENIED_NAMES,
+  };
+}
+
+describe("concept policy profiles", () => {
+  test("every milestone has the complete exact additions record", () => {
+    expect(conceptMilestones).toEqual(EXPECTED_MILESTONES);
+    expect(conceptMilestones.map(({ unlockLevel }) => unlockLevel)).toEqual(
+      UNLOCK_LEVELS,
+    );
   });
 
-  test("call arity data is cumulative and exact for named calls and methods", () => {
-    expect(profileFor(1).callArgCounts).toEqual({ print: [1] });
-    expect(profileFor(12).callArgCounts).toEqual({
-      print: [1],
-      input: [0],
-      int: [1],
-      range: [1],
-    });
-    expect(profileFor(13).callArgCounts.range).toEqual([1, 2, 3]);
-    expect(profileFor(39).callArgCounts).toEqual({
-      print: [1],
-      input: [0],
-      int: [1],
-      range: [1, 2, 3],
-      len: [1],
-      append: [1],
-      items: [0],
-      open: [1, 2],
-      write: [1],
-      read: [0],
-      strip: [0],
-      "math.sqrt": [1],
-      "math.ceil": [1],
-      "random.seed": [1],
-      "random.randint": [2],
-      mean: [1],
-    });
+  test.each(Array.from({ length: 50 }, (_, index) => index + 1))(
+    "level %i has the exact cumulative profile in every field",
+    (levelId) => {
+      expect(profileFor(levelId)).toEqual(expectedProfileFor(levelId));
+    },
+  );
+
+  test("no-new-syntax levels change only the profile level id", () => {
+    for (let levelId = 2; levelId <= 50; levelId += 1) {
+      if (UNLOCK_LEVELS.includes(levelId)) {
+        continue;
+      }
+      const previous = expectedProfileFor(levelId - 1);
+      const current = expectedProfileFor(levelId);
+      expect({ ...current, levelId: previous.levelId }).toEqual(previous);
+    }
   });
 
-  test("public attributes unlock only for classes and never authorize __setattr__", () => {
-    expect(profileFor(41).assignments).not.toContain("Attribute");
-    expect(profileFor(42).assignments).toEqual([
-      "Name", "Subscript", "Tuple", "arguments", "arg", "defaults", "Attribute",
-    ]);
-    expect(profileFor(42).names).toEqual([
-      "ZeroDivisionError", "ValueError", "self",
-    ]);
-    expect(profileFor(44).methods).toEqual([
-      "append", "items", "write", "read", "strip", "sqrt", "ceil",
-      "seed", "randint", "__init__", "InstanceMethod",
-    ]);
-    expect(profileFor(44).methods).not.toContain("__setattr__");
+  test("permitted boundaries are derived from exact unlock rows", () => {
+    for (let levelId = 1; levelId <= 50; levelId += 1) {
+      const expected = UNLOCK_LEVELS
+        .filter((unlockLevel) => unlockLevel <= levelId)
+        .at(-1);
+      expect(conceptPolicy.permittedThroughLevelFor(levelId)).toBe(expected);
+    }
   });
 
-  test("profiles remain closed, cumulative, frozen, and resettable", () => {
+  test("every concept record is complete, frozen, and unlock-aligned", () => {
+    expect(concepts.map(({ id, unlockLevel }) => [id, unlockLevel])).toEqual(
+      CONCEPT_IDS,
+    );
+    expect(new Set(concepts.map(({ id }) => id)).size).toBe(CONCEPT_IDS.length);
+    for (const concept of concepts) {
+      expect(Object.keys(concept)).toEqual([
+        "id",
+        "unlockLevel",
+        "label",
+        "astMatchers",
+        "coachingMessage",
+      ]);
+      expect(concept.astMatchers.length).toBeGreaterThan(0);
+      expect(JSON.parse(JSON.stringify(concept.astMatchers))).toEqual(
+        concept.astMatchers,
+      );
+      expect(Object.isFrozen(concept)).toBe(true);
+      expect(Object.isFrozen(concept.astMatchers)).toBe(true);
+    }
+  });
+
+  test("call and augmented-assignment policies never expose generic targets", () => {
+    expect(profileFor(50).calls).not.toContain("Call");
+    expect(profileFor(50).calls).not.toContain("ClassInstantiation");
+    expect(profileFor(25).callRules.map(({ id }) => id)).not.toContain(
+      "learner:function",
+    );
+    expect(profileFor(26).callRules.find(({ id }) => id === "learner:function"))
+      .toEqual({
+        id: "learner:function",
+        targetKind: "learnerFunction",
+        arity: "zero",
+      });
+    expect(profileFor(27).callRules.find(({ id }) => id === "learner:function"))
+      .toEqual({
+        id: "learner:function",
+        targetKind: "learnerFunction",
+        arity: "declaredPositional",
+      });
+    expect(profileFor(43).augAssignRules).toEqual([
+      {
+        id: "target:name",
+        targetKind: "name",
+        operators: ["Add", "Sub"],
+      },
+    ]);
+    expect(profileFor(44).augAssignRules).toEqual([
+      {
+        id: "target:name",
+        targetKind: "name",
+        operators: ["Add", "Sub"],
+      },
+      {
+        id: "target:publicAttribute",
+        targetKind: "publicAttribute",
+        operators: ["Add", "Sub"],
+      },
+    ]);
+  });
+
+  test("profiles remain closed, deeply frozen, and resettable", () => {
     resetConceptProfilesForTests();
     const profile = profileFor(50);
 
-    expect(profile.deniedNames).toEqual([
-      "js", "pyodide", "micropip", "os", "sys", "pathlib", "subprocess",
-      "socket", "urllib", "requests", "webbrowser", "__import__", "eval",
-      "exec", "compile", "globals", "locals", "vars", "getattr", "setattr",
-      "delattr", "breakpoint", "help",
-    ]);
+    expect(profile.deniedNames).toEqual(DENIED_NAMES);
     expect(Object.isFrozen(profile)).toBe(true);
-    expect(Object.isFrozen(profile.calls)).toBe(true);
-    expect(Object.isFrozen(profile.importForms)).toBe(true);
-    expect(Object.isFrozen(profile.callArgCounts.range)).toBe(true);
+    expect(Object.isFrozen(profile.callRules)).toBe(true);
+    expect(Object.isFrozen(profile.callRules[0])).toBe(true);
+    expect(Object.isFrozen(profile.augAssignRules[0].operators)).toBe(true);
   });
 });

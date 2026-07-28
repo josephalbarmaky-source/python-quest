@@ -191,7 +191,7 @@ const levels = [
     kind: "checkpoint",
     title: "Checkpoint: Hero Card",
     objective: "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
-    permittedThroughLevel: 5,
+    permittedThroughLevel: 4,
     introducedConcepts: [],
     lesson: {
       what: "A small program can calculate values, store them under clear names, and format them into useful output.",
