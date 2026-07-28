@@ -1,3 +1,4 @@
+import { toggleTabFocusMode } from "@codemirror/commands";
 import { keymap } from "@codemirror/view";
 
 export function insertFourSpaces(view) {
@@ -38,8 +39,8 @@ export function createEditorKeymap({ onRun, onTabFocusModeChange }) {
     {
       key: "Ctrl-m",
       run: (view) => {
+        toggleTabFocusMode(view);
         tabFocusMode = !tabFocusMode;
-        view.contentDOM.dataset.tabFocusMode = String(tabFocusMode);
         onTabFocusModeChange?.(tabFocusMode);
         return true;
       },

@@ -8,6 +8,12 @@
   outline-offset: 2px;
 }
 
+.editor-tab-mode-status {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
 .run-controls {
   align-items: stretch;
 }

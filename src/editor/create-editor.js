@@ -72,6 +72,9 @@ export function createEditor(parent, {
       highlightActiveLine(),
       editorTheme,
       EditorView.cspNonce.of(CSP_NONCE),
+      EditorView.contentAttributes.of({
+        "aria-label": "Python code editor",
+      }),
       readOnly.of(EditorState.readOnly.of(false)),
       editable.of(EditorView.editable.of(true)),
       createEditorKeymap({ onRun, onTabFocusModeChange }),
@@ -84,6 +87,9 @@ export function createEditor(parent, {
     ],
   });
   const view = new EditorView({ state, parent });
+  const redirectScrollFocus = () => view.contentDOM.focus();
+  view.scrollDOM.tabIndex = 0;
+  view.scrollDOM.addEventListener("focus", redirectScrollFocus);
 
   return {
     view,
@@ -113,6 +119,7 @@ export function createEditor(parent, {
     },
     destroy() {
       clearTimer();
+      view.scrollDOM.removeEventListener("focus", redirectScrollFocus);
       view.destroy();
     },
   };
