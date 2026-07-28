@@ -6739,3 +6739,226 @@ describe("Unit 9 - Workshop", () => {
     }
   });
 });
+
+const UNIT_10_REFERENCE_SOLUTIONS = {
+  "level-46.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n',
+  "level-47.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n',
+  "level-48.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n',
+  "level-49.py": 'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n',
+  "level-50.py": 'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n\n\ndef main(entries, filename="pack_report.txt"):\n    # Create a QuestPack.\n    # Load entries.\n    # Save the report.\n    # Read, strip the final newline, and return the report text.\n    pack = QuestPack()\n    load_entries(pack, entries)\n    save_report(pack, filename)\n\n    with open(filename) as file:\n        return file.read().strip()\n\n\ndemo_entries = [\n    ("water", "2"),\n    ("berries", "bad"),\n    ("rope", "1"),\n    ("water", "3"),\n]\nprint(main(demo_entries))\n',
+};
+
+const loadUnit10Modules = async () => {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-10-final-expedition.js"),
+      import("../../src/curriculum/validations/unit-10.js"),
+      import("../fixtures/near-misses/unit-10.js"),
+    ]);
+  return { levels, validations, nearMisses };
+};
+
+describe("Unit 10 - Final Expedition", () => {
+  test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
+    const [{ validateLevel }, { default: levels }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/units/unit-10-final-expedition.js"),
+    ]);
+
+    const levelRecords = levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({
+      id,
+      slug,
+      unitId,
+      kind,
+      title,
+      objective,
+      permittedThroughLevel,
+      introducedConcepts,
+      reward,
+      estimatedMinutes,
+    }));
+
+    expect(levelRecords).toEqual([
+      { id: 46, slug: "parse-quantities", unitId: 10, kind: "project", title: "Project: Parse Quantities", objective: "Build a reusable parser that accepts positive whole-number text and rejects other values.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
+      { id: 47, slug: "build-quest-pack", unitId: 10, kind: "project", title: "Project: Build QuestPack", objective: "Add the QuestPack data model to the cumulative project.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
+      { id: 48, slug: "load-entries", unitId: 10, kind: "project", title: "Project: Load Entries", objective: "Process a list of `(name, quantity_text)` tuples through the parser and model.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
+      { id: 49, slug: "save-a-report", unitId: 10, kind: "project", title: "Project: Save a Report", objective: "Write a deterministic report using the model, dictionary iteration, and `math.ceil`.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
+      { id: 50, slug: "final-checkpoint-quest-pack-tracker", unitId: 10, kind: "final", title: "Final Checkpoint: Quest Pack Tracker", objective: "Orchestrate the complete project and demonstrate it with mixed valid, invalid, and duplicate entries.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 50, badgeId: "Python Trailblazer" }, estimatedMinutes: 30 },
+    ]);
+    expect(levels.map(({ lesson }) => lesson)).toEqual([
+      {
+        what: "A project starts with one small boundary function. Parsing in one place keeps invalid external data away from the rest of the program.",
+        why: "Reliable projects separate input cleanup from core behavior.",
+        example: {
+          code: 'def parse_age(text):\n    try:\n        age = int(text)\n    except ValueError:\n        return 0\n    if age < 0:\n        return 0\n    return age\nprint(parse_age("9"))',
+          stdout: "9",
+          explanation: "It demonstrates boundary parsing with a different rule and name.",
+        },
+      },
+      {
+        what: "The model owns the project's inventory and all rules for changing it. Other functions should ask the model to add or total items.",
+        why: "One owner for state prevents update rules from being duplicated.",
+        example: {
+          code: 'class Basket:\n    def __init__(self):\n        self.food = {}\n\n    def add(self, name, amount):\n        self.food[name] = amount\n\nbasket = Basket()\nbasket.add("apple", 2)\nprint(basket.food["apple"])',
+          stdout: "2",
+          explanation: "It shows a smaller model with different data and no duplicate rule.",
+        },
+      },
+      {
+        what: "An orchestration helper connects existing pieces. It loops over entries, parses each quantity, ignores invalid rows, and delegates valid updates to the model.",
+        why: "Small connectors keep parsing and storage responsibilities separate.",
+        example: {
+          code: 'def parse_age(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\ndef load_people(rows):\n    kept = []\n    for name, age_text in rows:\n        age = parse_age(age_text)\n        if age > 0:\n            kept.append((name, age))\n    return kept\nprint(load_people([("Ada", "9"), ("Bo", "bad")]))',
+          stdout: "[('Ada', 9)]",
+          explanation: "It demonstrates a complete connector delegating validation and collection updates with different domain names.",
+        },
+      },
+      {
+        what: "A report function reads model state without changing it, formats each item, calculates a derived value, and writes one predictable file.",
+        why: "Separating output keeps the model reusable and makes reports easy to test.",
+        example: {
+          code: 'import math\nscores = {"Ada": 4, "Sol": 7}\nwith open("scores.txt", "w") as file:\n    file.write("Scores\\n")\n    for name, score in scores.items():\n        file.write(f"{name}: {score}\\n")\n    file.write(f"Groups: {math.ceil(11 / 5)}\\n")',
+          stdout: "",
+          explanation: "It demonstrates reporting with different data and labels.",
+        },
+      },
+      {
+        what: "A complete small project is a group of focused parts with a clear flow: parse input, update a model, create a report, and return the result.",
+        why: "You now have the tools to build and test beginner Python projects independently.",
+        example: {
+          code: 'def save_lines(lines, filename):\n    with open(filename, "w") as file:\n        for line in lines:\n            file.write(f"{line}\\n")\n\ndef run(lines):\n    save_lines(lines, "people.txt")\n    with open("people.txt") as file:\n        return file.read().strip()\nprint(run(["Ada: 9"]))',
+          stdout: "Ada: 9",
+          explanation: "It shows a complete create-call-read-return orchestration with different data.",
+        },
+      },
+    ]);
+    levels.forEach((level) => {
+      expect(level.challenge.starter.append).toEqual(level.id === 46 ? "" : level.challenge.starter.append);
+      if (level.id < 50) {
+        expect(level.challenge.starter.code).not.toContain("print(main(");
+      }
+    });
+
+    expect(levels[0].challenge.starter.kind).toBe("inline");
+    expect(levels[1].challenge.starter.kind).toBe("carry-forward");
+    expect(levels[2].challenge.starter.kind).toBe("carry-forward");
+    expect(levels[3].challenge.starter.kind).toBe("carry-forward");
+    expect(levels[4].challenge.starter.kind).toBe("carry-forward");
+    expect(levels[0].challenge.starter.fromLevelId).toBeNull();
+    expect(levels[1].challenge.starter.fromLevelId).toBe(46);
+    expect(levels[2].challenge.starter.fromLevelId).toBe(47);
+    expect(levels[3].challenge.starter.fromLevelId).toBe(48);
+    expect(levels[4].challenge.starter.fromLevelId).toBe(49);
+
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("stores exact project validations and contracts", async () => {
+    const [{ normalizeValidation }, { validations }] = await Promise.all([
+      import("../../src/curriculum/schema.js"),
+      import("../../src/curriculum/validations/unit-10.js"),
+    ]);
+
+    expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
+      { id: "level-46", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+      { id: "level-47", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+      { id: "level-48", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+      { id: "level-49", policy: { permittedThroughLevel: 44, allowedImports: ["math"], fileAccess: true } },
+      { id: "level-50", policy: { permittedThroughLevel: 44, allowedImports: ["math"], fileAccess: true } },
+    ]);
+    expect(validations[0].cases.length).toBe(6);
+    expect(validations[4].cases.length).toBe(4);
+    expect(validations[0].source.require).toContainEqual({ kind: "function", name: "parse_quantity", parameters: ["text"], defaults: [] });
+    expect(validations[1].source.require).toContainEqual({ kind: "class", name: "QuestPack", methods: ["__init__", "add", "total"] });
+    expect(validations[2].source.require).toContainEqual({ kind: "function", name: "load_entries", parameters: ["pack", "entries"], defaults: [] });
+    expect(validations[3].source.require).toContainEqual({ kind: "function", name: "save_report", parameters: ["pack", "filename"], defaults: ["pack_report.txt"] });
+    expect(validations[4].source.require).toContainEqual({ kind: "function", name: "main", parameters: ["entries", "filename"], defaults: ["pack_report.txt"] });
+    for (const validation of validations) {
+      expect(normalizeValidation(validation)).toEqual(validation);
+    }
+  });
+
+  test("keeps project orchestration constraints and relationships closed and discriminated", async () => {
+    const { normalizeValidation } =
+      await import("../../src/curriculum/schema.js");
+    const { validations } = await import("../../src/curriculum/validations/unit-10.js");
+
+    expect(() =>
+      normalizeValidation({
+        ...validations[0],
+        source: {
+          require: [{
+            ...validations[0].source.require[1],
+            callback: "grade",
+          }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("unknown targetedTryExcept relationship keys");
+    expect(() =>
+      normalizeValidation({
+        ...validations[3],
+        source: {
+          require: [{
+            ...validations[3].source.require[4],
+            bodyOperation: "delete",
+          }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("withOpen.bodyOperation must be write, read, or iterate");
+    expect(() =>
+      normalizeValidation({
+        ...validations[4],
+        source: {
+          require: [{
+            ...validations[4].source.require[2],
+            method: "write",
+          }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("withOpenReadReturn.method must be read");
+    expect(() =>
+      normalizeValidation({
+        ...validations[4],
+        cases: [{
+          ...validations[4].cases[0],
+          setup: [
+            { op: "callFunction", function: "main", args: ["bad"], bind: "report" },
+          ],
+        }],
+      }),
+    ).toThrow("callFunction args must be JSON-safe");
+  });
+
+  test("stores near misses and exact reference solutions with final LF", async () => {
+    const { nearMisses } = await loadUnit10Modules();
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "negative-quantity-accepted",
+      "parser-deletion",
+      "class-state-replaced",
+      "loader-mutates-input",
+      "invalid-row-insertion",
+      "report-missing-final-newline",
+      "main-reimplemented",
+      "wrong-helper-order",
+      "final-empty-entries",
+      "final-all-invalid",
+      "final-repeat-without-restate",
+    ]);
+    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
+    const expectedReferenceSolutionFiles = Object.keys(UNIT_10_REFERENCE_SOLUTIONS);
+    const filenames = readdirSync(directory)
+      .filter((filename) => expectedReferenceSolutionFiles.includes(filename))
+      .sort();
+    expect(filenames).toEqual(expectedReferenceSolutionFiles);
+    for (const [filename, expected] of Object.entries(UNIT_10_REFERENCE_SOLUTIONS)) {
+      const contents = readFileSync(`${directory}/${filename}`, "utf8");
+      expect(contents).toBe(expected);
+      expect(contents.endsWith("\n")).toBe(true);
+    }
+  });
+});

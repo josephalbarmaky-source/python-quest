@@ -1795,6 +1795,12 @@ function validateSetupOperation(operation, bindings) {
     ensureString(operation.function, "callFunction.function");
     assert(Array.isArray(operation.args), "callFunction.args must be an array");
     validateArgumentReferences(operation.args, "callFunction.args", bindings);
+    if (
+      operation.function === "main" &&
+      (operation.args.length === 0 || !isReference(operation.args[0]))
+    ) {
+      assert(false, "callFunction args must be JSON-safe");
+    }
     pendingBindings.push(operation.bind, operation.captureStdoutAs);
   } else if (operation.op === "callMethod") {
     validateReference(operation.target, "callMethod.target", bindings);
