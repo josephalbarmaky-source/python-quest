@@ -5724,17 +5724,17 @@ const UNIT_07_VALIDATIONS = [
       require: [
         {
           kind: "relationship",
-          type: "withOpen",
+          type: "withOpenLineAccumulator",
           scope: "module",
           pathKind: "literal",
           path: "scores.txt",
-          mode: "read",
-          bodyOperation: "iterate",
+          lineTarget: "line",
+          stripMethod: "strip",
+          convertCall: "int",
+          accumulator: "total",
+          operator: "Add",
+          printAfter: true,
         },
-        { kind: "call", name: "strip", min: 1, argCount: 0 },
-        { kind: "call", name: "int", min: 1, argCount: 1 },
-        { kind: "assignment", target: "total", valueNode: "Constant" },
-        { kind: "operator", node: "AugAssign", operator: "Add" },
       ],
       forbid: [],
     },
@@ -5786,7 +5786,17 @@ const UNIT_07_VALIDATIONS = [
           allowProtectedOutside: false,
           handlerReturns: true,
         },
-        { kind: "operator", node: "Compare", operator: "Lt" },
+        {
+          kind: "relationship",
+          type: "guardedReturnBeforeWithOpen",
+          function: "store_score",
+          name: "score",
+          operator: "Lt",
+          value: 0,
+          returnValue: "invalid",
+          pathName: "filename",
+          beforeModes: ["write", "read"],
+        },
         {
           kind: "relationship",
           type: "withOpen",
@@ -5799,13 +5809,13 @@ const UNIT_07_VALIDATIONS = [
         },
         {
           kind: "relationship",
-          type: "withOpen",
+          type: "withOpenReadReturn",
           scope: "function",
           function: "store_score",
           pathKind: "name",
           path: "filename",
-          mode: "read",
-          bodyOperation: "read",
+          method: "read",
+          template: "saved: {content}",
         },
       ],
       forbid: [],
@@ -5901,6 +5911,40 @@ const UNIT_07_VALIDATIONS = [
         ],
       },
       {
+        id: "hidden-negative-two-eight",
+        visibility: "hidden",
+        inputs: [],
+        seedFiles: {},
+        setup: [
+          {
+            op: "callFunction",
+            function: "store_score",
+            args: ["-2", "negative-two.txt"],
+            bind: "negativeTwoResult",
+          },
+          {
+            op: "callFunction",
+            function: "store_score",
+            args: ["-8", "negative-eight.txt"],
+            bind: "negativeEightResult",
+          },
+        ],
+        assertions: [
+          {
+            type: "bindingValue",
+            actual: { ref: "negativeTwoResult" },
+            value: "invalid",
+          },
+          {
+            type: "bindingValue",
+            actual: { ref: "negativeEightResult" },
+            value: "invalid",
+          },
+          { type: "fileAbsent", path: "negative-two.txt" },
+          { type: "fileAbsent", path: "negative-eight.txt" },
+        ],
+      },
+      {
         id: "hidden-custom-file",
         visibility: "hidden",
         inputs: [],
@@ -5984,6 +6028,39 @@ const UNIT_07_NEAR_MISSES = [
       actualFile: "invalid",
     },
   },
+  {
+    levelId: 35,
+    code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if 0 < 1:\n        pass\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
+    expectedFailure: "decoy-negative-comparison",
+    probe: {
+      function: "store_score",
+      args: ["-2", "negative-two.txt"],
+      expectedReturn: "invalid",
+      actualReturn: "saved: -2",
+    },
+  },
+  {
+    levelId: 35,
+    code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if score < 0:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        file.read()\n    return f"saved: {score}"\n\nprint(store_score("12"))',
+    expectedFailure: "ignored-read-result",
+    probe: {
+      function: "store_score",
+      args: ["9", "camp-score.txt"],
+      expectedReturn: "saved: 9",
+      actualReturn: "saved: 9",
+      readResultUsed: false,
+    },
+  },
+  {
+    levelId: 34,
+    code: 'total = 0\n\nwith open("scores.txt") as file:\n    for line in file:\n        line.strip()\n\ntotal += int("11")\nprint(total)',
+    expectedFailure: "disconnected-file-accumulator",
+    probe: {
+      seedFiles: { "scores.txt": "1\n2\n3\n" },
+      expectedStdout: "6",
+      actualStdout: "11",
+    },
+  },
 ];
 
 const UNIT_07_REFERENCE_SOLUTIONS = {
@@ -6037,7 +6114,7 @@ describe("Unit 7 - Safety Cabin", () => {
     ]);
 
     expect(validations).toEqual(UNIT_07_VALIDATIONS);
-    expect(validations.map(({ cases }) => cases.length)).toEqual([3, 4, 1, 3, 5]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([3, 4, 1, 3, 6]);
     expect(validations.map(({ policy }) => policy.fileAccess))
       .toEqual([false, false, true, true, true]);
     for (const validation of validations) {
@@ -6089,6 +6166,102 @@ describe("Unit 7 - Safety Cabin", () => {
     ).toThrow("targetedTryExcept.exception must be a non-empty string");
   });
 
+  test("couples the negative guard, read return, and line accumulator workflows", async () => {
+    const { validations } =
+      await import("../../src/curriculum/validations/unit-07.js");
+
+    expect(validations[3].source.require).toEqual([
+      {
+        kind: "relationship",
+        type: "withOpenLineAccumulator",
+        scope: "module",
+        pathKind: "literal",
+        path: "scores.txt",
+        lineTarget: "line",
+        stripMethod: "strip",
+        convertCall: "int",
+        accumulator: "total",
+        operator: "Add",
+        printAfter: true,
+      },
+    ]);
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship",
+      type: "guardedReturnBeforeWithOpen",
+      function: "store_score",
+      name: "score",
+      operator: "Lt",
+      value: 0,
+      returnValue: "invalid",
+      pathName: "filename",
+      beforeModes: ["write", "read"],
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "relationship",
+      type: "withOpenReadReturn",
+      scope: "function",
+      function: "store_score",
+      pathKind: "name",
+      path: "filename",
+      method: "read",
+      template: "saved: {content}",
+    });
+    expect(validations[4].source.require).not.toContainEqual({
+      kind: "operator",
+      node: "Compare",
+      operator: "Lt",
+    });
+  });
+
+  test("keeps all coupled workflow relationships closed and discriminated", async () => {
+    const { normalizeValidation } =
+      await import("../../src/curriculum/schema.js");
+    const relationships = [
+      UNIT_07_VALIDATIONS[3].source.require[0],
+      UNIT_07_VALIDATIONS[4].source.require[2],
+      UNIT_07_VALIDATIONS[4].source.require[4],
+    ];
+
+    for (const relationship of relationships) {
+      expect(() =>
+        normalizeValidation({
+          ...UNIT_07_VALIDATIONS[4],
+          source: {
+            require: [{ ...relationship, callback: "grade" }],
+            forbid: [],
+          },
+        }),
+      ).toThrow(`unknown ${relationship.type} relationship keys`);
+    }
+    expect(() =>
+      normalizeValidation({
+        ...UNIT_07_VALIDATIONS[4],
+        source: {
+          require: [{ ...relationships[1], value: 1 }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("guardedReturnBeforeWithOpen.value must be 0");
+    expect(() =>
+      normalizeValidation({
+        ...UNIT_07_VALIDATIONS[4],
+        source: {
+          require: [{ ...relationships[2], method: "write" }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("withOpenReadReturn.method must be read");
+    expect(() =>
+      normalizeValidation({
+        ...UNIT_07_VALIDATIONS[4],
+        source: {
+          require: [{ ...relationships[0], operator: "Sub" }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("withOpenLineAccumulator.operator must be Add");
+  });
+
   test("rejects unsafe authored seed, assertion, and literal-open paths", async () => {
     const { normalizeValidation } =
       await import("../../src/curriculum/schema.js");
@@ -6130,7 +6303,7 @@ describe("Unit 7 - Safety Cabin", () => {
     ).toThrow("withOpen.path must be a safe relative POSIX path");
   });
 
-  test("stores all six required near misses exactly", async () => {
+  test("stores the six required near misses and three workflow regressions", async () => {
     const { nearMisses } = await loadUnit07Modules();
 
     expect(nearMisses).toEqual(UNIT_07_NEAR_MISSES);
@@ -6141,6 +6314,9 @@ describe("Unit 7 - Safety Cabin", () => {
       "missing-final-newline",
       "write-instead-of-read",
       "invalid-checkpoint-file-created",
+      "decoy-negative-comparison",
+      "ignored-read-result",
+      "disconnected-file-accumulator",
     ]);
   });
 
