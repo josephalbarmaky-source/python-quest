@@ -24,555 +24,445 @@ const DENIED_NAMES = Object.freeze([
   "help",
 ]);
 
+const ARRAY_PROFILE_FIELDS = [
+  "calls",
+  "operators",
+  "assignments",
+  "statements",
+  "methods",
+  "literals",
+  "exceptions",
+  "names",
+];
+
 const CONCEPT_UNLOCKS = [
   {
     unlockLevel: 1,
     additions: {
       calls: ["print"],
-      operators: [],
-      assignments: [],
       statements: ["Expr"],
-      methods: [],
-      literals: ["Constant.Str", "Constant.String"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      literals: ["Constant.String"],
+      callArgCounts: { print: [1] },
     },
   },
   {
     unlockLevel: 2,
     additions: {
-      calls: [],
-      operators: ["Add", "Sub", "Mult", "Div", "USub", "UAdd", "Parenthesized"],
-      assignments: ["Constant.Int"],
-      statements: [],
-      methods: [],
+      operators: [
+        "UAdd",
+        "USub",
+        "Add",
+        "Sub",
+        "Mult",
+        "Div",
+        "Parenthesized",
+      ],
       literals: ["Constant.Int"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 3,
     additions: {
-      calls: [],
-      operators: ["Assign"],
       assignments: ["Name"],
-      statements: [],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      statements: ["Assign"],
     },
   },
   {
     unlockLevel: 4,
     additions: {
-      calls: ["JoinedStr", "FormattedValue"],
-      operators: [],
-      assignments: [],
-      statements: [],
-      methods: [],
       literals: ["JoinedStr", "FormattedValue"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 6,
     additions: {
       calls: ["input"],
-      operators: [],
-      assignments: [],
-      statements: [],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      callArgCounts: { input: [0] },
     },
   },
   {
     unlockLevel: 7,
     additions: {
       calls: ["int"],
-      operators: [],
-      assignments: [],
-      statements: [],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      callArgCounts: { int: [1] },
     },
   },
   {
     unlockLevel: 8,
     additions: {
-      calls: [],
-      operators: ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE", "In", "NotIn"],
-      assignments: [],
-      statements: [],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      operators: ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"],
     },
   },
   {
     unlockLevel: 9,
     additions: {
-      calls: [],
-      operators: [],
-      assignments: [],
       statements: ["If"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 11,
     additions: {
-      calls: [],
-      operators: ["While", "AugAssign"],
-      assignments: [],
-      statements: ["While"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      statements: ["While", "AugAssign"],
     },
   },
   {
     unlockLevel: 12,
     additions: {
       calls: ["range"],
-      operators: [],
-      assignments: [],
       statements: ["For"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
       rangeArgCounts: [1],
+      callArgCounts: { range: [1] },
     },
   },
   {
     unlockLevel: 13,
     additions: {
-      calls: [],
-      operators: ["Call"],
-      assignments: [],
-      statements: [],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
       rangeArgCounts: [1, 2, 3],
+      callArgCounts: { range: [1, 2, 3] },
     },
   },
   {
     unlockLevel: 16,
     additions: {
       calls: ["len"],
-      operators: [],
-      assignments: [],
-      statements: ["Expr", "List"],
-      methods: [],
-      literals: ["Constant.List"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      literals: ["List"],
+      callArgCounts: { len: [1] },
     },
   },
   {
     unlockLevel: 17,
     additions: {
-      calls: ["Index"],
-      operators: [],
-      assignments: ["Subscript", "Index"],
       statements: ["Subscript"],
-      methods: [],
-      literals: ["UnaryOp"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      literals: ["Subscript.Integer", "Subscript.NegativeInteger"],
     },
   },
   {
     unlockLevel: 18,
     additions: {
-      calls: ["append"],
-      operators: [],
-      assignments: [],
-      statements: ["Expr", "Attribute"],
       methods: ["append"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      callArgCounts: { append: [1] },
     },
   },
   {
     unlockLevel: 21,
     additions: {
-      calls: ["Subscript"],
-      operators: [],
-      assignments: ["Dict"],
-      statements: [],
-      methods: [],
-      literals: ["Constant.Dict"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      literals: ["Dict", "Subscript.DictionaryKey"],
     },
   },
   {
     unlockLevel: 22,
     additions: {
-      calls: ["Dict", "keys"],
-      operators: ["For"],
-      assignments: ["Assign"],
-      statements: ["For"],
-      methods: ["keys"],
-      literals: ["Constant.Dict"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      assignments: ["Subscript"],
     },
   },
   {
     unlockLevel: 23,
     additions: {
-      calls: [],
-      operators: [],
       assignments: ["Tuple"],
-      statements: ["Tuple"],
       methods: ["items"],
-      literals: ["Constant.Tuple"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      literals: ["Tuple"],
+      callArgCounts: { items: [0] },
     },
   },
   {
     unlockLevel: 24,
     additions: {
-      calls: [],
-      operators: ["In", "NotIn", "Set"],
-      assignments: ["Set"],
-      statements: ["Set"],
-      methods: [],
-      literals: ["Constant.Set"],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      operators: ["In", "NotIn"],
+      literals: ["Set"],
     },
   },
   {
     unlockLevel: 26,
     additions: {
-      calls: ["FunctionDef", "Call"],
-      operators: [],
-      assignments: ["FunctionDef"],
+      calls: ["Call"],
       statements: ["FunctionDef", "Pass"],
-      methods: ["pass"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 27,
     additions: {
-      calls: [],
-      operators: [],
       assignments: ["arguments", "arg"],
-      statements: ["arguments"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      statements: ["arguments", "arg"],
     },
   },
   {
     unlockLevel: 28,
     additions: {
-      calls: ["Return"],
-      operators: [],
-      assignments: [],
       statements: ["Return"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 29,
     additions: {
-      calls: [],
-      operators: [],
       assignments: ["defaults"],
-      statements: ["arguments"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
     },
   },
   {
     unlockLevel: 31,
     additions: {
-      calls: ["Try"],
-      operators: [],
-      assignments: [],
       statements: ["Try", "ExceptHandler"],
-      methods: [],
-      literals: [],
       exceptions: ["ZeroDivisionError"],
-      imports: {},
-      rangeArgCounts: [],
+      names: ["ZeroDivisionError"],
     },
   },
   {
     unlockLevel: 32,
     additions: {
-      calls: [],
-      operators: [],
-      assignments: [],
-      statements: [],
-      methods: [],
-      literals: [],
       exceptions: ["ValueError"],
-      imports: {},
-      rangeArgCounts: [],
+      names: ["ValueError"],
     },
   },
   {
     unlockLevel: 33,
     additions: {
       calls: ["open"],
-      operators: [],
-      assignments: [],
       statements: ["With"],
       methods: ["write"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      callArgCounts: { open: [1, 2], write: [1] },
     },
   },
   {
     unlockLevel: 34,
     additions: {
-      calls: ["strip", "read"],
-      operators: [],
-      assignments: [],
-      statements: ["For"],
-      methods: [],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      methods: ["read", "strip"],
+      callArgCounts: { read: [0], strip: [0] },
     },
   },
   {
     unlockLevel: 36,
     additions: {
-      calls: ["math", "sqrt"],
-      operators: [],
-      assignments: [],
-      statements: ["Import", "ImportFrom"],
+      calls: ["math.sqrt"],
+      statements: ["Import"],
       methods: ["sqrt"],
-      literals: [],
-      exceptions: [],
       imports: { math: ["sqrt"] },
-      rangeArgCounts: [],
+      importForms: [
+        { kind: "import", module: "math", names: [], alias: false },
+      ],
+      callArgCounts: { "math.sqrt": [1] },
     },
   },
   {
     unlockLevel: 37,
     additions: {
-      calls: ["ceil"],
-      operators: [],
-      assignments: [],
-      statements: [],
+      calls: ["math.ceil"],
       methods: ["ceil"],
-      literals: [],
-      exceptions: [],
-      imports: { math: ["ceil", "sqrt"] },
-      rangeArgCounts: [],
+      imports: { math: ["ceil"] },
+      callArgCounts: { "math.ceil": [1] },
     },
   },
   {
     unlockLevel: 38,
     additions: {
-      calls: ["random", "seed", "randint"],
-      operators: [],
-      assignments: [],
-      statements: ["Import", "ImportFrom", "Alias"],
+      calls: ["random.seed", "random.randint"],
+      statements: ["Import"],
       methods: ["seed", "randint"],
-      literals: [],
-      exceptions: [],
       imports: { random: ["seed", "randint"] },
-      rangeArgCounts: [],
+      importForms: [
+        { kind: "import", module: "random", names: [], alias: false },
+      ],
+      callArgCounts: {
+        "random.seed": [1],
+        "random.randint": [2],
+      },
     },
   },
   {
     unlockLevel: 39,
     additions: {
-      calls: ["mean", "statistics"],
-      operators: [],
-      assignments: [],
+      calls: ["mean"],
       statements: ["ImportFrom"],
-      methods: ["mean"],
-      literals: [],
-      exceptions: [],
       imports: { statistics: ["mean"] },
-      rangeArgCounts: [],
+      importForms: [
+        {
+          kind: "from",
+          module: "statistics",
+          names: ["mean"],
+          alias: true,
+        },
+      ],
+      callArgCounts: { mean: [1] },
     },
   },
   {
     unlockLevel: 41,
     additions: {
-      calls: ["ClassDef"],
-      operators: [],
-      assignments: ["ClassDef"],
-      statements: ["ClassDef", "Pass"],
-      methods: ["pass"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      calls: ["ClassInstantiation"],
+      statements: ["ClassDef"],
     },
   },
   {
     unlockLevel: 42,
     additions: {
-      calls: ["self", "__init__", "Attribute", "Set"],
-      operators: [],
       assignments: ["Attribute"],
       statements: ["Attribute"],
       methods: ["__init__"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      names: ["self"],
     },
   },
   {
     unlockLevel: 43,
     additions: {
-      calls: [],
-      operators: [],
-      assignments: [],
       statements: ["FunctionDef"],
-      methods: ["MethodDef"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      methods: ["InstanceMethod"],
     },
   },
   {
     unlockLevel: 44,
     additions: {
-      calls: ["AugAssign"],
-      operators: ["Add", "Sub", "Assign"],
-      assignments: ["Attribute"],
-      statements: ["Attribute", "Assign", "AugAssign"],
-      methods: ["__setattr__"],
-      literals: [],
-      exceptions: [],
-      imports: {},
-      rangeArgCounts: [],
+      statements: ["AugAssign"],
     },
   },
 ];
 
-const EMPTY_LIST = Object.freeze([]);
+const CONCEPT_DEFINITIONS = [
+  ["C_PRINT", 1, "print(value)"],
+  ["C_STRING_LITERAL", 1, "String constants"],
+  ["C_INTEGER_LITERAL", 2, "Integer constants"],
+  ["C_ARITHMETIC", 2, "Arithmetic operators and parentheses"],
+  ["C_NAME", 3, "Simple names"],
+  ["C_ASSIGNMENT", 3, "name = value assignment"],
+  ["C_F_STRING", 4, "F-strings"],
+  ["C_INPUT", 6, "input()"],
+  ["C_INT_CONVERSION", 7, "int(value)"],
+  ["C_COMPARISON", 8, "Comparison operators"],
+  ["C_CONDITIONAL", 9, "if/elif/else"],
+  ["C_WHILE_LOOP", 11, "while"],
+  ["C_NAME_AUG_ASSIGN", 11, "Name += and -="],
+  ["C_FOR_LOOP", 12, "for"],
+  ["C_RANGE_ONE_ARGUMENT", 12, "range(stop)"],
+  ["C_RANGE_MULTI_ARGUMENT", 13, "range(start, stop, step)"],
+  ["C_LIST_LITERAL", 16, "List literals"],
+  ["C_LEN", 16, "len(value)"],
+  ["C_LIST_INDEX", 17, "Integer list subscripts"],
+  ["C_LIST_APPEND", 18, "list.append(value)"],
+  ["C_DICT_LITERAL", 21, "Dictionary literals"],
+  ["C_DICT_LOOKUP", 21, "Dictionary key lookup"],
+  ["C_DICT_UPDATE", 22, "Dictionary key assignment"],
+  ["C_DICT_ITERATION", 22, "Direct dictionary iteration"],
+  ["C_TUPLE", 23, "Tuple literals and unpacking"],
+  ["C_DICT_ITEMS", 23, "dict.items()"],
+  ["C_SET_LITERAL", 24, "Set literals"],
+  ["C_MEMBERSHIP", 24, "in and not in"],
+  ["C_FUNCTION", 26, "def"],
+  ["C_NO_ARGUMENT_CALL", 26, "No-argument learner function calls"],
+  ["C_PASS", 26, "pass scaffold"],
+  ["C_FUNCTION_PARAMETERS", 27, "Function parameters"],
+  ["C_POSITIONAL_ARGUMENTS", 27, "Positional arguments"],
+  ["C_RETURN", 28, "return"],
+  ["C_DEFAULT_PARAMETERS", 29, "Default parameter values"],
+  ["C_TRY_EXCEPT", 31, "try/except"],
+  ["C_ZERO_DIVISION_ERROR", 31, "ZeroDivisionError"],
+  ["C_VALUE_ERROR", 32, "ValueError"],
+  ["C_WITH_OPEN_WRITE", 33, "with, open, and text write"],
+  ["C_FILE_READ", 34, "Text-file read and line iteration"],
+  ["C_STRIP", 34, "str.strip()"],
+  ["C_MATH_SQRT", 36, "import math and math.sqrt"],
+  ["C_MATH_CEIL", 37, "math.ceil"],
+  ["C_RANDOM", 38, "import random, seed, and randint"],
+  ["C_STATISTICS_MEAN", 39, "from statistics import mean"],
+  ["C_CLASS", 41, "class and class instantiation"],
+  ["C_INIT", 42, "__init__"],
+  ["C_SELF", 42, "self"],
+  ["C_PUBLIC_ATTRIBUTE", 42, "Public instance attributes"],
+  ["C_INSTANCE_METHOD", 43, "Instance methods"],
+  ["C_ATTRIBUTE_AUG_ASSIGN", 44, "Public attribute augmented assignment"],
+];
 
-function dedupe(list) {
-  return [...new Set(list)];
+const FUTURE_CONCEPT_MESSAGE =
+  "That tool appears later on the trail. Solve this mission with the ideas unlocked so far.";
+
+function freezeDeep(value) {
+  if (value && typeof value === "object" && !Object.isFrozen(value)) {
+    Object.values(value).forEach((nested) => freezeDeep(nested));
+    Object.freeze(value);
+  }
+  return value;
 }
 
+function dedupe(values) {
+  return [...new Set(values)];
+}
+
+function normalizedAdditions(additions) {
+  return {
+    calls: [...(additions.calls ?? [])],
+    operators: [...(additions.operators ?? [])],
+    assignments: [...(additions.assignments ?? [])],
+    statements: [...(additions.statements ?? [])],
+    methods: [...(additions.methods ?? [])],
+    literals: [...(additions.literals ?? [])],
+    exceptions: [...(additions.exceptions ?? [])],
+    names: [...(additions.names ?? [])],
+    imports: Object.fromEntries(
+      Object.entries(additions.imports ?? {}).map(([moduleName, names]) => [
+        moduleName,
+        [...names],
+      ]),
+    ),
+    importForms: (additions.importForms ?? []).map((form) => ({
+      ...form,
+      names: [...form.names],
+    })),
+    callArgCounts: Object.fromEntries(
+      Object.entries(additions.callArgCounts ?? {}).map(([name, counts]) => [
+        name,
+        [...counts],
+      ]),
+    ),
+    rangeArgCounts: [...(additions.rangeArgCounts ?? [])],
+  };
+}
+
+export const conceptMilestones = freezeDeep(
+  CONCEPT_UNLOCKS.map(({ unlockLevel, additions }) => ({
+    unlockLevel,
+    additions: normalizedAdditions(additions),
+  })),
+);
+
+export const concepts = freezeDeep(
+  CONCEPT_DEFINITIONS.map(([id, unlockLevel, label]) => ({
+    id,
+    unlockLevel,
+    label,
+    coachingMessage: FUTURE_CONCEPT_MESSAGE,
+  })),
+);
+
 function mergeProfile(profile, additions) {
-  if (additions.calls?.length) {
-    profile.calls = dedupe(profile.calls.concat(additions.calls));
-  }
-  if (additions.operators?.length) {
-    profile.operators = dedupe(profile.operators.concat(additions.operators));
-  }
-  if (additions.assignments?.length) {
-    profile.assignments = dedupe(profile.assignments.concat(additions.assignments));
-  }
-  if (additions.statements?.length) {
-    profile.statements = dedupe(profile.statements.concat(additions.statements));
-  }
-  if (additions.methods?.length) {
-    profile.methods = dedupe(profile.methods.concat(additions.methods));
-  }
-  if (additions.literals?.length) {
-    profile.literals = dedupe(profile.literals.concat(additions.literals));
-  }
-  if (additions.exceptions?.length) {
-    profile.exceptions = dedupe(profile.exceptions.concat(additions.exceptions));
-  }
-  if (additions.imports) {
-    Object.entries(additions.imports).forEach(([moduleName, names]) => {
-      const merged = dedupe((profile.imports[moduleName] || []).concat(names || []));
-      profile.imports[moduleName] = merged;
-    });
-  }
-  if (additions.rangeArgCounts) {
-    profile.rangeArgCounts = additions.rangeArgCounts.slice();
+  ARRAY_PROFILE_FIELDS.forEach((field) => {
+    if (additions[field]?.length) {
+      profile[field] = dedupe(profile[field].concat(additions[field]));
+    }
+  });
+
+  Object.entries(additions.imports ?? {}).forEach(([moduleName, names]) => {
+    profile.imports[moduleName] = dedupe(
+      (profile.imports[moduleName] ?? []).concat(names),
+    );
+  });
+
+  (additions.importForms ?? []).forEach((form) => {
+    const key = JSON.stringify(form);
+    if (!profile.importFormKeys.has(key)) {
+      profile.importFormKeys.add(key);
+      profile.importForms.push({
+        ...form,
+        names: [...form.names],
+      });
+    }
+  });
+
+  Object.entries(additions.callArgCounts ?? {}).forEach(([name, counts]) => {
+    profile.callArgCounts[name] = [...counts];
+  });
+
+  if (Object.hasOwn(additions, "rangeArgCounts")) {
+    profile.rangeArgCounts = [...additions.rangeArgCounts];
   }
 }
 
 const PROFILE_CACHE = new Map();
-
-export const conceptMilestones = CONCEPT_UNLOCKS.map((entry) => ({
-  unlockLevel: entry.unlockLevel,
-  additions: {
-    calls: entry.additions.calls ? entry.additions.calls.slice() : EMPTY_LIST,
-    operators: entry.additions.operators ? entry.additions.operators.slice() : EMPTY_LIST,
-    assignments: entry.additions.assignments ? entry.additions.assignments.slice() : EMPTY_LIST,
-    statements: entry.additions.statements ? entry.additions.statements.slice() : EMPTY_LIST,
-    methods: entry.additions.methods ? entry.additions.methods.slice() : EMPTY_LIST,
-    literals: entry.additions.literals ? entry.additions.literals.slice() : EMPTY_LIST,
-    exceptions: entry.additions.exceptions ? entry.additions.exceptions.slice() : EMPTY_LIST,
-    imports: entry.additions.imports ? { ...entry.additions.imports } : {},
-    rangeArgCounts: entry.additions.rangeArgCounts ? entry.additions.rangeArgCounts.slice() : EMPTY_LIST,
-  },
-}));
-
-export const concepts = Object.freeze([
-  {
-    id: "C_PRINT",
-    unlockLevel: 1,
-    label: "print()",
-    coachingMessage: "Use print only from the unlocked concepts.",
-  },
-  {
-    id: "C_STRING_LITERAL",
-    unlockLevel: 1,
-    label: "string literal",
-    coachingMessage: "Use simple string data in print/output statements.",
-  },
-]);
 
 function buildProfile(levelId) {
   if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) {
@@ -587,35 +477,33 @@ function buildProfile(levelId) {
     methods: [],
     literals: [],
     exceptions: [],
+    names: [],
     imports: {},
+    importForms: [],
+    importFormKeys: new Set(),
+    callArgCounts: {},
     rangeArgCounts: [],
-    deniedNames: DENIED_NAMES.slice(),
   };
 
-  CONCEPT_UNLOCKS.filter((entry) => entry.unlockLevel <= levelId)
-    .forEach((entry) => {
-      mergeProfile(profile, entry.additions);
-    });
+  CONCEPT_UNLOCKS
+    .filter(({ unlockLevel }) => unlockLevel <= levelId)
+    .forEach(({ additions }) => mergeProfile(profile, additions));
 
-  return Object.freeze({
+  return freezeDeep({
     levelId,
-    calls: Object.freeze(profile.calls),
-    operators: Object.freeze(profile.operators),
-    assignments: Object.freeze(profile.assignments),
-    statements: Object.freeze(profile.statements),
-    methods: Object.freeze(profile.methods),
-    literals: Object.freeze(profile.literals),
-    exceptions: Object.freeze(profile.exceptions),
-    imports: Object.freeze(
-      Object.fromEntries(
-        Object.entries(profile.imports).map(([moduleName, names]) => [
-          moduleName,
-          Object.freeze(names),
-        ]),
-      ),
-    ),
-    rangeArgCounts: Object.freeze(profile.rangeArgCounts),
-    deniedNames: Object.freeze(profile.deniedNames),
+    calls: profile.calls,
+    operators: profile.operators,
+    assignments: profile.assignments,
+    statements: profile.statements,
+    methods: profile.methods,
+    literals: profile.literals,
+    exceptions: profile.exceptions,
+    names: profile.names,
+    imports: profile.imports,
+    importForms: profile.importForms,
+    callArgCounts: profile.callArgCounts,
+    rangeArgCounts: profile.rangeArgCounts,
+    deniedNames: [...DENIED_NAMES],
   });
 }
 
