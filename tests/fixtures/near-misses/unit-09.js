@@ -22,7 +22,7 @@ export const nearMisses = [
     code: 'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return "I am Mira"\n\nexplorer = Explorer("Mira")\nprint(explorer.introduce())',
     expectedFailure: "hard-coded-introduction",
     probe: {
-      expected: "dynamic self.name", 
+      expected: "dynamic self.name",
       actual: "hard-coded string",
     },
   },
