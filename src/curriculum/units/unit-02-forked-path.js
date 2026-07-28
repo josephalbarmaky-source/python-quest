@@ -199,7 +199,7 @@ const levels = [
       example: {
         code: 'name = "Ada"\nage = 16\nif age < 16:\n    label = "junior"\nelse:\n    label = "senior"\nprint(f"{name}: {label}")',
         stdout: "Ada: senior",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation: "This example shows the same read-decide-format flow with different labels and fixed data.",
       },
     },
     challenge: {
