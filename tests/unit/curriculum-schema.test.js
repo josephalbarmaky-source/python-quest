@@ -4401,6 +4401,13 @@ const UNIT_06_VALIDATIONS = [
         },
         {
           kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: ["Welcome, {name}!"],
+          function: "greet",
+        },
+        {
+          kind: "relationship",
           type: "scopedNode",
           scope: "module",
           node: "Call",
@@ -4445,19 +4452,11 @@ const UNIT_06_VALIDATIONS = [
         },
         {
           kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "double",
-          parameter: "number",
-          container: "BinOp",
-          role: "operand",
-          operator: "Mult",
-        },
-        {
-          kind: "relationship",
           type: "functionReturn",
           function: "double",
           valueNode: "BinOp",
           operator: "Mult",
+          parameters: ["number"],
           location: "functionBody",
         },
         {
@@ -4522,25 +4521,10 @@ const UNIT_06_VALIDATIONS = [
         },
         {
           kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "badge",
-          parameter: "name",
-          container: "JoinedStr",
-          role: "formattedValue",
-        },
-        {
-          kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "badge",
-          parameter: "symbol",
-          container: "JoinedStr",
-          role: "formattedValue",
-        },
-        {
-          kind: "relationship",
           type: "functionReturn",
           function: "badge",
           valueNode: "JoinedStr",
+          parameters: ["name", "symbol"],
           location: "functionBody",
         },
         {
@@ -4723,6 +4707,17 @@ const UNIT_06_NEAR_MISSES = [
     },
   },
   {
+    levelId: 27,
+    code: 'def greet(name):\n    print(f"{\'Welcome\'}, {name}!")\n\ngreet("Mira")',
+    expectedFailure: "wrong-greeting-template",
+    probe: {
+      function: "greet",
+      args: ["Ada"],
+      expectedStdout: "Welcome, Ada!",
+      actualStdout: "Welcome, Ada!",
+    },
+  },
+  {
     levelId: 28,
     code: "def double(number):\n    print(number * 2)\n\nprint(double(6))",
     expectedFailure: "print-instead-of-return",
@@ -4735,6 +4730,17 @@ const UNIT_06_NEAR_MISSES = [
     },
   },
   {
+    levelId: 28,
+    code: "def double(number):\n    number * 2\n    return 12\n\nprint(double(6))",
+    expectedFailure: "decoy-number-use-hard-coded-return",
+    probe: {
+      function: "double",
+      args: [9],
+      expectedReturn: 18,
+      actualReturn: 12,
+    },
+  },
+  {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
     expectedFailure: "ignored-custom-default-argument",
@@ -4743,6 +4749,17 @@ const UNIT_06_NEAR_MISSES = [
       args: ["Sol", "#"],
       expectedReturn: "# Sol #",
       actualReturn: "* Sol *",
+    },
+  },
+  {
+    levelId: 29,
+    code: 'def badge(name, symbol="*"):\n    f"{symbol} {name} {symbol}"\n    return "* Mira *"\n\nprint(badge("Mira"))',
+    expectedFailure: "decoy-parameters-hard-coded-return",
+    probe: {
+      function: "badge",
+      args: ["Sol", "#"],
+      expectedReturn: "# Sol #",
+      actualReturn: "* Mira *",
     },
   },
   {
@@ -4904,6 +4921,30 @@ describe("Unit 6 - Function Forge", () => {
   test("locks parameter dataflow, return shape and location, and checkpoint loop nesting", async () => {
     const { validations } = await loadUnit06Modules();
 
+    expect(validations[1].source.require).toContainEqual({
+      kind: "relationship",
+      type: "callsMatchJoinedStrTemplates",
+      call: "print",
+      templates: ["Welcome, {name}!"],
+      function: "greet",
+    });
+    expect(validations[2].source.require).toContainEqual({
+      kind: "relationship",
+      type: "functionReturn",
+      function: "double",
+      valueNode: "BinOp",
+      operator: "Mult",
+      parameters: ["number"],
+      location: "functionBody",
+    });
+    expect(validations[3].source.require).toContainEqual({
+      kind: "relationship",
+      type: "functionReturn",
+      function: "badge",
+      valueNode: "JoinedStr",
+      parameters: ["name", "symbol"],
+      location: "functionBody",
+    });
     expect(validations[4].source.require).toContainEqual({
       kind: "relationship",
       type: "functionLoopNesting",
@@ -4949,7 +4990,7 @@ describe("Unit 6 - Function Forge", () => {
           ({ type }) => type === "functionParameterDataflow",
         ),
       ),
-    ).toHaveLength(6);
+    ).toHaveLength(3);
   });
 
   test("keeps every Unit 6 relationship closed, typed, and JSON-safe", () => {
@@ -4976,6 +5017,15 @@ describe("Unit 6 - Function Forge", () => {
       {
         kind: "relationship",
         type: "functionReturn",
+        function: "double",
+        valueNode: "BinOp",
+        operator: "Mult",
+        parameters: ["number"],
+        location: "functionBody",
+      },
+      {
+        kind: "relationship",
+        type: "functionReturn",
         function: "analyze",
         valueNode: "Tuple",
         elements: ["total", "reached"],
@@ -4985,6 +5035,8 @@ describe("Unit 6 - Function Forge", () => {
         ({ type }) => type === "functionLoopNesting",
       ),
     ];
+    const returnWithoutParameters = { ...relationships[2] };
+    delete returnWithoutParameters.parameters;
     const canonical = makeValidation("level-30", {
       source: { require: relationships, forbid: [] },
     });
@@ -5028,7 +5080,7 @@ describe("Unit 6 - Function Forge", () => {
       curriculumSchema.normalizeValidation(makeValidation("level-30", {
         source: {
           require: [{
-            ...relationships[3],
+            ...relationships[4],
             conditionalUpdates: [{
               target: "reached",
               operator: "Add",
@@ -5046,6 +5098,25 @@ describe("Unit 6 - Function Forge", () => {
       "functionLoopNesting.conditionalUpdates[0].value has unknown keys",
     );
     expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-28", {
+        source: {
+          require: [returnWithoutParameters],
+          forbid: [],
+        },
+      })),
+    ).toThrow("BinOp functionReturn requires parameters");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-30", {
+        source: {
+          require: [{
+            ...relationships[4],
+            loop: "While",
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("functionLoopNesting.loop must be For");
+    expect(() =>
       curriculumSchema.normalizeValidation(makeValidation("level-29", {
         source: {
           require: [{
@@ -5060,6 +5131,38 @@ describe("Unit 6 - Function Forge", () => {
     ).toThrow("function matcher.defaults[0] must be a JSON scalar");
   });
 
+  test("rejects hidden raw metadata before JSON cloning", () => {
+    const symbolKey = makeValidation("level-26");
+    symbolKey[Symbol("hidden")] = true;
+
+    const nonEnumerable = makeValidation("level-26");
+    Object.defineProperty(nonEnumerable.policy, "hidden", {
+      value: true,
+      enumerable: false,
+    });
+
+    const accessor = makeValidation("level-26");
+    Object.defineProperty(accessor.policy, "trap", {
+      enumerable: true,
+      get() {
+        throw new Error("accessor must not run");
+      },
+    });
+
+    const customArray = makeValidation("level-26");
+    customArray.source.require.extra = true;
+
+    for (const validation of [
+      symbolKey,
+      nonEnumerable,
+      accessor,
+      customArray,
+    ]) {
+      expect(() => curriculumSchema.normalizeValidation(validation))
+        .toThrow("validation must be JSON-safe");
+    }
+  });
+
   test("stores exact required near misses with three checkpoint failures", async () => {
     const { nearMisses } = await loadUnit06Modules();
 
@@ -5069,8 +5172,11 @@ describe("Unit 6 - Function Forge", () => {
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
       "define-without-call",
       "hard-coded-parameter-output",
+      "wrong-greeting-template",
       "print-instead-of-return",
+      "decoy-number-use-hard-coded-return",
       "ignored-custom-default-argument",
+      "decoy-parameters-hard-coded-return",
       "return-inside-loop",
       "fixed-target",
       "reversed-tuple-return",

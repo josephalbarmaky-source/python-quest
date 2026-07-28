@@ -120,6 +120,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "type",
     "call",
     "templates",
+    "function",
   ],
   returnUsesParameter: ["kind", "type", "function", "parameter"],
   callBeforeCall: ["kind", "type", "before", "after"],
@@ -212,6 +213,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "valueNode",
     "operator",
     "elements",
+    "parameters",
     "location",
   ],
   functionLoopNesting: [
@@ -328,8 +330,8 @@ function ensureUniqueNames(value, label, length) {
 function validateFunctionLoopNesting(matcher) {
   ensureString(matcher.function, "functionLoopNesting.function");
   assert(
-    matcher.loop === "For" || matcher.loop === "While",
-    "functionLoopNesting.loop must be For or While",
+    matcher.loop === "For",
+    "functionLoopNesting.loop must be For",
   );
   ensureString(matcher.iterable, "functionLoopNesting.iterable");
   ensureString(matcher.target, "functionLoopNesting.target");
@@ -507,23 +509,52 @@ function isJsonSafe(value, seen = new Set()) {
     return false;
   }
 
-  seen.add(value);
-  if (Array.isArray(value)) {
-    const safe = value.every((entry) => isJsonSafe(entry, seen));
-    seen.delete(value);
-    return safe;
-  }
-  if (!isPlainObject(value)) {
-    seen.delete(value);
+  if (!Array.isArray(value) && !isPlainObject(value)) {
     return false;
   }
 
+  seen.add(value);
   const descriptors = Object.getOwnPropertyDescriptors(value);
-  const safe = Object.values(descriptors).every(
-    (descriptor) =>
-      "value" in descriptor &&
-      isJsonSafe(descriptor.value, seen),
-  );
+  const ownKeys = Reflect.ownKeys(value);
+  let safe;
+
+  if (Array.isArray(value)) {
+    const expectedKeys = new Set([
+      "length",
+      ...Array.from(
+        { length: value.length },
+        (_, index) => String(index),
+      ),
+    ]);
+    safe =
+      ownKeys.length === expectedKeys.size &&
+      ownKeys.every(
+        (key) =>
+          typeof key === "string" && expectedKeys.has(key),
+      ) &&
+      Array.from({ length: value.length }, (_, index) => {
+        const descriptor = descriptors[String(index)];
+        return (
+          descriptor !== undefined &&
+          descriptor.enumerable === true &&
+          "value" in descriptor &&
+          isJsonSafe(descriptor.value, seen)
+        );
+      }).every(Boolean);
+  } else {
+    safe = ownKeys.every((key) => {
+      if (typeof key !== "string") {
+        return false;
+      }
+      const descriptor = descriptors[key];
+      return (
+        descriptor.enumerable === true &&
+        "value" in descriptor &&
+        isJsonSafe(descriptor.value, seen)
+      );
+    });
+  }
+
   seen.delete(value);
   return safe;
 }
@@ -834,9 +865,15 @@ function validateMatcher(matcher) {
         matcher.templates,
         "callsMatchJoinedStrTemplates.templates",
         {
-        allowEmpty: false,
+          allowEmpty: false,
         },
       );
+      if (matcher.function !== undefined) {
+        ensureString(
+          matcher.function,
+          "callsMatchJoinedStrTemplates.function",
+        );
+      }
     } else if (matcher.type === "returnUsesParameter") {
       ensureString(matcher.function, "returnUsesParameter.function");
       ensureString(matcher.parameter, "returnUsesParameter.parameter");
@@ -1052,6 +1089,31 @@ function validateMatcher(matcher) {
           matcher.location === "afterLoop",
         "functionReturn.location must be functionBody or afterLoop",
       );
+      if (
+        matcher.valueNode === "BinOp" ||
+        matcher.valueNode === "JoinedStr"
+      ) {
+        assert(
+          Array.isArray(matcher.parameters) &&
+            matcher.parameters.length > 0,
+          `${matcher.valueNode} functionReturn requires parameters`,
+        );
+        ensureStringArray(
+          matcher.parameters,
+          "functionReturn.parameters",
+          { allowEmpty: false },
+        );
+        assert(
+          new Set(matcher.parameters).size ===
+            matcher.parameters.length,
+          "functionReturn.parameters must contain unique names",
+        );
+      } else {
+        assert(
+          matcher.parameters === undefined,
+          "Tuple functionReturn must not include parameters",
+        );
+      }
       if (matcher.valueNode === "BinOp") {
         assert(
           ["Add", "Sub", "Mult", "Div"].includes(matcher.operator),
