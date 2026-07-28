@@ -4,8 +4,13 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { createController } from "../../src/app/controller.js";
 import { CSP_NONCE } from "../../src/app/security.js";
+import { getLevel, levels } from "../../src/curriculum/index.js";
 import { createInitialState } from "../../src/state/reducer.js";
 import { createAppShell } from "../../src/ui/app-shell.js";
+import { renderCelebration } from "../../src/ui/celebration.js";
+import { openDestructiveDialog } from "../../src/ui/dialog.js";
+import { renderLesson } from "../../src/ui/lesson-view.js";
+import { renderTrailMap } from "../../src/ui/trail-map.js";
 import { PYODIDE_ASSETS, PYODIDE_VERSION } from "../../vite.config.js";
 
 const expectedAssets = [
@@ -71,4 +76,98 @@ test("renders the exact onboarding and transitions through the permanent control
   expect(elements.levelShell.hidden).toBe(false);
   expect(writes).toHaveLength(1);
   controller.destroy();
+});
+
+test("renders lesson anatomy in locked order with text-only curriculum content", () => {
+  const host = document.createElement("div");
+  const level = structuredClone(getLevel(5));
+  level.lesson.what = '<img src=x onerror="alert(1)">Teaching text';
+
+  renderLesson(host, level, { revealedHints: 2 });
+
+  expect([...host.querySelectorAll(".lesson-section > h3")].map((heading) => heading.textContent)).toEqual([
+    "Mission",
+    "What",
+    "Why",
+    "Example",
+    "Challenge",
+    "Constraints",
+    "Reward",
+    "Hints",
+  ]);
+  expect(host.querySelector("img")).toBeNull();
+  expect(host.textContent).toContain('<img src=x onerror="alert(1)">Teaching text');
+  expect(host.textContent).toContain("Checkpoint");
+  expect(host.textContent).toContain("Signal Starter");
+  expect(host.textContent).toContain(level.challenge.hints[0]);
+  expect(host.textContent).toContain(level.challenge.hints[1]);
+  expect(host.textContent).not.toContain(level.challenge.hints[2]);
+});
+
+test("renders fifty gated trail nodes with visible state text and hides locked details", () => {
+  const mapHost = document.createElement("div");
+  const unitSelector = document.createElement("div");
+  const state = {
+    ...createInitialState(),
+    currentLevelId: 2,
+    highestUnlockedLevelId: 5,
+    completed: { 1: { passingCode: "print('done')" } },
+  };
+
+  renderTrailMap({ mapHost, unitSelector, levels, state });
+
+  const completed = mapHost.querySelector("[data-level-id='1']");
+  const current = mapHost.querySelector("[data-level-id='2']");
+  const locked = mapHost.querySelector("[data-level-id='6']");
+  const checkpoint = mapHost.querySelector("[data-level-id='5']");
+
+  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(50);
+  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(10);
+  expect(unitSelector.querySelectorAll("button")).toHaveLength(10);
+  expect(completed.dataset.state).toBe("completed");
+  expect(completed.textContent).toContain("Completed");
+  expect(current.dataset.state).toBe("current");
+  expect(current.textContent).toContain("Current");
+  expect(locked.dataset.state).toBe("locked");
+  expect(locked.textContent).toBe("Level 6 Locked");
+  expect(locked.disabled).toBe(true);
+  expect(checkpoint.textContent).toContain("Checkpoint");
+});
+
+test("opens destructive dialogs with Cancel focused and restores focus on Escape", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const trigger = document.createElement("button");
+  trigger.textContent = "Reset all progress";
+  document.body.append(trigger);
+  trigger.focus();
+  let cancelled = false;
+
+  const dialog = openDestructiveDialog(host, {
+    trigger,
+    onCancel: () => { cancelled = true; },
+  });
+
+  expect(dialog.cancelButton).toBe(document.activeElement);
+  dialog.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+  expect(cancelled).toBe(true);
+  expect(host.children).toHaveLength(0);
+  expect(document.activeElement).toBe(trigger);
+  trigger.remove();
+  host.remove();
+});
+
+test("renders checkpoint rewards with CSS-only celebration and skips it under reduced motion", () => {
+  const host = document.createElement("div");
+
+  renderCelebration(host, { level: getLevel(5), firstPass: true, reducedMotion: false });
+
+  expect(host.textContent).toContain("30 XP");
+  expect(host.textContent).toContain("Signal Starter");
+  expect(host.querySelectorAll(".celebration-spark")).not.toHaveLength(0);
+
+  host.replaceChildren();
+  expect(renderCelebration(host, { level: getLevel(5), reducedMotion: true })).toBeNull();
+  expect(host.children).toHaveLength(0);
 });

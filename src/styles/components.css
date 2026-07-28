@@ -104,3 +104,164 @@ button:disabled {
   min-height: var(--target-min);
   padding: var(--space-3);
 }
+
+.lesson-anatomy {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lesson-section {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--sand-1);
+}
+
+.lesson-section h3,
+.trail-unit h3 {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.lesson-code,
+.lesson-output {
+  padding: var(--space-3);
+  border: 1px solid var(--ink-muted);
+  background: var(--sand-0);
+  color: var(--ink);
+}
+
+.trail-map {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.trail-nodes {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trail-node,
+.unit-button {
+  width: 100%;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: var(--space-2);
+  text-align: left;
+}
+
+.trail-node.is-current {
+  background: var(--python-blue);
+  color: var(--paper);
+}
+
+.trail-node.is-completed {
+  background: var(--forest);
+  color: var(--paper);
+}
+
+.trail-node.is-available {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.trail-node.is-locked {
+  border-style: dashed;
+  background: var(--sand-1);
+  color: var(--ink-muted);
+}
+
+.unit-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  inset: 0;
+  padding: var(--space-4);
+  background: rgba(20, 33, 61, 0.48);
+}
+
+.dialog-card {
+  width: min(100%, 560px);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: var(--space-5);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--shadow-ink);
+}
+
+.destructive-dialog {
+  border-color: var(--brick);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.danger-button {
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--brick);
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.celebration-card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-4);
+  border: 2px solid var(--forest);
+  background: var(--paper);
+  box-shadow: 4px 4px 0 rgba(36, 118, 90, 0.2);
+}
+
+.celebration-sparks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.celebration-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--sun);
+  animation: reward-spark 650ms ease-out both;
+}
+
+.celebration-spark:nth-child(2n) {
+  background: var(--coral);
+}
+
+.celebration-spark:nth-child(2) { transform: translate(32px, -45px); }
+.celebration-spark:nth-child(3) { transform: translate(-42px, -34px); }
+.celebration-spark:nth-child(4) { transform: translate(48px, 18px); }
+.celebration-spark:nth-child(5) { transform: translate(-50px, 20px); }
+.celebration-spark:nth-child(6) { transform: translate(8px, 48px); }
+.celebration-spark:nth-child(7) { transform: translate(-8px, -54px); }
+
+@keyframes reward-spark {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@media (max-width: 767px) {
+  .mobile-trail-map {
+    max-height: 65vh;
+    overflow: auto;
+  }
+}
