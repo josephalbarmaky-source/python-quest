@@ -218,6 +218,31 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "template",
     "location",
   ],
+  targetedTryExcept: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "exception",
+    "protectedKind",
+    "protectedNode",
+    "protectedOperator",
+    "protectedCall",
+    "protectedArgumentNames",
+    "allowProtectedOutside",
+    "tryReturns",
+    "handlerReturns",
+  ],
+  withOpen: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "pathKind",
+    "path",
+    "mode",
+    "bodyOperation",
+  ],
   functionLoopNesting: [
     "kind",
     "type",
@@ -302,6 +327,21 @@ function ensureString(value, label) {
   );
 }
 
+function ensureSafeRelativePath(value, label) {
+  ensureString(value, label);
+  const segments = value.split("/");
+  assert(
+    !value.startsWith("/") &&
+      !value.includes("\\") &&
+      !value.includes("\0") &&
+      !/^[A-Za-z]:/.test(value) &&
+      segments.every(
+        (segment) => segment.length > 0 && segment !== "." && segment !== "..",
+      ),
+    `${label} must be a safe relative POSIX path`,
+  );
+}
+
 function ensureStringArray(value, label, { allowEmpty = true } = {}) {
   assert(Array.isArray(value), `${label} must be an array`);
   if (!allowEmpty) {
@@ -327,6 +367,102 @@ function ensureUniqueNames(value, label, length) {
     `${label} must contain unique names`,
   );
   assert(value.length === length, `${label} must contain ${length} names`);
+}
+
+function validateRelationshipScope(matcher, label) {
+  assert(
+    matcher.scope === "module" || matcher.scope === "function",
+    `${label}.scope must be module or function`,
+  );
+  if (matcher.scope === "function") {
+    ensureString(matcher.function, `${label}.function`);
+  } else {
+    assert(
+      matcher.function === undefined,
+      `module ${label} must not include function`,
+    );
+  }
+}
+
+function validateTargetedTryExcept(matcher) {
+  validateRelationshipScope(matcher, "targetedTryExcept");
+  ensureString(matcher.exception, "targetedTryExcept.exception");
+  assert(
+    matcher.protectedKind === "call" ||
+      matcher.protectedKind === "operator",
+    "targetedTryExcept.protectedKind must be call or operator",
+  );
+  assert(
+    matcher.allowProtectedOutside === false,
+    "targetedTryExcept.allowProtectedOutside must be false",
+  );
+
+  if (matcher.protectedKind === "call") {
+    ensureString(matcher.protectedCall, "targetedTryExcept.protectedCall");
+    ensureStringArray(
+      matcher.protectedArgumentNames,
+      "targetedTryExcept.protectedArgumentNames",
+      { allowEmpty: false },
+    );
+    assert(
+      matcher.protectedNode === undefined &&
+        matcher.protectedOperator === undefined,
+      "call targetedTryExcept must not include protectedNode or protectedOperator",
+    );
+  } else {
+    ensureString(matcher.protectedNode, "targetedTryExcept.protectedNode");
+    ensureString(
+      matcher.protectedOperator,
+      "targetedTryExcept.protectedOperator",
+    );
+    assert(
+      matcher.protectedCall === undefined &&
+        matcher.protectedArgumentNames === undefined,
+      "operator targetedTryExcept must not include protectedCall or protectedArgumentNames",
+    );
+  }
+
+  for (const field of ["tryReturns", "handlerReturns"]) {
+    if (matcher[field] !== undefined) {
+      assert(
+        matcher[field] === true,
+        `targetedTryExcept.${field} must be true when present`,
+      );
+    }
+  }
+}
+
+function validateWithOpen(matcher) {
+  validateRelationshipScope(matcher, "withOpen");
+  assert(
+    matcher.pathKind === "literal" || matcher.pathKind === "name",
+    "withOpen.pathKind must be literal or name",
+  );
+  if (matcher.pathKind === "literal") {
+    ensureSafeRelativePath(matcher.path, "withOpen.path");
+  } else {
+    ensureString(matcher.path, "withOpen.path");
+  }
+  assert(
+    matcher.mode === "write" || matcher.mode === "read",
+    "withOpen.mode must be write or read",
+  );
+  assert(
+    ["write", "read", "iterate"].includes(matcher.bodyOperation),
+    "withOpen.bodyOperation must be write, read, or iterate",
+  );
+  if (matcher.mode === "write") {
+    assert(
+      matcher.bodyOperation === "write",
+      "write withOpen must use write bodyOperation",
+    );
+  } else {
+    assert(
+      matcher.bodyOperation === "read" ||
+        matcher.bodyOperation === "iterate",
+      "read withOpen must use read or iterate bodyOperation",
+    );
+  }
 }
 
 function validateFunctionLoopNesting(matcher) {
@@ -1218,6 +1354,10 @@ function validateMatcher(matcher) {
           "functionReturn.template placeholders must exactly match parameters",
         );
       }
+    } else if (matcher.type === "targetedTryExcept") {
+      validateTargetedTryExcept(matcher);
+    } else if (matcher.type === "withOpen") {
+      validateWithOpen(matcher);
     } else if (matcher.type === "functionLoopNesting") {
       validateFunctionLoopNesting(matcher);
     }
@@ -1549,10 +1689,10 @@ function validateAssertion(assertion, bindings) {
       ),
     );
   } else if (assertion.type === "fileExact") {
-    ensureString(assertion.path, "fileExact.path");
+    ensureSafeRelativePath(assertion.path, "fileExact.path");
     assert(typeof assertion.value === "string", "fileExact.value must be a string");
   } else if (assertion.type === "fileAbsent") {
-    ensureString(assertion.path, "fileAbsent.path");
+    ensureSafeRelativePath(assertion.path, "fileAbsent.path");
   } else if (assertion.type === "bindingValue") {
     validateReference(assertion.actual, "bindingValue.actual", bindings);
     assert(Object.hasOwn(assertion, "value"), "bindingValue.value is required");
@@ -1596,7 +1736,7 @@ function validateCase(testCase) {
   assert(Array.isArray(testCase.inputs), "validation case.inputs must be an array");
   assert(isPlainObject(testCase.seedFiles), "validation case.seedFiles must be an object");
   Object.entries(testCase.seedFiles).forEach(([path, contents]) => {
-    ensureString(path, "seed file path");
+    ensureSafeRelativePath(path, "seed file path");
     assert(typeof contents === "string", `seed file ${path} must contain a string`);
   });
   assert(Array.isArray(testCase.setup), "validation case.setup must be an array");
