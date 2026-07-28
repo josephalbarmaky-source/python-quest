@@ -2389,3 +2389,771 @@ describe("Unit 3 - Looping Trail", () => {
     }
   });
 });
+
+const UNIT_04_LEVELS = [
+  {
+    id: 16,
+    slug: "make-a-list",
+    unitId: 4,
+    kind: "lesson",
+    title: "Make a List",
+    objective: "Create a list and inspect its length.",
+    permittedThroughLevel: 16,
+    introducedConcepts: ["C_LIST_LITERAL", "C_LEN"],
+    lesson: {
+      what: "A list stores an ordered group of values between square brackets. `len(list_name)` reports how many values it contains.",
+      why: "Lists let one name represent a changing collection.",
+      example: {
+        code: 'tools = ["map", "lamp"]\nprint(len(tools))',
+        stdout: "2",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Make the three-item list, then print its length and the list.",
+      constraints: [
+        "Require a list literal assigned to `supplies` with exact string values and order, plus a `len` call.",
+        "Visible stdout is exactly `3\n['rope', 'water', 'map']`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "# Create supplies with rope, water, and map in that order.\nsupplies = []\nprint(len(supplies))\nprint(supplies)",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-16",
+      hints: [
+        "List items are separated by commas inside square brackets.",
+        "Each supply is text, so each needs quotes.",
+        "The assignment begins `supplies = [\"rope\",`.",
+      ],
+      feedback: {
+        "parentheses-instead-of-brackets": "Lists use square brackets.",
+        "one-combined-string": "Each supply must be a separate list item.",
+      },
+      success: "Your first supply list is packed.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 17,
+    slug: "pick-by-position",
+    unitId: 4,
+    kind: "lesson",
+    title: "Pick by Position",
+    objective: "Read the first and last list items with indexes.",
+    permittedThroughLevel: 17,
+    introducedConcepts: ["C_LIST_INDEX"],
+    lesson: {
+      what: "A list index selects one position. The first index is 0, and -1 selects the last item.",
+      why: "Indexing retrieves a specific value without visiting the whole list.",
+      example: {
+        code: 'colors = ["red", "blue"]\nprint(colors[0])\nprint(colors[-1])',
+        stdout: "red\nblue",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Use indexes `0` and `-1`; do not repeat the string literals in print calls.",
+      constraints: [
+        "Require print calls that use subscripts on `stops` with indexes `0` and `-1` in that order.",
+        "Visible stdout is exactly `gate\nsummit`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'stops = ["gate", "river", "summit"]\n\n# Print the first stop, then the last stop.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-17",
+      hints: [
+        "The first list position is 0.",
+        "Negative one means the final item.",
+        "Use `print(stops[...])` twice.",
+      ],
+      feedback: {
+        "index-1-for-first": "Python starts counting list positions at 0.",
+        "index-3": "A three-item list has indexes 0, 1, and 2.",
+      },
+      success: "You found both ends of the trail.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 18,
+    slug: "grow-a-list",
+    unitId: 4,
+    kind: "lesson",
+    title: "Grow a List",
+    objective: "Add one item with `.append()`.",
+    permittedThroughLevel: 18,
+    introducedConcepts: ["C_LIST_APPEND"],
+    lesson: {
+      what: "The `append(value)` method adds one value to the end of a list. The list itself changes.",
+      why: "Programs often collect data one item at a time.",
+      example: {
+        code: 'badges = ["start"]\nbadges.append("loop")\nprint(badges)',
+        stdout: "['start', 'loop']",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Append the supplied item and print the new length, then the last item.",
+      constraints: [
+        "Require exactly one unassigned `supplies.append(new_item)` call, one `len` call, and a printed `supplies[-1]` subscript.",
+        "Visible `torch` -> `3\ntorch`; hidden `compass` and `map` must stay dynamic.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'supplies = ["rope", "water"]\nnew_item = input()\n\n# Add new_item, then print the new length and last item.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-18",
+      hints: [
+        "Call the method on the list: `supplies.append(...)`.",
+        "Length changes after append.",
+        "The appended item becomes `supplies[-1]`.",
+      ],
+      feedback: {
+        "assigning-append-result": "`append()` changes the list and returns no useful list value.",
+        "quoted-new-item": "Pass the variable, not the text of its name.",
+      },
+      success: "The pack grew by one useful item.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 19,
+    slug: "visit-every-item",
+    unitId: 4,
+    kind: "lesson",
+    title: "Visit Every Item",
+    objective: "Iterate directly over list values.",
+    permittedThroughLevel: 18,
+    introducedConcepts: [],
+    lesson: {
+      what: "A `for` loop can visit list values directly. The loop variable becomes each item in order.",
+      why: "Most collection work applies the same action to every item.",
+      example: {
+        code: 'pets = ["fox", "owl"]\nfor pet in pets:\n    print(pet)',
+        stdout: "fox\nowl",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print each list item on its own line in list order.",
+      constraints: [
+        "Require one `For` whose iterable is `stops` and whose loop variable is printed.",
+        "Visible stdout is exactly `north\neast\ncamp`; reject three manual print calls.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'stops = ["north", "east", "camp"]\n\n# Print each stop with one for loop.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-19",
+      hints: [
+        "Loop over the list itself, not a range.",
+        "The loop variable represents one stop.",
+        "Use the shape `for stop in stops:`.",
+      ],
+      feedback: {
+        "printing-full-list": "Print the loop variable, which is one item.",
+        "missing-indentation": "The print belongs inside the loop.",
+      },
+      success: "Every item received a visit.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 20,
+    slug: "supply-manifest",
+    unitId: 4,
+    kind: "checkpoint",
+    title: "Checkpoint: Supply Manifest",
+    objective: "Create, grow, index, count, and iterate a list.",
+    permittedThroughLevel: 18,
+    introducedConcepts: [],
+    lesson: {
+      what: "A useful list workflow creates a collection, changes it, inspects key positions, and loops over the result.",
+      why: "This pattern appears in inventories, queues, and task lists.",
+      example: {
+        code: 'animals = ["fox"]\nanimals.append("owl")\nprint(f"Count: {len(animals)}")\nfor animal in animals:\n    print(f"* {animal}")',
+        stdout: "Count: 2\n* fox\n* owl",
+        explanation: "It demonstrates the same list workflow with different data and formatting.",
+      },
+    },
+    challenge: {
+      brief: "Produce `First: VALUE`, `Last: VALUE`, `Count: VALUE`, then one `- ITEM` line per item.",
+      constraints: [
+        "Require the original list, one dynamic append, indexes `0` and `-1`, `len`, one `For` over `supplies`, and f-strings.",
+        "Visible `map` -> `First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map`; hidden `torch` and `compass` must stay dynamic.",
+        "Summary lines must precede the loop; reject manual repeated print calls.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'supplies = ["rope", "water"]\nnew_item = input()\n\n# Append new_item.\n# Print First, Last, and Count lines.\n# Then print every item with "- " before it.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-20",
+      hints: [
+        "Append before calculating first, last, and count.",
+        "The three summary lines come before the loop.",
+        "Inside the loop, print `f\"- {item}\"`.",
+      ],
+      feedback: {
+        "loop-before-summary": "Follow the requested output order.",
+        "missing-original-items": "Append to the existing list instead of replacing it.",
+      },
+      success: "The full manifest is checked and legible.",
+    },
+    reward: { xp: 30, badgeId: "List Keeper" },
+    estimatedMinutes: 15,
+  },
+];
+
+const unit04Case = (id, visibility, inputs, stdout) => ({
+  id,
+  visibility,
+  inputs,
+  seedFiles: {},
+  setup: [],
+  assertions: [
+    { type: "stdoutExact", value: stdout },
+    { type: "inputsConsumed", count: inputs.length },
+  ],
+});
+
+const UNIT_04_VALIDATIONS = [
+  {
+    id: "level-16",
+    policy: {
+      permittedThroughLevel: 16,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "supplies", valueNode: "List" },
+        { kind: "node", node: "List", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "assignmentListLiteral",
+          target: "supplies",
+          values: ["rope", "water", "map"],
+        },
+        { kind: "call", name: "len", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "callUsesListLength",
+          call: "print",
+          list: "supplies",
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "callArgumentIsName",
+          call: "print",
+          argumentIndex: 0,
+          name: "supplies",
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit04Case(
+        "visible",
+        "visible",
+        [],
+        "3\n['rope', 'water', 'map']",
+      ),
+    ],
+  },
+  {
+    id: "level-17",
+    policy: {
+      permittedThroughLevel: 17,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "stops", valueNode: "List" },
+        {
+          kind: "relationship",
+          type: "assignmentListLiteral",
+          target: "stops",
+          values: ["gate", "river", "summit"],
+        },
+        { kind: "node", node: "Subscript", min: 2, max: 2 },
+        {
+          kind: "relationship",
+          type: "callsUseListSubscripts",
+          call: "print",
+          list: "stops",
+          indices: [0, -1],
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit04Case("visible", "visible", [], "gate\nsummit"),
+    ],
+  },
+  {
+    id: "level-18",
+    policy: {
+      permittedThroughLevel: 18,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "supplies", valueNode: "List" },
+        {
+          kind: "relationship",
+          type: "assignmentListLiteral",
+          target: "supplies",
+          values: ["rope", "water"],
+        },
+        { kind: "assignment", target: "new_item", valueNode: "Call" },
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        {
+          kind: "call",
+          name: "append",
+          receiver: "supplies",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "listAppendFromName",
+          list: "supplies",
+          argument: "new_item",
+        },
+        { kind: "call", name: "len", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "callUsesListLength",
+          call: "print",
+          list: "supplies",
+        },
+        { kind: "node", node: "Subscript", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsUseListSubscripts",
+          call: "print",
+          list: "supplies",
+          indices: [-1],
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit04Case("visible", "visible", ["torch"], "3\ntorch"),
+      unit04Case("hidden-compass", "hidden", ["compass"], "3\ncompass"),
+      unit04Case("hidden-map", "hidden", ["map"], "3\nmap"),
+    ],
+  },
+  {
+    id: "level-19",
+    policy: {
+      permittedThroughLevel: 18,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "stops", valueNode: "List" },
+        {
+          kind: "relationship",
+          type: "assignmentListLiteral",
+          target: "stops",
+          values: ["north", "east", "camp"],
+        },
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "forIteratesList",
+          iterable: "stops",
+          target: "stop",
+          printTemplate: "{stop}",
+        },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit04Case("visible", "visible", [], "north\neast\ncamp"),
+    ],
+  },
+  {
+    id: "level-20",
+    policy: {
+      permittedThroughLevel: 18,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "supplies", valueNode: "List" },
+        {
+          kind: "relationship",
+          type: "assignmentListLiteral",
+          target: "supplies",
+          values: ["rope", "water"],
+        },
+        { kind: "assignment", target: "new_item", valueNode: "Call" },
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        {
+          kind: "call",
+          name: "append",
+          receiver: "supplies",
+          min: 1,
+          max: 1,
+          argCount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "listAppendFromName",
+          list: "supplies",
+          argument: "new_item",
+        },
+        { kind: "call", name: "len", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "callUsesListLength",
+          call: "print",
+          list: "supplies",
+        },
+        { kind: "node", node: "Subscript", min: 2, max: 2 },
+        {
+          kind: "relationship",
+          type: "callsUseListSubscripts",
+          call: "print",
+          list: "supplies",
+          indices: [0, -1],
+        },
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "forIteratesList",
+          iterable: "supplies",
+          target: "item",
+          printTemplate: "- {item}",
+        },
+        { kind: "call", name: "print", min: 4, max: 4, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 4, max: 4 },
+        {
+          kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: [
+            "First: {supplies[0]}",
+            "Last: {supplies[-1]}",
+            "Count: {len(supplies)}",
+            "- {item}",
+          ],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit04Case(
+        "visible",
+        "visible",
+        ["map"],
+        "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      ),
+      unit04Case(
+        "hidden-torch",
+        "hidden",
+        ["torch"],
+        "First: rope\nLast: torch\nCount: 3\n- rope\n- water\n- torch",
+      ),
+      unit04Case(
+        "hidden-compass",
+        "hidden",
+        ["compass"],
+        "First: rope\nLast: compass\nCount: 3\n- rope\n- water\n- compass",
+      ),
+    ],
+  },
+];
+
+const UNIT_04_NEAR_MISSES = [
+  {
+    levelId: 16,
+    code: 'supplies = ("rope", "water", "map")\nprint(len(supplies))\nprint(supplies)',
+    expectedFailure: "tuple-instead-of-list",
+    probe: {
+      inputs: [],
+      expectedStdout: "3\n['rope', 'water', 'map']",
+      actualStdout: "3\n('rope', 'water', 'map')",
+    },
+  },
+  {
+    levelId: 17,
+    code: 'stops = ["gate", "river", "summit"]\n\nprint(stops[1])\nprint(stops[-1])',
+    expectedFailure: "off-by-one-index",
+    probe: {
+      inputs: [],
+      expectedStdout: "gate\nsummit",
+      actualStdout: "river\nsummit",
+    },
+  },
+  {
+    levelId: 18,
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies = supplies.append(new_item)\nprint(len(supplies))\nprint(supplies[-1])',
+    expectedFailure: "assigned-append-result",
+  },
+  {
+    levelId: 18,
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append("new_item")\nprint(len(supplies))\nprint(supplies[-1])',
+    expectedFailure: "quoted-new-item",
+    probe: {
+      inputs: ["torch"],
+      expectedStdout: "3\ntorch",
+      actualStdout: "3\nnew_item",
+    },
+  },
+  {
+    levelId: 19,
+    code: 'stops = ["north", "east", "camp"]\n\nprint(stops[0])\nprint(stops[1])\nprint(stops[2])',
+    expectedFailure: "manual-repeated-prints",
+    probe: {
+      inputs: [],
+      expectedStdout: "north\neast\ncamp",
+      actualStdout: "north\neast\ncamp",
+    },
+  },
+  {
+    levelId: 20,
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies = [new_item]\n\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nfor item in supplies:\n    print(f"- {item}")',
+    expectedFailure: "replaced-original-list",
+    probe: {
+      inputs: ["map"],
+      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      actualStdout: "First: map\nLast: map\nCount: 1\n- map",
+    },
+  },
+  {
+    levelId: 20,
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies.append(new_item)\n\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nprint(f"- {supplies[0]}")\nprint(f"- {supplies[1]}")\nprint(f"- {supplies[2]}")',
+    expectedFailure: "manual-manifest-prints",
+    probe: {
+      inputs: ["map"],
+      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      actualStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+    },
+  },
+  {
+    levelId: 20,
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies.append(new_item)\n\nfor item in supplies:\n    print(f"- {item}")\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")',
+    expectedFailure: "loop-before-summary",
+    probe: {
+      inputs: ["map"],
+      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      actualStdout: "- rope\n- water\n- map\nFirst: rope\nLast: map\nCount: 3",
+    },
+  },
+];
+
+const UNIT_04_REFERENCE_SOLUTIONS = {
+  "level-16.py": 'supplies = ["rope", "water", "map"]\nprint(len(supplies))\nprint(supplies)\n',
+  "level-17.py": 'stops = ["gate", "river", "summit"]\n\nprint(stops[0])\nprint(stops[-1])\n',
+  "level-18.py": 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(len(supplies))\nprint(supplies[-1])\n',
+  "level-19.py": 'stops = ["north", "east", "camp"]\n\nfor stop in stops:\n    print(stop)\n',
+  "level-20.py": 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nfor item in supplies:\n    print(f"- {item}")\n',
+};
+
+async function loadUnit04Modules() {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-04-supply-pack.js"),
+      import("../../src/curriculum/validations/unit-04.js"),
+      import("../fixtures/near-misses/unit-04.js"),
+    ]);
+  return { levels, validations, nearMisses };
+}
+
+describe("Unit 4 - Supply Pack", () => {
+  test("has the exact five learner records, concepts, boundaries, and badge", async () => {
+    const { levels } = await loadUnit04Modules();
+
+    expect(levels).toEqual(UNIT_04_LEVELS);
+    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
+      .toEqual([16, 17, 18, 18, 18]);
+    expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
+      ["C_LIST_LITERAL", "C_LEN"],
+      ["C_LIST_INDEX"],
+      ["C_LIST_APPEND"],
+      [],
+      [],
+    ]);
+    expect(levels.at(-1).reward).toEqual({
+      xp: 30,
+      badgeId: "List Keeper",
+    });
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("locks list policy profiles at the latest actual syntax boundary", () => {
+    expect(profileFor(16).literals).toContain("List");
+    expect(profileFor(16).calls).toContain("len");
+    expect(profileFor(17).literals).toContain("Subscript.Integer");
+    expect(profileFor(17).literals).toContain("Subscript.NegativeInteger");
+    expect(profileFor(18).methods).toContain("append");
+    expect(profileFor(19)).toEqual({ ...profileFor(18), levelId: 19 });
+    expect(profileFor(20)).toEqual({ ...profileFor(18), levelId: 20 });
+  });
+
+  test("uses exact list validators, dynamic cases, and direct iteration", async () => {
+    const { validations } = await loadUnit04Modules();
+
+    expect(validations).toEqual(UNIT_04_VALIDATIONS);
+    for (const validation of validations) {
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+    }
+    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
+      .toEqual([16, 17, 18, 18, 18]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([1, 1, 3, 1, 3]);
+    expect(
+      validations[4].source.require
+        .filter(({ kind }) => kind === "relationship")
+        .map(({ type }) => type),
+    ).toEqual([
+      "assignmentListLiteral",
+      "listAppendFromName",
+      "callUsesListLength",
+      "callsUseListSubscripts",
+      "forIteratesList",
+      "callsMatchJoinedStrTemplates",
+    ]);
+  });
+
+  test("keeps list relationships closed, typed, and JSON-safe", () => {
+    const relationships = [
+      {
+        kind: "relationship",
+        type: "assignmentListLiteral",
+        target: "supplies",
+        values: ["rope", "water"],
+      },
+      {
+        kind: "relationship",
+        type: "callUsesListLength",
+        call: "print",
+        list: "supplies",
+      },
+      {
+        kind: "relationship",
+        type: "callsUseListSubscripts",
+        call: "print",
+        list: "supplies",
+        indices: [0, -1],
+      },
+      {
+        kind: "relationship",
+        type: "listAppendFromName",
+        list: "supplies",
+        argument: "new_item",
+      },
+      {
+        kind: "relationship",
+        type: "forIteratesList",
+        iterable: "supplies",
+        target: "item",
+        printTemplate: "- {item}",
+      },
+    ];
+    const canonical = makeValidation("level-20", {
+      source: { require: relationships, forbid: [] },
+    });
+
+    expect(curriculumSchema.normalizeValidation(canonical).source.require)
+      .toEqual(relationships);
+    for (const relationship of relationships) {
+      expect(() =>
+        curriculumSchema.normalizeValidation(makeValidation("level-20", {
+          source: {
+            require: [{ ...relationship, callback: "grade" }],
+            forbid: [],
+          },
+        })),
+      ).toThrow(`unknown ${relationship.type} relationship keys`);
+    }
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-16", {
+        source: {
+          require: [{
+            ...relationships[0],
+            values: ["rope", 3],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("assignmentListLiteral.values[1] must be a non-empty string");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-17", {
+        source: {
+          require: [{
+            ...relationships[2],
+            indices: [0, 0],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("callsUseListSubscripts.indices must contain unique integers");
+  });
+
+  test("stores exact required near misses with three checkpoint failures", async () => {
+    const { nearMisses } = await loadUnit04Modules();
+
+    expect(nearMisses).toEqual(UNIT_04_NEAR_MISSES);
+    expect(nearMisses.filter(({ levelId }) => levelId === 20)).toHaveLength(3);
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "tuple-instead-of-list",
+      "off-by-one-index",
+      "assigned-append-result",
+      "quoted-new-item",
+      "manual-repeated-prints",
+      "replaced-original-list",
+      "manual-manifest-prints",
+      "loop-before-summary",
+    ]);
+  });
+
+  test("stores the exact reference solution inventory and text with final LF", () => {
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-(1[6-9]|20)\.py$/.test(filename))
+      .sort();
+
+    expect(filenames).toEqual(Object.keys(UNIT_04_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(
+      UNIT_04_REFERENCE_SOLUTIONS,
+    )) {
+      expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
+    }
+  });
+});

@@ -149,6 +149,17 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "value",
     "printAfter",
   ],
+  assignmentListLiteral: ["kind", "type", "target", "values"],
+  callUsesListLength: ["kind", "type", "call", "list"],
+  callsUseListSubscripts: ["kind", "type", "call", "list", "indices"],
+  listAppendFromName: ["kind", "type", "list", "argument"],
+  forIteratesList: [
+    "kind",
+    "type",
+    "iterable",
+    "target",
+    "printTemplate",
+  ],
 });
 
 const SETUP_KEYS = Object.freeze({
@@ -644,6 +655,33 @@ function validateMatcher(matcher) {
         matcher.printAfter === true,
         "loopAccumulator.printAfter must be true",
       );
+    } else if (matcher.type === "assignmentListLiteral") {
+      ensureString(matcher.target, "assignmentListLiteral.target");
+      ensureStringArray(
+        matcher.values,
+        "assignmentListLiteral.values",
+        { allowEmpty: false },
+      );
+    } else if (matcher.type === "callUsesListLength") {
+      ensureString(matcher.call, "callUsesListLength.call");
+      ensureString(matcher.list, "callUsesListLength.list");
+    } else if (matcher.type === "callsUseListSubscripts") {
+      ensureString(matcher.call, "callsUseListSubscripts.call");
+      ensureString(matcher.list, "callsUseListSubscripts.list");
+      assert(
+        Array.isArray(matcher.indices) &&
+          matcher.indices.length > 0 &&
+          matcher.indices.every(Number.isInteger) &&
+          new Set(matcher.indices).size === matcher.indices.length,
+        "callsUseListSubscripts.indices must contain unique integers",
+      );
+    } else if (matcher.type === "listAppendFromName") {
+      ensureString(matcher.list, "listAppendFromName.list");
+      ensureString(matcher.argument, "listAppendFromName.argument");
+    } else if (matcher.type === "forIteratesList") {
+      ensureString(matcher.iterable, "forIteratesList.iterable");
+      ensureString(matcher.target, "forIteratesList.target");
+      ensureString(matcher.printTemplate, "forIteratesList.printTemplate");
     }
     return;
   }
