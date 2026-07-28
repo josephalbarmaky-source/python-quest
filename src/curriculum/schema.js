@@ -243,6 +243,41 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "mode",
     "bodyOperation",
   ],
+  guardedReturnBeforeWithOpen: [
+    "kind",
+    "type",
+    "function",
+    "name",
+    "operator",
+    "value",
+    "returnValue",
+    "pathName",
+    "beforeModes",
+  ],
+  withOpenReadReturn: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "pathKind",
+    "path",
+    "method",
+    "template",
+  ],
+  withOpenLineAccumulator: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "pathKind",
+    "path",
+    "lineTarget",
+    "stripMethod",
+    "convertCall",
+    "accumulator",
+    "operator",
+    "printAfter",
+  ],
   functionLoopNesting: [
     "kind",
     "type",
@@ -463,6 +498,105 @@ function validateWithOpen(matcher) {
       "read withOpen must use read or iterate bodyOperation",
     );
   }
+}
+
+function validateGuardedReturnBeforeWithOpen(matcher) {
+  ensureString(
+    matcher.function,
+    "guardedReturnBeforeWithOpen.function",
+  );
+  ensureString(matcher.name, "guardedReturnBeforeWithOpen.name");
+  assert(
+    matcher.operator === "Lt",
+    "guardedReturnBeforeWithOpen.operator must be Lt",
+  );
+  assert(
+    matcher.value === 0,
+    "guardedReturnBeforeWithOpen.value must be 0",
+  );
+  ensureString(
+    matcher.returnValue,
+    "guardedReturnBeforeWithOpen.returnValue",
+  );
+  ensureString(
+    matcher.pathName,
+    "guardedReturnBeforeWithOpen.pathName",
+  );
+  ensureUniqueNames(
+    matcher.beforeModes,
+    "guardedReturnBeforeWithOpen.beforeModes",
+    2,
+  );
+  assert(
+    matcher.beforeModes[0] === "write" &&
+      matcher.beforeModes[1] === "read",
+    "guardedReturnBeforeWithOpen.beforeModes must be write then read",
+  );
+}
+
+function validateWithOpenReadReturn(matcher) {
+  validateRelationshipScope(matcher, "withOpenReadReturn");
+  assert(
+    matcher.pathKind === "literal" || matcher.pathKind === "name",
+    "withOpenReadReturn.pathKind must be literal or name",
+  );
+  if (matcher.pathKind === "literal") {
+    ensureSafeRelativePath(matcher.path, "withOpenReadReturn.path");
+  } else {
+    ensureString(matcher.path, "withOpenReadReturn.path");
+  }
+  assert(
+    matcher.method === "read",
+    "withOpenReadReturn.method must be read",
+  );
+  ensureString(matcher.template, "withOpenReadReturn.template");
+  const contentMarkers = matcher.template.split("{content}").length - 1;
+  assert(
+    contentMarkers === 1 &&
+      !matcher.template.replace("{content}", "").includes("{") &&
+      !matcher.template.replace("{content}", "").includes("}"),
+    "withOpenReadReturn.template must contain exactly one {content} placeholder",
+  );
+}
+
+function validateWithOpenLineAccumulator(matcher) {
+  validateRelationshipScope(matcher, "withOpenLineAccumulator");
+  assert(
+    matcher.pathKind === "literal" || matcher.pathKind === "name",
+    "withOpenLineAccumulator.pathKind must be literal or name",
+  );
+  if (matcher.pathKind === "literal") {
+    ensureSafeRelativePath(
+      matcher.path,
+      "withOpenLineAccumulator.path",
+    );
+  } else {
+    ensureString(matcher.path, "withOpenLineAccumulator.path");
+  }
+  ensureString(
+    matcher.lineTarget,
+    "withOpenLineAccumulator.lineTarget",
+  );
+  ensureString(
+    matcher.stripMethod,
+    "withOpenLineAccumulator.stripMethod",
+  );
+  ensureString(
+    matcher.convertCall,
+    "withOpenLineAccumulator.convertCall",
+  );
+  ensureString(
+    matcher.accumulator,
+    "withOpenLineAccumulator.accumulator",
+  );
+  assert(
+    matcher.operator === "Add",
+    "withOpenLineAccumulator.operator must be Add",
+  );
+  assert(
+    matcher.printAfter === true,
+    "withOpenLineAccumulator.printAfter must be true",
+  );
 }
 
 function validateFunctionLoopNesting(matcher) {
@@ -1358,6 +1492,12 @@ function validateMatcher(matcher) {
       validateTargetedTryExcept(matcher);
     } else if (matcher.type === "withOpen") {
       validateWithOpen(matcher);
+    } else if (matcher.type === "guardedReturnBeforeWithOpen") {
+      validateGuardedReturnBeforeWithOpen(matcher);
+    } else if (matcher.type === "withOpenReadReturn") {
+      validateWithOpenReadReturn(matcher);
+    } else if (matcher.type === "withOpenLineAccumulator") {
+      validateWithOpenLineAccumulator(matcher);
     } else if (matcher.type === "functionLoopNesting") {
       validateFunctionLoopNesting(matcher);
     }
