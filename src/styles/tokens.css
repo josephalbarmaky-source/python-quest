@@ -1,0 +1,36 @@
+:root {
+  --sand-0: #fffaf0;
+  --sand-1: #f4e7c8;
+  --paper: #fffdf7;
+  --ink: #14213d;
+  --ink-muted: #516079;
+  --python-blue: #2867b2;
+  --sun: #f2bf3b;
+  --forest: #24765a;
+  --brick: #b64132;
+  --coral: #e56b55;
+  --focus: #0b74de;
+  --shadow-ink: rgba(20, 33, 61, 0.18);
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Atkinson Hyperlegible", sans-serif;
+  --font-code: "IBM Plex Mono", monospace;
+  --ui-type-scale: 1;
+  --text-xs: calc(0.75rem * var(--ui-type-scale));
+  --text-sm: calc(0.875rem * var(--ui-type-scale));
+  --text-base: calc(1rem * var(--ui-type-scale));
+  --text-lg: calc(1.25rem * var(--ui-type-scale));
+  --text-xl: calc(1.75rem * var(--ui-type-scale));
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --target-min: 44px;
+  --focus-ring: 2px solid var(--focus);
+}
+
+html[data-font-scale="large"] {
+  --ui-type-scale: 1.15;
+}

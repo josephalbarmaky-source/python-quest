@@ -1,1 +1,3 @@
-document.querySelector("#app").textContent = "Python Quest";
+import { bootstrap } from "./app/bootstrap.js";
+
+bootstrap();
