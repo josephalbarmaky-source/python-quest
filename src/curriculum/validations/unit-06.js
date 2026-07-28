@@ -99,6 +99,13 @@ export const validations = [
         },
         {
           kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: ["Welcome, {name}!"],
+          function: "greet",
+        },
+        {
+          kind: "relationship",
           type: "scopedNode",
           scope: "module",
           node: "Call",
@@ -143,19 +150,11 @@ export const validations = [
         },
         {
           kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "double",
-          parameter: "number",
-          container: "BinOp",
-          role: "operand",
-          operator: "Mult",
-        },
-        {
-          kind: "relationship",
           type: "functionReturn",
           function: "double",
           valueNode: "BinOp",
           operator: "Mult",
+          parameters: ["number"],
           location: "functionBody",
         },
         {
@@ -220,25 +219,10 @@ export const validations = [
         },
         {
           kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "badge",
-          parameter: "name",
-          container: "JoinedStr",
-          role: "formattedValue",
-        },
-        {
-          kind: "relationship",
-          type: "functionParameterDataflow",
-          function: "badge",
-          parameter: "symbol",
-          container: "JoinedStr",
-          role: "formattedValue",
-        },
-        {
-          kind: "relationship",
           type: "functionReturn",
           function: "badge",
           valueNode: "JoinedStr",
+          parameters: ["name", "symbol"],
           location: "functionBody",
         },
         {

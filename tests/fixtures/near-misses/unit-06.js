@@ -21,6 +21,17 @@ export const nearMisses = [
     },
   },
   {
+    levelId: 27,
+    code: 'def greet(name):\n    print(f"{\'Welcome\'}, {name}!")\n\ngreet("Mira")',
+    expectedFailure: "wrong-greeting-template",
+    probe: {
+      function: "greet",
+      args: ["Ada"],
+      expectedStdout: "Welcome, Ada!",
+      actualStdout: "Welcome, Ada!",
+    },
+  },
+  {
     levelId: 28,
     code: "def double(number):\n    print(number * 2)\n\nprint(double(6))",
     expectedFailure: "print-instead-of-return",
@@ -33,6 +44,17 @@ export const nearMisses = [
     },
   },
   {
+    levelId: 28,
+    code: "def double(number):\n    number * 2\n    return 12\n\nprint(double(6))",
+    expectedFailure: "decoy-number-use-hard-coded-return",
+    probe: {
+      function: "double",
+      args: [9],
+      expectedReturn: 18,
+      actualReturn: 12,
+    },
+  },
+  {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
     expectedFailure: "ignored-custom-default-argument",
@@ -41,6 +63,17 @@ export const nearMisses = [
       args: ["Sol", "#"],
       expectedReturn: "# Sol #",
       actualReturn: "* Sol *",
+    },
+  },
+  {
+    levelId: 29,
+    code: 'def badge(name, symbol="*"):\n    f"{symbol} {name} {symbol}"\n    return "* Mira *"\n\nprint(badge("Mira"))',
+    expectedFailure: "decoy-parameters-hard-coded-return",
+    probe: {
+      function: "badge",
+      args: ["Sol", "#"],
+      expectedReturn: "# Sol #",
+      actualReturn: "* Mira *",
     },
   },
   {
