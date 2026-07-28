@@ -43,6 +43,14 @@ const CONCEPT_UNLOCKS = [
       statements: ["Expr"],
       literals: ["Constant.String"],
       callArgCounts: { print: [1] },
+      callRules: [
+        {
+          id: "builtin:print",
+          targetKind: "builtin",
+          name: "print",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -78,6 +86,14 @@ const CONCEPT_UNLOCKS = [
     additions: {
       calls: ["input"],
       callArgCounts: { input: [0] },
+      callRules: [
+        {
+          id: "builtin:input",
+          targetKind: "builtin",
+          name: "input",
+          argCounts: [0],
+        },
+      ],
     },
   },
   {
@@ -85,6 +101,14 @@ const CONCEPT_UNLOCKS = [
     additions: {
       calls: ["int"],
       callArgCounts: { int: [1] },
+      callRules: [
+        {
+          id: "builtin:int",
+          targetKind: "builtin",
+          name: "int",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -103,6 +127,13 @@ const CONCEPT_UNLOCKS = [
     unlockLevel: 11,
     additions: {
       statements: ["While", "AugAssign"],
+      augAssignRules: [
+        {
+          id: "target:name",
+          targetKind: "name",
+          operators: ["Add", "Sub"],
+        },
+      ],
     },
   },
   {
@@ -112,6 +143,14 @@ const CONCEPT_UNLOCKS = [
       statements: ["For"],
       rangeArgCounts: [1],
       callArgCounts: { range: [1] },
+      callRules: [
+        {
+          id: "builtin:range",
+          targetKind: "builtin",
+          name: "range",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -119,6 +158,14 @@ const CONCEPT_UNLOCKS = [
     additions: {
       rangeArgCounts: [1, 2, 3],
       callArgCounts: { range: [1, 2, 3] },
+      callRules: [
+        {
+          id: "builtin:range",
+          targetKind: "builtin",
+          name: "range",
+          argCounts: [1, 2, 3],
+        },
+      ],
     },
   },
   {
@@ -127,6 +174,14 @@ const CONCEPT_UNLOCKS = [
       calls: ["len"],
       literals: ["List"],
       callArgCounts: { len: [1] },
+      callRules: [
+        {
+          id: "builtin:len",
+          targetKind: "builtin",
+          name: "len",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -141,6 +196,15 @@ const CONCEPT_UNLOCKS = [
     additions: {
       methods: ["append"],
       callArgCounts: { append: [1] },
+      callRules: [
+        {
+          id: "method:list.append",
+          targetKind: "method",
+          receiverType: "list",
+          name: "append",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -162,6 +226,15 @@ const CONCEPT_UNLOCKS = [
       methods: ["items"],
       literals: ["Tuple"],
       callArgCounts: { items: [0] },
+      callRules: [
+        {
+          id: "method:dict.items",
+          targetKind: "method",
+          receiverType: "dict",
+          name: "items",
+          argCounts: [0],
+        },
+      ],
     },
   },
   {
@@ -174,8 +247,14 @@ const CONCEPT_UNLOCKS = [
   {
     unlockLevel: 26,
     additions: {
-      calls: ["Call"],
       statements: ["FunctionDef", "Pass"],
+      callRules: [
+        {
+          id: "learner:function",
+          targetKind: "learnerFunction",
+          arity: "zero",
+        },
+      ],
     },
   },
   {
@@ -183,6 +262,13 @@ const CONCEPT_UNLOCKS = [
     additions: {
       assignments: ["arguments", "arg"],
       statements: ["arguments", "arg"],
+      callRules: [
+        {
+          id: "learner:function",
+          targetKind: "learnerFunction",
+          arity: "declaredPositional",
+        },
+      ],
     },
   },
   {
@@ -219,6 +305,21 @@ const CONCEPT_UNLOCKS = [
       statements: ["With"],
       methods: ["write"],
       callArgCounts: { open: [1, 2], write: [1] },
+      callRules: [
+        {
+          id: "builtin:open",
+          targetKind: "builtin",
+          name: "open",
+          argCounts: [1, 2],
+        },
+        {
+          id: "method:textFile.write",
+          targetKind: "method",
+          receiverType: "textFile",
+          name: "write",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -226,6 +327,22 @@ const CONCEPT_UNLOCKS = [
     additions: {
       methods: ["read", "strip"],
       callArgCounts: { read: [0], strip: [0] },
+      callRules: [
+        {
+          id: "method:textFile.read",
+          targetKind: "method",
+          receiverType: "textFile",
+          name: "read",
+          argCounts: [0],
+        },
+        {
+          id: "method:str.strip",
+          targetKind: "method",
+          receiverType: "str",
+          name: "strip",
+          argCounts: [0],
+        },
+      ],
     },
   },
   {
@@ -239,6 +356,15 @@ const CONCEPT_UNLOCKS = [
         { kind: "import", module: "math", names: [], alias: false },
       ],
       callArgCounts: { "math.sqrt": [1] },
+      callRules: [
+        {
+          id: "module:math.sqrt",
+          targetKind: "moduleAttribute",
+          module: "math",
+          name: "sqrt",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -248,6 +374,15 @@ const CONCEPT_UNLOCKS = [
       methods: ["ceil"],
       imports: { math: ["ceil"] },
       callArgCounts: { "math.ceil": [1] },
+      callRules: [
+        {
+          id: "module:math.ceil",
+          targetKind: "moduleAttribute",
+          module: "math",
+          name: "ceil",
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
@@ -264,6 +399,22 @@ const CONCEPT_UNLOCKS = [
         "random.seed": [1],
         "random.randint": [2],
       },
+      callRules: [
+        {
+          id: "module:random.seed",
+          targetKind: "moduleAttribute",
+          module: "random",
+          name: "seed",
+          argCounts: [1],
+        },
+        {
+          id: "module:random.randint",
+          targetKind: "moduleAttribute",
+          module: "random",
+          name: "randint",
+          argCounts: [2],
+        },
+      ],
     },
   },
   {
@@ -281,13 +432,29 @@ const CONCEPT_UNLOCKS = [
         },
       ],
       callArgCounts: { mean: [1] },
+      callRules: [
+        {
+          id: "imported:statistics.mean",
+          targetKind: "importedName",
+          module: "statistics",
+          name: "mean",
+          alias: true,
+          argCounts: [1],
+        },
+      ],
     },
   },
   {
     unlockLevel: 41,
     additions: {
-      calls: ["ClassInstantiation"],
       statements: ["ClassDef"],
+      callRules: [
+        {
+          id: "learner:class",
+          targetKind: "learnerClass",
+          arity: "constructorSignature",
+        },
+      ],
     },
   },
   {
@@ -304,12 +471,26 @@ const CONCEPT_UNLOCKS = [
     additions: {
       statements: ["FunctionDef"],
       methods: ["InstanceMethod"],
+      callRules: [
+        {
+          id: "learner:instanceMethod",
+          targetKind: "instanceMethod",
+          arity: "declaredPositionalExcludingSelf",
+        },
+      ],
     },
   },
   {
     unlockLevel: 44,
     additions: {
       statements: ["AugAssign"],
+      augAssignRules: [
+        {
+          id: "target:publicAttribute",
+          targetKind: "publicAttribute",
+          operators: ["Add", "Sub"],
+        },
+      ],
     },
   },
 ];
@@ -368,6 +549,164 @@ const CONCEPT_DEFINITIONS = [
   ["C_ATTRIBUTE_AUG_ASSIGN", 44, "Public attribute augmented assignment"],
 ];
 
+const CONCEPT_AST_MATCHERS = {
+  C_PRINT: [{ node: "Call", callee: "print", argCounts: [1] }],
+  C_STRING_LITERAL: [{ node: "Constant", valueType: "string" }],
+  C_INTEGER_LITERAL: [{ node: "Constant", valueType: "integer" }],
+  C_ARITHMETIC: [
+    { node: "BinOp", operators: ["Add", "Sub", "Mult", "Div"] },
+    { node: "UnaryOp", operators: ["UAdd", "USub"] },
+  ],
+  C_NAME: [{ node: "Name", role: "learnerDefined" }],
+  C_ASSIGNMENT: [{ node: "Assign", target: "Name" }],
+  C_F_STRING: [{ node: "JoinedStr" }, { node: "FormattedValue" }],
+  C_INPUT: [{ node: "Call", callee: "input", argCounts: [0] }],
+  C_INT_CONVERSION: [{ node: "Call", callee: "int", argCounts: [1] }],
+  C_COMPARISON: [
+    {
+      node: "Compare",
+      operators: ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"],
+    },
+  ],
+  C_CONDITIONAL: [{ node: "If" }],
+  C_WHILE_LOOP: [{ node: "While" }],
+  C_NAME_AUG_ASSIGN: [
+    { node: "AugAssign", target: "Name", operators: ["Add", "Sub"] },
+  ],
+  C_FOR_LOOP: [{ node: "For" }],
+  C_RANGE_ONE_ARGUMENT: [
+    { node: "Call", callee: "range", argCounts: [1] },
+  ],
+  C_RANGE_MULTI_ARGUMENT: [
+    { node: "Call", callee: "range", argCounts: [2, 3] },
+  ],
+  C_LIST_LITERAL: [{ node: "List" }],
+  C_LEN: [{ node: "Call", callee: "len", argCounts: [1] }],
+  C_LIST_INDEX: [
+    {
+      node: "Subscript",
+      receiverType: "list",
+      indexTypes: ["integer", "negativeInteger"],
+    },
+  ],
+  C_LIST_APPEND: [
+    {
+      node: "Call",
+      receiverType: "list",
+      callee: "append",
+      argCounts: [1],
+    },
+  ],
+  C_DICT_LITERAL: [{ node: "Dict" }],
+  C_DICT_LOOKUP: [{ node: "Subscript", receiverType: "dict" }],
+  C_DICT_UPDATE: [{ node: "Assign", target: "Subscript", receiverType: "dict" }],
+  C_DICT_ITERATION: [{ node: "For", iterableType: "dict" }],
+  C_TUPLE: [{ node: "Tuple", roles: ["literal", "unpacking"] }],
+  C_DICT_ITEMS: [
+    {
+      node: "Call",
+      receiverType: "dict",
+      callee: "items",
+      argCounts: [0],
+    },
+  ],
+  C_SET_LITERAL: [{ node: "Set" }],
+  C_MEMBERSHIP: [{ node: "Compare", operators: ["In", "NotIn"] }],
+  C_FUNCTION: [{ node: "FunctionDef" }],
+  C_NO_ARGUMENT_CALL: [
+    { node: "Call", targetKind: "learnerFunction", argCounts: [0] },
+  ],
+  C_PASS: [{ node: "Pass", role: "scaffold" }],
+  C_FUNCTION_PARAMETERS: [{ node: "arguments", parameters: "positional" }],
+  C_POSITIONAL_ARGUMENTS: [
+    { node: "Call", targetKind: "learnerFunction", arguments: "positional" },
+  ],
+  C_RETURN: [{ node: "Return" }],
+  C_DEFAULT_PARAMETERS: [{ node: "arguments", defaults: "allowed" }],
+  C_TRY_EXCEPT: [{ node: "Try" }, { node: "ExceptHandler" }],
+  C_ZERO_DIVISION_ERROR: [{ node: "Name", id: "ZeroDivisionError" }],
+  C_VALUE_ERROR: [{ node: "Name", id: "ValueError" }],
+  C_WITH_OPEN_WRITE: [
+    { node: "With", contextManager: "open" },
+    { node: "Call", callee: "open", argCounts: [1, 2] },
+    { node: "Call", receiverType: "textFile", callee: "write", argCounts: [1] },
+  ],
+  C_FILE_READ: [
+    { node: "Call", receiverType: "textFile", callee: "read", argCounts: [0] },
+    { node: "For", iterableType: "textFile" },
+  ],
+  C_STRIP: [
+    { node: "Call", receiverType: "str", callee: "strip", argCounts: [0] },
+  ],
+  C_MATH_SQRT: [
+    { node: "Import", module: "math" },
+    {
+      node: "Call",
+      module: "math",
+      callee: "sqrt",
+      argCounts: [1],
+    },
+  ],
+  C_MATH_CEIL: [
+    {
+      node: "Call",
+      module: "math",
+      callee: "ceil",
+      argCounts: [1],
+    },
+  ],
+  C_RANDOM: [
+    { node: "Import", module: "random" },
+    {
+      node: "Call",
+      module: "random",
+      callee: "seed",
+      argCounts: [1],
+    },
+    {
+      node: "Call",
+      module: "random",
+      callee: "randint",
+      argCounts: [2],
+    },
+  ],
+  C_STATISTICS_MEAN: [
+    {
+      node: "ImportFrom",
+      module: "statistics",
+      name: "mean",
+      alias: "optional",
+    },
+    {
+      node: "Call",
+      targetKind: "importedName",
+      importedName: "mean",
+      argCounts: [1],
+    },
+  ],
+  C_CLASS: [
+    { node: "ClassDef" },
+    { node: "Call", targetKind: "learnerClass" },
+  ],
+  C_INIT: [{ node: "FunctionDef", name: "__init__", role: "instanceMethod" }],
+  C_SELF: [{ node: "Name", id: "self" }],
+  C_PUBLIC_ATTRIBUTE: [
+    { node: "Attribute", visibility: "public", roles: ["read", "assignment"] },
+  ],
+  C_INSTANCE_METHOD: [
+    { node: "FunctionDef", role: "instanceMethod", excludeName: "__init__" },
+    { node: "Call", targetKind: "instanceMethod" },
+  ],
+  C_ATTRIBUTE_AUG_ASSIGN: [
+    {
+      node: "AugAssign",
+      target: "Attribute",
+      visibility: "public",
+      operators: ["Add", "Sub"],
+    },
+  ],
+};
+
 const FUTURE_CONCEPT_MESSAGE =
   "That tool appears later on the trail. Solve this mission with the ideas unlocked so far.";
 
@@ -381,6 +720,10 @@ function freezeDeep(value) {
 
 function dedupe(values) {
   return [...new Set(values)];
+}
+
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value));
 }
 
 function normalizedAdditions(additions) {
@@ -409,6 +752,8 @@ function normalizedAdditions(additions) {
         [...counts],
       ]),
     ),
+    callRules: (additions.callRules ?? []).map(cloneJson),
+    augAssignRules: (additions.augAssignRules ?? []).map(cloneJson),
     rangeArgCounts: [...(additions.rangeArgCounts ?? [])],
   };
 }
@@ -425,9 +770,21 @@ export const concepts = freezeDeep(
     id,
     unlockLevel,
     label,
+    astMatchers: cloneJson(CONCEPT_AST_MATCHERS[id]),
     coachingMessage: FUTURE_CONCEPT_MESSAGE,
   })),
 );
+
+function mergeRuleRecords(current, additions) {
+  additions.forEach((addition) => {
+    const index = current.findIndex(({ id }) => id === addition.id);
+    if (index === -1) {
+      current.push(cloneJson(addition));
+    } else {
+      current[index] = cloneJson(addition);
+    }
+  });
+}
 
 function mergeProfile(profile, additions) {
   ARRAY_PROFILE_FIELDS.forEach((field) => {
@@ -457,12 +814,24 @@ function mergeProfile(profile, additions) {
     profile.callArgCounts[name] = [...counts];
   });
 
+  mergeRuleRecords(profile.callRules, additions.callRules ?? []);
+  mergeRuleRecords(profile.augAssignRules, additions.augAssignRules ?? []);
+
   if (Object.hasOwn(additions, "rangeArgCounts")) {
     profile.rangeArgCounts = [...additions.rangeArgCounts];
   }
 }
 
 const PROFILE_CACHE = new Map();
+
+export function permittedThroughLevelFor(levelId) {
+  if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) {
+    throw new Error("levelId must be between 1 and 50");
+  }
+  return CONCEPT_UNLOCKS
+    .filter(({ unlockLevel }) => unlockLevel <= levelId)
+    .at(-1).unlockLevel;
+}
 
 function buildProfile(levelId) {
   if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) {
@@ -482,6 +851,8 @@ function buildProfile(levelId) {
     importForms: [],
     importFormKeys: new Set(),
     callArgCounts: {},
+    callRules: [],
+    augAssignRules: [],
     rangeArgCounts: [],
   };
 
@@ -502,6 +873,8 @@ function buildProfile(levelId) {
     imports: profile.imports,
     importForms: profile.importForms,
     callArgCounts: profile.callArgCounts,
+    callRules: profile.callRules,
+    augAssignRules: profile.augAssignRules,
     rangeArgCounts: profile.rangeArgCounts,
     deniedNames: [...DENIED_NAMES],
   });
@@ -522,5 +895,6 @@ export default {
   concepts,
   conceptMilestones,
   profileFor,
+  permittedThroughLevelFor,
   resetConceptProfilesForTests,
 };

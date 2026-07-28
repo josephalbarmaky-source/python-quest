@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import * as curriculumSchema from "../../src/curriculum/schema.js";
+import { concepts } from "../../src/curriculum/concepts.js";
 import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
 import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
 import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
@@ -23,6 +24,15 @@ const BADGES = [
   "Object Builder",
   "Python Trailblazer",
 ];
+
+const CONCEPT_UNLOCK_LEVELS = [
+  1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24,
+  26, 27, 28, 29, 31, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
+];
+
+function expectedPermittedThroughLevel(id) {
+  return CONCEPT_UNLOCK_LEVELS.filter((unlockLevel) => unlockLevel <= id).at(-1);
+}
 
 function expectedKindFor(id) {
   if (id === 50) {
@@ -57,8 +67,10 @@ function makeLevel(overrides = {}) {
     kind: expectedKindFor(id),
     title: `Level ${id}`,
     objective: `Build a small learner step for level ${id}.`,
-    permittedThroughLevel: id,
-    introducedConcepts: [],
+    permittedThroughLevel: expectedPermittedThroughLevel(id),
+    introducedConcepts: concepts
+      .filter(({ unlockLevel }) => unlockLevel === id)
+      .map(({ id: conceptId }) => conceptId),
     lesson: {
       what: `Learn one idea at level ${id}.`,
       why: "Use it in the next mission.",
@@ -95,7 +107,7 @@ function makeValidation(id = "level-01", overrides = {}) {
   const base = {
     id,
     policy: {
-      permittedThroughLevel: levelId,
+      permittedThroughLevel: expectedPermittedThroughLevel(levelId),
       allowedImports: [],
       fileAccess: false,
     },
@@ -193,7 +205,7 @@ describe("normalizeLevel", () => {
 
   test("enforces exact level cadence, mapping, rewards, concepts, and minutes", () => {
     expect(() => normalizeLevel(makeLevel({ id: 2, permittedThroughLevel: 3 })))
-      .toThrow("permittedThroughLevel must equal id");
+      .toThrow("level 2 permittedThroughLevel must be 2");
     expect(() => normalizeLevel(makeLevel({ id: 6, unitId: 1 })))
       .toThrow("unitId must match level id");
     expect(() => normalizeLevel(makeLevel({ id: 5, kind: "lesson" })))
@@ -211,8 +223,25 @@ describe("normalizeLevel", () => {
     expect(() =>
       normalizeLevel(makeLevel({ introducedConcepts: ["C_PRINT", "C_PRINT"] })),
     ).toThrow("duplicate introduced concept C_PRINT");
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 2, introducedConcepts: ["C_INTEGER_LITERAL"] })),
+    ).toThrow("introducedConcepts must exactly match concepts unlocking at level 2");
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 5, introducedConcepts: ["C_F_STRING"] })),
+    ).toThrow("introducedConcepts must exactly match concepts unlocking at level 5");
     expect(() => normalizeLevel(makeLevel({ estimatedMinutes: 7 })))
       .toThrow("estimatedMinutes must use kind default value");
+  });
+
+  test("derives exact permitted boundaries from concept unlock rows", () => {
+    expect(normalizeLevel(makeLevel({ id: 4 })).permittedThroughLevel).toBe(4);
+    expect(normalizeLevel(makeLevel({ id: 5 })).permittedThroughLevel).toBe(4);
+    expect(normalizeLevel(makeLevel({ id: 10 })).permittedThroughLevel).toBe(9);
+    expect(normalizeLevel(makeLevel({ id: 14 })).permittedThroughLevel).toBe(13);
+    expect(normalizeLevel(makeLevel({ id: 25 })).permittedThroughLevel).toBe(24);
+    expect(normalizeLevel(makeLevel({ id: 40 })).permittedThroughLevel).toBe(39);
+    expect(normalizeLevel(makeLevel({ id: 45 })).permittedThroughLevel).toBe(44);
+    expect(normalizeLevel(makeLevel({ id: 50 })).permittedThroughLevel).toBe(44);
   });
 });
 
@@ -401,6 +430,164 @@ describe("validation normalization", () => {
   });
 });
 
+describe("classScenario validation", () => {
+  function makeClassScenario(overrides = {}) {
+    return {
+      type: "classScenario",
+      className: "Hero",
+      args: [{ ref: "seed" }],
+      steps: [
+        {
+          op: "call",
+          method: "advance",
+          args: [{ ref: "seed" }],
+          bind: "advanceResult",
+        },
+        { op: "inspectReturn", actual: { ref: "advanceResult" } },
+        {
+          op: "inspectAttribute",
+          attribute: "level",
+          bind: "levelValue",
+        },
+      ],
+      returns: [
+        { actual: { ref: "advanceResult" }, value: 6 },
+      ],
+      attributes: [
+        { actual: { ref: "levelValue" }, value: 6 },
+      ],
+      ...overrides,
+    };
+  }
+
+  function makeClassScenarioValidation(assertion) {
+    return makeValidation("level-41", {
+      cases: [
+        {
+          id: "visible",
+          visibility: "visible",
+          inputs: [],
+          seedFiles: {},
+          setup: [{ op: "bindValue", value: 1, bind: "seed" }],
+          assertions: [assertion],
+        },
+      ],
+    });
+  }
+
+  test("normalizes the exact closed classScenario shape", () => {
+    const validation = curriculumSchema.normalizeValidation(
+      makeClassScenarioValidation(makeClassScenario()),
+    );
+
+    expect(validation.cases[0].assertions[0]).toEqual(makeClassScenario());
+    expect(Object.isFrozen(validation.cases[0].assertions[0].returns[0])).toBe(true);
+  });
+
+  test.each([
+    [
+      "missing returns",
+      (() => {
+        const scenario = makeClassScenario();
+        delete scenario.returns;
+        return scenario;
+      })(),
+      "classScenario.returns must be an array",
+    ],
+    [
+      "unknown step field",
+      makeClassScenario({
+        steps: [{
+          op: "call",
+          method: "advance",
+          args: [],
+          bind: "result",
+          code: "pass",
+        }],
+      }),
+      "unknown classScenario call keys",
+    ],
+    [
+      "missing call binding",
+      makeClassScenario({
+        steps: [{ op: "call", method: "advance", args: [] }],
+        returns: [],
+        attributes: [],
+      }),
+      "classScenario call.bind must be a binding name",
+    ],
+    [
+      "forward nested reference",
+      makeClassScenario({
+        steps: [
+          {
+            op: "call",
+            method: "advance",
+            args: [{ payload: { ref: "later" } }],
+            bind: "result",
+          },
+          {
+            op: "inspectAttribute",
+            attribute: "level",
+            bind: "later",
+          },
+        ],
+        returns: [],
+        attributes: [],
+      }),
+      "classScenario call.args[0].payload references unknown binding later",
+    ],
+    [
+      "duplicate outer binding",
+      makeClassScenario({
+        steps: [{
+          op: "call",
+          method: "advance",
+          args: [],
+          bind: "seed",
+        }],
+        returns: [],
+        attributes: [],
+      }),
+      "duplicate classScenario binding seed",
+    ],
+    [
+      "unknown return field",
+      makeClassScenario({
+        returns: [{
+          actual: { ref: "advanceResult" },
+          value: 6,
+          callback: "grade",
+        }],
+      }),
+      "unknown classScenario return keys",
+    ],
+    [
+      "missing attribute expectation",
+      makeClassScenario({
+        attributes: [{ actual: { ref: "levelValue" } }],
+      }),
+      "classScenario attribute requires exactly one of value or expected",
+    ],
+    [
+      "unknown expectation reference",
+      makeClassScenario({
+        returns: [{
+          actual: { ref: "advanceResult" },
+          expected: { ref: "missing" },
+        }],
+      }),
+      "classScenario return.expected references unknown binding missing",
+    ],
+  ])("rejects %s", (_label, scenario, message) => {
+    expect(() =>
+      curriculumSchema.normalizeValidation(
+        makeClassScenarioValidation(scenario),
+      ),
+    ).toThrow(message);
+  });
+});
+
 describe("validateCurriculum", () => {
   test("validates unique ids and slugs", () => {
     const levels = [
@@ -447,7 +634,7 @@ describe("validateCurriculum", () => {
       "level 4 references unknown validation missing-validation",
     );
     expect(result.errors).toContain(
-      "validation level-03 permittedThroughLevel must equal level 3",
+      "validation level-03 permittedThroughLevel must equal level boundary 3",
     );
   });
 
@@ -680,7 +867,7 @@ const UNIT_01_LEVELS = [
     kind: "checkpoint",
     title: "Checkpoint: Hero Card",
     objective: "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
-    permittedThroughLevel: 5,
+    permittedThroughLevel: 4,
     introducedConcepts: [],
     lesson: {
       what: "A small program can calculate values, store them under clear names, and format them into useful output.",
@@ -768,6 +955,15 @@ const UNIT_01_VALIDATIONS = [
         { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
         { kind: "operator", node: "BinOp", operator: "Mult", withinCall: "print" },
         { kind: "operator", node: "BinOp", operator: "Add", withinCall: "print" },
+        {
+          kind: "relationship",
+          type: "callArgumentComputation",
+          call: "print",
+          argumentIndex: 0,
+          operators: ["Mult", "Add"],
+          disallowedLiteralValues: [17],
+          requireOperatorContribution: true,
+        },
       ],
       forbid: [],
     },
@@ -780,7 +976,13 @@ const UNIT_01_VALIDATIONS = [
       require: [
         { kind: "assignment", target: "direction" },
         { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
-        { kind: "relationship", type: "printUsesName", name: "direction" },
+        {
+          kind: "relationship",
+          type: "callArgumentIsName",
+          call: "print",
+          argumentIndex: 0,
+          name: "direction",
+        },
       ],
       forbid: [],
     },
@@ -803,9 +1005,9 @@ const UNIT_01_VALIDATIONS = [
         },
         {
           kind: "relationship",
-          type: "joinedStrContainsNames",
+          type: "callsMatchJoinedStrTemplates",
           call: "print",
-          names: ["name", "role"],
+          templates: ["{name} is the {role}"],
         },
       ],
       forbid: [],
@@ -814,7 +1016,7 @@ const UNIT_01_VALIDATIONS = [
   },
   {
     id: "level-05",
-    policy: { permittedThroughLevel: 5, allowedImports: [], fileAccess: false },
+    policy: { permittedThroughLevel: 4, allowedImports: [], fileAccess: false },
     source: {
       require: [
         { kind: "assignment", target: "hero" },
@@ -822,10 +1024,11 @@ const UNIT_01_VALIDATIONS = [
         { kind: "assignment", target: "place" },
         {
           kind: "relationship",
-          type: "assignmentUsesOperator",
+          type: "assignmentValueComputation",
           target: "level",
-          node: "BinOp",
           operator: "Mult",
+          disallowedLiteralValues: [6],
+          requireOperatorContribution: true,
         },
         { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
         { kind: "node", node: "JoinedStr", min: 2, max: 2 },
@@ -839,9 +1042,9 @@ const UNIT_01_VALIDATIONS = [
         },
         {
           kind: "relationship",
-          type: "joinedStrContainsNames",
+          type: "callsMatchJoinedStrTemplates",
           call: "print",
-          names: ["hero", "level", "place"],
+          templates: ["Hero: {hero}", "Level {level} at {place}"],
         },
       ],
       forbid: [],
@@ -880,15 +1083,33 @@ describe("Unit 1 corrective gate", () => {
         visible: "17",
       },
       {
+        levelId: 2,
+        code: "print(17 + 0 * 1)",
+        expectedFailure: "dead-operator-shortcut",
+        visible: "17",
+      },
+      {
         levelId: 3,
         code: 'print("north")\ndirection = "north"',
         expectedFailure: "prints-literal",
         visible: "north",
       },
       {
+        levelId: 3,
+        code: 'direction = "north"\nprint(direction * 0 + "north")',
+        expectedFailure: "dead-variable-use",
+        visible: "north",
+      },
+      {
         levelId: 4,
         code: 'name = "Mira"\nrole = "navigator"\nprint(name + " is the " + role)',
         expectedFailure: "uses-string-concatenation",
+        visible: "Mira is the navigator",
+      },
+      {
+        levelId: 4,
+        code: 'name = "Mira"\nrole = "navigator"\nprint(f"Mira is the navigator{name * 0}{role * 0}")',
+        expectedFailure: "hard-coded-f-string-template",
         visible: "Mira is the navigator",
       },
       {
@@ -909,7 +1130,19 @@ describe("Unit 1 corrective gate", () => {
         expectedFailure: "one-combined-line",
         visible: "Hero: Nova Level 6 at Base Camp",
       },
+      {
+        levelId: 5,
+        code: 'hero = "Nova"\nlevel = 6 * 1\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
+        expectedFailure: "dead-level-computation",
+        visible: "Hero: Nova\nLevel 6 at Base Camp",
+      },
+      {
+        levelId: 5,
+        code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: Nova{hero * 0}")\nprint(f"Level 6 at Base Camp{\'\' * level}{place * 0}")',
+        expectedFailure: "hard-coded-hero-card-template",
+        visible: "Hero: Nova\nLevel 6 at Base Camp",
+      },
     ]);
-    expect(unit01NearMisses.filter(({ levelId }) => levelId === 5)).toHaveLength(3);
+    expect(unit01NearMisses.filter(({ levelId }) => levelId === 5)).toHaveLength(5);
   });
 });
