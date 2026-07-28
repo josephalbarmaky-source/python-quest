@@ -1,12 +1,51 @@
 import { describe, expect, test } from "vitest";
-import {
+import * as curriculumSchema from "../../src/curriculum/schema.js";
+import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
+import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
+import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
+
+const {
   MINUTES_BY_KIND,
   normalizeLevel,
   validateLevel,
   validateCurriculum,
-} from "../../src/curriculum/schema.js";
-import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
-import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
+} = curriculumSchema;
+
+const BADGES = [
+  "Signal Starter",
+  "Path Chooser",
+  "Loop Ranger",
+  "List Keeper",
+  "Collection Cartographer",
+  "Function Smith",
+  "Safe Scripter",
+  "Module Scout",
+  "Object Builder",
+  "Python Trailblazer",
+];
+
+function expectedKindFor(id) {
+  if (id === 50) {
+    return "final";
+  }
+  if (id >= 46) {
+    return "project";
+  }
+  if (id % 5 === 0) {
+    return "checkpoint";
+  }
+  return "lesson";
+}
+
+function expectedRewardFor(id) {
+  if (id === 50) {
+    return { xp: 50, badgeId: BADGES[9] };
+  }
+  if (id % 5 === 0) {
+    return { xp: 30, badgeId: BADGES[id / 5 - 1] };
+  }
+  return { xp: 10, badgeId: null };
+}
 
 function makeLevel(overrides = {}) {
   const id = overrides.id ?? 1;
@@ -15,13 +54,14 @@ function makeLevel(overrides = {}) {
     id,
     slug: `level-${String(id).padStart(2, "0")}`,
     unitId: Math.floor((id - 1) / 5) + 1,
-    kind: "lesson",
+    kind: expectedKindFor(id),
     title: `Level ${id}`,
-    objective: `Build a small learner step for level ${id}`,
+    objective: `Build a small learner step for level ${id}.`,
     permittedThroughLevel: id,
+    introducedConcepts: [],
     lesson: {
       what: `Learn one idea at level ${id}.`,
-      why: `So we can use it in the next mission.`,
+      why: "Use it in the next mission.",
       example: {
         code: 'print("ok")',
         stdout: "ok",
@@ -30,7 +70,7 @@ function makeLevel(overrides = {}) {
     },
     challenge: {
       brief: `Run code for level ${id}.`,
-      constraints: ["Use the unlocked concepts"],
+      constraints: ["Visible stdout must match the mission."],
       starter: {
         kind: "inline",
         code: 'print("starter")',
@@ -39,22 +79,53 @@ function makeLevel(overrides = {}) {
       },
       visibleCaseId: "visible",
       validationId: `level-${String(id).padStart(2, "0")}`,
-      hints: ["Hint one", "Hint two", "Hint three"],
+      hints: ["Hint one.", "Hint two.", "Hint three."],
       feedback: {
-        mistakeCode: "check-console",
+        "Output mismatch": "Check the visible console output.",
       },
-      success: "Great",
+      success: "Mission complete.",
     },
-    reward: {
-      xp: 10,
-      badgeId: null,
-    },
+    reward: expectedRewardFor(id),
     ...overrides,
   };
 }
 
+function makeValidation(id = "level-01", overrides = {}) {
+  const levelId = Number(id.slice(-2));
+  const base = {
+    id,
+    policy: {
+      permittedThroughLevel: levelId,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [],
+      forbid: [],
+    },
+    cases: [
+      {
+        id: "visible",
+        visibility: "visible",
+        inputs: [],
+        seedFiles: {},
+        setup: [],
+        assertions: [],
+      },
+    ],
+  };
+
+  return {
+    ...base,
+    ...overrides,
+    policy: overrides.policy ?? base.policy,
+    source: overrides.source ?? base.source,
+    cases: overrides.cases ?? base.cases,
+  };
+}
+
 describe("normalizeLevel", () => {
-  test("fills defaults and freezes output", () => {
+  test("fills exact defaults and deeply freezes output", () => {
     const level = normalizeLevel(makeLevel({ id: 1 }));
 
     expect(level.estimatedMinutes).toBe(MINUTES_BY_KIND.lesson);
@@ -66,6 +137,7 @@ describe("normalizeLevel", () => {
     expect(Object.isFrozen(level)).toBe(true);
     expect(Object.isFrozen(level.lesson)).toBe(true);
     expect(Object.isFrozen(level.challenge)).toBe(true);
+    expect(Object.isFrozen(level.challenge.feedback)).toBe(true);
     expect(Object.isFrozen(level.challenge.hints)).toBe(true);
   });
 
@@ -91,6 +163,242 @@ describe("normalizeLevel", () => {
       }),
     ).toThrow("unknown level keys");
   });
+
+  test("enforces the spec word limits rather than character limits", () => {
+    const fiftyFiveWords = Array.from({ length: 55 }, () => "word").join(" ");
+    const fiftySixWords = `${fiftyFiveWords} word`;
+    const thirtyWords = Array.from({ length: 30 }, () => "word").join(" ");
+    const thirtyOneWords = `${thirtyWords} word`;
+
+    expect(() =>
+      normalizeLevel(makeLevel({
+        lesson: {
+          ...makeLevel().lesson,
+          what: fiftyFiveWords,
+          why: thirtyWords,
+        },
+      })),
+    ).not.toThrow();
+    expect(() =>
+      normalizeLevel(makeLevel({
+        lesson: { ...makeLevel().lesson, what: fiftySixWords },
+      })),
+    ).toThrow("what must be at most 55 words");
+    expect(() =>
+      normalizeLevel(makeLevel({
+        lesson: { ...makeLevel().lesson, why: thirtyOneWords },
+      })),
+    ).toThrow("why must be at most 30 words");
+  });
+
+  test("enforces exact level cadence, mapping, rewards, concepts, and minutes", () => {
+    expect(() => normalizeLevel(makeLevel({ id: 2, permittedThroughLevel: 3 })))
+      .toThrow("permittedThroughLevel must equal id");
+    expect(() => normalizeLevel(makeLevel({ id: 6, unitId: 1 })))
+      .toThrow("unitId must match level id");
+    expect(() => normalizeLevel(makeLevel({ id: 5, kind: "lesson" })))
+      .toThrow("level 5 kind must be checkpoint");
+    expect(() => normalizeLevel(makeLevel({ id: 50, kind: "checkpoint" })))
+      .toThrow("level 50 kind must be final");
+    expect(() => normalizeLevel(makeLevel({ id: 46, kind: "lesson" })))
+      .toThrow("level 46 kind must be project");
+    expect(() => normalizeLevel(makeLevel({ id: 2, reward: { xp: 30, badgeId: null } })))
+      .toThrow("level 2 reward.xp must be 10");
+    expect(() => normalizeLevel(makeLevel({ id: 5, reward: { xp: 30, badgeId: null } })))
+      .toThrow("level 5 reward.badgeId must be Signal Starter");
+    expect(() => normalizeLevel(makeLevel({ introducedConcepts: ["C_UNKNOWN"] })))
+      .toThrow("unknown introduced concept C_UNKNOWN");
+    expect(() =>
+      normalizeLevel(makeLevel({ introducedConcepts: ["C_PRINT", "C_PRINT"] })),
+    ).toThrow("duplicate introduced concept C_PRINT");
+    expect(() => normalizeLevel(makeLevel({ estimatedMinutes: 7 })))
+      .toThrow("estimatedMinutes must use kind default value");
+  });
+});
+
+describe("validation normalization", () => {
+  test("normalizes a closed declarative record and deeply freezes it", () => {
+    const normalized = curriculumSchema.normalizeValidation(
+      makeValidation("level-01", {
+        source: {
+          require: [
+            { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+          ],
+          forbid: [],
+        },
+        cases: [
+          {
+            id: "visible",
+            visibility: "visible",
+            inputs: [],
+            seedFiles: {},
+            setup: [
+              { op: "bindValue", value: { score: 6 }, bind: "payload" },
+              { op: "snapshot", target: { ref: "payload" }, bind: "before" },
+            ],
+            assertions: [
+              { type: "bindingValue", actual: { ref: "payload.score" }, value: 6 },
+              {
+                type: "notMutated",
+                actual: { ref: "payload" },
+                before: { ref: "before" },
+              },
+            ],
+          },
+        ],
+      }),
+    );
+
+    expect(normalized.id).toBe("level-01");
+    expect(Object.isFrozen(normalized)).toBe(true);
+    expect(Object.isFrozen(normalized.source.require[0])).toBe(true);
+    expect(Object.isFrozen(normalized.cases[0].setup[0].value)).toBe(true);
+    expect(Object.isFrozen(normalized.cases[0].assertions)).toBe(true);
+  });
+
+  test.each([
+    ["validation field", { unexpected: true }, "unknown validation keys"],
+    ["policy field", { policy: { permittedThroughLevel: 1, allowedImports: [], fileAccess: false, callback: "no" } }, "unknown validation.policy keys"],
+    ["source field", { source: { require: [], forbid: [], mode: "open" } }, "unknown validation.source keys"],
+    ["matcher kind", { source: { require: [{ kind: "statement", node: "Assign" }], forbid: [] } }, "unknown matcher kind statement"],
+    ["matcher field", { source: { require: [{ kind: "node", node: "Expr", arbitrary: true }], forbid: [] } }, "unknown node matcher keys"],
+    ["relationship type", { source: { require: [{ kind: "relationship", type: "runArbitraryCode" }], forbid: [] } }, "unknown relationship type runArbitraryCode"],
+    ["case field", { cases: [{ ...makeValidation().cases[0], arbitrary: true }] }, "unknown validation case keys"],
+    ["setup operation", { cases: [{ ...makeValidation().cases[0], setup: [{ op: "runCode", code: "pass" }] }] }, "unknown setup operation runCode"],
+    ["setup field", { cases: [{ ...makeValidation().cases[0], setup: [{ op: "bindValue", value: 1, bind: "value", arbitrary: true }] }] }, "unknown bindValue setup keys"],
+    ["assertion type", { cases: [{ ...makeValidation().cases[0], assertions: [{ type: "callback", function: "grade" }] }] }, "unknown assertion type callback"],
+    ["assertion field", { cases: [{ ...makeValidation().cases[0], assertions: [{ type: "stdoutExact", value: "ok", arbitrary: true }] }] }, "unknown stdoutExact assertion keys"],
+  ])("rejects unknown %s", (_label, overrides, message) => {
+    expect(() => curriculumSchema.normalizeValidation(makeValidation("level-01", overrides)))
+      .toThrow(message);
+  });
+
+  test("rejects callbacks, non-JSON values, and non-reference snapshots", () => {
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [{ op: "bindValue", value: () => 6, bind: "value" }],
+        }],
+      })),
+    ).toThrow("validation must be JSON-safe");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [{ op: "bindValue", value: { missing: undefined }, bind: "value" }],
+        }],
+      })),
+    ).toThrow("validation must be JSON-safe");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [{ op: "snapshot", target: { value: "not-a-reference" }, bind: "before" }],
+        }],
+      })),
+    ).toThrow("snapshot.target must be a reference");
+  });
+
+  test.each([
+    [
+      "bindValue",
+      [{ op: "bindValue", value: 1 }],
+      "bindValue.bind must be a binding name",
+    ],
+    [
+      "construct",
+      [{ op: "construct", className: "Hero", args: [] }],
+      "construct.bind must be a binding name",
+    ],
+    [
+      "snapshot",
+      [
+        { op: "bindValue", value: { score: 6 }, bind: "payload" },
+        { op: "snapshot", target: { ref: "payload" } },
+      ],
+      "snapshot.bind must be a binding name",
+    ],
+    [
+      "instrumentFunctions",
+      [{ op: "instrumentFunctions", names: ["load_entries"] }],
+      "instrumentFunctions.bind must be a binding name",
+    ],
+  ])("requires the mandatory %s setup binding", (_op, setup, message) => {
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup,
+        }],
+      })),
+    ).toThrow(message);
+  });
+
+  test("rejects invalid case counts, visibility, duplicate case ids, and duplicate bindings", () => {
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", { cases: [] })),
+    ).toThrow("validation requires 1-6 cases");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: Array.from({ length: 7 }, (_, index) => ({
+          ...makeValidation().cases[0],
+          id: `case-${index}`,
+          visibility: index === 0 ? "visible" : "hidden",
+        })),
+      })),
+    ).toThrow("validation requires 1-6 cases");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{ ...makeValidation().cases[0], visibility: "hidden" }],
+      })),
+    ).toThrow("validation requires exactly one visible case");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [
+          makeValidation().cases[0],
+          { ...makeValidation().cases[0], visibility: "hidden" },
+        ],
+      })),
+    ).toThrow("duplicate validation case id visible");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [
+            { op: "bindValue", value: 1, bind: "same" },
+            { op: "bindValue", value: 2, bind: "same" },
+          ],
+        }],
+      })),
+    ).toThrow("duplicate setup binding same");
+  });
+
+  test("validates references structurally and against prior bindings", () => {
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [{ op: "snapshot", target: { ref: "missing.value" }, bind: "before" }],
+        }],
+      })),
+    ).toThrow("references unknown binding missing");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-01", {
+        cases: [{
+          ...makeValidation().cases[0],
+          setup: [
+            { op: "bindValue", value: 1, bind: "value" },
+            {
+              op: "snapshot",
+              target: { ref: "value", extra: true },
+              bind: "before",
+            },
+          ],
+        }],
+      })),
+    ).toThrow("snapshot.target must be a reference");
+  });
 });
 
 describe("validateCurriculum", () => {
@@ -100,70 +408,58 @@ describe("validateCurriculum", () => {
       makeLevel({ id: 2, slug: "level-a" }),
     ];
 
-    const result = validateCurriculum(levels, {
-      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
-    });
+    const result = validateCurriculum(
+      levels,
+      [makeValidation("level-01"), makeValidation("level-02")],
+      { requireAllLevels: false },
+    );
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("duplicate level slug level-a");
   });
 
-  test("verifies validation references", () => {
-    const level = makeLevel({
+  test("verifies validation references and policy levels", () => {
+    const missing = makeLevel({
       id: 4,
       challenge: {
         ...makeLevel({ id: 4 }).challenge,
         validationId: "missing-validation",
       },
     });
+    const wrongPolicy = makeLevel({ id: 3 });
 
-    const result = validateCurriculum([level], {
-      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-03": { id: "level-03", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-04": { id: "level-04", cases: [{ id: "visible", visibility: "visible" }] },
-    });
+    const result = validateCurriculum(
+      [missing, wrongPolicy],
+      [
+        makeValidation("level-04"),
+        makeValidation("level-03", {
+          policy: {
+            permittedThroughLevel: 2,
+            allowedImports: [],
+            fileAccess: false,
+          },
+        }),
+      ],
+      { requireAllLevels: false },
+    );
 
     expect(result.ok).toBe(false);
     expect(result.errors).toContain(
       "level 4 references unknown validation missing-validation",
     );
+    expect(result.errors).toContain(
+      "validation level-03 permittedThroughLevel must equal level 3",
+    );
   });
 
-  test("requires checkpoint id multiples and level role", () => {
-    const invalidCheckpoint = makeLevel({
-      id: 2,
-      kind: "checkpoint",
-      reward: { xp: 30, badgeId: null },
-      challenge: {
-        ...makeLevel({ id: 2 }).challenge,
-        validationId: "level-02",
-      },
-    });
-
-    const validCheckpoint = makeLevel({
-      id: 5,
-      kind: "checkpoint",
-      reward: { xp: 30, badgeId: "Signal Starter" },
-      challenge: {
-        ...makeLevel({ id: 5 }).challenge,
-        validationId: "level-05",
-      },
-    });
-
+  test("detects duplicate validation ids", () => {
     const result = validateCurriculum(
-      [
-        invalidCheckpoint,
-        validCheckpoint,
-      ],
-      {
-        "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
-        "level-05": { id: "level-05", cases: [{ id: "visible", visibility: "visible" }] },
-      },
+      [makeLevel({ id: 1 })],
+      [makeValidation("level-01"), makeValidation("level-01")],
+      { requireAllLevels: false },
     );
 
     expect(result.ok).toBe(false);
-    expect(result.errors).toContain("checkpoint level 2 id must be multiple of 5");
+    expect(result.errors).toContain("duplicate validation id level-01");
   });
 
   test("applies strict contiguous requirements when requested", () => {
@@ -174,59 +470,446 @@ describe("validateCurriculum", () => {
       makeLevel({ id: 5 }),
     ];
 
-    const result = validateCurriculum(levels, {
-      "level-01": { id: "level-01", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-02": { id: "level-02", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-03": { id: "level-03", cases: [{ id: "visible", visibility: "visible" }] },
-      "level-05": { id: "level-05", cases: [{ id: "visible", visibility: "visible" }] },
-    }, {
-      requireContiguous: true,
-    });
+    const result = validateCurriculum(
+      levels,
+      [
+        makeValidation("level-01"),
+        makeValidation("level-02"),
+        makeValidation("level-03"),
+        makeValidation("level-05"),
+      ],
+      { requireContiguous: true, requireAllLevels: true },
+    );
 
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("levels must be exactly 50");
     expect(result.errors).toContain("levels must be contiguous");
-    expect(result.errors).toContain("level 5 must be checkpoint or final");
+  });
+});
+
+const UNIT_01_LEVELS = [
+  {
+    id: 1,
+    slug: "first-message",
+    unitId: 1,
+    kind: "lesson",
+    title: "First Message",
+    objective: "Call `print()` with a string literal and recognize stdout as the program's visible result.",
+    permittedThroughLevel: 1,
+    introducedConcepts: ["C_PRINT", "C_STRING_LITERAL"],
+    lesson: {
+      what: "`print()` sends a value to the console. Text written between matching quotes is a string.",
+      why: "Visible output lets you check what a program is doing.",
+      example: {
+        code: 'print("Trail ready")',
+        stdout: "Trail ready",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print exactly `Hello, Python!` on one line.",
+      constraints: [
+        "Require one `print` call with one string argument.",
+        "Visible stdout is exactly `Hello, Python!`.",
+        "Reject extra executable statements.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "# Print the mission phrase on the next line.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-01",
+      hints: [
+        "Use the `print()` shape from the example.",
+        "Put the requested text between matching quotes.",
+        "The key line begins `print(\"Hello`.",
+      ],
+      feedback: {
+        "Missing quotes": "Text needs matching quotes.",
+        "Wrong case or punctuation": "The console text must match the mission exactly.",
+      },
+      success: "Signal received. Your first Python message is live.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 2,
+    slug: "number-machines",
+    unitId: 1,
+    kind: "lesson",
+    title: "Number Machines",
+    objective: "Build and print a numeric expression using addition, multiplication, and Python's order of operations.",
+    permittedThroughLevel: 2,
+    introducedConcepts: ["C_INTEGER_LITERAL", "C_ARITHMETIC"],
+    lesson: {
+      what: "An expression combines values and operators to make a new value. Python multiplies before it adds unless parentheses change the order.",
+      why: "Programs become useful when they calculate instead of only repeating text.",
+      example: {
+        code: "print(4 + 3 * 2)",
+        stdout: "10",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Use multiplication and addition in the argument to `print()` to produce `17`.",
+      constraints: [
+        "Require `print` whose argument contains both `Mult` and `Add` AST operators.",
+        "Visible stdout is exactly `17`; a literal-only print fails source validation.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "# Replace 0 with one expression that uses * and +.\nprint(0)",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-02",
+      hints: [
+        "Build the number instead of typing 17 directly.",
+        "Find a multiplication result close to 17, then add the remainder.",
+        "`3 * 5 + 2` has the right shape.",
+      ],
+      feedback: {
+        "Direct `print(17)`": "Use both multiplication and addition so Python does the calculation.",
+        "Output other than 17": "Check multiplication-before-addition.",
+      },
+      success: "The number machine is humming.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 3,
+    slug: "pack-a-variable",
+    unitId: 1,
+    kind: "lesson",
+    title: "Pack a Variable",
+    objective: "Assign a value to a variable and use that variable later.",
+    permittedThroughLevel: 3,
+    introducedConcepts: ["C_NAME", "C_ASSIGNMENT"],
+    lesson: {
+      what: "A variable is a name attached to a value. Assignment uses `=` to store the value, and the name can be used again.",
+      why: "Names make data easier to reuse and change.",
+      example: {
+        code: 'direction = "east"\nprint(direction)',
+        stdout: "east",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Store `north` in the variable `direction`, then print the variable.",
+      constraints: [
+        "Require assignment to `direction`; require `print(direction)` through a `Name` node.",
+        "Visible stdout is exactly `north`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'direction = "change me"\n# Print the variable, not a second copy of the text.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-03",
+      hints: [
+        "Change the value on the assignment line.",
+        "Use the name `direction` inside `print()`.",
+        "Your second executable line can be `print(direction)`.",
+      ],
+      feedback: {
+        "Printing `\"north\"` directly": "Print the stored variable so the name is actually used.",
+        "Using `==`": "One `=` stores a value; two compare values later.",
+      },
+      success: "Your first variable is packed and ready.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 4,
+    slug: "build-a-message",
+    unitId: 1,
+    kind: "lesson",
+    title: "Build a Message",
+    objective: "Insert variables into an f-string.",
+    permittedThroughLevel: 4,
+    introducedConcepts: ["C_F_STRING"],
+    lesson: {
+      what: "An f-string starts with `f` before the opening quote. Names inside braces are replaced by their current values.",
+      why: "F-strings make readable messages from changing data.",
+      example: {
+        code: 'name = "Ari"\nprint(f"Guide: {name}")',
+        stdout: "Guide: Ari",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print exactly `Mira is the navigator` using one f-string and both variables.",
+      constraints: [
+        "Require a `JoinedStr` containing `name` and `role`; require one print.",
+        "Visible stdout is exact.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'name = "Mira"\nrole = "navigator"\n# Print one f-string using both variables.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-04",
+      hints: [
+        "Put `f` before the opening quote.",
+        "Use `{name}` and `{role}` where their values belong.",
+        "The message shape is `f\"{name} is the {role}\"`.",
+      ],
+      feedback: {
+        "Literal braces": "An f-string needs `f` before its quote.",
+        "Repeating literal values": "Use both variable names inside braces.",
+      },
+      success: "Your message now changes with its data.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 5,
+    slug: "hero-card",
+    unitId: 1,
+    kind: "checkpoint",
+    title: "Checkpoint: Hero Card",
+    objective: "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
+    permittedThroughLevel: 5,
+    introducedConcepts: [],
+    lesson: {
+      what: "A small program can calculate values, store them under clear names, and format them into useful output.",
+      why: "This is the complete pattern behind many simple reports.",
+      example: {
+        code: 'pilot = "Ada"\nscore = 4 + 5\nprint(f"{pilot}: {score}")',
+        stdout: "Ada: 9",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Set `hero` to `Nova`, calculate level 6 with a multiplication expression, set `place` to `Base Camp`, then print `Hero: Nova` and `Level 6 at Base Camp` on separate lines.",
+      constraints: [
+        "Require assignments to all three names, `level` value from a `Mult` expression, two f-string print calls, and exact two-line stdout.",
+        "No hidden data case is needed because source structure supplies integrity.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'hero = "change me"\nlevel = 0\nplace = "change me"\n\n# Print the two requested lines with f-strings.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-05",
+      hints: [
+        "Finish the three variables before printing.",
+        "Make 6 with multiplication, such as two factors.",
+        "The second line needs all of `level`, `at`, and `place` in one f-string.",
+      ],
+      feedback: {
+        "One combined line": "Use two separate `print()` calls.",
+        "Literal level 6": "The checkpoint asks Python to calculate the level with multiplication.",
+      },
+      success: "Hero card complete. Base Camp is behind you.",
+    },
+    reward: { xp: 30, badgeId: "Signal Starter" },
+    estimatedMinutes: 15,
+  },
+];
+
+const visibleCase = (stdout) => ({
+  id: "visible",
+  visibility: "visible",
+  inputs: [],
+  seedFiles: {},
+  setup: [],
+  assertions: [
+    { type: "stdoutExact", value: stdout },
+    { type: "inputsConsumed", count: 0 },
+  ],
+});
+
+const UNIT_01_VALIDATIONS = [
+  {
+    id: "level-01",
+    policy: { permittedThroughLevel: 1, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "Constant", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsHaveArgumentNode",
+          call: "print",
+          argumentIndex: 0,
+          node: "Constant",
+          count: 1,
+          valueType: "string",
+        },
+        {
+          kind: "relationship",
+          type: "executableStatementCount",
+          count: 1,
+        },
+      ],
+      forbid: [],
+    },
+    cases: [visibleCase("Hello, Python!")],
+  },
+  {
+    id: "level-02",
+    policy: { permittedThroughLevel: 2, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "operator", node: "BinOp", operator: "Mult", withinCall: "print" },
+        { kind: "operator", node: "BinOp", operator: "Add", withinCall: "print" },
+      ],
+      forbid: [],
+    },
+    cases: [visibleCase("17")],
+  },
+  {
+    id: "level-03",
+    policy: { permittedThroughLevel: 3, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "assignment", target: "direction" },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "relationship", type: "printUsesName", name: "direction" },
+      ],
+      forbid: [],
+    },
+    cases: [visibleCase("north")],
+  },
+  {
+    id: "level-04",
+    policy: { permittedThroughLevel: 4, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsHaveArgumentNode",
+          call: "print",
+          argumentIndex: 0,
+          node: "JoinedStr",
+          count: 1,
+        },
+        {
+          kind: "relationship",
+          type: "joinedStrContainsNames",
+          call: "print",
+          names: ["name", "role"],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [visibleCase("Mira is the navigator")],
+  },
+  {
+    id: "level-05",
+    policy: { permittedThroughLevel: 5, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "assignment", target: "hero" },
+        { kind: "assignment", target: "level", valueNode: "BinOp" },
+        { kind: "assignment", target: "place" },
+        {
+          kind: "relationship",
+          type: "assignmentUsesOperator",
+          target: "level",
+          node: "BinOp",
+          operator: "Mult",
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 2, max: 2 },
+        {
+          kind: "relationship",
+          type: "callsHaveArgumentNode",
+          call: "print",
+          argumentIndex: 0,
+          node: "JoinedStr",
+          count: 2,
+        },
+        {
+          kind: "relationship",
+          type: "joinedStrContainsNames",
+          call: "print",
+          names: ["hero", "level", "place"],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [visibleCase("Hero: Nova\nLevel 6 at Base Camp")],
+  },
+];
+
+describe("Unit 1 corrective gate", () => {
+  test("Unit 1 has the exact five learner records", () => {
+    expect(unit01).toEqual(UNIT_01_LEVELS);
+    for (const level of unit01) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
   });
 
-  test("unit-1 has canonical metadata", () => {
-    const validations = {
-      "level-01": unit01Validations[0],
-      "level-02": unit01Validations[1],
-      "level-03": unit01Validations[2],
-      "level-04": unit01Validations[3],
-      "level-05": unit01Validations[4],
-    };
-
-    expect(unit01.map((level) => level.id)).toEqual([1, 2, 3, 4, 5]);
-    expect(unit01[0]).toMatchObject({
-      slug: "first-message",
-      kind: "lesson",
-      title: "First Message",
-      reward: { xp: 10, badgeId: null },
-    });
-    expect(unit01[4]).toMatchObject({
-      kind: "checkpoint",
-      title: "Checkpoint: Hero Card",
-      reward: { xp: 30, badgeId: "Signal Starter" },
-    });
-    expect(unit01[4].challenge.hints).toHaveLength(3);
-
-    for (const level of unit01) {
-      expect(validateLevel(level).ok).toBe(true);
+  test("Unit 1 uses only exact canonical validation records", () => {
+    expect(unit01Validations).toEqual(UNIT_01_VALIDATIONS);
+    for (const validation of unit01Validations) {
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
     }
+  });
 
-    const result = validateCurriculum([
-      unit01[0],
-      unit01[1],
-      unit01[2],
-      unit01[3],
-      unit01[4],
-    ], validations, {
-      requireContiguous: false,
-      requireAllLevels: false,
-    });
-    expect(result.ok).toBe(false);
-    expect(result.errors).toContain("missing level 10");
+  test("Unit 1 includes the exact near-miss inventory with three checkpoint misses", () => {
+    expect(unit01NearMisses).toEqual([
+      {
+        levelId: 1,
+        code: "print(17)",
+        expectedFailure: "requires-string-literal",
+        visible: "17",
+      },
+      {
+        levelId: 2,
+        code: "print(17)",
+        expectedFailure: "missing-operators",
+        visible: "17",
+      },
+      {
+        levelId: 3,
+        code: 'print("north")\ndirection = "north"',
+        expectedFailure: "prints-literal",
+        visible: "north",
+      },
+      {
+        levelId: 4,
+        code: 'name = "Mira"\nrole = "navigator"\nprint(name + " is the " + role)',
+        expectedFailure: "uses-string-concatenation",
+        visible: "Mira is the navigator",
+      },
+      {
+        levelId: 5,
+        code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {place} at {level}")',
+        expectedFailure: "wrong-output-order",
+        visible: "Hero: Nova\nLevel Base Camp at 6",
+      },
+      {
+        levelId: 5,
+        code: 'hero = "Nova"\nlevel = 6\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
+        expectedFailure: "literal-level",
+        visible: "Hero: Nova\nLevel 6 at Base Camp",
+      },
+      {
+        levelId: 5,
+        code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero} Level {level} at {place}")',
+        expectedFailure: "one-combined-line",
+        visible: "Hero: Nova Level 6 at Base Camp",
+      },
+    ]);
+    expect(unit01NearMisses.filter(({ levelId }) => levelId === 5)).toHaveLength(3);
   });
 });

@@ -1,13 +1,13 @@
 export const nearMisses = [
   {
     levelId: 1,
-    code: 'print(17)',
-    expectedFailure: "literal-output",
-    visible: "Hello, Python!",
+    code: "print(17)",
+    expectedFailure: "requires-string-literal",
+    visible: "17",
   },
   {
     levelId: 2,
-    code: 'print(17)',
+    code: "print(17)",
     expectedFailure: "missing-operators",
     visible: "17",
   },
@@ -25,8 +25,20 @@ export const nearMisses = [
   },
   {
     levelId: 5,
-    code: 'hero = "Nova"\nlevel = 6\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {place} at {level}")',
+    code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {place} at {level}")',
     expectedFailure: "wrong-output-order",
     visible: "Hero: Nova\nLevel Base Camp at 6",
+  },
+  {
+    levelId: 5,
+    code: 'hero = "Nova"\nlevel = 6\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
+    expectedFailure: "literal-level",
+    visible: "Hero: Nova\nLevel 6 at Base Camp",
+  },
+  {
+    levelId: 5,
+    code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero} Level {level} at {place}")',
+    expectedFailure: "one-combined-line",
+    visible: "Hero: Nova Level 6 at Base Camp",
   },
 ];

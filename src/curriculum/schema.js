@@ -1,14 +1,30 @@
-const MINUTES_BY_KIND = {
+import { concepts } from "./concepts.js";
+
+const MINUTES_BY_KIND = Object.freeze({
   lesson: 6,
   checkpoint: 15,
   project: 12,
   final: 30,
-};
+});
 
 const DEFAULT_EXPLANATION =
   "The example uses the new idea with different data from your mission.";
 
+const BADGES = Object.freeze([
+  "Signal Starter",
+  "Path Chooser",
+  "Loop Ranger",
+  "List Keeper",
+  "Collection Cartographer",
+  "Function Smith",
+  "Safe Scripter",
+  "Module Scout",
+  "Object Builder",
+  "Python Trailblazer",
+]);
+
 const ALLOWED_KINDS = new Set(Object.keys(MINUTES_BY_KIND));
+const KNOWN_CONCEPT_IDS = new Set(concepts.map(({ id }) => id));
 
 const LEVEL_KEYS = [
   "id",
@@ -24,7 +40,6 @@ const LEVEL_KEYS = [
   "reward",
   "estimatedMinutes",
 ];
-
 const LESSON_KEYS = ["what", "why", "example"];
 const EXAMPLE_KEYS = ["code", "stdout", "explanation"];
 const CHALLENGE_KEYS = [
@@ -38,8 +53,89 @@ const CHALLENGE_KEYS = [
   "success",
 ];
 const STARTER_KEYS = ["kind", "code", "fromLevelId", "append"];
-const FEEDBACK_KEYS = ["mistakeCode"];
 const REWARD_KEYS = ["xp", "badgeId"];
+
+const VALIDATION_KEYS = ["id", "policy", "source", "cases"];
+const POLICY_KEYS = ["permittedThroughLevel", "allowedImports", "fileAccess"];
+const SOURCE_KEYS = ["require", "forbid"];
+const CASE_KEYS = [
+  "id",
+  "visibility",
+  "inputs",
+  "seedFiles",
+  "setup",
+  "assertions",
+];
+
+const MATCHER_KEYS = Object.freeze({
+  node: ["kind", "node", "min", "max"],
+  call: ["kind", "name", "receiver", "min", "max", "argCount"],
+  operator: ["kind", "node", "operator", "withinCall"],
+  assignment: ["kind", "target", "valueNode"],
+  function: ["kind", "name", "parameters", "defaults"],
+  class: ["kind", "name", "methods"],
+  import: ["kind", "module", "name", "alias"],
+});
+
+const RELATIONSHIP_KEYS = Object.freeze({
+  callsHaveArgumentNode: [
+    "kind",
+    "type",
+    "call",
+    "argumentIndex",
+    "node",
+    "count",
+    "valueType",
+  ],
+  executableStatementCount: ["kind", "type", "count"],
+  printUsesName: ["kind", "type", "name"],
+  joinedStrContainsNames: ["kind", "type", "call", "names"],
+  assignmentUsesOperator: ["kind", "type", "target", "node", "operator"],
+  returnUsesParameter: ["kind", "type", "function", "parameter"],
+  callBeforeCall: ["kind", "type", "before", "after"],
+  ifElifElseChain: ["kind", "type"],
+});
+
+const SETUP_KEYS = Object.freeze({
+  bindValue: ["op", "value", "bind"],
+  construct: ["op", "className", "args", "bind"],
+  callFunction: [
+    "op",
+    "function",
+    "args",
+    "bind",
+    "captureStdoutAs",
+  ],
+  callMethod: ["op", "target", "method", "args", "bind"],
+  snapshot: ["op", "target", "bind"],
+  instrumentFunctions: ["op", "names", "bind"],
+});
+
+const ASSERTION_KEYS = Object.freeze({
+  stdoutExact: ["type", "value"],
+  stderrExact: ["type", "value"],
+  inputsConsumed: ["type", "count"],
+  symbolExists: ["type", "symbol", "symbolType"],
+  namespaceValue: ["type", "path", "value"],
+  callReturn: ["type", "function", "args", "value", "reference"],
+  callStdout: ["type", "function", "args", "value"],
+  classScenario: [
+    "type",
+    "className",
+    "args",
+    "steps",
+    "returns",
+    "attributes",
+  ],
+  fileExact: ["type", "path", "value"],
+  fileAbsent: ["type", "path"],
+  fileCountAtMost: ["type", "count"],
+  bindingValue: ["type", "actual", "value"],
+  sameIdentity: ["type", "left", "right"],
+  notMutated: ["type", "actual", "before"],
+  callOrder: ["type", "trace", "names"],
+  referenceEqual: ["type", "actualPath", "reference", "args"],
+});
 
 function assert(condition, message) {
   if (!condition) {
@@ -47,65 +143,193 @@ function assert(condition, message) {
   }
 }
 
+function isPlainObject(value) {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
 function hasOnlyKeys(value, allowedKeys) {
   return Object.keys(value).every((key) => allowedKeys.includes(key));
 }
 
-function ensureString(value, label, maxLength = 0) {
-  assert(typeof value === "string" && value.trim().length > 0, `${label} must be a non-empty string`);
-  if (maxLength > 0) {
-    assert(value.length <= maxLength, `${label} exceeds max length`);
+function assertOnlyKeys(value, allowedKeys, message) {
+  assert(isPlainObject(value) && hasOnlyKeys(value, allowedKeys), message);
+}
+
+function ensureString(value, label) {
+  assert(
+    typeof value === "string" && value.trim().length > 0,
+    `${label} must be a non-empty string`,
+  );
+}
+
+function ensureStringArray(value, label, { allowEmpty = true } = {}) {
+  assert(Array.isArray(value), `${label} must be an array`);
+  if (!allowEmpty) {
+    assert(value.length > 0, `${label} must not be empty`);
   }
+  value.forEach((entry, index) => ensureString(entry, `${label}[${index}]`));
+}
+
+function countWords(value) {
+  return value.trim().split(/\s+/).length;
 }
 
 function freezeDeep(value) {
   if (value && typeof value === "object" && !Object.isFrozen(value)) {
-    Object.entries(value).forEach(([key, nested]) => {
-      if (nested && typeof nested === "object") {
-        freezeDeep(nested);
-      }
-      value[key] = nested;
-    });
+    Object.values(value).forEach((nested) => freezeDeep(nested));
     Object.freeze(value);
   }
   return value;
 }
 
+function isJsonSafe(value, seen = new Set()) {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean"
+  ) {
+    return true;
+  }
+  if (typeof value === "number") {
+    return Number.isFinite(value);
+  }
+  if (typeof value !== "object" || seen.has(value)) {
+    return false;
+  }
+
+  seen.add(value);
+  if (Array.isArray(value)) {
+    const safe = value.every((entry) => isJsonSafe(entry, seen));
+    seen.delete(value);
+    return safe;
+  }
+  if (!isPlainObject(value)) {
+    seen.delete(value);
+    return false;
+  }
+
+  const descriptors = Object.getOwnPropertyDescriptors(value);
+  const safe = Object.values(descriptors).every(
+    (descriptor) =>
+      "value" in descriptor &&
+      isJsonSafe(descriptor.value, seen),
+  );
+  seen.delete(value);
+  return safe;
+}
+
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function expectedKindFor(id) {
+  if (id === 50) {
+    return "final";
+  }
+  if (id >= 46) {
+    return "project";
+  }
+  if (id % 5 === 0) {
+    return "checkpoint";
+  }
+  return "lesson";
+}
+
+function expectedRewardFor(id) {
+  if (id === 50) {
+    return { xp: 50, badgeId: BADGES[9] };
+  }
+  if (id % 5 === 0) {
+    return { xp: 30, badgeId: BADGES[id / 5 - 1] };
+  }
+  return { xp: 10, badgeId: null };
+}
+
 export function normalizeLevel(rawLevel) {
-  assert(rawLevel && typeof rawLevel === "object", "level must be object");
-  assert(hasOnlyKeys(rawLevel, LEVEL_KEYS), `unknown level keys: ${Object.keys(rawLevel)}`);
+  assertOnlyKeys(rawLevel, LEVEL_KEYS, `unknown level keys: ${Object.keys(rawLevel ?? {})}`);
 
   assert(Number.isInteger(rawLevel.id), "id must be integer");
   assert(rawLevel.id >= 1 && rawLevel.id <= 50, "id must be between 1 and 50");
-  assert(typeof rawLevel.slug === "string" && rawLevel.slug.length > 0, "slug must be non-empty");
-  assert(Number.isInteger(rawLevel.unitId) && rawLevel.unitId >= 1, "unitId must be integer");
+  ensureString(rawLevel.slug, "slug");
+
+  const expectedUnitId = Math.floor((rawLevel.id - 1) / 5) + 1;
+  assert(rawLevel.unitId === expectedUnitId, "unitId must match level id");
   assert(ALLOWED_KINDS.has(rawLevel.kind), `invalid kind ${rawLevel.kind}`);
-  ensureString(rawLevel.title, "title", 140);
-  ensureString(rawLevel.objective, "objective", 300);
+
+  const expectedKind = expectedKindFor(rawLevel.id);
+  assert(
+    rawLevel.kind === expectedKind,
+    `level ${rawLevel.id} kind must be ${expectedKind}`,
+  );
+
+  ensureString(rawLevel.title, "title");
+  ensureString(rawLevel.objective, "objective");
+
+  const permittedThroughLevel =
+    rawLevel.permittedThroughLevel ?? rawLevel.id;
+  assert(
+    permittedThroughLevel === rawLevel.id,
+    "permittedThroughLevel must equal id",
+  );
+
+  const introducedConcepts = rawLevel.introducedConcepts ?? [];
+  ensureStringArray(introducedConcepts, "introducedConcepts");
+  const seenConcepts = new Set();
+  introducedConcepts.forEach((conceptId) => {
+    assert(KNOWN_CONCEPT_IDS.has(conceptId), `unknown introduced concept ${conceptId}`);
+    assert(!seenConcepts.has(conceptId), `duplicate introduced concept ${conceptId}`);
+    seenConcepts.add(conceptId);
+  });
 
   const lesson = rawLevel.lesson;
-  assert(lesson && typeof lesson === "object", "lesson must be object");
-  assert(hasOnlyKeys(lesson, LESSON_KEYS), "unknown lesson keys");
-  ensureString(lesson.what, "what", 120);
-  ensureString(lesson.why, "why", 120);
+  assertOnlyKeys(lesson, LESSON_KEYS, "unknown lesson keys");
+  ensureString(lesson.what, "what");
+  ensureString(lesson.why, "why");
+  assert(countWords(lesson.what) <= 55, "what must be at most 55 words");
+  assert(countWords(lesson.why) <= 30, "why must be at most 30 words");
 
   const lessonExample = lesson.example;
-  assert(lessonExample && typeof lessonExample === "object", "lesson.example required");
-  assert(hasOnlyKeys(lessonExample, EXAMPLE_KEYS), "unknown lesson.example keys");
-  ensureString(lessonExample.code, "lesson.example.code", 1400);
-  assert(typeof lessonExample.stdout === "string", "lesson.example.stdout must be string");
+  assertOnlyKeys(
+    lessonExample,
+    EXAMPLE_KEYS,
+    "unknown lesson.example keys",
+  );
+  ensureString(lessonExample.code, "lesson.example.code");
+  assert(
+    typeof lessonExample.stdout === "string",
+    "lesson.example.stdout must be string",
+  );
+  const explanation = lessonExample.explanation ?? DEFAULT_EXPLANATION;
+  ensureString(explanation, "lesson.example.explanation");
 
   const challenge = rawLevel.challenge;
-  assert(challenge && typeof challenge === "object", "challenge must be object");
-  assert(hasOnlyKeys(challenge, CHALLENGE_KEYS), "unknown challenge keys");
-  ensureString(challenge.brief, "challenge.brief", 240);
-  assert(Array.isArray(challenge.constraints), "challenge.constraints must be array");
-  assert(Array.isArray(challenge.hints) && challenge.hints.length === 3, "challenge requires exactly three hints");
+  assertOnlyKeys(challenge, CHALLENGE_KEYS, "unknown challenge keys");
+  ensureString(challenge.brief, "challenge.brief");
+  ensureStringArray(challenge.constraints, "challenge.constraints", {
+    allowEmpty: false,
+  });
+  assert(
+    Array.isArray(challenge.hints) && challenge.hints.length === 3,
+    "challenge requires exactly three hints",
+  );
+  challenge.hints.forEach((hint, index) =>
+    ensureString(hint, `challenge.hints[${index}]`),
+  );
 
   const starter = challenge.starter;
-  assert(starter && typeof starter === "object", "challenge.starter required");
-  assert(hasOnlyKeys(starter, STARTER_KEYS), "unknown challenge.starter keys");
-  assert(starter.kind === "inline" || starter.kind === "carry-forward", "invalid challenge.starter.kind");
+  assertOnlyKeys(
+    starter,
+    STARTER_KEYS,
+    "unknown challenge.starter keys",
+  );
+  assert(
+    starter.kind === "inline" || starter.kind === "carry-forward",
+    "invalid challenge.starter.kind",
+  );
   ensureString(starter.code, "challenge.starter.code");
 
   if (starter.kind === "carry-forward") {
@@ -114,88 +338,87 @@ export function normalizeLevel(rawLevel) {
       "carry-forward starter requires fromLevelId integer",
     );
   } else {
-    assert(starter.fromLevelId === null || starter.fromLevelId === undefined, "inline starter must not include fromLevelId");
+    assert(
+      starter.fromLevelId === null || starter.fromLevelId === undefined,
+      "inline starter must not include fromLevelId",
+    );
   }
 
-  assert(challenge.visibleCaseId && typeof challenge.visibleCaseId === "string", "visibleCaseId required");
-  assert(challenge.validationId && typeof challenge.validationId === "string", "validationId required");
-  assert(challenge.feedback && typeof challenge.feedback === "object", "feedback required");
-  assert(hasOnlyKeys(challenge.feedback, FEEDBACK_KEYS), "unknown challenge.feedback keys");
-  ensureString(challenge.feedback.mistakeCode, "challenge.feedback.mistakeCode", 240);
-  ensureString(challenge.success, "challenge.success", 180);
+  ensureString(challenge.visibleCaseId, "visibleCaseId");
+  ensureString(challenge.validationId, "validationId");
+  assert(
+    isPlainObject(challenge.feedback) &&
+      Object.keys(challenge.feedback).length > 0,
+    "feedback must be a non-empty message map",
+  );
+  Object.entries(challenge.feedback).forEach(([mistake, message]) => {
+    ensureString(mistake, "challenge.feedback mistake");
+    ensureString(message, `challenge.feedback.${mistake}`);
+  });
+  ensureString(challenge.success, "challenge.success");
 
   const reward = rawLevel.reward;
-  assert(reward && typeof reward === "object", "reward required");
-  assert(hasOnlyKeys(reward, REWARD_KEYS), "unknown reward keys");
-  assert(Number.isInteger(reward.xp) && reward.xp >= 0, "reward.xp must be integer >= 0");
-  if (rawLevel.kind === "checkpoint" && rawLevel.id === 50) {
-    assert(reward.badgeId === "Python Trailblazer", "final checkpoint badge must be Python Trailblazer");
-  }
+  assertOnlyKeys(reward, REWARD_KEYS, "unknown reward keys");
+  const expectedReward = expectedRewardFor(rawLevel.id);
+  assert(
+    reward.xp === expectedReward.xp,
+    `level ${rawLevel.id} reward.xp must be ${expectedReward.xp}`,
+  );
+  const badgeId = reward.badgeId ?? null;
+  assert(
+    badgeId === expectedReward.badgeId,
+    `level ${rawLevel.id} reward.badgeId must be ${expectedReward.badgeId}`,
+  );
 
-  const normalized = {
+  const estimatedMinutes =
+    rawLevel.estimatedMinutes ?? MINUTES_BY_KIND[rawLevel.kind];
+  assert(
+    estimatedMinutes === MINUTES_BY_KIND[rawLevel.kind],
+    "estimatedMinutes must use kind default value",
+  );
+
+  return freezeDeep({
     id: rawLevel.id,
     slug: rawLevel.slug,
     unitId: rawLevel.unitId,
     kind: rawLevel.kind,
     title: rawLevel.title,
     objective: rawLevel.objective,
-    permittedThroughLevel:
-      rawLevel.permittedThroughLevel === undefined
-        ? rawLevel.id
-        : rawLevel.permittedThroughLevel,
-    introducedConcepts: Object.freeze([...((rawLevel.introducedConcepts ?? []).map(String))]),
+    permittedThroughLevel,
+    introducedConcepts: [...introducedConcepts],
     lesson: {
       what: lesson.what,
       why: lesson.why,
       example: {
         code: lessonExample.code,
         stdout: lessonExample.stdout,
-        explanation: lessonExample.explanation || DEFAULT_EXPLANATION,
+        explanation,
       },
     },
     challenge: {
       brief: challenge.brief,
-      constraints: Object.freeze([...challenge.constraints]),
+      constraints: [...challenge.constraints],
       starter: {
         kind: starter.kind,
         code: starter.code,
         fromLevelId: starter.fromLevelId ?? null,
-        append: starter.append || "",
+        append: starter.append ?? "",
       },
       visibleCaseId: challenge.visibleCaseId,
       validationId: challenge.validationId,
-      hints: Object.freeze([...challenge.hints]),
-      feedback: {
-        mistakeCode: challenge.feedback.mistakeCode,
-      },
+      hints: [...challenge.hints],
+      feedback: { ...challenge.feedback },
       success: challenge.success,
     },
     reward: {
       xp: reward.xp,
-      badgeId: reward.badgeId ?? null,
+      badgeId,
     },
-    estimatedMinutes: rawLevel.estimatedMinutes ?? MINUTES_BY_KIND[rawLevel.kind],
-  };
-
-  const defaultMinutes = MINUTES_BY_KIND[rawLevel.kind];
-  assert(
-    normalized.estimatedMinutes === defaultMinutes,
-    "estimatedMinutes must use kind default value",
-  );
-
-  assert(
-    normalized.permittedThroughLevel >= normalized.id &&
-      normalized.permittedThroughLevel <= 50,
-    "permittedThroughLevel must be >= id and <= 50",
-  );
-
-  return freezeDeep(normalized);
+    estimatedMinutes,
+  });
 }
 
 export function validateLevel(level) {
-  if (!level || typeof level !== "object") {
-    return { ok: false, errors: ["level must be object"] };
-  }
   try {
     normalizeLevel(level);
     return { ok: true, errors: [] };
@@ -204,85 +427,554 @@ export function validateLevel(level) {
   }
 }
 
-function normalizeValidationMap(validations) {
-  if (!validations) {
-    return new Map();
+function validateCountBounds(matcher) {
+  for (const key of ["min", "max"]) {
+    if (matcher[key] !== undefined) {
+      assert(
+        Number.isInteger(matcher[key]) && matcher[key] >= 0,
+        `matcher ${key} must be an integer >= 0`,
+      );
+    }
+  }
+  if (matcher.min !== undefined && matcher.max !== undefined) {
+    assert(matcher.min <= matcher.max, "matcher min must not exceed max");
+  }
+}
+
+function validateMatcher(matcher) {
+  assert(isPlainObject(matcher), "matcher must be an object");
+  ensureString(matcher.kind, "matcher.kind");
+
+  if (matcher.kind === "relationship") {
+    ensureString(matcher.type, "relationship.type");
+    const allowedKeys = RELATIONSHIP_KEYS[matcher.type];
+    assert(allowedKeys, `unknown relationship type ${matcher.type}`);
+    assertOnlyKeys(
+      matcher,
+      allowedKeys,
+      `unknown ${matcher.type} relationship keys`,
+    );
+
+    if (matcher.type === "callsHaveArgumentNode") {
+      ensureString(matcher.call, "callsHaveArgumentNode.call");
+      ensureString(matcher.node, "callsHaveArgumentNode.node");
+      assert(
+        Number.isInteger(matcher.argumentIndex) && matcher.argumentIndex >= 0,
+        "callsHaveArgumentNode.argumentIndex must be an integer >= 0",
+      );
+      assert(
+        Number.isInteger(matcher.count) && matcher.count >= 1,
+        "callsHaveArgumentNode.count must be an integer >= 1",
+      );
+      if (matcher.valueType !== undefined) {
+        ensureString(matcher.valueType, "callsHaveArgumentNode.valueType");
+      }
+    } else if (matcher.type === "executableStatementCount") {
+      assert(
+        Number.isInteger(matcher.count) && matcher.count >= 0,
+        "executableStatementCount.count must be an integer >= 0",
+      );
+    } else if (matcher.type === "printUsesName") {
+      ensureString(matcher.name, "printUsesName.name");
+    } else if (matcher.type === "joinedStrContainsNames") {
+      ensureString(matcher.call, "joinedStrContainsNames.call");
+      ensureStringArray(matcher.names, "joinedStrContainsNames.names", {
+        allowEmpty: false,
+      });
+    } else if (matcher.type === "assignmentUsesOperator") {
+      ensureString(matcher.target, "assignmentUsesOperator.target");
+      ensureString(matcher.node, "assignmentUsesOperator.node");
+      ensureString(matcher.operator, "assignmentUsesOperator.operator");
+    } else if (matcher.type === "returnUsesParameter") {
+      ensureString(matcher.function, "returnUsesParameter.function");
+      ensureString(matcher.parameter, "returnUsesParameter.parameter");
+    } else if (matcher.type === "callBeforeCall") {
+      ensureString(matcher.before, "callBeforeCall.before");
+      ensureString(matcher.after, "callBeforeCall.after");
+    }
+    return;
   }
 
-  if (Array.isArray(validations)) {
-    return new Map(
-      validations.filter((entry) => entry && typeof entry === "object").map((entry) => [entry.id, entry]),
+  const allowedKeys = MATCHER_KEYS[matcher.kind];
+  assert(allowedKeys, `unknown matcher kind ${matcher.kind}`);
+  assertOnlyKeys(
+    matcher,
+    allowedKeys,
+    `unknown ${matcher.kind} matcher keys`,
+  );
+
+  if (matcher.kind === "node") {
+    ensureString(matcher.node, "node matcher.node");
+    validateCountBounds(matcher);
+  } else if (matcher.kind === "call") {
+    ensureString(matcher.name, "call matcher.name");
+    if (matcher.receiver !== undefined) {
+      ensureString(matcher.receiver, "call matcher.receiver");
+    }
+    validateCountBounds(matcher);
+    if (matcher.argCount !== undefined) {
+      assert(
+        Number.isInteger(matcher.argCount) && matcher.argCount >= 0,
+        "call matcher.argCount must be an integer >= 0",
+      );
+    }
+  } else if (matcher.kind === "operator") {
+    ensureString(matcher.node, "operator matcher.node");
+    ensureString(matcher.operator, "operator matcher.operator");
+    if (matcher.withinCall !== undefined) {
+      ensureString(matcher.withinCall, "operator matcher.withinCall");
+    }
+  } else if (matcher.kind === "assignment") {
+    ensureString(matcher.target, "assignment matcher.target");
+    if (matcher.valueNode !== undefined) {
+      ensureString(matcher.valueNode, "assignment matcher.valueNode");
+    }
+  } else if (matcher.kind === "function") {
+    ensureString(matcher.name, "function matcher.name");
+    ensureStringArray(matcher.parameters, "function matcher.parameters");
+    assert(
+      Number.isInteger(matcher.defaults) || Array.isArray(matcher.defaults),
+      "function matcher.defaults must be an integer or array",
+    );
+  } else if (matcher.kind === "class") {
+    ensureString(matcher.name, "class matcher.name");
+    if (matcher.methods !== undefined) {
+      ensureStringArray(matcher.methods, "class matcher.methods");
+    }
+  } else if (matcher.kind === "import") {
+    ensureString(matcher.module, "import matcher.module");
+    if (matcher.name !== undefined) {
+      ensureString(matcher.name, "import matcher.name");
+    }
+    if (matcher.alias !== undefined && matcher.alias !== null) {
+      ensureString(matcher.alias, "import matcher.alias");
+    }
+  }
+}
+
+function isReference(value) {
+  return (
+    isPlainObject(value) &&
+    Object.keys(value).length === 1 &&
+    typeof value.ref === "string" &&
+    /^[A-Za-z_][A-Za-z0-9_]*(?:\.(?:[A-Za-z_][A-Za-z0-9_]*|\d+))*$/.test(
+      value.ref,
+    )
+  );
+}
+
+function validateReference(value, label, bindings) {
+  assert(isReference(value), `${label} must be a reference`);
+  const root = value.ref.split(".")[0];
+  assert(bindings.has(root), `${label} references unknown binding ${root}`);
+}
+
+function validateArgumentReferences(value, label, bindings) {
+  if (isPlainObject(value) && Object.hasOwn(value, "ref")) {
+    validateReference(value, label, bindings);
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) =>
+      validateArgumentReferences(entry, `${label}[${index}]`, bindings),
+    );
+    return;
+  }
+  if (isPlainObject(value)) {
+    Object.entries(value).forEach(([key, entry]) =>
+      validateArgumentReferences(entry, `${label}.${key}`, bindings),
     );
   }
+}
 
-  return new Map(Object.entries(validations));
+function ensureBindingName(value, label) {
+  assert(
+    typeof value === "string" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(value),
+    `${label} must be a binding name`,
+  );
+}
+
+function addBinding(bindings, value) {
+  if (value === undefined) {
+    return;
+  }
+  ensureBindingName(value, "setup binding");
+  assert(!bindings.has(value), `duplicate setup binding ${value}`);
+  bindings.add(value);
+}
+
+function validateSetupOperation(operation, bindings) {
+  assert(isPlainObject(operation), "setup operation must be an object");
+  ensureString(operation.op, "setup.op");
+  const allowedKeys = SETUP_KEYS[operation.op];
+  assert(allowedKeys, `unknown setup operation ${operation.op}`);
+  assertOnlyKeys(
+    operation,
+    allowedKeys,
+    `unknown ${operation.op} setup keys`,
+  );
+
+  const pendingBindings = [];
+  if (operation.op === "bindValue") {
+    assert(Object.hasOwn(operation, "value"), "bindValue.value is required");
+    ensureBindingName(operation.bind, "bindValue.bind");
+    pendingBindings.push(operation.bind);
+  } else if (operation.op === "construct") {
+    ensureString(operation.className, "construct.className");
+    assert(Array.isArray(operation.args), "construct.args must be an array");
+    validateArgumentReferences(operation.args, "construct.args", bindings);
+    ensureBindingName(operation.bind, "construct.bind");
+    pendingBindings.push(operation.bind);
+  } else if (operation.op === "callFunction") {
+    ensureString(operation.function, "callFunction.function");
+    assert(Array.isArray(operation.args), "callFunction.args must be an array");
+    validateArgumentReferences(operation.args, "callFunction.args", bindings);
+    pendingBindings.push(operation.bind, operation.captureStdoutAs);
+  } else if (operation.op === "callMethod") {
+    validateReference(operation.target, "callMethod.target", bindings);
+    ensureString(operation.method, "callMethod.method");
+    assert(Array.isArray(operation.args), "callMethod.args must be an array");
+    validateArgumentReferences(operation.args, "callMethod.args", bindings);
+    pendingBindings.push(operation.bind);
+  } else if (operation.op === "snapshot") {
+    validateReference(operation.target, "snapshot.target", bindings);
+    ensureBindingName(operation.bind, "snapshot.bind");
+    pendingBindings.push(operation.bind);
+  } else if (operation.op === "instrumentFunctions") {
+    ensureStringArray(
+      operation.names,
+      "instrumentFunctions.names",
+      { allowEmpty: false },
+    );
+    ensureBindingName(operation.bind, "instrumentFunctions.bind");
+    pendingBindings.push(operation.bind);
+  }
+
+  pendingBindings.forEach((binding) => addBinding(bindings, binding));
+}
+
+function validateClassScenarioStep(step) {
+  assert(isPlainObject(step), "classScenario step must be an object");
+  const keysByOperation = {
+    call: ["op", "method", "args", "bind"],
+    inspectAttribute: ["op", "attribute", "value"],
+    inspectReturn: ["op", "value"],
+  };
+  const allowedKeys = keysByOperation[step.op];
+  assert(allowedKeys, `unknown classScenario step ${step.op}`);
+  assertOnlyKeys(
+    step,
+    allowedKeys,
+    `unknown classScenario ${step.op} keys`,
+  );
+  if (step.op === "call") {
+    ensureString(step.method, "classScenario call.method");
+    assert(Array.isArray(step.args), "classScenario call.args must be an array");
+  } else if (step.op === "inspectAttribute") {
+    ensureString(step.attribute, "classScenario inspectAttribute.attribute");
+  }
+}
+
+function validateAssertion(assertion, bindings) {
+  assert(isPlainObject(assertion), "assertion must be an object");
+  ensureString(assertion.type, "assertion.type");
+  const allowedKeys = ASSERTION_KEYS[assertion.type];
+  assert(allowedKeys, `unknown assertion type ${assertion.type}`);
+  assertOnlyKeys(
+    assertion,
+    allowedKeys,
+    `unknown ${assertion.type} assertion keys`,
+  );
+
+  if (assertion.type === "stdoutExact" || assertion.type === "stderrExact") {
+    assert(typeof assertion.value === "string", `${assertion.type}.value must be a string`);
+  } else if (
+    assertion.type === "inputsConsumed" ||
+    assertion.type === "fileCountAtMost"
+  ) {
+    assert(
+      Number.isInteger(assertion.count) && assertion.count >= 0,
+      `${assertion.type}.count must be an integer >= 0`,
+    );
+  } else if (assertion.type === "symbolExists") {
+    ensureString(assertion.symbol, "symbolExists.symbol");
+    ensureString(assertion.symbolType, "symbolExists.symbolType");
+  } else if (assertion.type === "namespaceValue") {
+    ensureString(assertion.path, "namespaceValue.path");
+    assert(Object.hasOwn(assertion, "value"), "namespaceValue.value is required");
+  } else if (assertion.type === "callReturn") {
+    ensureString(assertion.function, "callReturn.function");
+    assert(Array.isArray(assertion.args), "callReturn.args must be an array");
+    validateArgumentReferences(assertion.args, "callReturn.args", bindings);
+    assert(
+      Object.hasOwn(assertion, "value") !==
+        Object.hasOwn(assertion, "reference"),
+      "callReturn requires exactly one of value or reference",
+    );
+    if (assertion.reference !== undefined) {
+      ensureString(assertion.reference, "callReturn.reference");
+    }
+  } else if (assertion.type === "callStdout") {
+    ensureString(assertion.function, "callStdout.function");
+    assert(Array.isArray(assertion.args), "callStdout.args must be an array");
+    validateArgumentReferences(assertion.args, "callStdout.args", bindings);
+    assert(typeof assertion.value === "string", "callStdout.value must be a string");
+  } else if (assertion.type === "classScenario") {
+    ensureString(assertion.className, "classScenario.className");
+    assert(Array.isArray(assertion.args), "classScenario.args must be an array");
+    assert(Array.isArray(assertion.steps), "classScenario.steps must be an array");
+    assertion.steps.forEach(validateClassScenarioStep);
+  } else if (assertion.type === "fileExact") {
+    ensureString(assertion.path, "fileExact.path");
+    assert(typeof assertion.value === "string", "fileExact.value must be a string");
+  } else if (assertion.type === "fileAbsent") {
+    ensureString(assertion.path, "fileAbsent.path");
+  } else if (assertion.type === "bindingValue") {
+    validateReference(assertion.actual, "bindingValue.actual", bindings);
+    assert(Object.hasOwn(assertion, "value"), "bindingValue.value is required");
+    if (isPlainObject(assertion.value) && Object.hasOwn(assertion.value, "ref")) {
+      validateReference(assertion.value, "bindingValue.value", bindings);
+    }
+  } else if (assertion.type === "sameIdentity") {
+    validateReference(assertion.left, "sameIdentity.left", bindings);
+    validateReference(assertion.right, "sameIdentity.right", bindings);
+  } else if (assertion.type === "notMutated") {
+    validateReference(assertion.actual, "notMutated.actual", bindings);
+    validateReference(assertion.before, "notMutated.before", bindings);
+  } else if (assertion.type === "callOrder") {
+    validateReference(assertion.trace, "callOrder.trace", bindings);
+    ensureStringArray(assertion.names, "callOrder.names");
+  } else if (assertion.type === "referenceEqual") {
+    ensureString(assertion.actualPath, "referenceEqual.actualPath");
+    ensureString(assertion.reference, "referenceEqual.reference");
+    if (assertion.args !== undefined) {
+      assert(Array.isArray(assertion.args), "referenceEqual.args must be an array");
+      validateArgumentReferences(
+        assertion.args,
+        "referenceEqual.args",
+        bindings,
+      );
+    }
+  }
+}
+
+function validateCase(testCase) {
+  assertOnlyKeys(
+    testCase,
+    CASE_KEYS,
+    "unknown validation case keys",
+  );
+  ensureString(testCase.id, "validation case.id");
+  assert(
+    testCase.visibility === "visible" || testCase.visibility === "hidden",
+    "validation case.visibility must be visible or hidden",
+  );
+  assert(Array.isArray(testCase.inputs), "validation case.inputs must be an array");
+  assert(isPlainObject(testCase.seedFiles), "validation case.seedFiles must be an object");
+  Object.entries(testCase.seedFiles).forEach(([path, contents]) => {
+    ensureString(path, "seed file path");
+    assert(typeof contents === "string", `seed file ${path} must contain a string`);
+  });
+  assert(Array.isArray(testCase.setup), "validation case.setup must be an array");
+  assert(
+    Array.isArray(testCase.assertions),
+    "validation case.assertions must be an array",
+  );
+
+  const bindings = new Set();
+  testCase.setup.forEach((operation) =>
+    validateSetupOperation(operation, bindings),
+  );
+  testCase.assertions.forEach((assertion) =>
+    validateAssertion(assertion, bindings),
+  );
+}
+
+export function normalizeValidation(rawValidation) {
+  assert(isJsonSafe(rawValidation), "validation must be JSON-safe");
+  const validation = cloneJson(rawValidation);
+
+  assertOnlyKeys(
+    validation,
+    VALIDATION_KEYS,
+    "unknown validation keys",
+  );
+  ensureString(validation.id, "validation.id");
+
+  assertOnlyKeys(
+    validation.policy,
+    POLICY_KEYS,
+    "unknown validation.policy keys",
+  );
+  assert(
+    Number.isInteger(validation.policy.permittedThroughLevel) &&
+      validation.policy.permittedThroughLevel >= 1 &&
+      validation.policy.permittedThroughLevel <= 50,
+    "validation.policy.permittedThroughLevel must be between 1 and 50",
+  );
+  ensureStringArray(
+    validation.policy.allowedImports,
+    "validation.policy.allowedImports",
+  );
+  assert(
+    typeof validation.policy.fileAccess === "boolean",
+    "validation.policy.fileAccess must be boolean",
+  );
+
+  assertOnlyKeys(
+    validation.source,
+    SOURCE_KEYS,
+    "unknown validation.source keys",
+  );
+  assert(Array.isArray(validation.source.require), "source.require must be an array");
+  assert(Array.isArray(validation.source.forbid), "source.forbid must be an array");
+  validation.source.require.forEach(validateMatcher);
+  validation.source.forbid.forEach(validateMatcher);
+
+  assert(
+    Array.isArray(validation.cases) &&
+      validation.cases.length >= 1 &&
+      validation.cases.length <= 6,
+    "validation requires 1-6 cases",
+  );
+  const caseIds = new Set();
+  let visibleCases = 0;
+  validation.cases.forEach((testCase) => {
+    validateCase(testCase);
+    assert(
+      !caseIds.has(testCase.id),
+      `duplicate validation case id ${testCase.id}`,
+    );
+    caseIds.add(testCase.id);
+    if (testCase.visibility === "visible") {
+      visibleCases += 1;
+    }
+  });
+  assert(visibleCases === 1, "validation requires exactly one visible case");
+
+  return freezeDeep(validation);
+}
+
+export function validateValidation(validation) {
+  try {
+    normalizeValidation(validation);
+    return { ok: true, errors: [] };
+  } catch (error) {
+    return { ok: false, errors: [error.message] };
+  }
+}
+
+function normalizeValidationCollection(validations) {
+  const map = new Map();
+  const errors = [];
+  if (validations === undefined || validations === null) {
+    return { map, errors };
+  }
+
+  let entries;
+  if (Array.isArray(validations)) {
+    entries = validations.map((validation) => [null, validation]);
+  } else if (isPlainObject(validations)) {
+    entries = Object.entries(validations);
+  } else {
+    return {
+      map,
+      errors: ["validations must be an array or object map"],
+    };
+  }
+
+  entries.forEach(([mapKey, rawValidation], index) => {
+    try {
+      const validation = normalizeValidation(rawValidation);
+      if (mapKey !== null && mapKey !== validation.id) {
+        errors.push(
+          `validation map key ${mapKey} does not match id ${validation.id}`,
+        );
+      }
+      if (map.has(validation.id)) {
+        errors.push(`duplicate validation id ${validation.id}`);
+      } else {
+        map.set(validation.id, validation);
+      }
+    } catch (error) {
+      errors.push(`validation ${mapKey ?? index}: ${error.message}`);
+    }
+  });
+
+  return { map, errors };
 }
 
 export function validateCurriculum(levels, validations, options = {}) {
   const errors = [];
-
   if (!Array.isArray(levels)) {
     return { ok: false, errors: ["levels must be an array"] };
   }
 
   const requireContiguous = Boolean(options.requireContiguous);
+  const requireAllLevels = options.requireAllLevels !== false;
+  const validationCollection = normalizeValidationCollection(validations);
+  const validationMap = validationCollection.map;
+  errors.push(...validationCollection.errors);
+
   const levelIds = [];
-  const seenId = new Set();
-  const seenSlug = new Set();
-  const seenValidation = new Set();
-  const validationMap = normalizeValidationMap(validations);
+  const seenIds = new Set();
+  const seenSlugs = new Set();
+  const introducedByLevel = new Map();
 
-  for (const level of levels) {
-    const result = validateLevel(level);
-    if (!result.ok) {
-      errors.push(...result.errors.map((error) => `level-${level?.id}: ${error}`));
-      continue;
+  levels.forEach((rawLevel) => {
+    let level;
+    try {
+      level = normalizeLevel(rawLevel);
+    } catch (error) {
+      errors.push(`level-${rawLevel?.id}: ${error.message}`);
+      return;
     }
 
-    const normalized = normalizeLevel(level);
-
-    if (seenId.has(normalized.id)) {
-      errors.push(`duplicate level id ${normalized.id}`);
+    if (seenIds.has(level.id)) {
+      errors.push(`duplicate level id ${level.id}`);
     }
-
-    if (seenSlug.has(normalized.slug)) {
-      errors.push(`duplicate level slug ${normalized.slug}`);
+    if (seenSlugs.has(level.slug)) {
+      errors.push(`duplicate level slug ${level.slug}`);
     }
+    seenIds.add(level.id);
+    seenSlugs.add(level.slug);
+    levelIds.push(level.id);
 
-    seenId.add(normalized.id);
-    seenSlug.add(normalized.slug);
-
-    levelIds.push(normalized.id);
-
-    if (normalized.id % 5 === 0 && normalized.kind !== "checkpoint" && normalized.kind !== "final") {
-      errors.push(`level ${normalized.id} must be checkpoint or final`);
-    }
-
-    if (normalized.kind === "checkpoint" && normalized.id % 5 !== 0) {
-      errors.push(`checkpoint level ${normalized.id} id must be multiple of 5`);
-    }
-
-    const validation = validationMap.get(normalized.challenge.validationId);
-    if (validationMap.size > 0 && !validation) {
-      errors.push(`level ${normalized.id} references unknown validation ${normalized.challenge.validationId}`);
-    }
-
-    if (validation) {
-      const caseIds =
-        Array.isArray(validation.cases) && validation.cases.length > 0
-          ? validation.cases.map((item) => item.id)
-          : [];
-      if (!caseIds.includes(normalized.challenge.visibleCaseId)) {
-        errors.push(`level ${normalized.id} visible case ${normalized.challenge.visibleCaseId} missing from validation ${normalized.challenge.validationId}`);
+    level.introducedConcepts.forEach((conceptId) => {
+      if (introducedByLevel.has(conceptId)) {
+        errors.push(
+          `concept ${conceptId} introduced by both level ${introducedByLevel.get(conceptId)} and level ${level.id}`,
+        );
+      } else {
+        introducedByLevel.set(conceptId, level.id);
       }
-      seenValidation.add(normalized.challenge.validationId);
+    });
+
+    const validation = validationMap.get(level.challenge.validationId);
+    if (!validation) {
+      errors.push(
+        `level ${level.id} references unknown validation ${level.challenge.validationId}`,
+      );
+      return;
     }
 
-    seenValidation.add(`level-${normalized.id}: ${normalized.challenge.validationId}`);
-  }
+    if (validation.policy.permittedThroughLevel !== level.id) {
+      errors.push(
+        `validation ${validation.id} permittedThroughLevel must equal level ${level.id}`,
+      );
+    }
 
-  levelIds.sort((a, b) => a - b);
+    const visibleCase = validation.cases.find(
+      ({ id }) => id === level.challenge.visibleCaseId,
+    );
+    if (!visibleCase || visibleCase.visibility !== "visible") {
+      errors.push(
+        `level ${level.id} visible case ${level.challenge.visibleCaseId} missing from validation ${validation.id}`,
+      );
+    }
+  });
 
+  levelIds.sort((left, right) => left - right);
   if (requireContiguous) {
     if (levelIds[0] !== 1) {
       errors.push("levels must start at 1");
@@ -290,17 +982,19 @@ export function validateCurriculum(levels, validations, options = {}) {
     if (levelIds.length !== 50) {
       errors.push("levels must be exactly 50");
     }
-    for (let i = 1; i < levelIds.length; i += 1) {
-      if (levelIds[i] !== levelIds[i - 1] + 1) {
+    for (let index = 1; index < levelIds.length; index += 1) {
+      if (levelIds[index] !== levelIds[index - 1] + 1) {
         errors.push("levels must be contiguous");
         break;
       }
     }
   }
 
-  for (const id of [1, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]) {
-    if (!levelIds.includes(id)) {
-      errors.push(`missing level ${id}`);
+  if (requireAllLevels) {
+    for (let id = 1; id <= 50; id += 1) {
+      if (!seenIds.has(id)) {
+        errors.push(`missing level ${id}`);
+      }
     }
   }
 
