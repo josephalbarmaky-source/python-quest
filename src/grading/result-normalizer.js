@@ -1,0 +1,180 @@
+import { getLevel } from "../curriculum/index.js";
+import { GENERIC_ERROR_FEEDBACK, resolveFeedback } from "./feedback.js";
+
+export const RESULT_CATEGORIES = Object.freeze([
+  "unavailable",
+  "unsafe",
+  "syntax",
+  "future-concept",
+  "missing-requirement",
+  "runtime-exception",
+  "visible-mismatch",
+  "hidden-mismatch",
+  "pass",
+]);
+
+const AVAILABLE_RUNTIME_STATES = new Set(["ready", "running"]);
+const UNSAFE_FAILURES = new Set([
+  "source_too_large",
+  "unsafe_capability",
+]);
+const MISSING_FAILURES = new Set([
+  "missing_requirement",
+  "forbidden_requirement",
+]);
+const RUNTIME_FAILURES = new Set([
+  "runtime_exception",
+  "output_limit",
+  "harness_error",
+]);
+
+const UNAVAILABLE_MESSAGE = "Python engine is unavailable. Retry Python.";
+const VISIBLE_MISMATCH_MESSAGE =
+  "Your output does not match the visible example yet.";
+
+function categoryFor({ runtimeStatus, result }) {
+  if (
+    !AVAILABLE_RUNTIME_STATES.has(runtimeStatus) ||
+    result?.status === "timeout" ||
+    result?.status === "stopped"
+  ) {
+    return "unavailable";
+  }
+
+  const failureCode = result?.grading?.failureCode;
+  const errorType = result?.visible?.error?.type;
+  if (UNSAFE_FAILURES.has(failureCode)) {
+    return "unsafe";
+  }
+  if (
+    failureCode === "syntax_error" ||
+    errorType === "SyntaxError" ||
+    errorType === "IndentationError"
+  ) {
+    return "syntax";
+  }
+  if (failureCode === "future_concept") {
+    return "future-concept";
+  }
+  if (MISSING_FAILURES.has(failureCode)) {
+    return "missing-requirement";
+  }
+  if (RUNTIME_FAILURES.has(failureCode) || result?.visible?.error) {
+    return "runtime-exception";
+  }
+  if (
+    failureCode === "visible_mismatch" ||
+    result?.grading?.visiblePassed === false
+  ) {
+    return "visible-mismatch";
+  }
+  if (
+    failureCode === "hidden_mismatch" ||
+    result?.grading?.hiddenPassed === false
+  ) {
+    return "hidden-mismatch";
+  }
+  if (
+    result?.status === "passed" &&
+    result.grading?.sourcePassed === true &&
+    result.grading?.visiblePassed === true &&
+    result.grading?.hiddenPassed === true
+  ) {
+    return "pass";
+  }
+  return "runtime-exception";
+}
+
+function visibleExpected(validation) {
+  const visibleCase = validation?.cases?.find(
+    (testCase) => testCase.visibility === "visible",
+  );
+  const assertion = visibleCase?.assertions?.find(
+    (candidate) => candidate.type === "stdoutExact",
+  );
+  return typeof assertion?.value === "string" ? assertion.value : null;
+}
+
+function messageFor({ category, level, levelId, result, error }) {
+  const failureCode = result?.grading?.failureCode;
+  const errorType = result?.visible?.error?.type;
+  if (category === "unavailable") {
+    return typeof error?.message === "string" && error.message
+      ? error.message
+      : UNAVAILABLE_MESSAGE;
+  }
+  if (category === "pass") {
+    return level?.challenge?.success ?? "All checks passed.";
+  }
+  if (category === "visible-mismatch") {
+    return VISIBLE_MISMATCH_MESSAGE;
+  }
+  if (category === "runtime-exception") {
+    return (
+      GENERIC_ERROR_FEEDBACK[errorType] ??
+      result?.visible?.error?.message ??
+      error?.message ??
+      "Python stopped before this run could finish."
+    );
+  }
+  return resolveFeedback({ levelId, failureCode, errorType });
+}
+
+function authoredDiagnostic(levelId, result, message) {
+  const feedbackKey = result?.grading?.feedbackKey;
+  if (!feedbackKey) {
+    return null;
+  }
+  const diagnostic = resolveFeedback({ levelId, feedbackKey });
+  return diagnostic === message ? null : diagnostic;
+}
+
+export function normalizeResult({
+  level: suppliedLevel = null,
+  levelId: suppliedLevelId = suppliedLevel?.id,
+  validation = null,
+  runtimeStatus = "ready",
+  result = null,
+  error = null,
+} = {}) {
+  const levelId = suppliedLevelId;
+  const level =
+    suppliedLevel ??
+    (Number.isInteger(levelId) && levelId >= 1 && levelId <= 50
+      ? getLevel(levelId)
+      : null);
+  const category = categoryFor({ runtimeStatus, result });
+  const message = messageFor({
+    category,
+    level,
+    levelId,
+    result,
+    error,
+  });
+  const visibleMismatch = category === "visible-mismatch";
+
+  return {
+    status:
+      category === "pass"
+        ? "passed"
+        : category === "unavailable"
+          ? "unavailable"
+          : "failed",
+    category,
+    message,
+    diagnostic: authoredDiagnostic(levelId, result, message),
+    expected: visibleMismatch ? visibleExpected(validation) : null,
+    actual: visibleMismatch ? (result?.visible?.stdout ?? "") : null,
+    visible: {
+      stdout: result?.visible?.stdout ?? "",
+      stderr: result?.visible?.stderr ?? "",
+      inputs: Array.isArray(result?.visible?.inputs)
+        ? result.visible.inputs
+        : [],
+      error: result?.visible?.error ?? null,
+      durationMs: result?.visible?.durationMs ?? 0,
+      truncated: result?.visible?.truncated === true,
+    },
+    verified: category === "pass",
+  };
+}

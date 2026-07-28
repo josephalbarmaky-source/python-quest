@@ -44,6 +44,7 @@ export function bootstrap({ root, storage, runtime = null, window = globalThis.w
     })
     : null;
 
+  controller.setNavigate((levelId) => router?.navigate(levelId));
   controller.start();
   router?.start();
 
