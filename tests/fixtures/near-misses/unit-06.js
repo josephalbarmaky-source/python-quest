@@ -55,6 +55,32 @@ export const nearMisses = [
     },
   },
   {
+    levelId: 28,
+    code: "def double(number):\n    factor = 2\n    if number == 7:\n        factor = 3\n    return number * factor\n\nprint(double(6))",
+    expectedFailure: "nonliteral-return-factor",
+    returnShape: {
+      valueNode: "BinOp",
+      operator: "Mult",
+      operands: [
+        { kind: "parameter", name: "number" },
+        { kind: "name", name: "factor" },
+      ],
+    },
+    probe: {
+      listedCalls: [
+        { args: [6], value: 12 },
+        { args: [0], value: 0 },
+        { args: [9], value: 18 },
+        { args: [-3], value: -6 },
+      ],
+      unseen: {
+        args: [7],
+        expectedReturn: 14,
+        actualReturn: 21,
+      },
+    },
+  },
+  {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
     expectedFailure: "ignored-custom-default-argument",
@@ -74,6 +100,27 @@ export const nearMisses = [
       args: ["Sol", "#"],
       expectedReturn: "# Sol #",
       actualReturn: "* Mira *",
+    },
+  },
+  {
+    levelId: 29,
+    code: 'def badge(name, symbol="*"):\n    ending = symbol\n    if name == "Eve":\n        ending = "!"\n    return f"{symbol} {name} {ending}"\n\nprint(badge("Mira"))',
+    expectedFailure: "noncanonical-return-template",
+    returnShape: {
+      valueNode: "JoinedStr",
+      template: "{symbol} {name} {ending}",
+    },
+    probe: {
+      listedCalls: [
+        { args: ["Mira"], value: "* Mira *" },
+        { args: ["Sol", "#"], value: "# Sol #" },
+        { args: ["Ada"], value: "* Ada *" },
+      ],
+      unseen: {
+        args: ["Eve"],
+        expectedReturn: "* Eve *",
+        actualReturn: "* Eve !",
+      },
     },
   },
   {

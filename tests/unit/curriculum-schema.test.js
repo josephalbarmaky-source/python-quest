@@ -4457,6 +4457,10 @@ const UNIT_06_VALIDATIONS = [
           valueNode: "BinOp",
           operator: "Mult",
           parameters: ["number"],
+          operands: [
+            { kind: "parameter", name: "number" },
+            { kind: "literal", value: 2 },
+          ],
           location: "functionBody",
         },
         {
@@ -4525,6 +4529,7 @@ const UNIT_06_VALIDATIONS = [
           function: "badge",
           valueNode: "JoinedStr",
           parameters: ["name", "symbol"],
+          template: "{symbol} {name} {symbol}",
           location: "functionBody",
         },
         {
@@ -4741,6 +4746,32 @@ const UNIT_06_NEAR_MISSES = [
     },
   },
   {
+    levelId: 28,
+    code: "def double(number):\n    factor = 2\n    if number == 7:\n        factor = 3\n    return number * factor\n\nprint(double(6))",
+    expectedFailure: "nonliteral-return-factor",
+    returnShape: {
+      valueNode: "BinOp",
+      operator: "Mult",
+      operands: [
+        { kind: "parameter", name: "number" },
+        { kind: "name", name: "factor" },
+      ],
+    },
+    probe: {
+      listedCalls: [
+        { args: [6], value: 12 },
+        { args: [0], value: 0 },
+        { args: [9], value: 18 },
+        { args: [-3], value: -6 },
+      ],
+      unseen: {
+        args: [7],
+        expectedReturn: 14,
+        actualReturn: 21,
+      },
+    },
+  },
+  {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
     expectedFailure: "ignored-custom-default-argument",
@@ -4760,6 +4791,27 @@ const UNIT_06_NEAR_MISSES = [
       args: ["Sol", "#"],
       expectedReturn: "# Sol #",
       actualReturn: "* Mira *",
+    },
+  },
+  {
+    levelId: 29,
+    code: 'def badge(name, symbol="*"):\n    ending = symbol\n    if name == "Eve":\n        ending = "!"\n    return f"{symbol} {name} {ending}"\n\nprint(badge("Mira"))',
+    expectedFailure: "noncanonical-return-template",
+    returnShape: {
+      valueNode: "JoinedStr",
+      template: "{symbol} {name} {ending}",
+    },
+    probe: {
+      listedCalls: [
+        { args: ["Mira"], value: "* Mira *" },
+        { args: ["Sol", "#"], value: "# Sol #" },
+        { args: ["Ada"], value: "* Ada *" },
+      ],
+      unseen: {
+        args: ["Eve"],
+        expectedReturn: "* Eve *",
+        actualReturn: "* Eve !",
+      },
     },
   },
   {
@@ -4935,6 +4987,10 @@ describe("Unit 6 - Function Forge", () => {
       valueNode: "BinOp",
       operator: "Mult",
       parameters: ["number"],
+      operands: [
+        { kind: "parameter", name: "number" },
+        { kind: "literal", value: 2 },
+      ],
       location: "functionBody",
     });
     expect(validations[3].source.require).toContainEqual({
@@ -4943,6 +4999,7 @@ describe("Unit 6 - Function Forge", () => {
       function: "badge",
       valueNode: "JoinedStr",
       parameters: ["name", "symbol"],
+      template: "{symbol} {name} {symbol}",
       location: "functionBody",
     });
     expect(validations[4].source.require).toContainEqual({
@@ -5021,6 +5078,10 @@ describe("Unit 6 - Function Forge", () => {
         valueNode: "BinOp",
         operator: "Mult",
         parameters: ["number"],
+        operands: [
+          { kind: "parameter", name: "number" },
+          { kind: "literal", value: 2 },
+        ],
         location: "functionBody",
       },
       {
@@ -5106,6 +5167,62 @@ describe("Unit 6 - Function Forge", () => {
       })),
     ).toThrow("BinOp functionReturn requires parameters");
     expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-28", {
+        source: {
+          require: [{
+            ...relationships[2],
+            operands: [{
+              ...relationships[2].operands[0],
+              callback: "grade",
+            }, relationships[2].operands[1]],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("functionReturn.operands[0] has unknown keys");
+    const factorMiss = UNIT_06_NEAR_MISSES.find(
+      ({ expectedFailure }) =>
+        expectedFailure === "nonliteral-return-factor",
+    );
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-28", {
+        source: {
+          require: [{
+            kind: "relationship",
+            type: "functionReturn",
+            function: "double",
+            parameters: ["number"],
+            location: "functionBody",
+            ...factorMiss.returnShape,
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow(
+      "functionReturn.operands[1].kind must be parameter or literal",
+    );
+    const templateMiss = UNIT_06_NEAR_MISSES.find(
+      ({ expectedFailure }) =>
+        expectedFailure === "noncanonical-return-template",
+    );
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-29", {
+        source: {
+          require: [{
+            kind: "relationship",
+            type: "functionReturn",
+            function: "badge",
+            parameters: ["name", "symbol"],
+            location: "functionBody",
+            ...templateMiss.returnShape,
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow(
+      "functionReturn.template placeholders must exactly match parameters",
+    );
+    expect(() =>
       curriculumSchema.normalizeValidation(makeValidation("level-30", {
         source: {
           require: [{
@@ -5175,12 +5292,26 @@ describe("Unit 6 - Function Forge", () => {
       "wrong-greeting-template",
       "print-instead-of-return",
       "decoy-number-use-hard-coded-return",
+      "nonliteral-return-factor",
       "ignored-custom-default-argument",
       "decoy-parameters-hard-coded-return",
+      "noncanonical-return-template",
       "return-inside-loop",
       "fixed-target",
       "reversed-tuple-return",
     ]);
+    const adversarial = nearMisses.filter(({ expectedFailure }) =>
+      [
+        "nonliteral-return-factor",
+        "noncanonical-return-template",
+      ].includes(expectedFailure),
+    );
+    expect(
+      adversarial.map(({ probe }) => probe.listedCalls.length),
+    ).toEqual([4, 3]);
+    expect(
+      adversarial.map(({ probe }) => probe.unseen.actualReturn),
+    ).toEqual([21, "* Eve !"]);
   });
 
   test("stores the exact reference solution inventory and text with final LF", () => {

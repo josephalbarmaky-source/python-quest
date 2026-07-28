@@ -214,6 +214,8 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "operator",
     "elements",
     "parameters",
+    "operands",
+    "template",
     "location",
   ],
   functionLoopNesting: [
@@ -787,6 +789,27 @@ function validateCountBounds(matcher) {
   }
 }
 
+function validateFunctionReturnOperand(operand, label) {
+  assert(isPlainObject(operand), `${label} must be an object`);
+
+  if (operand.kind === "parameter") {
+    assertOnlyKeys(operand, ["kind", "name"], `${label} has unknown keys`);
+    ensureString(operand.name, `${label}.name`);
+    return;
+  }
+
+  if (operand.kind === "literal") {
+    assertOnlyKeys(operand, ["kind", "value"], `${label} has unknown keys`);
+    assert(
+      typeof operand.value === "number" && Number.isFinite(operand.value),
+      `${label}.value must be a finite number`,
+    );
+    return;
+  }
+
+  throw new Error(`${label}.kind must be parameter or literal`);
+}
+
 function validateMatcher(matcher) {
   assert(isPlainObject(matcher), "matcher must be an object");
   ensureString(matcher.kind, "matcher.kind");
@@ -1123,6 +1146,32 @@ function validateMatcher(matcher) {
           matcher.elements === undefined,
           "BinOp functionReturn must not include elements",
         );
+        assert(
+          matcher.template === undefined,
+          "BinOp functionReturn must not include template",
+        );
+        assert(
+          Array.isArray(matcher.operands) && matcher.operands.length === 2,
+          "BinOp functionReturn requires exactly two operands",
+        );
+        matcher.operands.forEach((operand, index) => {
+          validateFunctionReturnOperand(
+            operand,
+            `functionReturn.operands[${index}]`,
+          );
+        });
+        const operandParameters = matcher.operands
+          .filter(({ kind }) => kind === "parameter")
+          .map(({ name }) => name);
+        assert(
+          operandParameters.length === matcher.parameters.length &&
+            matcher.parameters.every(
+              (parameter) =>
+                operandParameters.filter((name) => name === parameter)
+                  .length === 1,
+            ),
+          "functionReturn.operands parameters must exactly match parameters",
+        );
       } else if (matcher.valueNode === "Tuple") {
         ensureStringArray(
           matcher.elements,
@@ -1137,11 +1186,36 @@ function validateMatcher(matcher) {
           matcher.operator === undefined,
           "Tuple functionReturn must not include operator",
         );
+        assert(
+          matcher.operands === undefined && matcher.template === undefined,
+          "Tuple functionReturn must not include operands or template",
+        );
       } else {
         assert(
           matcher.operator === undefined &&
             matcher.elements === undefined,
           "JoinedStr functionReturn must not include operator or elements",
+        );
+        assert(
+          matcher.operands === undefined,
+          "JoinedStr functionReturn must not include operands",
+        );
+        ensureString(matcher.template, "functionReturn.template");
+        const placeholders = [
+          ...matcher.template.matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g),
+        ].map((match) => match[1]);
+        const templateWithoutPlaceholders = matcher.template.replace(
+          /\{[A-Za-z_][A-Za-z0-9_]*\}/g,
+          "",
+        );
+        assert(
+          !/[{}]/.test(templateWithoutPlaceholders) &&
+            placeholders.length >= matcher.parameters.length &&
+            placeholders.every((name) =>
+              matcher.parameters.includes(name),
+            ) &&
+            matcher.parameters.every((name) => placeholders.includes(name)),
+          "functionReturn.template placeholders must exactly match parameters",
         );
       }
     } else if (matcher.type === "functionLoopNesting") {
