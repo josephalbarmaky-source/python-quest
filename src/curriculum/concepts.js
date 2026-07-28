@@ -217,6 +217,13 @@ const CONCEPT_UNLOCKS = [
     unlockLevel: 22,
     additions: {
       assignments: ["Subscript"],
+      augAssignRules: [
+        {
+          id: "target:subscript",
+          targetKind: "subscript",
+          operators: ["Add", "Sub"],
+        },
+      ],
     },
   },
   {
@@ -599,7 +606,15 @@ const CONCEPT_AST_MATCHERS = {
   ],
   C_DICT_LITERAL: [{ node: "Dict" }],
   C_DICT_LOOKUP: [{ node: "Subscript", receiverType: "dict" }],
-  C_DICT_UPDATE: [{ node: "Assign", target: "Subscript", receiverType: "dict" }],
+  C_DICT_UPDATE: [
+    { node: "Assign", target: "Subscript", receiverType: "dict" },
+    {
+      node: "AugAssign",
+      target: "Subscript",
+      receiverType: "dict",
+      operators: ["Add", "Sub"],
+    },
+  ],
   C_DICT_ITERATION: [{ node: "For", iterableType: "dict" }],
   C_TUPLE: [{ node: "Tuple", roles: ["literal", "unpacking"] }],
   C_DICT_ITEMS: [

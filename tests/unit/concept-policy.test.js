@@ -229,6 +229,13 @@ const EXPECTED_MILESTONES = [
   }),
   milestone(22, {
     assignments: ["Subscript"],
+    augAssignRules: [
+      {
+        id: "target:subscript",
+        targetKind: "subscript",
+        operators: ["Add", "Sub"],
+      },
+    ],
   }),
   milestone(23, {
     assignments: ["Tuple"],
@@ -611,11 +618,21 @@ describe("concept policy profiles", () => {
         targetKind: "name",
         operators: ["Add", "Sub"],
       },
+      {
+        id: "target:subscript",
+        targetKind: "subscript",
+        operators: ["Add", "Sub"],
+      },
     ]);
     expect(profileFor(44).augAssignRules).toEqual([
       {
         id: "target:name",
         targetKind: "name",
+        operators: ["Add", "Sub"],
+      },
+      {
+        id: "target:subscript",
+        targetKind: "subscript",
         operators: ["Add", "Sub"],
       },
       {

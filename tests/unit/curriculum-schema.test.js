@@ -3157,3 +3157,899 @@ describe("Unit 4 - Supply Pack", () => {
     }
   });
 });
+
+const unit05Literal = (value) => ({ kind: "literal", value });
+const unit05Name = (name) => ({ kind: "name", name });
+
+const UNIT_05_LEVELS = [
+  {
+    id: 21,
+    slug: "label-data-with-dictionaries",
+    unitId: 5,
+    kind: "lesson",
+    title: "Label Data with Dictionaries",
+    objective: "Create a dictionary and retrieve values by key.",
+    permittedThroughLevel: 21,
+    introducedConcepts: ["C_DICT_LITERAL", "C_DICT_LOOKUP"],
+    lesson: {
+      what: "A dictionary stores key-value pairs. A key is a label used in square brackets to retrieve its value.",
+      why: "Dictionaries make related labeled data easy to understand.",
+      example: {
+        code: 'camp = {"name": "Pine", "beds": 4}\nprint(camp["beds"])',
+        stdout: "4",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Fill the dictionary so the two lookups print `Mira` and `4`.",
+      constraints: [
+        "Require a dictionary literal assigned to `hero` with exact keys/values and two subscript lookups.",
+        "Visible stdout is exactly `Mira\n4`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: '# Create hero with name Mira and coins 4.\nhero = {}\n\nprint(hero["name"])\nprint(hero["coins"])',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-21",
+      hints: [
+        "Each dictionary entry has `key: value`.",
+        "Both keys are strings.",
+        "The literal begins `{\"name\": \"Mira\",`.",
+      ],
+      feedback: {
+        "equals-inside-dictionary": "Separate each key from its value with a colon.",
+        "missing-quotes-around-key": "These keys are text labels.",
+      },
+      success: "Your data now has useful labels.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 22,
+    slug: "update-and-walk-a-dictionary",
+    unitId: 5,
+    kind: "lesson",
+    title: "Update and Walk a Dictionary",
+    objective: "Update a dictionary value and iterate over its keys.",
+    permittedThroughLevel: 22,
+    introducedConcepts: ["C_DICT_UPDATE", "C_DICT_ITERATION"],
+    lesson: {
+      what: "Assigning through a dictionary key updates that value. Looping over a dictionary directly supplies each key, which can be used for a lookup.",
+      why: "Programs often change records and then report every field.",
+      example: {
+        code: 'stock = {"maps": 2}\nstock["maps"] += 1\nfor key in stock:\n    print(f"{key} {stock[key]}")',
+        stdout: "maps 3",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Update coins, then print `name=Mira` and `coins=TOTAL` in dictionary order.",
+      constraints: [
+        "Require augmented assignment to `hero[\"coins\"]`, a `For` directly over `hero`, lookup `hero[key]`, and an f-string.",
+        "Visible bonus `3` -> `name=Mira\ncoins=7`; hidden `0` -> `name=Mira\ncoins=4` and `6` -> `name=Mira\ncoins=10`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\n\n# Add bonus to coins.\n# Print each entry as key=value by looping over hero.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-22",
+      hints: [
+        "Update the coins key before the loop.",
+        "The loop variable is one key.",
+        "Print the value with `hero[key]` inside the f-string.",
+      ],
+      feedback: {
+        "replacing-coins-with-bonus": "Add the bonus to the existing value.",
+        "printing-only-keys": "Use each key to look up and print its value.",
+      },
+      success: "The record was updated and fully reported.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 23,
+    slug: "fixed-pairs-with-tuples",
+    unitId: 5,
+    kind: "lesson",
+    title: "Fixed Pairs with Tuples",
+    objective: "Create and unpack a two-value tuple.",
+    permittedThroughLevel: 23,
+    introducedConcepts: ["C_TUPLE", "C_DICT_ITEMS"],
+    lesson: {
+      what: "A tuple is an ordered collection usually used for a fixed group. Unpacking assigns its positions to multiple names at once; dictionary `.items()` supplies key-value tuples that can be unpacked the same way.",
+      why: "Tuples are convenient for coordinates and paired return values.",
+      example: {
+        code: 'record = {"maps": 2}\nfor key, value in record.items():\n    print(f"{key}: {value}")',
+        stdout: "maps: 2",
+        explanation: "It shows dictionary item pairs being unpacked; the challenge practices the same unpacking with a coordinate tuple.",
+      },
+    },
+    challenge: {
+      brief: "Build a tuple from both inputs, unpack it, and print `x + y`.",
+      constraints: [
+        "Require a two-element `Tuple`, unpack assignment, and sum of unpacked names.",
+        "Visible `3`, `8` -> `11`; hidden `0`, `5` -> `5` and `-2`, `7` -> `5`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "first = int(input())\nsecond = int(input())\n\n# Put the values in point, unpack x and y, then print their sum.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-23",
+      hints: [
+        "A tuple uses parentheses and a comma.",
+        "Unpack with `x, y = point`.",
+        "Print the sum only after unpacking.",
+      ],
+      feedback: {
+        "list-instead-of-tuple": "This mission asks for a fixed tuple with parentheses.",
+        "printing-tuple": "Unpack and add its two numeric values.",
+      },
+      success: "The coordinate pair unpacked cleanly.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 24,
+    slug: "unique-values-with-sets",
+    unitId: 5,
+    kind: "lesson",
+    title: "Unique Values with Sets",
+    objective: "Use a set to remove duplicates and test membership.",
+    permittedThroughLevel: 24,
+    introducedConcepts: ["C_SET_LITERAL", "C_MEMBERSHIP"],
+    lesson: {
+      what: "A set keeps only unique values. The `in` operator asks whether a value belongs to a collection.",
+      why: "Sets make duplicate removal and membership questions simple.",
+      example: {
+        code: 'tags = {"map", "map", "lamp"}\nprint(len(tags))\nprint("map" in tags)',
+        stdout: "2\nTrue",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print the number of unique colors and the boolean membership result.",
+      constraints: [
+        "Require a `Set` containing all three variables, `len`, and an `In` comparison.",
+        "Visible `blue`, `red`, `blue` -> `2\nTrue`; hidden `red`, `green`, `red` -> `2\nFalse` and `blue`, `blue`, `blue` -> `1\nTrue`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'first = input()\nsecond = input()\nthird = input()\n\n# Create colors as a set from all three answers.\n# Print its size, then whether "blue" is present.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-24",
+      hints: [
+        "Put the three variables between curly braces.",
+        "A set discards repeated values automatically.",
+        "Membership is written `\"blue\" in colors`.",
+      ],
+      feedback: {
+        "dictionary-syntax": "A set has values but no colons.",
+        "text-true-false": "Print the membership comparison itself.",
+      },
+      success: "Duplicates cleared; membership confirmed.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 25,
+    slug: "explorer-profile",
+    unitId: 5,
+    kind: "checkpoint",
+    title: "Checkpoint: Explorer Profile",
+    objective: "Combine dictionary update/iteration, tuple unpacking, and set uniqueness.",
+    permittedThroughLevel: 24,
+    introducedConcepts: [],
+    lesson: {
+      what: "Different collections express different shapes: dictionaries label fields, tuples hold fixed positions, and sets keep unique values.",
+      why: "Choosing the right collection makes a program clearer.",
+      example: {
+        code: 'camp = {"name": "Pine"}\npoint = (2, 3)\nx, y = point\ntools = {"map", "map", "lamp"}\nfor key, value in camp.items():\n    print(f"{key}: {value}")\nprint(x + y)\nprint(len(tools))',
+        stdout: "name: Pine\n5\n2",
+        explanation: "It combines the three collection shapes with different data.",
+      },
+    },
+    challenge: {
+      brief: "Produce the four requested lines in that order.",
+      constraints: [
+        "Require dictionary key update, `.items()` loop, tuple unpack, set, and length.",
+        "Visible `Mira`, `guide`, `scout` -> `name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2`; hidden `Ari`, `cook`, `cook` -> `name: Ari\nvisits: 2\nCoordinate total: 7\nUnique roles: 2` and `Bo`, `guide`, `guide` -> `name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: 'name = input()\nfirst_role = input()\nsecond_role = input()\n\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\n\n# Increase visits once.\n# Print profile entries as key: value.\n# Unpack position and print Coordinate total: VALUE.\n# Print Unique roles: VALUE.',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-25",
+      hints: [
+        "Update `profile[\"visits\"]` before iterating.",
+        "The profile loop prints the first two lines in insertion order.",
+        "Unpack `position`, then use `len(roles)` for the final line.",
+      ],
+      feedback: {
+        "three-unique-roles-in-visible-case": "Sets merge duplicate `guide` values.",
+        "dictionary-printed-as-one-value": "Use `.items()` and one formatted line per entry.",
+      },
+      success: "Every collection is doing the job it fits best.",
+    },
+    reward: { xp: 30, badgeId: "Collection Cartographer" },
+    estimatedMinutes: 15,
+  },
+];
+
+const unit05Case = (id, visibility, inputs, stdout) => ({
+  id,
+  visibility,
+  inputs,
+  seedFiles: {},
+  setup: [],
+  assertions: [
+    { type: "stdoutExact", value: stdout },
+    { type: "inputsConsumed", count: inputs.length },
+  ],
+});
+
+const UNIT_05_VALIDATIONS = [
+  {
+    id: "level-21",
+    policy: {
+      permittedThroughLevel: 21,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "hero", valueNode: "Dict" },
+        { kind: "node", node: "Dict", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "hero",
+          collection: "Dict",
+          entries: [
+            {
+              key: unit05Literal("name"),
+              value: unit05Literal("Mira"),
+            },
+            {
+              key: unit05Literal("coins"),
+              value: unit05Literal(4),
+            },
+          ],
+        },
+        { kind: "node", node: "Subscript", min: 2, max: 2 },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit05Case("visible", "visible", [], "Mira\n4"),
+    ],
+  },
+  {
+    id: "level-22",
+    policy: {
+      permittedThroughLevel: 22,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "hero", valueNode: "Dict" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "hero",
+          collection: "Dict",
+          entries: [
+            {
+              key: unit05Literal("name"),
+              value: unit05Literal("Mira"),
+            },
+            {
+              key: unit05Literal("coins"),
+              value: unit05Literal(4),
+            },
+          ],
+        },
+        { kind: "assignment", target: "bonus", valueNode: "Call" },
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "assignment",
+          target: 'hero["coins"]',
+          valueNode: "Name",
+        },
+        { kind: "node", node: "AugAssign", min: 1, max: 1 },
+        { kind: "operator", node: "AugAssign", operator: "Add" },
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "dictionaryIteration",
+          dictionary: "hero",
+          mode: "keys",
+          targets: ["key"],
+          valueLookup: "hero[key]",
+          printTemplate: "{key}={hero[key]}",
+        },
+        { kind: "node", node: "JoinedStr", min: 1, max: 1 },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [
+        {
+          kind: "call",
+          name: "items",
+          receiver: "hero",
+          min: 1,
+          argCount: 0,
+        },
+      ],
+    },
+    cases: [
+      unit05Case("visible", "visible", ["3"], "name=Mira\ncoins=7"),
+      unit05Case("hidden-zero", "hidden", ["0"], "name=Mira\ncoins=4"),
+      unit05Case("hidden-six", "hidden", ["6"], "name=Mira\ncoins=10"),
+    ],
+  },
+  {
+    id: "level-23",
+    policy: {
+      permittedThroughLevel: 23,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "first", valueNode: "Call" },
+        { kind: "assignment", target: "second", valueNode: "Call" },
+        { kind: "call", name: "input", min: 2, max: 2, argCount: 0 },
+        { kind: "call", name: "int", min: 2, max: 2, argCount: 1 },
+        { kind: "assignment", target: "point", valueNode: "Tuple" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "point",
+          collection: "Tuple",
+          elements: [unit05Name("first"), unit05Name("second")],
+        },
+        { kind: "assignment", target: "x, y", valueNode: "Name" },
+        {
+          kind: "relationship",
+          type: "unpackFeedsOperator",
+          source: "point",
+          targets: ["x", "y"],
+          operator: "Add",
+          call: "print",
+        },
+        {
+          kind: "operator",
+          node: "BinOp",
+          operator: "Add",
+          withinCall: "print",
+        },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit05Case("visible", "visible", ["3", "8"], "11"),
+      unit05Case("hidden-zero-five", "hidden", ["0", "5"], "5"),
+      unit05Case("hidden-negative", "hidden", ["-2", "7"], "5"),
+    ],
+  },
+  {
+    id: "level-24",
+    policy: {
+      permittedThroughLevel: 24,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 3, max: 3, argCount: 0 },
+        { kind: "assignment", target: "colors", valueNode: "Set" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "colors",
+          collection: "Set",
+          elements: [
+            unit05Name("first"),
+            unit05Name("second"),
+            unit05Name("third"),
+          ],
+        },
+        { kind: "call", name: "len", min: 1, max: 1, argCount: 1 },
+        { kind: "operator", node: "Compare", operator: "In" },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit05Case(
+        "visible",
+        "visible",
+        ["blue", "red", "blue"],
+        "2\nTrue",
+      ),
+      unit05Case(
+        "hidden-no-blue",
+        "hidden",
+        ["red", "green", "red"],
+        "2\nFalse",
+      ),
+      unit05Case(
+        "hidden-all-blue",
+        "hidden",
+        ["blue", "blue", "blue"],
+        "1\nTrue",
+      ),
+    ],
+  },
+  {
+    id: "level-25",
+    policy: {
+      permittedThroughLevel: 24,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 3, max: 3, argCount: 0 },
+        { kind: "assignment", target: "profile", valueNode: "Dict" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "profile",
+          collection: "Dict",
+          entries: [
+            {
+              key: unit05Literal("name"),
+              value: unit05Name("name"),
+            },
+            {
+              key: unit05Literal("visits"),
+              value: unit05Literal(1),
+            },
+          ],
+        },
+        { kind: "assignment", target: "position", valueNode: "Tuple" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "position",
+          collection: "Tuple",
+          elements: [unit05Literal(3), unit05Literal(4)],
+        },
+        { kind: "assignment", target: "roles", valueNode: "Set" },
+        {
+          kind: "relationship",
+          type: "literalCollectionAssignment",
+          target: "roles",
+          collection: "Set",
+          elements: [
+            unit05Literal("guide"),
+            unit05Name("first_role"),
+            unit05Name("second_role"),
+          ],
+        },
+        {
+          kind: "assignment",
+          target: 'profile["visits"]',
+          valueNode: "Constant",
+        },
+        { kind: "node", node: "AugAssign", min: 1, max: 1 },
+        { kind: "operator", node: "AugAssign", operator: "Add" },
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "call",
+          name: "items",
+          receiver: "profile",
+          min: 1,
+          max: 1,
+          argCount: 0,
+        },
+        {
+          kind: "relationship",
+          type: "dictionaryIteration",
+          dictionary: "profile",
+          mode: "items",
+          targets: ["key", "value"],
+          printTemplate: "{key}: {value}",
+        },
+        { kind: "assignment", target: "x, y", valueNode: "Name" },
+        {
+          kind: "relationship",
+          type: "unpackFeedsOperator",
+          source: "position",
+          targets: ["x", "y"],
+          operator: "Add",
+          call: "print",
+        },
+        { kind: "call", name: "len", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 3, max: 3 },
+        { kind: "call", name: "print", min: 3, max: 3, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: [
+            "{key}: {value}",
+            "Coordinate total: {x + y}",
+            "Unique roles: {len(roles)}",
+          ],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      unit05Case(
+        "visible",
+        "visible",
+        ["Mira", "guide", "scout"],
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      ),
+      unit05Case(
+        "hidden-duplicate-cook",
+        "hidden",
+        ["Ari", "cook", "cook"],
+        "name: Ari\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      ),
+      unit05Case(
+        "hidden-all-guide",
+        "hidden",
+        ["Bo", "guide", "guide"],
+        "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
+      ),
+    ],
+  },
+];
+
+const UNIT_05_NEAR_MISSES = [
+  {
+    levelId: 21,
+    code: 'hero = {"name" = "Mira", "coins" = 4}\nprint(hero["name"])\nprint(hero["coins"])',
+    expectedFailure: "invalid-dictionary-syntax",
+  },
+  {
+    levelId: 22,
+    code: 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\nhero["coins"] += bonus\nfor key, value in hero.items():\n    print(f"{key}={value}")',
+    expectedFailure: "items-one-level-early",
+    probe: {
+      inputs: ["3"],
+      expectedStdout: "name=Mira\ncoins=7",
+      actualStdout: "name=Mira\ncoins=7",
+    },
+  },
+  {
+    levelId: 23,
+    code: "first = int(input())\nsecond = int(input())\npoint = [first, second]\nx, y = point\nprint(x + y)",
+    expectedFailure: "list-instead-of-tuple",
+    probe: {
+      inputs: ["3", "8"],
+      expectedStdout: "11",
+      actualStdout: "11",
+    },
+  },
+  {
+    levelId: 24,
+    code: 'first = input()\nsecond = input()\nthird = input()\ncolors = {first: 0, second: 0, third: 0}\nprint(len(colors))\nprint("blue" in colors)',
+    expectedFailure: "dictionary-instead-of-set",
+    probe: {
+      inputs: ["blue", "red", "blue"],
+      expectedStdout: "2\nTrue",
+      actualStdout: "2\nTrue",
+    },
+  },
+  {
+    levelId: 25,
+    code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\nprofile["visits"] += 1\nprint(profile)\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")',
+    expectedFailure: "profile-printed-as-dictionary",
+    probe: {
+      inputs: ["Mira", "guide", "scout"],
+      expectedStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      actualStdout: "{'name': 'Mira', 'visits': 2}\nCoordinate total: 7\nUnique roles: 2",
+    },
+  },
+  {
+    levelId: 25,
+    code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = ["guide", first_role, second_role]\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")',
+    expectedFailure: "list-counts-duplicate-roles",
+    probe: {
+      inputs: ["Mira", "guide", "scout"],
+      expectedStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      actualStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 3",
+    },
+  },
+  {
+    levelId: 25,
+    code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint("Unique roles: 2")',
+    expectedFailure: "hard-coded-unique-role-count",
+    probe: {
+      inputs: ["Bo", "guide", "guide"],
+      expectedStdout: "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
+      actualStdout: "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+    },
+  },
+];
+
+const UNIT_05_REFERENCE_SOLUTIONS = {
+  "level-21.py": 'hero = {"name": "Mira", "coins": 4}\nprint(hero["name"])\nprint(hero["coins"])\n',
+  "level-22.py": 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\n\nhero["coins"] += bonus\nfor key in hero:\n    print(f"{key}={hero[key]}")\n',
+  "level-23.py": "first = int(input())\nsecond = int(input())\n\npoint = (first, second)\nx, y = point\nprint(x + y)\n",
+  "level-24.py": 'first = input()\nsecond = input()\nthird = input()\n\ncolors = {first, second, third}\nprint(len(colors))\nprint("blue" in colors)\n',
+  "level-25.py": 'name = input()\nfirst_role = input()\nsecond_role = input()\n\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\n\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")\n',
+};
+
+async function loadUnit05Modules() {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-05-map-room.js"),
+      import("../../src/curriculum/validations/unit-05.js"),
+      import("../fixtures/near-misses/unit-05.js"),
+    ]);
+  return { levels, validations, nearMisses };
+}
+
+describe("Unit 5 - Map Room", () => {
+  test("has the exact five learner records, concepts, boundaries, and badge", async () => {
+    const { levels } = await loadUnit05Modules();
+
+    expect(levels).toEqual(UNIT_05_LEVELS);
+    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
+      .toEqual([21, 22, 23, 24, 24]);
+    expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
+      ["C_DICT_LITERAL", "C_DICT_LOOKUP"],
+      ["C_DICT_UPDATE", "C_DICT_ITERATION"],
+      ["C_TUPLE", "C_DICT_ITEMS"],
+      ["C_SET_LITERAL", "C_MEMBERSHIP"],
+      [],
+    ]);
+    expect(levels.at(-1).reward).toEqual({
+      xp: 30,
+      badgeId: "Collection Cartographer",
+    });
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("unlocks dictionary, tuple, and set syntax only at exact boundaries", () => {
+    expect(profileFor(21).literals).toEqual(
+      expect.arrayContaining(["Dict", "Subscript.DictionaryKey"]),
+    );
+    expect(profileFor(21).methods).not.toContain("items");
+    expect(profileFor(21).augAssignRules.map(({ id }) => id))
+      .not.toContain("target:subscript");
+
+    expect(profileFor(22).assignments).toContain("Subscript");
+    expect(profileFor(22).methods).not.toContain("items");
+    expect(profileFor(22).augAssignRules).toContainEqual({
+      id: "target:subscript",
+      targetKind: "subscript",
+      operators: ["Add", "Sub"],
+    });
+
+    expect(profileFor(23).assignments).toContain("Tuple");
+    expect(profileFor(23).literals).toContain("Tuple");
+    expect(profileFor(23).methods).toContain("items");
+    expect(profileFor(24).literals).toContain("Set");
+    expect(profileFor(24).operators).toContain("In");
+    expect(profileFor(25)).toEqual({ ...profileFor(24), levelId: 25 });
+  });
+
+  test("keeps items unavailable in level 22 and teaches unpacking before the checkpoint", async () => {
+    const { levels, validations } = await loadUnit05Modules();
+
+    expect(levels[1].lesson.example.code).not.toContain(".items()");
+    expect(levels[2].lesson.example.code).toContain(".items()");
+    expect(validations[1].source.forbid).toContainEqual({
+      kind: "call",
+      name: "items",
+      receiver: "hero",
+      min: 1,
+      argCount: 0,
+    });
+    expect(
+      validations[2].source.require.find(
+        ({ type }) => type === "unpackFeedsOperator",
+      ),
+    ).toEqual({
+      kind: "relationship",
+      type: "unpackFeedsOperator",
+      source: "point",
+      targets: ["x", "y"],
+      operator: "Add",
+      call: "print",
+    });
+    expect(levels[2].introducedConcepts).toContain("C_TUPLE");
+    expect(levels[4].introducedConcepts).toEqual([]);
+  });
+
+  test("uses exact validators, dynamic cases, and insertion-order dictionary output", async () => {
+    const { validations } = await loadUnit05Modules();
+
+    expect(validations).toEqual(UNIT_05_VALIDATIONS);
+    for (const validation of validations) {
+      expect(curriculumSchema.normalizeValidation(validation))
+        .toEqual(validation);
+    }
+    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
+      .toEqual([21, 22, 23, 24, 24]);
+    expect(validations.map(({ cases }) => cases.length))
+      .toEqual([1, 3, 3, 3, 3]);
+    expect(validations[1].cases[0].assertions[0].value)
+      .toBe("name=Mira\ncoins=7");
+    expect(validations[4].cases[0].assertions[0].value)
+      .toBe(
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      );
+  });
+
+  test("keeps collection relationships closed, typed, nested-key-safe, and JSON-safe", () => {
+    const relationships = [
+      {
+        kind: "relationship",
+        type: "literalCollectionAssignment",
+        target: "hero",
+        collection: "Dict",
+        entries: [
+          {
+            key: unit05Literal("name"),
+            value: unit05Literal("Mira"),
+          },
+        ],
+      },
+      {
+        kind: "relationship",
+        type: "dictionaryIteration",
+        dictionary: "hero",
+        mode: "keys",
+        targets: ["key"],
+        valueLookup: "hero[key]",
+        printTemplate: "{key}={hero[key]}",
+      },
+      {
+        kind: "relationship",
+        type: "unpackFeedsOperator",
+        source: "point",
+        targets: ["x", "y"],
+        operator: "Add",
+        call: "print",
+      },
+    ];
+    const canonical = makeValidation("level-25", {
+      source: { require: relationships, forbid: [] },
+    });
+
+    expect(curriculumSchema.normalizeValidation(canonical).source.require)
+      .toEqual(relationships);
+    for (const relationship of relationships) {
+      expect(() =>
+        curriculumSchema.normalizeValidation(makeValidation("level-25", {
+          source: {
+            require: [{ ...relationship, callback: "grade" }],
+            forbid: [],
+          },
+        })),
+      ).toThrow(`unknown ${relationship.type} relationship keys`);
+    }
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-21", {
+        source: {
+          require: [{
+            ...relationships[0],
+            entries: [{
+              key: { ...unit05Literal("name"), callback: "grade" },
+              value: unit05Literal("Mira"),
+            }],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("literalCollectionAssignment.entries[0].key has unknown keys");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-24", {
+        source: {
+          require: [{
+            kind: "relationship",
+            type: "literalCollectionAssignment",
+            target: "colors",
+            collection: "Set",
+            elements: [{ ...unit05Name("first"), callback: "grade" }],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("literalCollectionAssignment.elements[0] has unknown keys");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-22", {
+        source: {
+          require: [{
+            ...relationships[1],
+            targets: ["key", "key"],
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("dictionaryIteration.targets must contain unique names");
+  });
+
+  test("never makes set validation or output depend on iteration order", async () => {
+    const { validations } = await loadUnit05Modules();
+    const setValidations = [validations[3], validations[4]];
+
+    for (const validation of setValidations) {
+      const setRelationship = validation.source.require.find(
+        ({ type, collection }) =>
+          type === "literalCollectionAssignment" && collection === "Set",
+      );
+      expect(setRelationship).toBeDefined();
+      expect(
+        validation.source.require.some(
+          ({ type, dictionary }) =>
+            type === "dictionaryIteration" &&
+            dictionary === setRelationship.target,
+        ),
+      ).toBe(false);
+    }
+    expect(validations[3].cases.map(({ assertions }) => assertions[0].value))
+      .toEqual(["2\nTrue", "2\nFalse", "1\nTrue"]);
+    expect(validations[4].cases.map(({ assertions }) => assertions[0].value))
+      .toEqual([
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+        "name: Ari\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+        "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
+      ]);
+  });
+
+  test("stores exact required near misses with at least three checkpoint failures", async () => {
+    const { nearMisses } = await loadUnit05Modules();
+
+    expect(nearMisses).toEqual(UNIT_05_NEAR_MISSES);
+    expect(nearMisses.filter(({ levelId }) => levelId === 25))
+      .toHaveLength(3);
+    expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
+      "invalid-dictionary-syntax",
+      "items-one-level-early",
+      "list-instead-of-tuple",
+      "dictionary-instead-of-set",
+      "profile-printed-as-dictionary",
+      "list-counts-duplicate-roles",
+      "hard-coded-unique-role-count",
+    ]);
+  });
+
+  test("stores the exact reference solution inventory and text with final LF", () => {
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-2[1-5]\.py$/.test(filename))
+      .sort();
+
+    expect(filenames).toEqual(Object.keys(UNIT_05_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(
+      UNIT_05_REFERENCE_SOLUTIONS,
+    )) {
+      expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
+    }
+  });
+});
