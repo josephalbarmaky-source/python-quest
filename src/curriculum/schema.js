@@ -160,6 +160,31 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "target",
     "printTemplate",
   ],
+  literalCollectionAssignment: [
+    "kind",
+    "type",
+    "target",
+    "collection",
+    "entries",
+    "elements",
+  ],
+  dictionaryIteration: [
+    "kind",
+    "type",
+    "dictionary",
+    "mode",
+    "targets",
+    "valueLookup",
+    "printTemplate",
+  ],
+  unpackFeedsOperator: [
+    "kind",
+    "type",
+    "source",
+    "targets",
+    "operator",
+    "call",
+  ],
 });
 
 const SETUP_KEYS = Object.freeze({
@@ -238,6 +263,78 @@ function ensureStringArray(value, label, { allowEmpty = true } = {}) {
     assert(value.length > 0, `${label} must not be empty`);
   }
   value.forEach((entry, index) => ensureString(entry, `${label}[${index}]`));
+}
+
+function ensureUniqueNames(value, label, length) {
+  ensureStringArray(value, label, { allowEmpty: false });
+  assert(
+    new Set(value).size === value.length,
+    `${label} must contain unique names`,
+  );
+  assert(value.length === length, `${label} must contain ${length} names`);
+}
+
+function validateCollectionValueDescriptor(value, label) {
+  assert(isPlainObject(value), `${label} must be an object`);
+  if (value.kind === "literal") {
+    assertOnlyKeys(value, ["kind", "value"], `${label} has unknown keys`);
+    assert(Object.hasOwn(value, "value"), `${label}.value is required`);
+    assert(
+      value.value === null ||
+        typeof value.value === "string" ||
+        typeof value.value === "boolean" ||
+        (typeof value.value === "number" && Number.isFinite(value.value)),
+      `${label}.value must be a JSON scalar`,
+    );
+    return;
+  }
+  if (value.kind === "name") {
+    assertOnlyKeys(value, ["kind", "name"], `${label} has unknown keys`);
+    ensureString(value.name, `${label}.name`);
+    return;
+  }
+  throw new Error(`${label}.kind must be literal or name`);
+}
+
+function validateLiteralCollectionAssignment(matcher) {
+  ensureString(matcher.target, "literalCollectionAssignment.target");
+  assert(
+    ["Dict", "Tuple", "Set"].includes(matcher.collection),
+    "literalCollectionAssignment.collection must be Dict, Tuple, or Set",
+  );
+
+  if (matcher.collection === "Dict") {
+    assert(
+      Array.isArray(matcher.entries) && matcher.entries.length > 0,
+      "literalCollectionAssignment.entries must be a non-empty array",
+    );
+    assert(
+      matcher.elements === undefined,
+      "Dict literalCollectionAssignment must not include elements",
+    );
+    matcher.entries.forEach((entry, index) => {
+      const label = `literalCollectionAssignment.entries[${index}]`;
+      assertOnlyKeys(entry, ["key", "value"], `${label} has unknown keys`);
+      validateCollectionValueDescriptor(entry.key, `${label}.key`);
+      validateCollectionValueDescriptor(entry.value, `${label}.value`);
+    });
+    return;
+  }
+
+  assert(
+    Array.isArray(matcher.elements) && matcher.elements.length > 0,
+    "literalCollectionAssignment.elements must be a non-empty array",
+  );
+  assert(
+    matcher.entries === undefined,
+    `${matcher.collection} literalCollectionAssignment must not include entries`,
+  );
+  matcher.elements.forEach((element, index) =>
+    validateCollectionValueDescriptor(
+      element,
+      `literalCollectionAssignment.elements[${index}]`,
+    ),
+  );
 }
 
 function countWords(value) {
@@ -682,6 +779,46 @@ function validateMatcher(matcher) {
       ensureString(matcher.iterable, "forIteratesList.iterable");
       ensureString(matcher.target, "forIteratesList.target");
       ensureString(matcher.printTemplate, "forIteratesList.printTemplate");
+    } else if (matcher.type === "literalCollectionAssignment") {
+      validateLiteralCollectionAssignment(matcher);
+    } else if (matcher.type === "dictionaryIteration") {
+      ensureString(matcher.dictionary, "dictionaryIteration.dictionary");
+      assert(
+        matcher.mode === "keys" || matcher.mode === "items",
+        "dictionaryIteration.mode must be keys or items",
+      );
+      ensureUniqueNames(
+        matcher.targets,
+        "dictionaryIteration.targets",
+        matcher.mode === "keys" ? 1 : 2,
+      );
+      ensureString(
+        matcher.printTemplate,
+        "dictionaryIteration.printTemplate",
+      );
+      if (matcher.mode === "keys") {
+        ensureString(
+          matcher.valueLookup,
+          "dictionaryIteration.valueLookup",
+        );
+      } else {
+        assert(
+          matcher.valueLookup === undefined,
+          "items dictionaryIteration must not include valueLookup",
+        );
+      }
+    } else if (matcher.type === "unpackFeedsOperator") {
+      ensureString(matcher.source, "unpackFeedsOperator.source");
+      ensureUniqueNames(
+        matcher.targets,
+        "unpackFeedsOperator.targets",
+        2,
+      );
+      assert(
+        ["Add", "Sub", "Mult", "Div"].includes(matcher.operator),
+        "unpackFeedsOperator.operator must be Add, Sub, Mult, or Div",
+      );
+      ensureString(matcher.call, "unpackFeedsOperator.call");
     }
     return;
   }
