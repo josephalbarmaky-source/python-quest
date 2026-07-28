@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
 import * as curriculumSchema from "../../src/curriculum/schema.js";
-import { concepts } from "../../src/curriculum/concepts.js";
+import { concepts, profileFor } from "../../src/curriculum/concepts.js";
 import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
 import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
 import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
@@ -1688,6 +1688,702 @@ describe("Unit 2 - Forked Path", () => {
     expect(filenames).toEqual(Object.keys(UNIT_02_REFERENCE_SOLUTIONS));
     for (const [filename, expected] of Object.entries(
       UNIT_02_REFERENCE_SOLUTIONS,
+    )) {
+      expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
+    }
+  });
+});
+
+const UNIT_03_LEVELS = [
+  {
+    id: 11,
+    slug: "while-the-torch-burns",
+    unitId: 3,
+    kind: "lesson",
+    title: "While the Torch Burns",
+    objective: "Repeat while a condition stays true and update the loop variable.",
+    permittedThroughLevel: 11,
+    introducedConcepts: ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
+    lesson: {
+      what: "A `while` loop repeats while its condition is `True`. Something inside must eventually change that condition.",
+      why: "While loops fit repetition whose length depends on changing state.",
+      example: {
+        code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1",
+        stdout: "2\n1",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "For a positive starting number, print every number down to 1 and then `Go!`.",
+      constraints: [
+        "Require `While`, a comparison on `count`, and a decrement in the loop.",
+        "Visible `3` -> `3\n2\n1\nGo!`; hidden `1` and `5` sequences.",
+        "Hard timeout catches a missing update.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "count = int(input())\n\n# Count down to 1 with while, then print Go!",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-11",
+      hints: [
+        "Repeat while `count` is greater than zero.",
+        "Print before subtracting one.",
+        "Inside the loop, use `count -= 1`.",
+      ],
+      feedback: {
+        "infinite-loop": "The count must change inside the loop.",
+        "missing-1": "Print the current value before decreasing it.",
+      },
+      success: "The countdown landed cleanly.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 12,
+    slug: "for-every-step",
+    unitId: 3,
+    kind: "lesson",
+    title: "For Every Step",
+    objective: "Use `for` with `range(stop)` to visit a known sequence.",
+    permittedThroughLevel: 12,
+    introducedConcepts: ["C_FOR_LOOP", "C_RANGE_ONE_ARGUMENT"],
+    lesson: {
+      what: "A `for` loop gives a name to each value in a sequence. `range(stop)` produces whole numbers from 0 up to, but not including, stop.",
+      why: "For loops make fixed repetition concise and safe.",
+      example: {
+        code: "for step in range(3):\n    print(step)",
+        stdout: "0\n1\n2",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print 0 through `stop - 1`, one value per line.",
+      constraints: [
+        "Require `For` iterating over `range(stop)`.",
+        "Visible `3` -> `0\n1\n2`; hidden `1` -> `0` and `4` -> `0\n1\n2\n3`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "stop = int(input())\n\n# Print each number supplied by range(stop).",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-12",
+      hints: [
+        "`range(stop)` already creates the needed numbers.",
+        "The loop variable changes automatically.",
+        "Use `for number in range(stop):`.",
+      ],
+      feedback: {
+        "printing-stop-too": "A range stops before its stop value.",
+        "manually-updating-loop-variable": "A for loop moves to the next range value for you.",
+      },
+      success: "Every step in the range was visited.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 13,
+    slug: "shape-a-range",
+    unitId: 3,
+    kind: "lesson",
+    title: "Shape a Range",
+    objective: "Control a range with start, stop, and step.",
+    permittedThroughLevel: 13,
+    introducedConcepts: ["C_RANGE_MULTI_ARGUMENT"],
+    lesson: {
+      what: "`range(start, stop, step)` begins at start and changes by step until just before stop.",
+      why: "A shaped range can skip directly to the values a task needs.",
+      example: {
+        code: "for n in range(1, 7, 2):\n    print(n)",
+        stdout: "1\n3\n5",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print `2`, `5`, `8`, and `11`, one per line, using one three-argument range.",
+      constraints: [
+        "Require one `For`, one three-positional-argument `range`, and exact stdout.",
+        "Reject separate print statements.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "# Choose start, stop, and step.\nfor number in range(0, 1, 1):\n    print(number)",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-13",
+      hints: [
+        "The first value tells you start.",
+        "The values increase by 3.",
+        "The stop must be greater than 11 because range excludes it.",
+      ],
+      feedback: {
+        "missing-11": "Raise the stop value; range stops before it.",
+        "extra-14": "Choose a stop that excludes the next step.",
+      },
+      success: "You shaped the trail instead of walking every number.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 14,
+    slug: "keep-a-running-total",
+    unitId: 3,
+    kind: "lesson",
+    title: "Keep a Running Total",
+    objective: "Accumulate a sum inside a loop.",
+    permittedThroughLevel: 13,
+    introducedConcepts: [],
+    lesson: {
+      what: "An accumulator starts with a neutral value, such as zero, and updates once per loop. After the loop it holds the combined result.",
+      why: "Totals, counts, and scores all use this pattern.",
+      example: {
+        code: "total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",
+        stdout: "6",
+        explanation: "The example uses the new idea with different data from your mission.",
+      },
+    },
+    challenge: {
+      brief: "Print the sum of every whole number from 1 through the supplied stop value.",
+      constraints: [
+        "Require zero initialization, a `For`, `range`, `total += ...`, and print after the loop.",
+        "Visible `4` -> `10`; hidden `1` -> `1` and `6` -> `21`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "stop = int(input())\ntotal = 0\n\n# Add every number from 1 through stop.\n# Print total after the loop.",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-14",
+      hints: [
+        "Start total at zero before the loop.",
+        "Use a range that includes stop.",
+        "Inside the loop, add the current number with `total += number`.",
+      ],
+      feedback: {
+        "printing-each-partial-total": "The mission asks for only the final total, after the loop.",
+        "range-excludes-stop": "Use `stop + 1` as the range stop.",
+      },
+      success: "The running total reached the right camp.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  },
+  {
+    id: 15,
+    slug: "countdown-cache",
+    unitId: 3,
+    kind: "checkpoint",
+    title: "Checkpoint: Countdown Cache",
+    objective: "Use both while and for loops, a shaped range, and an accumulator in one script.",
+    permittedThroughLevel: 13,
+    introducedConcepts: [],
+    lesson: {
+      what: "Different loops solve different kinds of repetition. A while loop can change state toward a stop condition, while a for loop can visit a planned numeric sequence.",
+      why: "Choosing and combining loop patterns is a core programming skill.",
+      example: {
+        code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1\nchecked = 0\nfor item in range(3):\n    checked += 1\nprint(f\"Checked: {checked}\")",
+        stdout: "2\n1\nChecked: 3",
+        explanation: "It shows two loop roles without solving the checkpoint's sum.",
+      },
+    },
+    challenge: {
+      brief: "Print the countdown, then one line formatted `Total: SUM`.",
+      constraints: [
+        "Require `While`, decrement, `For`, `range`, and an additive accumulator.",
+        "Visible `4` -> `4\n3\n2\n1\nTotal: 10`; hidden `2` -> `2\n1\nTotal: 3` and `5` -> `5\n4\n3\n2\n1\nTotal: 15`.",
+      ],
+      starter: {
+        kind: "inline",
+        code: "start = int(input())\ncount = start\ntotal = 0\n\n# First count down from start to 1 with while.\n# Then sum 1 through start with for.\n# Finally print Total: VALUE",
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-15",
+      hints: [
+        "Keep `start` unchanged and use `count` for the countdown.",
+        "After the while loop, use a range from 1 through start.",
+        "The last line is an f-string using `total`.",
+      ],
+      feedback: {
+        "sum-is-zero": "The for loop must add each range value to total.",
+        "sum-uses-changed-count": "Preserve the original input in `start`.",
+      },
+      success: "Two loop styles, one complete expedition.",
+    },
+    reward: { xp: 30, badgeId: "Loop Ranger" },
+    estimatedMinutes: 15,
+  },
+];
+
+const UNIT_03_VALIDATIONS = [
+  {
+    id: "level-11",
+    policy: {
+      permittedThroughLevel: 11,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "assignment", target: "count", valueNode: "Call" },
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "While", min: 1, max: 1 },
+        { kind: "operator", node: "Compare", operator: "Gt" },
+        { kind: "operator", node: "AugAssign", operator: "Sub" },
+        {
+          kind: "relationship",
+          type: "whileUpdatesName",
+          name: "count",
+          comparison: "Gt",
+          operator: "Sub",
+          amount: 1,
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["3"], "3\n2\n1\nGo!"),
+      inputCase("hidden-one", "hidden", ["1"], "1\nGo!"),
+      inputCase("hidden-five", "hidden", ["5"], "5\n4\n3\n2\n1\nGo!"),
+    ],
+  },
+  {
+    id: "level-12",
+    policy: {
+      permittedThroughLevel: 12,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "forIteratesRange",
+          target: "number",
+          argCount: 1,
+          argumentNames: ["stop"],
+        },
+        { kind: "call", name: "range", min: 1, max: 1, argCount: 1 },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["3"], "0\n1\n2"),
+      inputCase("hidden-one", "hidden", ["1"], "0"),
+      inputCase("hidden-four", "hidden", ["4"], "0\n1\n2\n3"),
+    ],
+  },
+  {
+    id: "level-13",
+    policy: {
+      permittedThroughLevel: 13,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "node", node: "For", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "forIteratesRange",
+          target: "number",
+          argCount: 3,
+        },
+        { kind: "call", name: "range", min: 1, max: 1, argCount: 3 },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", [], "2\n5\n8\n11"),
+    ],
+  },
+  {
+    id: "level-14",
+    policy: {
+      permittedThroughLevel: 13,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "forIteratesRange",
+          target: "number",
+          argCount: 2,
+        },
+        { kind: "call", name: "range", min: 1, max: 1, argCount: 2 },
+        {
+          kind: "relationship",
+          type: "loopAccumulator",
+          loop: "For",
+          target: "total",
+          initialValue: 0,
+          operator: "Add",
+          value: "number",
+          printAfter: true,
+        },
+        { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["4"], "10"),
+      inputCase("hidden-one", "hidden", ["1"], "1"),
+      inputCase("hidden-six", "hidden", ["6"], "21"),
+    ],
+  },
+  {
+    id: "level-15",
+    policy: {
+      permittedThroughLevel: 13,
+      allowedImports: [],
+      fileAccess: false,
+    },
+    source: {
+      require: [
+        { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+        { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+        {
+          kind: "relationship",
+          type: "whileUpdatesName",
+          name: "count",
+          comparison: "Gt",
+          operator: "Sub",
+          amount: 1,
+        },
+        {
+          kind: "relationship",
+          type: "forIteratesRange",
+          target: "number",
+          argCount: 2,
+        },
+        { kind: "call", name: "range", min: 1, max: 1, argCount: 2 },
+        {
+          kind: "relationship",
+          type: "loopAccumulator",
+          loop: "For",
+          target: "total",
+          initialValue: 0,
+          operator: "Add",
+          value: "number",
+          printAfter: true,
+        },
+        { kind: "call", name: "print", min: 2, max: 2, argCount: 1 },
+        { kind: "node", node: "JoinedStr", min: 1, max: 1 },
+        {
+          kind: "relationship",
+          type: "callsMatchJoinedStrTemplates",
+          call: "print",
+          templates: ["Total: {total}"],
+        },
+      ],
+      forbid: [],
+    },
+    cases: [
+      inputCase("visible", "visible", ["4"], "4\n3\n2\n1\nTotal: 10"),
+      inputCase("hidden-two", "hidden", ["2"], "2\n1\nTotal: 3"),
+      inputCase("hidden-five", "hidden", ["5"], "5\n4\n3\n2\n1\nTotal: 15"),
+    ],
+  },
+];
+
+const UNIT_03_NEAR_MISSES = [
+  {
+    levelId: 11,
+    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n\nprint("Go!")',
+    expectedFailure: "missing-while-update",
+  },
+  {
+    levelId: 11,
+    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n    count += 1\n\nprint("Go!")',
+    expectedFailure: "timeout",
+    sourceValid: true,
+    timeout: {
+      inputs: ["3"],
+      feedbackKey: "infinite-loop",
+      feedback: "The count must change inside the loop.",
+    },
+  },
+  {
+    levelId: 12,
+    code: "stop = int(input())\n\nfor number in range(stop + 1):\n    print(number)",
+    expectedFailure: "stop-inclusive-range",
+    probe: {
+      inputs: ["3"],
+      expectedStdout: "0\n1\n2",
+      actualStdout: "0\n1\n2\n3",
+    },
+  },
+  {
+    levelId: 13,
+    code: "print(2)\nprint(5)\nprint(8)\nprint(11)",
+    expectedFailure: "manual-prints",
+    probe: {
+      inputs: [],
+      expectedStdout: "2\n5\n8\n11",
+      actualStdout: "2\n5\n8\n11",
+    },
+  },
+  {
+    levelId: 14,
+    code: "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n    print(total)",
+    expectedFailure: "print-inside-accumulator-loop",
+    probe: {
+      inputs: ["4"],
+      expectedStdout: "10",
+      actualStdout: "1\n3\n6\n10",
+    },
+  },
+  {
+    levelId: 15,
+    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    pass\n\nprint(f"Total: {total}")',
+    expectedFailure: "sum-is-zero",
+    probe: {
+      inputs: ["4"],
+      expectedStdout: "4\n3\n2\n1\nTotal: 10",
+      actualStdout: "4\n3\n2\n1\nTotal: 0",
+    },
+  },
+  {
+    levelId: 15,
+    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, count + 1):\n    total += number\n\nprint(f"Total: {total}")',
+    expectedFailure: "sum-uses-changed-count",
+    probe: {
+      inputs: ["4"],
+      expectedStdout: "4\n3\n2\n1\nTotal: 10",
+      actualStdout: "4\n3\n2\n1\nTotal: 0",
+    },
+  },
+  {
+    levelId: 15,
+    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start):\n    total += number\n\nprint(f"Total: {total}")',
+    expectedFailure: "checkpoint-range-excludes-start",
+    probe: {
+      inputs: ["4"],
+      expectedStdout: "4\n3\n2\n1\nTotal: 10",
+      actualStdout: "4\n3\n2\n1\nTotal: 6",
+    },
+  },
+];
+
+const UNIT_03_REFERENCE_SOLUTIONS = {
+  "level-11.py": 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nprint("Go!")\n',
+  "level-12.py": "stop = int(input())\n\nfor number in range(stop):\n    print(number)\n",
+  "level-13.py": "for number in range(2, 14, 3):\n    print(number)\n",
+  "level-14.py": "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n\nprint(total)\n",
+  "level-15.py": 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number\n\nprint(f"Total: {total}")\n',
+};
+
+async function loadUnit03Modules() {
+  const [{ default: levels }, { validations }, { nearMisses }] =
+    await Promise.all([
+      import("../../src/curriculum/units/unit-03-looping-trail.js"),
+      import("../../src/curriculum/validations/unit-03.js"),
+      import("../fixtures/near-misses/unit-03.js"),
+    ]);
+  return { levels, validations, nearMisses };
+}
+
+describe("Unit 3 - Looping Trail", () => {
+  test("has the exact five learner records, concepts, and latest syntax boundaries", async () => {
+    const { levels } = await loadUnit03Modules();
+
+    expect(levels).toEqual(UNIT_03_LEVELS);
+    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
+      .toEqual([11, 12, 13, 13, 13]);
+    expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
+      ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
+      ["C_FOR_LOOP", "C_RANGE_ONE_ARGUMENT"],
+      ["C_RANGE_MULTI_ARGUMENT"],
+      [],
+      [],
+    ]);
+    expect(levels.at(-1).reward).toEqual({
+      xp: 30,
+      badgeId: "Loop Ranger",
+    });
+    for (const level of levels) {
+      expect(validateLevel(level)).toEqual({ ok: true, errors: [] });
+    }
+  });
+
+  test("locks one-argument then multi-argument range policy profiles", () => {
+    expect(profileFor(11).rangeArgCounts).toEqual([]);
+    expect(profileFor(12).rangeArgCounts).toEqual([1]);
+    expect(profileFor(12).callArgCounts.range).toEqual([1]);
+    expect(profileFor(13).rangeArgCounts).toEqual([1, 2, 3]);
+    expect(profileFor(13).callArgCounts.range).toEqual([1, 2, 3]);
+  });
+
+  test("uses exact cases and closed loop relationships", async () => {
+    const { validations } = await loadUnit03Modules();
+
+    expect(validations).toEqual(UNIT_03_VALIDATIONS);
+    for (const validation of validations) {
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+    }
+    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
+      .toEqual([11, 12, 13, 13, 13]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([3, 3, 1, 3, 3]);
+  });
+
+  test("requires while decrement, accumulator placement, and both checkpoint loop kinds", async () => {
+    const { validations } = await loadUnit03Modules();
+
+    expect(validations[0].source.require).toContainEqual({
+      kind: "relationship",
+      type: "whileUpdatesName",
+      name: "count",
+      comparison: "Gt",
+      operator: "Sub",
+      amount: 1,
+    });
+    expect(validations[3].source.require).toContainEqual({
+      kind: "relationship",
+      type: "loopAccumulator",
+      loop: "For",
+      target: "total",
+      initialValue: 0,
+      operator: "Add",
+      value: "number",
+      printAfter: true,
+    });
+    expect(
+      validations[4].source.require
+        .filter(({ kind }) => kind === "relationship")
+        .map(({ type }) => type),
+    ).toEqual([
+      "whileUpdatesName",
+      "forIteratesRange",
+      "loopAccumulator",
+      "callsMatchJoinedStrTemplates",
+    ]);
+  });
+
+  test("keeps the loop relationship DSL closed and JSON-safe", () => {
+    const canonical = makeValidation("level-15", {
+      source: {
+        require: [
+          {
+            kind: "relationship",
+            type: "whileUpdatesName",
+            name: "count",
+            comparison: "Gt",
+            operator: "Sub",
+            amount: 1,
+          },
+          {
+            kind: "relationship",
+            type: "forIteratesRange",
+            target: "number",
+            argCount: 1,
+            argumentNames: ["stop"],
+          },
+          {
+            kind: "relationship",
+            type: "loopAccumulator",
+            loop: "For",
+            target: "total",
+            initialValue: 0,
+            operator: "Add",
+            value: "number",
+            printAfter: true,
+          },
+        ],
+        forbid: [],
+      },
+    });
+
+    expect(curriculumSchema.normalizeValidation(canonical).source.require)
+      .toEqual(canonical.source.require);
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-11", {
+        source: {
+          require: [{
+            ...canonical.source.require[0],
+            callback: "grade",
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("unknown whileUpdatesName relationship keys");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-12", {
+        source: {
+          require: [{
+            ...canonical.source.require[1],
+            argCount: 4,
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("forIteratesRange.argCount must be 1, 2, or 3");
+    expect(() =>
+      curriculumSchema.normalizeValidation(makeValidation("level-14", {
+        source: {
+          require: [{
+            ...canonical.source.require[2],
+            loop: "Callback",
+          }],
+          forbid: [],
+        },
+      })),
+    ).toThrow("loopAccumulator.loop must be For or While");
+  });
+
+  test("stores the exact near misses including a source-valid net-zero timeout", async () => {
+    const { nearMisses } = await loadUnit03Modules();
+
+    expect(nearMisses).toEqual(UNIT_03_NEAR_MISSES);
+    expect(nearMisses.filter(({ levelId }) => levelId === 15)).toHaveLength(3);
+    expect(nearMisses.find(({ expectedFailure }) => expectedFailure === "timeout"))
+      .toEqual({
+        levelId: 11,
+        code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n    count += 1\n\nprint("Go!")',
+        expectedFailure: "timeout",
+        sourceValid: true,
+        timeout: {
+          inputs: ["3"],
+          feedbackKey: "infinite-loop",
+          feedback: "The count must change inside the loop.",
+        },
+      });
+  });
+
+  test("stores the exact reference solution inventory and text with final LF", () => {
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-1[1-5]\.py$/.test(filename))
+      .sort();
+
+    expect(filenames).toEqual(Object.keys(UNIT_03_REFERENCE_SOLUTIONS));
+    for (const [filename, expected] of Object.entries(
+      UNIT_03_REFERENCE_SOLUTIONS,
     )) {
       expect(readFileSync(`${directory}/${filename}`, "utf8")).toBe(expected);
     }

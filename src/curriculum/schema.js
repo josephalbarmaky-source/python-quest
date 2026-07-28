@@ -124,6 +124,31 @@ const RELATIONSHIP_KEYS = Object.freeze({
   returnUsesParameter: ["kind", "type", "function", "parameter"],
   callBeforeCall: ["kind", "type", "before", "after"],
   ifElifElseChain: ["kind", "type"],
+  whileUpdatesName: [
+    "kind",
+    "type",
+    "name",
+    "comparison",
+    "operator",
+    "amount",
+  ],
+  forIteratesRange: [
+    "kind",
+    "type",
+    "target",
+    "argCount",
+    "argumentNames",
+  ],
+  loopAccumulator: [
+    "kind",
+    "type",
+    "loop",
+    "target",
+    "initialValue",
+    "operator",
+    "value",
+    "printAfter",
+  ],
 });
 
 const SETUP_KEYS = Object.freeze({
@@ -567,6 +592,58 @@ function validateMatcher(matcher) {
     } else if (matcher.type === "callBeforeCall") {
       ensureString(matcher.before, "callBeforeCall.before");
       ensureString(matcher.after, "callBeforeCall.after");
+    } else if (matcher.type === "whileUpdatesName") {
+      ensureString(matcher.name, "whileUpdatesName.name");
+      assert(
+        ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(
+          matcher.comparison,
+        ),
+        "whileUpdatesName.comparison must be a comparison operator",
+      );
+      assert(
+        matcher.operator === "Add" || matcher.operator === "Sub",
+        "whileUpdatesName.operator must be Add or Sub",
+      );
+      assert(
+        Number.isFinite(matcher.amount) && matcher.amount > 0,
+        "whileUpdatesName.amount must be a finite number > 0",
+      );
+    } else if (matcher.type === "forIteratesRange") {
+      ensureString(matcher.target, "forIteratesRange.target");
+      assert(
+        [1, 2, 3].includes(matcher.argCount),
+        "forIteratesRange.argCount must be 1, 2, or 3",
+      );
+      if (matcher.argumentNames !== undefined) {
+        ensureStringArray(
+          matcher.argumentNames,
+          "forIteratesRange.argumentNames",
+          { allowEmpty: false },
+        );
+        assert(
+          matcher.argumentNames.length === matcher.argCount,
+          "forIteratesRange.argumentNames must match argCount",
+        );
+      }
+    } else if (matcher.type === "loopAccumulator") {
+      assert(
+        matcher.loop === "For" || matcher.loop === "While",
+        "loopAccumulator.loop must be For or While",
+      );
+      ensureString(matcher.target, "loopAccumulator.target");
+      assert(
+        Number.isFinite(matcher.initialValue),
+        "loopAccumulator.initialValue must be finite",
+      );
+      assert(
+        matcher.operator === "Add" || matcher.operator === "Sub",
+        "loopAccumulator.operator must be Add or Sub",
+      );
+      ensureString(matcher.value, "loopAccumulator.value");
+      assert(
+        matcher.printAfter === true,
+        "loopAccumulator.printAfter must be true",
+      );
     }
     return;
   }
