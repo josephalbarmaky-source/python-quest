@@ -290,6 +290,33 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "unconditionalUpdates",
     "conditionalUpdates",
   ],
+  qualifiedCallDestination: [
+    "kind",
+    "type",
+    "scope",
+    "function",
+    "receiver",
+    "name",
+    "arguments",
+    "destination",
+    "target",
+  ],
+  orderedQualifiedCalls: [
+    "kind",
+    "type",
+    "function",
+    "before",
+    "after",
+  ],
+  indexedTupleReturn: [
+    "kind",
+    "type",
+    "function",
+    "collection",
+    "index",
+    "selected",
+    "elements",
+  ],
 });
 
 const SETUP_KEYS = Object.freeze({
@@ -1080,6 +1107,115 @@ function validateFunctionReturnOperand(operand, label) {
   throw new Error(`${label}.kind must be parameter or literal`);
 }
 
+function validateCallArgumentDescriptor(argument, label) {
+  assert(isPlainObject(argument), `${label} must be an object`);
+  ensureString(argument.kind, `${label}.kind`);
+
+  if (argument.kind === "literal") {
+    assertOnlyKeys(argument, ["kind", "value"], `${label} has unknown keys`);
+    ensureJsonScalar(argument.value, `${label}.value`);
+  } else if (argument.kind === "name") {
+    assertOnlyKeys(argument, ["kind", "name"], `${label} has unknown keys`);
+    ensureString(argument.name, `${label}.name`);
+  } else if (argument.kind === "len") {
+    assertOnlyKeys(argument, ["kind", "name"], `${label} has unknown keys`);
+    ensureString(argument.name, `${label}.name`);
+  } else if (argument.kind === "binOp") {
+    assertOnlyKeys(
+      argument,
+      ["kind", "operator", "left", "right"],
+      `${label} has unknown keys`,
+    );
+    assert(
+      ["Add", "Sub", "Mult", "Div"].includes(argument.operator),
+      `${label}.operator must be an arithmetic operator`,
+    );
+    validateCallArgumentDescriptor(argument.left, `${label}.left`);
+    validateCallArgumentDescriptor(argument.right, `${label}.right`);
+  } else if (argument.kind === "call") {
+    assertOnlyKeys(
+      argument,
+      ["kind", "receiver", "name", "arguments"],
+      `${label} has unknown keys`,
+    );
+    assert(
+      argument.receiver === null || typeof argument.receiver === "string",
+      `${label}.receiver must be a string or null`,
+    );
+    ensureString(argument.name, `${label}.name`);
+    assert(Array.isArray(argument.arguments), `${label}.arguments must be an array`);
+    argument.arguments.forEach((child, index) =>
+      validateCallArgumentDescriptor(child, `${label}.arguments[${index}]`),
+    );
+  } else {
+    throw new Error(`${label}.kind must be literal, name, len, binOp, or call`);
+  }
+}
+
+function validateQualifiedCallDescriptor(call, label) {
+  assertOnlyKeys(
+    call,
+    ["receiver", "name", "arguments"],
+    `${label} has unknown keys`,
+  );
+  assert(
+    call.receiver === null || typeof call.receiver === "string",
+    `${label}.receiver must be a string or null`,
+  );
+  ensureString(call.name, `${label}.name`);
+  assert(Array.isArray(call.arguments), `${label}.arguments must be an array`);
+  call.arguments.forEach((argument, index) =>
+    validateCallArgumentDescriptor(argument, `${label}.arguments[${index}]`),
+  );
+}
+
+function validateQualifiedCallDestination(matcher) {
+  validateRelationshipScope(matcher, "qualifiedCallDestination");
+  validateQualifiedCallDescriptor(
+    {
+      receiver: matcher.receiver,
+      name: matcher.name,
+      arguments: matcher.arguments,
+    },
+    "qualifiedCallDestination",
+  );
+  assert(
+    ["print", "return", "assignment"].includes(matcher.destination),
+    "qualifiedCallDestination.destination must be print, return, or assignment",
+  );
+  if (matcher.destination === "assignment") {
+    ensureString(matcher.target, "qualifiedCallDestination.target");
+  } else {
+    assert(
+      matcher.target === undefined,
+      "non-assignment qualifiedCallDestination must not include target",
+    );
+  }
+}
+
+function validateOrderedQualifiedCalls(matcher) {
+  ensureString(matcher.function, "orderedQualifiedCalls.function");
+  validateQualifiedCallDescriptor(matcher.before, "orderedQualifiedCalls.before");
+  validateQualifiedCallDescriptor(matcher.after, "orderedQualifiedCalls.after");
+  assert(
+    matcher.before.receiver !== matcher.after.receiver ||
+      matcher.before.name !== matcher.after.name,
+    "orderedQualifiedCalls.before.receiver must differ from orderedQualifiedCalls.after.receiver or name",
+  );
+}
+
+function validateIndexedTupleReturn(matcher) {
+  ensureString(matcher.function, "indexedTupleReturn.function");
+  ensureString(matcher.collection, "indexedTupleReturn.collection");
+  ensureString(matcher.index, "indexedTupleReturn.index");
+  ensureString(matcher.selected, "indexedTupleReturn.selected");
+  ensureUniqueNames(matcher.elements, "indexedTupleReturn.elements", 2);
+  assert(
+    matcher.elements[1] === matcher.selected,
+    "indexedTupleReturn.elements must preserve selected value second",
+  );
+}
+
 function validateMatcher(matcher) {
   assert(isPlainObject(matcher), "matcher must be an object");
   ensureString(matcher.kind, "matcher.kind");
@@ -1498,6 +1634,12 @@ function validateMatcher(matcher) {
       validateWithOpenReadReturn(matcher);
     } else if (matcher.type === "withOpenLineAccumulator") {
       validateWithOpenLineAccumulator(matcher);
+    } else if (matcher.type === "qualifiedCallDestination") {
+      validateQualifiedCallDestination(matcher);
+    } else if (matcher.type === "orderedQualifiedCalls") {
+      validateOrderedQualifiedCalls(matcher);
+    } else if (matcher.type === "indexedTupleReturn") {
+      validateIndexedTupleReturn(matcher);
     } else if (matcher.type === "functionLoopNesting") {
       validateFunctionLoopNesting(matcher);
     }
