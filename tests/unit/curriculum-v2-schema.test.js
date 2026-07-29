@@ -4,11 +4,35 @@ import {
   normalizeValidationV2,
   validateCurriculumV2,
 } from "../../src/curriculum/v2/schema.js";
+import { normalizeValidation as normalizeLiveValidation } from "../../src/curriculum/schema.js";
 import {
   getLevelKind,
   getLevelReward,
   getUnitForLevel,
 } from "../../src/curriculum/structure.js";
+import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
+import { validations as unit02Validations } from "../../src/curriculum/validations/unit-02.js";
+import { validations as unit03Validations } from "../../src/curriculum/validations/unit-03.js";
+import { validations as unit04Validations } from "../../src/curriculum/validations/unit-04.js";
+import { validations as unit05Validations } from "../../src/curriculum/validations/unit-05.js";
+import { validations as unit06Validations } from "../../src/curriculum/validations/unit-06.js";
+import { validations as unit07Validations } from "../../src/curriculum/validations/unit-07.js";
+import { validations as unit08Validations } from "../../src/curriculum/validations/unit-08.js";
+import { validations as unit09Validations } from "../../src/curriculum/validations/unit-09.js";
+import { validations as unit10Validations } from "../../src/curriculum/validations/unit-10.js";
+
+const liveValidations = [
+  ...unit01Validations,
+  ...unit02Validations,
+  ...unit03Validations,
+  ...unit04Validations,
+  ...unit05Validations,
+  ...unit06Validations,
+  ...unit07Validations,
+  ...unit08Validations,
+  ...unit09Validations,
+  ...unit10Validations,
+];
 
 function makeLevel(id = 1, overrides = {}) {
   const kind = getLevelKind(id);
@@ -124,6 +148,192 @@ function expectDeeplyFrozen(value) {
   Object.values(value)
     .filter((nested) => nested !== null && typeof nested === "object")
     .forEach(expectDeeplyFrozen);
+}
+
+const SUPPORTED_PAYLOADS = {
+  matcher: [
+    "assignment",
+    "call",
+    "class",
+    "function",
+    "import",
+    "node",
+    "operator",
+  ],
+  relationship: [
+    "assignmentListLiteral",
+    "assignmentValueComputation",
+    "callArgumentComputation",
+    "callArgumentIsName",
+    "callBeforeCall",
+    "callUsesListLength",
+    "callsHaveArgumentNode",
+    "callsMatchJoinedStrTemplates",
+    "callsUseListSubscripts",
+    "dictionaryIteration",
+    "executableStatementCount",
+    "forIteratesList",
+    "forIteratesRange",
+    "functionLoopNesting",
+    "functionParameterDataflow",
+    "functionReturn",
+    "guardedReturnBeforeWithOpen",
+    "ifElifElseChain",
+    "indexedTupleReturn",
+    "listAppendFromName",
+    "literalCollectionAssignment",
+    "loopAccumulator",
+    "orderedQualifiedCalls",
+    "qualifiedCallDestination",
+    "scopedNode",
+    "targetedTryExcept",
+    "unpackFeedsOperator",
+    "whileUpdatesName",
+    "withOpen",
+    "withOpenLineAccumulator",
+    "withOpenReadReturn",
+  ],
+  setup: [
+    "bindValue",
+    "callFunction",
+    "callMethod",
+    "construct",
+    "instrumentFunctions",
+    "snapshot",
+  ],
+  assertion: [
+    "bindingValue",
+    "callOrder",
+    "callReturn",
+    "callStdout",
+    "classScenario",
+    "fileAbsent",
+    "fileCountAtMost",
+    "fileExact",
+    "inputsConsumed",
+    "namespaceValue",
+    "notMutated",
+    "referenceEqual",
+    "sameIdentity",
+    "stderrExact",
+    "stdoutExact",
+    "symbolExists",
+  ],
+};
+
+function collectSupportedPayloads() {
+  const payloads = {
+    matcher: new Map(),
+    relationship: new Map(),
+    setup: new Map(),
+    assertion: new Map(),
+  };
+
+  liveValidations.forEach((validation) => {
+    for (const sourceField of ["require", "forbid"]) {
+      validation.source[sourceField].forEach((matcher, index) => {
+        const category =
+          matcher.kind === "relationship" ? "relationship" : "matcher";
+        const discriminator =
+          category === "relationship" ? matcher.type : matcher.kind;
+        if (!payloads[category].has(discriminator)) {
+          payloads[category].set(discriminator, {
+            validation,
+            path: ["source", sourceField, index],
+          });
+        }
+      });
+    }
+
+    validation.cases.forEach((testCase, caseIndex) => {
+      testCase.setup.forEach((operation, operationIndex) => {
+        if (!payloads.setup.has(operation.op)) {
+          payloads.setup.set(operation.op, {
+            validation,
+            path: ["cases", caseIndex, "setup", operationIndex],
+          });
+        }
+      });
+      testCase.assertions.forEach((assertion, assertionIndex) => {
+        if (!payloads.assertion.has(assertion.type)) {
+          payloads.assertion.set(assertion.type, {
+            validation,
+            path: ["cases", caseIndex, "assertions", assertionIndex],
+          });
+        }
+      });
+    });
+  });
+
+  const extraAssertions = [
+    { type: "stderrExact", value: "" },
+    { type: "symbolExists", symbol: "helper", symbolType: "function" },
+    {
+      type: "referenceEqual",
+      actualPath: "result",
+      reference: "math.sqrt",
+      args: [4],
+    },
+  ];
+  extraAssertions.forEach((assertion) => {
+    const validation = makeValidation(1, {
+      cases: [
+        {
+          ...makeValidation().cases[0],
+          assertions: [assertion],
+        },
+      ],
+    });
+    payloads.assertion.set(assertion.type, {
+      validation,
+      path: ["cases", 0, "assertions", 0],
+    });
+  });
+
+  return payloads;
+}
+
+function getAtPath(value, path) {
+  return path.reduce((current, segment) => current[segment], value);
+}
+
+function mutatePayload({ validation, path }, key, mutation) {
+  const mutated = structuredClone(validation);
+  const payload = getAtPath(mutated, path);
+  if (mutation === "remove") {
+    delete payload[key];
+  } else {
+    payload[key] = wrongTypeFor(payload[key]);
+  }
+  return mutated;
+}
+
+function wrongTypeFor(value) {
+  if (Array.isArray(value)) {
+    return {};
+  }
+  if (value !== null && typeof value === "object") {
+    return [];
+  }
+  if (typeof value === "string") {
+    return 17;
+  }
+  if (typeof value === "number") {
+    return "not-a-number";
+  }
+  if (typeof value === "boolean") {
+    return "not-a-boolean";
+  }
+  return Symbol("not-json-safe");
+}
+
+function rejectsLive(validation) {
+  try {
+    normalizeLiveValidation(validation);
+    return false;
+  } catch {
+    return true;
+  }
 }
 
 describe("normalizeLevelV2", () => {
@@ -433,6 +643,62 @@ describe("normalizeValidationV2", () => {
         }),
       ),
     ).toThrow("validation requires exactly one visible case");
+  });
+
+  test("matches live required-field and payload-type rejection for every supported discriminator", () => {
+    const payloads = collectSupportedPayloads();
+
+    for (const [category, expectedDiscriminators] of Object.entries(
+      SUPPORTED_PAYLOADS,
+    )) {
+      expect([...payloads[category].keys()].sort()).toEqual(
+        [...expectedDiscriminators].sort(),
+      );
+
+      for (const [discriminator, sample] of payloads[category]) {
+        expect(
+          () => normalizeLiveValidation(sample.validation),
+          `${category} ${discriminator} live fixture`,
+        ).not.toThrow();
+        expect(
+          () => normalizeValidationV2(sample.validation),
+          `${category} ${discriminator} v2 fixture`,
+        ).not.toThrow();
+
+        const payload = getAtPath(sample.validation, sample.path);
+        let requiredFieldsChecked = 0;
+        let wrongTypesChecked = 0;
+
+        for (const key of Object.keys(payload)) {
+          const missingField = mutatePayload(sample, key, "remove");
+          if (rejectsLive(missingField)) {
+            requiredFieldsChecked += 1;
+            expect(
+              () => normalizeValidationV2(missingField),
+              `${category} ${discriminator} must require ${key}`,
+            ).toThrow();
+          }
+
+          const wrongType = mutatePayload(sample, key, "wrong-type");
+          if (rejectsLive(wrongType)) {
+            wrongTypesChecked += 1;
+            expect(
+              () => normalizeValidationV2(wrongType),
+              `${category} ${discriminator} must type-check ${key}`,
+            ).toThrow();
+          }
+        }
+
+        expect(
+          requiredFieldsChecked,
+          `${category} ${discriminator} needs a required-field probe`,
+        ).toBeGreaterThan(0);
+        expect(
+          wrongTypesChecked,
+          `${category} ${discriminator} needs a wrong-type probe`,
+        ).toBeGreaterThan(0);
+      }
+    }
   });
 });
 
