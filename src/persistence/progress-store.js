@@ -24,7 +24,9 @@ function isLevelId(value) {
 function isIsoTimestamp(value) {
   return (
     typeof value === "string" &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{2})$/.test(
+      value,
+    ) &&
     Number.isFinite(Date.parse(value))
   );
 }
@@ -34,7 +36,10 @@ function normalizeTimestamp(value) {
 }
 
 function isBoundedCode(value) {
-  return typeof value === "string" && new TextEncoder().encode(value).length <= MAX_CODE_BYTES;
+  return (
+    typeof value === "string" &&
+    new TextEncoder().encode(value).length <= MAX_CODE_BYTES
+  );
 }
 
 function createDefaults() {
@@ -70,21 +75,31 @@ function repairedCompletion(rawCompletion, level) {
   const projectRevision = isProjectLevel(level)
     ? rawCompletion.projectRevision
     : null;
-  if (isProjectLevel(level) && (!Number.isInteger(projectRevision) || projectRevision < 1)) {
+  if (
+    isProjectLevel(level) &&
+    (!Number.isInteger(projectRevision) || projectRevision < 1)
+  ) {
     return null;
   }
-  if (!isProjectLevel(level) && rawCompletion.projectRevision !== undefined && rawCompletion.projectRevision !== null) {
+  if (
+    !isProjectLevel(level) &&
+    rawCompletion.projectRevision !== undefined &&
+    rawCompletion.projectRevision !== null
+  ) {
     return null;
   }
 
   return {
     passedAt: normalizeTimestamp(rawCompletion.passedAt),
-    attemptsAtPass: Number.isInteger(rawCompletion.attemptsAtPass) && rawCompletion.attemptsAtPass >= 0
-      ? rawCompletion.attemptsAtPass
-      : 0,
-    hintsUsed: Number.isInteger(rawCompletion.hintsUsed) && rawCompletion.hintsUsed >= 0
-      ? rawCompletion.hintsUsed
-      : 0,
+    attemptsAtPass:
+      Number.isInteger(rawCompletion.attemptsAtPass) &&
+      rawCompletion.attemptsAtPass >= 0
+        ? rawCompletion.attemptsAtPass
+        : 0,
+    hintsUsed:
+      Number.isInteger(rawCompletion.hintsUsed) && rawCompletion.hintsUsed >= 0
+        ? rawCompletion.hintsUsed
+        : 0,
     xpAwarded: level.reward.xp,
     passingCode: rawCompletion.passingCode,
     projectRevision,
@@ -116,7 +131,12 @@ function repairAttempts(rawAttempts, highestUnlockedLevelId) {
   const attempts = {};
   for (const [key, value] of Object.entries(rawAttempts)) {
     const levelId = Number(key);
-    if (isLevelId(levelId) && levelId <= highestUnlockedLevelId && Number.isInteger(value) && value >= 0) {
+    if (
+      isLevelId(levelId) &&
+      levelId <= highestUnlockedLevelId &&
+      Number.isInteger(value) &&
+      value >= 0
+    ) {
       attempts[levelId] = value;
     }
   }
@@ -131,7 +151,13 @@ function repairRevealedHints(rawHints, highestUnlockedLevelId) {
   const revealedHints = {};
   for (const [key, value] of Object.entries(rawHints)) {
     const levelId = Number(key);
-    if (isLevelId(levelId) && levelId <= highestUnlockedLevelId && Number.isInteger(value) && value >= 0 && value <= 3) {
+    if (
+      isLevelId(levelId) &&
+      levelId <= highestUnlockedLevelId &&
+      Number.isInteger(value) &&
+      value >= 0 &&
+      value <= 3
+    ) {
       revealedHints[levelId] = value;
     }
   }
@@ -155,7 +181,12 @@ function repairProjectSnapshots(completed, levelsById) {
   return snapshots;
 }
 
-function repairDrafts(rawDrafts, highestUnlockedLevelId, levelsById, projectSnapshots) {
+function repairDrafts(
+  rawDrafts,
+  highestUnlockedLevelId,
+  levelsById,
+  projectSnapshots,
+) {
   if (!isRecord(rawDrafts)) {
     return {};
   }
@@ -179,14 +210,13 @@ function repairDrafts(rawDrafts, highestUnlockedLevelId, levelsById, projectSnap
       const expectedLevelId = starter.fromLevelId;
       const upstream = projectSnapshots[expectedLevelId];
       const candidate = rawDraft.baseSnapshot;
-      const validLineage = (
+      const validLineage =
         isRecord(candidate) &&
         candidate.levelId === expectedLevelId &&
         Number.isInteger(candidate.revision) &&
         candidate.revision > 0 &&
         upstream &&
-        candidate.revision <= upstream.revision
-      );
+        candidate.revision <= upstream.revision;
       baseSnapshot = validLineage
         ? { levelId: candidate.levelId, revision: candidate.revision }
         : { levelId: expectedLevelId, revision: 0 };
@@ -227,13 +257,19 @@ export function repairProgress(raw, levels) {
   }
 
   const levelsById = levelMap(levels);
-  const { completed, lastCompleted } = repairCompleted(migrated.completed, levelsById);
-  const highestUnlockedLevelId = Math.min(TOTAL_LEVELS, Math.max(1, lastCompleted + 1));
-  const currentLevelId = (
-    isLevelId(migrated.currentLevelId) && migrated.currentLevelId <= highestUnlockedLevelId
-  )
-    ? migrated.currentLevelId
-    : highestUnlockedLevelId;
+  const { completed, lastCompleted } = repairCompleted(
+    migrated.completed,
+    levelsById,
+  );
+  const highestUnlockedLevelId = Math.min(
+    TOTAL_LEVELS,
+    Math.max(1, lastCompleted + 1),
+  );
+  const currentLevelId =
+    isLevelId(migrated.currentLevelId) &&
+    migrated.currentLevelId <= highestUnlockedLevelId
+      ? migrated.currentLevelId
+      : highestUnlockedLevelId;
   const projectSnapshots = repairProjectSnapshots(completed, levelsById);
   const { xp, badges } = recomputeRewards(completed, levels);
 
@@ -243,9 +279,17 @@ export function repairProgress(raw, levels) {
     currentLevelId,
     highestUnlockedLevelId,
     completed,
-    drafts: repairDrafts(migrated.drafts, highestUnlockedLevelId, levelsById, projectSnapshots),
+    drafts: repairDrafts(
+      migrated.drafts,
+      highestUnlockedLevelId,
+      levelsById,
+      projectSnapshots,
+    ),
     attempts: repairAttempts(migrated.attempts, highestUnlockedLevelId),
-    revealedHints: repairRevealedHints(migrated.revealedHints, highestUnlockedLevelId),
+    revealedHints: repairRevealedHints(
+      migrated.revealedHints,
+      highestUnlockedLevelId,
+    ),
     projectSnapshots,
     xp,
     badges,

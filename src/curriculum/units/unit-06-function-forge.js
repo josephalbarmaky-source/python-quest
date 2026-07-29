@@ -7,18 +7,15 @@ const levels = [
     title: "Name a Reusable Action",
     objective: "Define and call a no-argument function.",
     permittedThroughLevel: 26,
-    introducedConcepts: [
-      "C_FUNCTION",
-      "C_NO_ARGUMENT_CALL",
-      "C_PASS",
-    ],
+    introducedConcepts: ["C_FUNCTION", "C_NO_ARGUMENT_CALL", "C_PASS"],
     lesson: {
       what: "A function gives a name to a reusable block of code. Defining it stores the steps; calling it runs them.",
       why: "Functions prevent repeated code and divide work into understandable pieces.",
       example: {
         code: 'def wave():\n    print("hello")\n\nwave()',
         stdout: "hello",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -30,7 +27,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: 'def signal():\n    # Replace this line with the mission output.\n    pass\n\n# Call signal once.',
+        code: "def signal():\n    # Replace this line with the mission output.\n    pass\n\n# Call signal once.",
         fromLevelId: null,
         append: "",
       },
@@ -42,7 +39,8 @@ const levels = [
         "After the definition, call `signal()` without arguments.",
       ],
       feedback: {
-        "never-calling-function": "Defining stores the steps; call the function to run them.",
+        "never-calling-function":
+          "Defining stores the steps; call the function to run them.",
         "unindented-body": "Indent the function body by four spaces.",
       },
       success: "Your first reusable action answered the call.",
@@ -58,17 +56,15 @@ const levels = [
     title: "Give It Parameters",
     objective: "Accept a parameter and use the argument supplied by each call.",
     permittedThroughLevel: 27,
-    introducedConcepts: [
-      "C_FUNCTION_PARAMETERS",
-      "C_POSITIONAL_ARGUMENTS",
-    ],
+    introducedConcepts: ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
     lesson: {
       what: "A parameter is a function's local name for an incoming value. A call supplies an argument for that parameter.",
       why: "Parameters let one function handle many values.",
       example: {
         code: 'def show(item):\n    print(f"Item: {item}")\n\nshow("map")',
         stdout: "Item: map",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -76,7 +72,7 @@ const levels = [
       constraints: [
         "Require function `greet` with one parameter and an f-string using it.",
         "Visible call output is `Welcome, Mira!`.",
-        "Hidden direct calls `greet(\"Ada\")` and `greet(\"Bo\")` capture stdout.",
+        'Hidden direct calls `greet("Ada")` and `greet("Bo")` capture stdout.',
       ],
       starter: {
         kind: "inline",
@@ -89,11 +85,12 @@ const levels = [
       hints: [
         "The parameter `name` changes for each call.",
         "Use that name inside an f-string in the function.",
-        "The key line can start `print(f\"Welcome, {name}`.",
+        'The key line can start `print(f"Welcome, {name}`.',
       ],
       feedback: {
         "hard-coded-mira": "Hidden calls use other names; use the parameter.",
-        "returning-without-printing": "This mission asks the function to print.",
+        "returning-without-printing":
+          "This mission asks the function to print.",
       },
       success: "One function now welcomes every traveler.",
     },
@@ -115,7 +112,8 @@ const levels = [
       example: {
         code: "def triple(n):\n    return n * 3\n\nprint(triple(4))",
         stdout: "12",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -139,7 +137,8 @@ const levels = [
         "The function line you need begins `return number *`.",
       ],
       feedback: {
-        "printing-inside-function": "The hidden checks inspect the returned value.",
+        "printing-inside-function":
+          "The hidden checks inspect the returned value.",
         "returning-literal-12": "Use the parameter so other numbers work.",
       },
       success: "Your function returned a reusable result.",
@@ -162,15 +161,17 @@ const levels = [
       example: {
         code: 'def label(name, mark="+"):\n    return f"{mark}{name}"\n\nprint(label("camp"))',
         stdout: "+camp",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Return a badge string that uses the default symbol or a supplied replacement.",
+      brief:
+        "Return a badge string that uses the default symbol or a supplied replacement.",
       constraints: [
         "Require two parameters with one default and a return f-string using both.",
         "Visible stdout is exactly `* Mira *`.",
-        "Hidden direct calls check `badge(\"Sol\", \"#\") == \"# Sol #\"` and `badge(\"Ada\") == \"* Ada *\"`.",
+        'Hidden direct calls check `badge("Sol", "#") == "# Sol #"` and `badge("Ada") == "* Ada *"`.',
       ],
       starter: {
         kind: "inline",
@@ -183,11 +184,13 @@ const levels = [
       hints: [
         "The default is already in the function heading.",
         "Build the returned text from both parameters.",
-        "Return `f\"{symbol} {name} {symbol}\"`.",
+        'Return `f"{symbol} {name} {symbol}"`.',
       ],
       feedback: {
-        "always-using-star-literal": "Use `symbol` so a caller can replace the default.",
-        "printing-instead-of-returning": "The challenge checks the returned string.",
+        "always-using-star-literal":
+          "Use `symbol` so a caller can replace the default.",
+        "printing-instead-of-returning":
+          "The challenge checks the returned string.",
       },
       success: "The function is simple by default and flexible on demand.",
     },
@@ -200,7 +203,8 @@ const levels = [
     unitId: 6,
     kind: "checkpoint",
     title: "Checkpoint: Route Analyzer",
-    objective: "Define a function with parameters/default, loop over a list, use a conditional, and return a tuple.",
+    objective:
+      "Define a function with parameters/default, loop over a list, use a conditional, and return a tuple.",
     permittedThroughLevel: 29,
     introducedConcepts: [],
     lesson: {
@@ -209,7 +213,8 @@ const levels = [
       example: {
         code: "def count_large(values, limit=10):\n    count = 0\n    for value in values:\n        if value >= limit:\n            count += 1\n    return count\nprint(count_large([4, 12, 15]))",
         stdout: "2",
-        explanation: "It demonstrates a parameterized accumulator returning one value rather than the checkpoint's tuple.",
+        explanation:
+          "It demonstrates a parameterized accumulator returning one value rather than the checkpoint's tuple.",
       },
     },
     challenge: {

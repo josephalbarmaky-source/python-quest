@@ -46,14 +46,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase(
-        "visible",
-        "visible",
-        [],
-        "3\n['rope', 'water', 'map']",
-      ),
-    ],
+    cases: [inputCase("visible", "visible", [], "3\n['rope', 'water', 'map']")],
   },
   {
     id: "level-17",
@@ -83,9 +76,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase("visible", "visible", [], "gate\nsummit"),
-    ],
+    cases: [inputCase("visible", "visible", [], "gate\nsummit")],
   },
   {
     id: "level-18",
@@ -172,9 +163,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase("visible", "visible", [], "north\neast\ncamp"),
-    ],
+    cases: [inputCase("visible", "visible", [], "north\neast\ncamp")],
   },
   {
     id: "level-20",

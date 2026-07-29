@@ -12,20 +12,22 @@ const levels = [
       what: "A class describes a kind of object. Calling the class creates an instance that follows that description.",
       why: "Classes group related data and behavior under one model.",
       example: {
-        code: "class Camp:\n    pass\n\ncamp = Camp()\nprint(\"created\")",
+        code: 'class Camp:\n    pass\n\ncamp = Camp()\nprint("created")',
         stdout: "created",
-        explanation: "It shows that defining a class and instantiating it are separate actions.",
+        explanation:
+          "It shows that defining a class and instantiating it are separate actions.",
       },
     },
     challenge: {
-      brief: "Define Beacon, instantiate it into beacon, and keep the exact output.",
+      brief:
+        "Define Beacon, instantiate it into beacon, and keep the exact output.",
       constraints: [
         "Require ClassDef Beacon and one call Beacon().",
         "Define one top-level line that creates the object as beacon. No other output than Beacon ready.",
       ],
       starter: {
         kind: "inline",
-        code: "# Define an empty Beacon class.\n\n# Create one Beacon and store it in beacon.\nprint(\"Beacon ready\")",
+        code: '# Define an empty Beacon class.\n\n# Create one Beacon and store it in beacon.\nprint("Beacon ready")',
         fromLevelId: null,
         append: "",
       },
@@ -37,7 +39,8 @@ const levels = [
         "Store the instance with `beacon = Beacon()`.",
       ],
       feedback: {
-        "class-name-case": "Class names are case-sensitive; use `Beacon` exactly.",
+        "class-name-case":
+          "Class names are case-sensitive; use `Beacon` exactly.",
         "class-not-called": "Call the class to create an instance.",
       },
       success: "The workshop produced its first object.",
@@ -60,7 +63,8 @@ const levels = [
       example: {
         code: 'class Camp:\n    def __init__(self, name):\n        self.name = name\n\ncamp = Camp("Pine")\nprint(camp.name)',
         stdout: "Pine",
-        explanation: "The example shows constructor input surviving as instance state.",
+        explanation:
+          "The example shows constructor input surviving as instance state.",
       },
     },
     challenge: {
@@ -84,7 +88,8 @@ const levels = [
         "The assignment is `self.name = name`.",
       ],
       feedback: {
-        "constructor-local-variable": "Store the value on `self` so it remains after initialization.",
+        "constructor-local-variable":
+          "Store the value on `self` so it remains after initialization.",
         "missing-self": "Instance methods receive `self` first.",
       },
       success: "Each explorer can now carry a different name.",
@@ -98,7 +103,8 @@ const levels = [
     unitId: 9,
     kind: "lesson",
     title: "Add Methods",
-    objective: "Define an instance method that reads object state and returns a value.",
+    objective:
+      "Define an instance method that reads object state and returns a value.",
     permittedThroughLevel: 43,
     introducedConcepts: ["C_INSTANCE_METHOD"],
     lesson: {
@@ -115,7 +121,7 @@ const levels = [
       constraints: [
         "Require method introduce(self).",
         "Read `self.name` inside the method.",
-        "Return f-string `f\"I am {self.name}\"`.",
+        'Return f-string `f"I am {self.name}"`.',
       ],
       starter: {
         kind: "inline",
@@ -128,10 +134,11 @@ const levels = [
       hints: [
         "Read the existing attribute through self.",
         "This method returns text instead of printing.",
-        "Return `f\"I am {self.name}\"`.",
+        'Return `f"I am {self.name}"`.',
       ],
       feedback: {
-        "return-from-local-name": "The name belongs to the object; read `self.name`.",
+        "return-from-local-name":
+          "The name belongs to the object; read `self.name`.",
         "class-method-call": "Call it on an instance such as `explorer`.",
       },
       success: "The object can now speak from its own state.",
@@ -152,9 +159,10 @@ const levels = [
       what: "A method can change attributes on `self`. Later method calls see the updated state on that same instance.",
       why: "Stateful objects model counters, players, inventories, and other things that change.",
       example: {
-        code: 'class Lamp:\n    def __init__(self):\n        self.fuel = 0\n\n    def refill(self, amount):\n        self.fuel += amount\n\nlamp = Lamp()\nlamp.refill(4)\nprint(lamp.fuel)',
+        code: "class Lamp:\n    def __init__(self):\n        self.fuel = 0\n\n    def refill(self, amount):\n        self.fuel += amount\n\nlamp = Lamp()\nlamp.refill(4)\nprint(lamp.fuel)",
         stdout: "4",
-        explanation: "It shows a method changing state that a later read can observe.",
+        explanation:
+          "It shows a method changing state that a later read can observe.",
       },
     },
     challenge: {
@@ -166,7 +174,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: 'class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self, amount):\n        # Increase count by amount.\n        pass\n\n    def total(self):\n        # Return count.\n        pass\n\ncounter = Counter()\ncounter.add(2)\ncounter.add(3)\nprint(counter.total())',
+        code: "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self, amount):\n        # Increase count by amount.\n        pass\n\n    def total(self):\n        # Return count.\n        pass\n\ncounter = Counter()\ncounter.add(2)\ncounter.add(3)\nprint(counter.total())",
         fromLevelId: null,
         append: "",
       },
@@ -192,7 +200,8 @@ const levels = [
     unitId: 9,
     kind: "checkpoint",
     title: "Checkpoint: Quest Pack Class",
-    objective: "Build a class backed by a dictionary, with methods that update and summarize state.",
+    objective:
+      "Build a class backed by a dictionary, with methods that update and summarize state.",
     permittedThroughLevel: 44,
     introducedConcepts: [],
     lesson: {
@@ -201,7 +210,8 @@ const levels = [
       example: {
         code: 'class Scoreboard:\n    def __init__(self):\n        self.scores = {}\n\n    def add(self, name, score):\n        self.scores[name] = score\n\nboard = Scoreboard()\nboard.add("Ada", 4)\nprint(board.scores["Ada"])',
         stdout: "4",
-        explanation: "It models dictionary state without solving duplicate accumulation or total.",
+        explanation:
+          "It models dictionary state without solving duplicate accumulation or total.",
       },
     },
     challenge: {
@@ -226,7 +236,8 @@ const levels = [
       ],
       feedback: {
         "duplicate-replace": "Existing items must increase, not restart.",
-        "class-level-inventory": "Create a new dictionary on each `self` inside __init__().",
+        "class-level-inventory":
+          "Create a new dictionary on each `self` inside __init__().",
       },
       success: "The QuestPack model is ready for the final expedition.",
     },

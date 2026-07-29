@@ -5,7 +5,8 @@ const levels = [
     unitId: 3,
     kind: "lesson",
     title: "While the Torch Burns",
-    objective: "Repeat while a condition stays true and update the loop variable.",
+    objective:
+      "Repeat while a condition stays true and update the loop variable.",
     permittedThroughLevel: 11,
     introducedConcepts: ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
     lesson: {
@@ -14,11 +15,13 @@ const levels = [
       example: {
         code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1",
         stdout: "2\n1",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "For a positive starting number, print every number down to 1 and then `Go!`.",
+      brief:
+        "For a positive starting number, print every number down to 1 and then `Go!`.",
       constraints: [
         "Require `While`, a comparison on `count`, and a decrement in the loop.",
         "Visible `3` -> `3\n2\n1\nGo!`; hidden `1` and `5` sequences.",
@@ -61,7 +64,8 @@ const levels = [
       example: {
         code: "for step in range(3):\n    print(step)",
         stdout: "0\n1\n2",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -85,7 +89,8 @@ const levels = [
       ],
       feedback: {
         "printing-stop-too": "A range stops before its stop value.",
-        "manually-updating-loop-variable": "A for loop moves to the next range value for you.",
+        "manually-updating-loop-variable":
+          "A for loop moves to the next range value for you.",
       },
       success: "Every step in the range was visited.",
     },
@@ -107,11 +112,13 @@ const levels = [
       example: {
         code: "for n in range(1, 7, 2):\n    print(n)",
         stdout: "1\n3\n5",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print `2`, `5`, `8`, and `11`, one per line, using one three-argument range.",
+      brief:
+        "Print `2`, `5`, `8`, and `11`, one per line, using one three-argument range.",
       constraints: [
         "Require one `For`, one three-positional-argument `range`, and exact stdout.",
         "Reject separate print statements.",
@@ -153,11 +160,13 @@ const levels = [
       example: {
         code: "total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",
         stdout: "6",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print the sum of every whole number from 1 through the supplied stop value.",
+      brief:
+        "Print the sum of every whole number from 1 through the supplied stop value.",
       constraints: [
         "Require zero initialization, a `For`, `range`, `total += ...`, and print after the loop.",
         "Visible `4` -> `10`; hidden `1` -> `1` and `6` -> `21`.",
@@ -176,7 +185,8 @@ const levels = [
         "Inside the loop, add the current number with `total += number`.",
       ],
       feedback: {
-        "printing-each-partial-total": "The mission asks for only the final total, after the loop.",
+        "printing-each-partial-total":
+          "The mission asks for only the final total, after the loop.",
         "range-excludes-stop": "Use `stop + 1` as the range stop.",
       },
       success: "The running total reached the right camp.",
@@ -190,16 +200,18 @@ const levels = [
     unitId: 3,
     kind: "checkpoint",
     title: "Checkpoint: Countdown Cache",
-    objective: "Use both while and for loops, a shaped range, and an accumulator in one script.",
+    objective:
+      "Use both while and for loops, a shaped range, and an accumulator in one script.",
     permittedThroughLevel: 13,
     introducedConcepts: [],
     lesson: {
       what: "Different loops solve different kinds of repetition. A while loop can change state toward a stop condition, while a for loop can visit a planned numeric sequence.",
       why: "Choosing and combining loop patterns is a core programming skill.",
       example: {
-        code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1\nchecked = 0\nfor item in range(3):\n    checked += 1\nprint(f\"Checked: {checked}\")",
+        code: 'fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1\nchecked = 0\nfor item in range(3):\n    checked += 1\nprint(f"Checked: {checked}")',
         stdout: "2\n1\nChecked: 3",
-        explanation: "It shows two loop roles without solving the checkpoint's sum.",
+        explanation:
+          "It shows two loop roles without solving the checkpoint's sum.",
       },
     },
     challenge: {

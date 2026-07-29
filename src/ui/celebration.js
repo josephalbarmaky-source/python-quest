@@ -1,11 +1,14 @@
-export function renderCelebration(host, {
-  level,
-  firstPass = false,
-  reducedMotion = false,
-  nextLevelId = null,
-  onRest = null,
-  onContinue = null,
-} = {}) {
+export function renderCelebration(
+  host,
+  {
+    level,
+    firstPass = false,
+    reducedMotion = false,
+    nextLevelId = null,
+    onRest = null,
+    onContinue = null,
+  } = {},
+) {
   const { document } = host.ownerDocument.defaultView;
   const card = document.createElement("section");
   card.className = "celebration-card";

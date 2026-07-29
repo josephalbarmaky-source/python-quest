@@ -56,15 +56,7 @@ const CONCEPT_UNLOCKS = [
   {
     unlockLevel: 2,
     additions: {
-      operators: [
-        "UAdd",
-        "USub",
-        "Add",
-        "Sub",
-        "Mult",
-        "Div",
-        "Parenthesized",
-      ],
+      operators: ["UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized"],
       literals: ["Constant.Int"],
     },
   },
@@ -582,9 +574,7 @@ const CONCEPT_AST_MATCHERS = {
     { node: "AugAssign", target: "Name", operators: ["Add", "Sub"] },
   ],
   C_FOR_LOOP: [{ node: "For" }],
-  C_RANGE_ONE_ARGUMENT: [
-    { node: "Call", callee: "range", argCounts: [1] },
-  ],
+  C_RANGE_ONE_ARGUMENT: [{ node: "Call", callee: "range", argCounts: [1] }],
   C_RANGE_MULTI_ARGUMENT: [
     { node: "Call", callee: "range", argCounts: [2, 3] },
   ],
@@ -700,10 +690,7 @@ const CONCEPT_AST_MATCHERS = {
       argCounts: [1],
     },
   ],
-  C_CLASS: [
-    { node: "ClassDef" },
-    { node: "Call", targetKind: "learnerClass" },
-  ],
+  C_CLASS: [{ node: "ClassDef" }, { node: "Call", targetKind: "learnerClass" }],
   C_INIT: [{ node: "FunctionDef", name: "__init__", role: "instanceMethod" }],
   C_SELF: [{ node: "Name", id: "self" }],
   C_PUBLIC_ATTRIBUTE: [
@@ -844,9 +831,9 @@ export function permittedThroughLevelFor(levelId) {
   if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) {
     throw new Error("levelId must be between 1 and 50");
   }
-  return CONCEPT_UNLOCKS
-    .filter(({ unlockLevel }) => unlockLevel <= levelId)
-    .at(-1).unlockLevel;
+  return CONCEPT_UNLOCKS.filter(({ unlockLevel }) => unlockLevel <= levelId).at(
+    -1,
+  ).unlockLevel;
 }
 
 function buildProfile(levelId) {
@@ -872,9 +859,9 @@ function buildProfile(levelId) {
     rangeArgCounts: [],
   };
 
-  CONCEPT_UNLOCKS
-    .filter(({ unlockLevel }) => unlockLevel <= levelId)
-    .forEach(({ additions }) => mergeProfile(profile, additions));
+  CONCEPT_UNLOCKS.filter(({ unlockLevel }) => unlockLevel <= levelId).forEach(
+    ({ additions }) => mergeProfile(profile, additions),
+  );
 
   return freezeDeep({
     levelId,

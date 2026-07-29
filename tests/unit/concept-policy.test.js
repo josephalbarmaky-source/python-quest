@@ -9,8 +9,8 @@ const {
 } = conceptPolicy;
 
 const UNLOCK_LEVELS = [
-  1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24,
-  26, 27, 28, 29, 31, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
+  1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24, 26, 27, 28,
+  29, 31, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 ];
 
 const CONCEPT_IDS = [
@@ -116,9 +116,7 @@ const EXPECTED_MILESTONES = [
     ],
   }),
   milestone(2, {
-    operators: [
-      "UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized",
-    ],
+    operators: ["UAdd", "USub", "Add", "Sub", "Mult", "Div", "Parenthesized"],
     literals: ["Constant.Int"],
   }),
   milestone(3, {
@@ -339,9 +337,7 @@ const EXPECTED_MILESTONES = [
     statements: ["Import"],
     methods: ["sqrt"],
     imports: { math: ["sqrt"] },
-    importForms: [
-      { kind: "import", module: "math", names: [], alias: false },
-    ],
+    importForms: [{ kind: "import", module: "math", names: [], alias: false }],
     callArgCounts: { "math.sqrt": [1] },
     callRules: [
       {
@@ -461,10 +457,29 @@ const EXPECTED_MILESTONES = [
 ];
 
 const DENIED_NAMES = [
-  "js", "pyodide", "micropip", "os", "sys", "pathlib", "subprocess",
-  "socket", "urllib", "requests", "webbrowser", "__import__", "eval",
-  "exec", "compile", "globals", "locals", "vars", "getattr", "setattr",
-  "delattr", "breakpoint", "help",
+  "js",
+  "pyodide",
+  "micropip",
+  "os",
+  "sys",
+  "pathlib",
+  "subprocess",
+  "socket",
+  "urllib",
+  "requests",
+  "webbrowser",
+  "__import__",
+  "eval",
+  "exec",
+  "compile",
+  "globals",
+  "locals",
+  "vars",
+  "getattr",
+  "setattr",
+  "delattr",
+  "breakpoint",
+  "help",
 ];
 
 function appendUnique(current, additions) {
@@ -566,9 +581,9 @@ describe("concept policy profiles", () => {
 
   test("permitted boundaries are derived from exact unlock rows", () => {
     for (let levelId = 1; levelId <= 50; levelId += 1) {
-      const expected = UNLOCK_LEVELS
-        .filter((unlockLevel) => unlockLevel <= levelId)
-        .at(-1);
+      const expected = UNLOCK_LEVELS.filter(
+        (unlockLevel) => unlockLevel <= levelId,
+      ).at(-1);
       expect(conceptPolicy.permittedThroughLevelFor(levelId)).toBe(expected);
     }
   });
@@ -601,18 +616,20 @@ describe("concept policy profiles", () => {
     expect(profileFor(25).callRules.map(({ id }) => id)).not.toContain(
       "learner:function",
     );
-    expect(profileFor(26).callRules.find(({ id }) => id === "learner:function"))
-      .toEqual({
-        id: "learner:function",
-        targetKind: "learnerFunction",
-        arity: "zero",
-      });
-    expect(profileFor(27).callRules.find(({ id }) => id === "learner:function"))
-      .toEqual({
-        id: "learner:function",
-        targetKind: "learnerFunction",
-        arity: "declaredPositional",
-      });
+    expect(
+      profileFor(26).callRules.find(({ id }) => id === "learner:function"),
+    ).toEqual({
+      id: "learner:function",
+      targetKind: "learnerFunction",
+      arity: "zero",
+    });
+    expect(
+      profileFor(27).callRules.find(({ id }) => id === "learner:function"),
+    ).toEqual({
+      id: "learner:function",
+      targetKind: "learnerFunction",
+      arity: "declaredPositional",
+    });
     const subscriptRules = profileFor(22).augAssignRules.filter(
       ({ targetKind }) => targetKind === "subscript",
     );

@@ -14,7 +14,8 @@ const levels = [
       example: {
         code: 'camp = {"name": "Pine", "beds": 4}\nprint(camp["beds"])',
         stdout: "4",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -34,10 +35,11 @@ const levels = [
       hints: [
         "Each dictionary entry has `key: value`.",
         "Both keys are strings.",
-        "The literal begins `{\"name\": \"Mira\",`.",
+        'The literal begins `{"name": "Mira",`.',
       ],
       feedback: {
-        "equals-inside-dictionary": "Separate each key from its value with a colon.",
+        "equals-inside-dictionary":
+          "Separate each key from its value with a colon.",
         "missing-quotes-around-key": "These keys are text labels.",
       },
       success: "Your data now has useful labels.",
@@ -60,13 +62,15 @@ const levels = [
       example: {
         code: 'stock = {"maps": 2}\nstock["maps"] += 1\nfor key in stock:\n    print(f"{key} {stock[key]}")',
         stdout: "maps 3",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Update coins, then print `name=Mira` and `coins=TOTAL` in dictionary order.",
+      brief:
+        "Update coins, then print `name=Mira` and `coins=TOTAL` in dictionary order.",
       constraints: [
-        "Require augmented assignment to `hero[\"coins\"]`, a `For` directly over `hero`, lookup `hero[key]`, and an f-string.",
+        'Require augmented assignment to `hero["coins"]`, a `For` directly over `hero`, lookup `hero[key]`, and an f-string.',
         "Visible bonus `3` -> `name=Mira\ncoins=7`; hidden `0` -> `name=Mira\ncoins=4` and `6` -> `name=Mira\ncoins=10`.",
       ],
       starter: {
@@ -106,7 +110,8 @@ const levels = [
       example: {
         code: 'record = {"maps": 2}\nfor key, value in record.items():\n    print(f"{key}: {value}")',
         stdout: "maps: 2",
-        explanation: "It shows dictionary item pairs being unpacked; the challenge practices the same unpacking with a coordinate tuple.",
+        explanation:
+          "It shows dictionary item pairs being unpacked; the challenge practices the same unpacking with a coordinate tuple.",
       },
     },
     challenge: {
@@ -129,7 +134,8 @@ const levels = [
         "Print the sum only after unpacking.",
       ],
       feedback: {
-        "list-instead-of-tuple": "This mission asks for a fixed tuple with parentheses.",
+        "list-instead-of-tuple":
+          "This mission asks for a fixed tuple with parentheses.",
         "printing-tuple": "Unpack and add its two numeric values.",
       },
       success: "The coordinate pair unpacked cleanly.",
@@ -152,11 +158,13 @@ const levels = [
       example: {
         code: 'tags = {"map", "map", "lamp"}\nprint(len(tags))\nprint("map" in tags)',
         stdout: "2\nTrue",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print the number of unique colors and the boolean membership result.",
+      brief:
+        "Print the number of unique colors and the boolean membership result.",
       constraints: [
         "Require a `Set` containing all three variables, `len`, and an `In` comparison.",
         "Visible `blue`, `red`, `blue` -> `2\nTrue`; hidden `red`, `green`, `red` -> `2\nFalse` and `blue`, `blue`, `blue` -> `1\nTrue`.",
@@ -172,7 +180,7 @@ const levels = [
       hints: [
         "Put the three variables between curly braces.",
         "A set discards repeated values automatically.",
-        "Membership is written `\"blue\" in colors`.",
+        'Membership is written `"blue" in colors`.',
       ],
       feedback: {
         "dictionary-syntax": "A set has values but no colons.",
@@ -189,7 +197,8 @@ const levels = [
     unitId: 5,
     kind: "checkpoint",
     title: "Checkpoint: Explorer Profile",
-    objective: "Combine dictionary update/iteration, tuple unpacking, and set uniqueness.",
+    objective:
+      "Combine dictionary update/iteration, tuple unpacking, and set uniqueness.",
     permittedThroughLevel: 24,
     introducedConcepts: [],
     lesson: {
@@ -198,7 +207,8 @@ const levels = [
       example: {
         code: 'camp = {"name": "Pine"}\npoint = (2, 3)\nx, y = point\ntools = {"map", "map", "lamp"}\nfor key, value in camp.items():\n    print(f"{key}: {value}")\nprint(x + y)\nprint(len(tools))',
         stdout: "name: Pine\n5\n2",
-        explanation: "It combines the three collection shapes with different data.",
+        explanation:
+          "It combines the three collection shapes with different data.",
       },
     },
     challenge: {
@@ -216,13 +226,15 @@ const levels = [
       visibleCaseId: "visible",
       validationId: "level-25",
       hints: [
-        "Update `profile[\"visits\"]` before iterating.",
+        'Update `profile["visits"]` before iterating.',
         "The profile loop prints the first two lines in insertion order.",
         "Unpack `position`, then use `len(roles)` for the final line.",
       ],
       feedback: {
-        "three-unique-roles-in-visible-case": "Sets merge duplicate `guide` values.",
-        "dictionary-printed-as-one-value": "Use `.items()` and one formatted line per entry.",
+        "three-unique-roles-in-visible-case":
+          "Sets merge duplicate `guide` values.",
+        "dictionary-printed-as-one-value":
+          "Use `.items()` and one formatted line per entry.",
       },
       success: "Every collection is doing the job it fits best.",
     },

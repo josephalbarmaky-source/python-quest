@@ -264,9 +264,7 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   });
   await page.waitForTimeout(30);
   await expect(page.locator(".console-progress")).toHaveCount(0);
-  expect(await page.locator("#console-region").textContent()).toBe(
-    beforeStale,
-  );
+  expect(await page.locator("#console-region").textContent()).toBe(beforeStale);
 
   await page.evaluate(() => window.__pythonQuestReleaseRun());
 
@@ -289,15 +287,10 @@ test("public level 6 run announces hidden checking once and ignores stale progre
 test("checkpoint completion awards once and waits for Rest or Continue", async ({
   page,
 }) => {
-  await seedProgress(
-    page,
-    prefixState(4, 5, referenceCode.get(5)),
-  );
+  await seedProgress(page, prefixState(4, 5, referenceCode.get(5)));
   await page.goto("/");
   await waitForRuntime(page);
-  await page
-    .getByRole("button", { name: "Run", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
 
   const celebration = page.locator(".celebration-card");
   await expect(celebration).toBeVisible();
@@ -305,21 +298,13 @@ test("checkpoint completion awards once and waits for Rest or Continue", async (
   await expect(celebration).toContainText("Signal Starter");
   await expect(celebration).toContainText("Unit 1 complete");
   await expect(page.locator(".xp-status")).toHaveText("70 XP");
-  await expect(
-    page.getByRole("heading", { name: /Level 5:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 5:/ })).toBeVisible();
 
-  await celebration
-    .getByRole("button", { name: "Rest here" })
-    .click();
+  await celebration.getByRole("button", { name: "Rest here" }).click();
   await expect(celebration).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { name: /Level 5:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 5:/ })).toBeVisible();
 
-  await page
-    .getByRole("button", { name: "Run", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(celebration).toBeVisible();
   await expect(celebration).toContainText(
     "Replay complete. XP is awarded only on first completion.",
@@ -334,29 +319,20 @@ test("checkpoint completion awards once and waits for Rest or Continue", async (
   await celebration
     .getByRole("button", { name: "Continue to level 6" })
     .click();
-  await expect(
-    page.getByRole("heading", { name: /Level 6:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
 });
 
 test("project lineage preserves downstream work and repairs authoritative snapshots", async ({
   page,
 }) => {
-  await seedProgress(
-    page,
-    prefixState(45, 46, referenceCode.get(46)),
-  );
+  await seedProgress(page, prefixState(45, 46, referenceCode.get(46)));
   await page.goto("/");
   await waitForRuntime(page);
-  await page
-    .getByRole("button", { name: "Run", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
 
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(
-    page.getByRole("heading", { name: /Level 47:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 47:/ })).toBeVisible();
   await setEditorCode(page, referenceCode.get(47));
   await page.waitForTimeout(450);
   const level47BeforeReplay = await page.evaluate((key) => {
@@ -368,19 +344,13 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
   });
 
   await page.getByRole("button", { name: "Previous" }).click();
-  await expect(
-    page.getByRole("heading", { name: /Level 46:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 46:/ })).toBeVisible();
   await setEditorCode(page, referenceCode.get(46));
-  await page
-    .getByRole("button", { name: "Run", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
 
-  await expect(page.locator(".cm-content")).toContainText(
-    "class QuestPack",
-  );
+  await expect(page.locator(".cm-content")).toContainText("class QuestPack");
   await expect(
     page.getByRole("button", {
       name: "Use latest previous stage",
@@ -392,25 +362,19 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
   expect(unchanged.code).toBe(referenceCode.get(47));
   expect(unchanged.baseSnapshot.revision).toBe(1);
 
-  await page
-    .getByRole("button", { name: "Use latest previous stage" })
-    .click();
+  await page.getByRole("button", { name: "Use latest previous stage" }).click();
   const latestDialog = page.getByRole("dialog", {
     name: "Use latest previous stage?",
   });
   await latestDialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.locator(".cm-content")).toContainText(
-    "class QuestPack",
-  );
+  await expect(page.locator(".cm-content")).toContainText("class QuestPack");
   expect(
     await page.evaluate((key) => {
       return JSON.parse(localStorage.getItem(key)).drafts["47"].code;
     }, STORAGE_KEY),
   ).toBe(referenceCode.get(47));
 
-  await page
-    .getByRole("button", { name: "Use latest previous stage" })
-    .click();
+  await page.getByRole("button", { name: "Use latest previous stage" }).click();
   await latestDialog
     .getByRole("button", { name: "Use latest previous stage" })
     .click();
@@ -452,9 +416,7 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
     localStorage.setItem(key, JSON.stringify(state));
   }, STORAGE_KEY);
   await page.reload();
-  await expect(
-    page.getByRole("heading", { name: /Level 46:/ }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 46:/ })).toBeVisible();
   await expect(page.locator("[data-level-id='47']")).toBeDisabled();
   await page.locator("[data-action='show-hint']").click();
   const truncated = await page.evaluate((key) => {

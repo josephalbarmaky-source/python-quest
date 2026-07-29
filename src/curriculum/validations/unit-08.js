@@ -171,7 +171,12 @@ export const validations = [
     },
     source: {
       require: [
-        { kind: "import", module: "statistics", name: "mean", alias: "average" },
+        {
+          kind: "import",
+          module: "statistics",
+          name: "mean",
+          alias: "average",
+        },
         {
           kind: "function",
           name: "average_score",

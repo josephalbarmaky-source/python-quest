@@ -13,7 +13,12 @@ function browserStorage(window) {
   }
 }
 
-export function bootstrap({ root, storage, runtime = null, window = globalThis.window } = {}) {
+export function bootstrap({
+  root,
+  storage,
+  runtime = null,
+  window = globalThis.window,
+} = {}) {
   const appRoot = root ?? window?.document?.querySelector("#app");
   if (!appRoot) {
     throw new Error("Python Quest requires an #app root");
@@ -31,10 +36,10 @@ export function bootstrap({ root, storage, runtime = null, window = globalThis.w
   });
   const router = window
     ? createHashRouter({
-      window,
-      getState: controller.getState,
-      dispatch: controller.dispatch,
-    })
+        window,
+        getState: controller.getState,
+        dispatch: controller.dispatch,
+      })
     : null;
 
   controller.setNavigate((levelId) => router?.navigate(levelId));

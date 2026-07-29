@@ -214,15 +214,8 @@ export function assertMainToWorkerMessage(message) {
 }
 
 function assertStatusMessage(message) {
-  assertExactKeys(
-    message,
-    ["type", "status"],
-    ["requestId"],
-    "message",
-  );
-  if (
-    Object.prototype.hasOwnProperty.call(message, "requestId")
-  ) {
+  assertExactKeys(message, ["type", "status"], ["requestId"], "message");
+  if (Object.prototype.hasOwnProperty.call(message, "requestId")) {
     assertRequestId(message.requestId);
   }
   if (!WORKER_STATUS_TYPES.has(message.status)) {
@@ -233,13 +226,7 @@ function assertStatusMessage(message) {
 function assertProgressMessage(message) {
   assertExactKeys(
     message,
-    [
-      "type",
-      "requestId",
-      "stage",
-      "completedCases",
-      "totalCases",
-    ],
+    ["type", "requestId", "stage", "completedCases", "totalCases"],
     [],
     "message",
   );
@@ -285,14 +272,7 @@ function assertVisibleResult(visible, path) {
   assertPlainRecord(visible, path);
   assertExactKeys(
     visible,
-    [
-      "stdout",
-      "stderr",
-      "inputs",
-      "error",
-      "durationMs",
-      "truncated",
-    ],
+    ["stdout", "stderr", "inputs", "error", "durationMs", "truncated"],
     [],
     path,
   );
@@ -335,48 +315,31 @@ function assertRunnerResult(result, outerRequestId) {
   );
   assertRequestId(result.requestId, "message.result.requestId");
   if (result.requestId !== outerRequestId) {
-    fail(
-      "must match the outer requestId",
-      "message.result.requestId",
-    );
+    fail("must match the outer requestId", "message.result.requestId");
   }
   if (!RESULT_STATUS_TYPES.has(result.status)) {
-    fail(`unknown result status ${String(result.status)}`, "message.result.status");
+    fail(
+      `unknown result status ${String(result.status)}`,
+      "message.result.status",
+    );
   }
   assertVisibleResult(result.visible, "message.result.visible");
   assertGradingResult(result.grading, "message.result.grading");
 }
 
 function assertResultMessage(message) {
-  assertExactKeys(
-    message,
-    ["type", "requestId", "result"],
-    [],
-    "message",
-  );
+  assertExactKeys(message, ["type", "requestId", "result"], [], "message");
   assertRequestId(message.requestId);
   assertRunnerResult(message.result, message.requestId);
 }
 
 function assertFatalMessage(message) {
-  assertExactKeys(
-    message,
-    ["type", "error"],
-    ["requestId"],
-    "message",
-  );
-  if (
-    Object.prototype.hasOwnProperty.call(message, "requestId")
-  ) {
+  assertExactKeys(message, ["type", "error"], ["requestId"], "message");
+  if (Object.prototype.hasOwnProperty.call(message, "requestId")) {
     assertRequestId(message.requestId);
   }
   assertPlainRecord(message.error, "message.error");
-  assertExactKeys(
-    message.error,
-    ["name", "message"],
-    [],
-    "message.error",
-  );
+  assertExactKeys(message.error, ["name", "message"], [], "message.error");
   assertString(message.error.name, "message.error.name", { empty: false });
   assertString(message.error.message, "message.error.message");
 }
@@ -397,11 +360,7 @@ export function assertWorkerToMainMessage(message) {
   return message;
 }
 
-export function createInitMessage({
-  requestId,
-  indexURL,
-  interruptBuffer,
-}) {
+export function createInitMessage({ requestId, indexURL, interruptBuffer }) {
   const message = {
     type: "init",
     requestId,

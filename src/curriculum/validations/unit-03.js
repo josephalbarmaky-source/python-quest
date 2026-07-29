@@ -95,9 +95,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase("visible", "visible", [], "2\n5\n8\n11"),
-    ],
+    cases: [inputCase("visible", "visible", [], "2\n5\n8\n11")],
   },
   {
     id: "level-14",

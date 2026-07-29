@@ -85,7 +85,9 @@ class FakeClock {
     while (true) {
       const due = [...this.tasks.entries()]
         .filter(([, task]) => task.at <= target)
-        .sort((left, right) => left[1].at - right[1].at || left[0] - right[0])[0];
+        .sort(
+          (left, right) => left[1].at - right[1].at || left[0] - right[0],
+        )[0];
       if (!due) {
         break;
       }
@@ -182,15 +184,15 @@ describe("Task 19 protocol guards", () => {
     expect(() =>
       assertMainToWorkerMessage({ ...run, type: "check" }),
     ).toThrowError(RuntimeProtocolError);
-    expect(() =>
-      assertMainToWorkerMessage({ ...run, requestId: 7 }),
-    ).toThrow("requestId");
+    expect(() => assertMainToWorkerMessage({ ...run, requestId: 7 })).toThrow(
+      "requestId",
+    );
     expect(() =>
       assertMainToWorkerMessage({ ...run, level: new Map() }),
     ).toThrow("plain");
-    expect(() =>
-      assertMainToWorkerMessage({ ...run, extra: true }),
-    ).toThrow("unknown key");
+    expect(() => assertMainToWorkerMessage({ ...run, extra: true })).toThrow(
+      "unknown key",
+    );
   });
 
   test("measures the 20 KiB source limit in UTF-8 bytes", () => {
@@ -206,9 +208,7 @@ describe("Task 19 protocol guards", () => {
     };
 
     expect(assertMainToWorkerMessage(accepted)).toBe(accepted);
-    expect(() => assertMainToWorkerMessage(rejected)).toThrow(
-      "20 KiB",
-    );
+    expect(() => assertMainToWorkerMessage(rejected)).toThrow("20 KiB");
   });
 
   test("accepts exact status, progress, result, and fatal Worker messages", () => {
@@ -483,9 +483,9 @@ describe("Task 19 runtime client", () => {
     running.catch(() => {});
 
     expect(harness.client.stop()).toBe(true);
-    expect(
-      Atomics.load(new Int32Array(harness.interruptBuffers[0]), 0),
-    ).toBe(2);
+    expect(Atomics.load(new Int32Array(harness.interruptBuffers[0]), 0)).toBe(
+      2,
+    );
     expect(harness.workers[0].terminateCalls).toBe(0);
     expect(harness.client.status).toBe("stopping");
 
@@ -547,32 +547,35 @@ describe("Task 19 runtime client", () => {
     ["checkpoint", 5_000],
     ["project", 5_000],
     ["final", 5_000],
-  ])("uses the %s soft budget and a hard deadline exactly one second later", async (kind, softBudget) => {
-    const harness = createHarness();
-    await startReady(harness);
-    const running = harness.client.run(runPayload(kind));
-    running.catch(() => {});
+  ])(
+    "uses the %s soft budget and a hard deadline exactly one second later",
+    async (kind, softBudget) => {
+      const harness = createHarness();
+      await startReady(harness);
+      const running = harness.client.run(runPayload(kind));
+      running.catch(() => {});
 
-    harness.clock.advance(softBudget - 1);
-    expect(harness.client.status).toBe("running");
-    expect(harness.workers[0].terminateCalls).toBe(0);
-    harness.clock.advance(1);
-    expect(harness.client.status).toBe("stopping");
-    expect(
-      Atomics.load(new Int32Array(harness.interruptBuffers[0]), 0),
-    ).toBe(2);
-    harness.clock.advance(999);
-    expect(harness.workers[0].terminateCalls).toBe(0);
-    harness.clock.advance(1);
+      harness.clock.advance(softBudget - 1);
+      expect(harness.client.status).toBe("running");
+      expect(harness.workers[0].terminateCalls).toBe(0);
+      harness.clock.advance(1);
+      expect(harness.client.status).toBe("stopping");
+      expect(Atomics.load(new Int32Array(harness.interruptBuffers[0]), 0)).toBe(
+        2,
+      );
+      harness.clock.advance(999);
+      expect(harness.workers[0].terminateCalls).toBe(0);
+      harness.clock.advance(1);
 
-    await expect(running).rejects.toMatchObject({
-      code: "TIMEOUT",
-      status: "timeout",
-      requestId: "run-1",
-    });
-    expect(harness.workers[0].terminateCalls).toBe(1);
-    expect(harness.workers).toHaveLength(2);
-  });
+      await expect(running).rejects.toMatchObject({
+        code: "TIMEOUT",
+        status: "timeout",
+        requestId: "run-1",
+      });
+      expect(harness.workers[0].terminateCalls).toBe(1);
+      expect(harness.workers).toHaveLength(2);
+    },
+  );
 
   test("terminates at the soft deadline without SAB", async () => {
     const harness = createHarness({ isolated: false });

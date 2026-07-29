@@ -101,9 +101,7 @@ export const validations = [
       fileAccess: false,
     },
     source: {
-      require: [
-        { kind: "relationship", type: "ifElifElseChain" },
-      ],
+      require: [{ kind: "relationship", type: "ifElifElseChain" }],
       forbid: [],
     },
     cases: [

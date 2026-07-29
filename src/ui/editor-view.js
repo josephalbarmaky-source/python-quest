@@ -14,7 +14,9 @@ function ensureRetryButton(elements) {
   if (!elements.controlsHost) {
     return null;
   }
-  let button = elements.controlsHost.querySelector("[data-action='retry-runtime']");
+  let button = elements.controlsHost.querySelector(
+    "[data-action='retry-runtime']",
+  );
   if (!button) {
     button = elements.controlsHost.ownerDocument.createElement("button");
     button.type = "button";
@@ -26,20 +28,23 @@ function ensureRetryButton(elements) {
   return button;
 }
 
-export function renderEditorControls(elements, {
-  runtimeStatus = "idle",
-  canReset = false,
-  canPrevious = false,
-  canNext = false,
-  revealedHints = 0,
-  onRun = null,
-  onStop = null,
-  onReset = null,
-  onPrevious = null,
-  onNext = null,
-  onShowHint = null,
-  onRetry = null,
-} = {}) {
+export function renderEditorControls(
+  elements,
+  {
+    runtimeStatus = "idle",
+    canReset = false,
+    canPrevious = false,
+    canNext = false,
+    revealedHints = 0,
+    onRun = null,
+    onStop = null,
+    onReset = null,
+    onPrevious = null,
+    onNext = null,
+    onShowHint = null,
+    onRetry = null,
+  } = {},
+) {
   const running = runtimeStatus === "running";
   const ready = runtimeStatus === "ready";
   const failed = runtimeStatus === "failed";

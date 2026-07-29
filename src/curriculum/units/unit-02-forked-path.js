@@ -14,7 +14,8 @@ const levels = [
       example: {
         code: 'city = input()\nprint(f"Next stop: {city}")',
         stdout: "Next stop: Lyon",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -38,7 +39,8 @@ const levels = [
         'Use the shape `print(f"Welcome, {name}!")`.',
       ],
       feedback: {
-        "printing-the-word-name": "Put the variable in braces inside an f-string.",
+        "printing-the-word-name":
+          "Put the variable in braces inside an f-string.",
         "calling-input-twice": "This mission provides exactly one answer.",
       },
       success: "Your program answered a real traveler.",
@@ -61,11 +63,13 @@ const levels = [
       example: {
         code: "age = int(input())\nprint(age + 1)",
         stdout: "10",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Read width and height, convert both with `int()`, and print the rectangular area.",
+      brief:
+        "Read width and height, convert both with `int()`, and print the rectangular area.",
       constraints: [
         "Require two input calls, two conversions using `int`, and multiplication.",
         "Visible `4`, `3` -> `12`; hidden `7`, `5` -> `35` and `1`, `9` -> `9`.",
@@ -84,7 +88,8 @@ const levels = [
         "A conversion line can look like `width = int(width_text)`.",
       ],
       feedback: {
-        "concatenated-text-such-as-43": "Convert both answers before using `*`.",
+        "concatenated-text-such-as-43":
+          "Convert both answers before using `*`.",
         "one-input-call": "The mission supplies width first and height second.",
       },
       success: "Text became numbers, and the area checks out.",
@@ -107,7 +112,8 @@ const levels = [
       example: {
         code: "coins = 8\nprint(coins >= 5)",
         stdout: "True",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -131,7 +137,8 @@ const levels = [
       ],
       feedback: {
         "assignment-in-comparison": "Use `==` to ask whether values are equal.",
-        "quoted-booleans": "Print the comparisons themselves, not text that says True or False.",
+        "quoted-booleans":
+          "Print the comparisons themselves, not text that says True or False.",
       },
       success: "Your program can now answer yes-or-no questions.",
     },
@@ -153,11 +160,13 @@ const levels = [
       example: {
         code: 'light = 2\nif light == 0:\n    print("dark")\nelse:\n    print("lit")',
         stdout: "lit",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print `hot`, `mild`, or `cold` using one `if`/`elif`/`else` chain.",
+      brief:
+        "Print `hot`, `mild`, or `cold` using one `if`/`elif`/`else` chain.",
       constraints: [
         "Require the canonical `ifElifElseChain` relationship (nested `If` in `orelse` plus a final else block).",
         "Visible `30` -> `hot`; hidden `20` -> `mild`, `15` -> `mild`, and `5` -> `cold`.",
@@ -190,7 +199,8 @@ const levels = [
     unitId: 2,
     kind: "checkpoint",
     title: "Checkpoint: Gatekeeper",
-    objective: "Combine input, integer conversion, comparisons, branching, variables, and f-string output.",
+    objective:
+      "Combine input, integer conversion, comparisons, branching, variables, and f-string output.",
     permittedThroughLevel: 9,
     introducedConcepts: [],
     lesson: {
@@ -199,11 +209,13 @@ const levels = [
       example: {
         code: 'name = "Ada"\nage = 16\nif age < 16:\n    label = "junior"\nelse:\n    label = "senior"\nprint(f"{name}: {label}")',
         stdout: "Ada: senior",
-        explanation: "This example shows the same read-decide-format flow with different labels and fixed data.",
+        explanation:
+          "This example shows the same read-decide-format flow with different labels and fixed data.",
       },
     },
     challenge: {
-      brief: "Assign the correct rank with `if`/`elif`/`else`, then print `NAME: RANK`.",
+      brief:
+        "Assign the correct rank with `if`/`elif`/`else`, then print `NAME: RANK`.",
       constraints: [
         "Require two inputs, `int`, an assigned `rank`, a three-way conditional, and an f-string.",
         "Visible `Mia`, `9` -> `Mia: apprentice`; hidden `Arun`, `15` -> `Arun: scout`, `Sol`, `18` -> `Sol: explorer`, and boundary age `13` -> `scout`.",
@@ -222,8 +234,10 @@ const levels = [
         "Assign one of the three words to `rank`; keep the final print.",
       ],
       feedback: {
-        "age-13-labeled-apprentice": "Check the exact boundary: apprentice means under 13.",
-        "printing-in-every-branch-plus-final-print": "Assign `rank` in the branches and print once.",
+        "age-13-labeled-apprentice":
+          "Check the exact boundary: apprentice means under 13.",
+        "printing-in-every-branch-plus-final-print":
+          "Assign `rank` in the branches and print once.",
       },
       success: "The gatekeeper recognizes every traveler.",
     },

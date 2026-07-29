@@ -5,7 +5,8 @@ const levels = [
     unitId: 1,
     kind: "lesson",
     title: "First Message",
-    objective: "Call `print()` with a string literal and recognize stdout as the program's visible result.",
+    objective:
+      "Call `print()` with a string literal and recognize stdout as the program's visible result.",
     permittedThroughLevel: 1,
     introducedConcepts: ["C_PRINT", "C_STRING_LITERAL"],
     lesson: {
@@ -14,7 +15,8 @@ const levels = [
       example: {
         code: 'print("Trail ready")',
         stdout: "Trail ready",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -35,11 +37,12 @@ const levels = [
       hints: [
         "Use the `print()` shape from the example.",
         "Put the requested text between matching quotes.",
-        "The key line begins `print(\"Hello`.",
+        'The key line begins `print("Hello`.',
       ],
       feedback: {
         "Missing quotes": "Text needs matching quotes.",
-        "Wrong case or punctuation": "The console text must match the mission exactly.",
+        "Wrong case or punctuation":
+          "The console text must match the mission exactly.",
       },
       success: "Signal received. Your first Python message is live.",
     },
@@ -52,7 +55,8 @@ const levels = [
     unitId: 1,
     kind: "lesson",
     title: "Number Machines",
-    objective: "Build and print a numeric expression using addition, multiplication, and Python's order of operations.",
+    objective:
+      "Build and print a numeric expression using addition, multiplication, and Python's order of operations.",
     permittedThroughLevel: 2,
     introducedConcepts: ["C_INTEGER_LITERAL", "C_ARITHMETIC"],
     lesson: {
@@ -61,11 +65,13 @@ const levels = [
       example: {
         code: "print(4 + 3 * 2)",
         stdout: "10",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Use multiplication and addition in the argument to `print()` to produce `17`.",
+      brief:
+        "Use multiplication and addition in the argument to `print()` to produce `17`.",
       constraints: [
         "Require `print` whose argument contains both `Mult` and `Add` AST operators.",
         "Visible stdout is exactly `17`; a literal-only print fails source validation.",
@@ -84,7 +90,8 @@ const levels = [
         "`3 * 5 + 2` has the right shape.",
       ],
       feedback: {
-        "Direct `print(17)`": "Use both multiplication and addition so Python does the calculation.",
+        "Direct `print(17)`":
+          "Use both multiplication and addition so Python does the calculation.",
         "Output other than 17": "Check multiplication-before-addition.",
       },
       success: "The number machine is humming.",
@@ -107,11 +114,13 @@ const levels = [
       example: {
         code: 'direction = "east"\nprint(direction)',
         stdout: "east",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Store `north` in the variable `direction`, then print the variable.",
+      brief:
+        "Store `north` in the variable `direction`, then print the variable.",
       constraints: [
         "Require assignment to `direction`; require `print(direction)` through a `Name` node.",
         "Visible stdout is exactly `north`.",
@@ -130,7 +139,8 @@ const levels = [
         "Your second executable line can be `print(direction)`.",
       ],
       feedback: {
-        "Printing `\"north\"` directly": "Print the stored variable so the name is actually used.",
+        'Printing `"north"` directly':
+          "Print the stored variable so the name is actually used.",
         "Using `==`": "One `=` stores a value; two compare values later.",
       },
       success: "Your first variable is packed and ready.",
@@ -153,11 +163,13 @@ const levels = [
       example: {
         code: 'name = "Ari"\nprint(f"Guide: {name}")',
         stdout: "Guide: Ari",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print exactly `Mira is the navigator` using one f-string and both variables.",
+      brief:
+        "Print exactly `Mira is the navigator` using one f-string and both variables.",
       constraints: [
         "Require a `JoinedStr` containing `name` and `role`; require one print.",
         "Visible stdout is exact.",
@@ -173,7 +185,7 @@ const levels = [
       hints: [
         "Put `f` before the opening quote.",
         "Use `{name}` and `{role}` where their values belong.",
-        "The message shape is `f\"{name} is the {role}\"`.",
+        'The message shape is `f"{name} is the {role}"`.',
       ],
       feedback: {
         "Literal braces": "An f-string needs `f` before its quote.",
@@ -190,7 +202,8 @@ const levels = [
     unitId: 1,
     kind: "checkpoint",
     title: "Checkpoint: Hero Card",
-    objective: "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
+    objective:
+      "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
     permittedThroughLevel: 4,
     introducedConcepts: [],
     lesson: {
@@ -199,11 +212,13 @@ const levels = [
       example: {
         code: 'pilot = "Ada"\nscore = 4 + 5\nprint(f"{pilot}: {score}")',
         stdout: "Ada: 9",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Set `hero` to `Nova`, calculate level 6 with a multiplication expression, set `place` to `Base Camp`, then print `Hero: Nova` and `Level 6 at Base Camp` on separate lines.",
+      brief:
+        "Set `hero` to `Nova`, calculate level 6 with a multiplication expression, set `place` to `Base Camp`, then print `Hero: Nova` and `Level 6 at Base Camp` on separate lines.",
       constraints: [
         "Require assignments to all three names, `level` value from a `Mult` expression, two f-string print calls, and exact two-line stdout.",
         "No hidden data case is needed because source structure supplies integrity.",
@@ -223,7 +238,8 @@ const levels = [
       ],
       feedback: {
         "One combined line": "Use two separate `print()` calls.",
-        "Literal level 6": "The checkpoint asks Python to calculate the level with multiplication.",
+        "Literal level 6":
+          "The checkpoint asks Python to calculate the level with multiplication.",
       },
       success: "Hero card complete. Base Camp is behind you.",
     },
