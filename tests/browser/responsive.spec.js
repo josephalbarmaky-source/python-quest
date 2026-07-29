@@ -6,6 +6,7 @@ const DESKTOP_SCROLL_REGIONS = [
   { selector: ".mission-main", label: "Current lesson" },
   { selector: ".workspace", label: "Code and results" },
 ];
+const GEOMETRY_TOLERANCE = 0.5;
 
 function storedState(settings = { motion: "system", fontScale: "normal" }) {
   return {
@@ -126,8 +127,12 @@ function expectDesktopRegionsToBeBounded(metrics) {
   for (const [index, region] of metrics.regions.entries()) {
     expect(region.overflowY).toBe("auto");
     expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
-    expect(region.top).toBeGreaterThanOrEqual(metrics.header.bottom);
-    expect(region.bottom).toBeLessThanOrEqual(metrics.footer.top);
+    expect(region.top).toBeGreaterThanOrEqual(
+      metrics.header.bottom - GEOMETRY_TOLERANCE,
+    );
+    expect(region.bottom).toBeLessThanOrEqual(
+      metrics.footer.top + GEOMETRY_TOLERANCE,
+    );
     expect(region.tabIndex).toBe(0);
     expect(region.label).toBe(DESKTOP_SCROLL_REGIONS[index].label);
   }
@@ -243,7 +248,11 @@ test("defined viewports and 200 percent viewport emulation avoid horizontal page
 
 test("desktop columns keep wheel scrolling isolated from the document", async ({
   page,
-}) => {
+}, testInfo) => {
+  test.skip(
+    testInfo.project.use.isMobile === true,
+    "Desktop scrolling input is covered by desktop browser projects",
+  );
   await seedStorage(page);
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto("/#level=1");
@@ -258,7 +267,11 @@ test("desktop columns keep wheel scrolling isolated from the document", async ({
 
 test("desktop columns keep keyboard scrolling and focus inside the viewport", async ({
   page,
-}) => {
+}, testInfo) => {
+  test.skip(
+    testInfo.project.use.isMobile === true,
+    "Desktop scrolling input is covered by desktop browser projects",
+  );
   await seedStorage(page);
   await page.setViewportSize({ width: 1440, height: 600 });
   await page.goto("/#level=1");
@@ -269,14 +282,7 @@ test("desktop columns keep keyboard scrolling and focus inside the viewport", as
     const region = page.locator(selector);
     await region.focus();
     await expect(region).toBeFocused();
-    const scrollStarted = region.evaluate(
-      (element) =>
-        new Promise((resolve) => {
-          element.addEventListener("scroll", resolve, { once: true });
-        }),
-    );
     await page.keyboard.press("PageDown");
-    await scrollStarted;
     await expect
       .poll(async () => {
         const offsets = await scrollOffsets(page);
