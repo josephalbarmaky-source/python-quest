@@ -40,7 +40,7 @@ function successfulResult() {
   };
 }
 
-function createDeferredController() {
+function createPendingLevelOneController({ storage = null } = {}) {
   document.body.innerHTML = '<div id="app"></div>';
   const elements = createAppShell(document.querySelector("#app"));
   const running = deferred();
@@ -58,11 +58,17 @@ function createDeferredController() {
       onboardingComplete: true,
       runtime: { status: "ready", progress: null, result: null },
     },
-    storage: null,
+    storage,
     runtime,
   });
   controller.start();
   elements.runButton.click();
+  return { controller, elements, runtime, running };
+}
+
+function createDeferredController() {
+  const harness = createPendingLevelOneController();
+  const { controller, elements } = harness;
   controller.dispatch({
     type: "HYDRATE",
     state: {
@@ -81,7 +87,15 @@ function createDeferredController() {
     },
   });
   expect(document.activeElement).toBe(elements.main);
-  return { controller, elements, runtime, running };
+  return harness;
+}
+
+function confirmResetAll(elements) {
+  elements.settingsButton.click();
+  elements.dialogHost.querySelector(".settings-reset").click();
+  elements.dialogHost
+    .querySelector(".destructive-dialog .danger-button")
+    .click();
 }
 
 function expectEmptyDestinationPresentation(elements) {
@@ -152,5 +166,56 @@ test("discards a stale rejection after accepting final failed state", async () =
   expect(document.activeElement).toBe(elements.main);
   expect(elements.allLevelsButton.disabled).toBe(false);
   expect(elements.previousButton.disabled).toBe(false);
+  controller.destroy();
+});
+
+test("a stale passing result cannot repopulate or persist after Reset all", async () => {
+  const writes = [];
+  const removals = [];
+  const storage = {
+    setItem: (...args) => writes.push(args),
+    removeItem: (...args) => removals.push(args),
+  };
+  const { controller, elements, running } = createPendingLevelOneController({
+    storage,
+  });
+
+  confirmResetAll(elements);
+  const pristine = structuredClone(controller.getState());
+  const resetFocus = document.activeElement;
+  writes.length = 0;
+  running.resolve(successfulResult());
+  await settleCallbacks();
+
+  expect(pristine).toEqual(createInitialState());
+  expect(controller.getState()).toEqual(pristine);
+  expect(writes).toHaveLength(0);
+  expect(removals).toHaveLength(1);
+  expectEmptyDestinationPresentation(elements);
+  expect(document.activeElement).toBe(resetFocus);
+  controller.destroy();
+});
+
+test("a stale rejection cannot mutate presentation or focus after Reset all", async () => {
+  const storage = {
+    setItem: vi.fn(),
+    removeItem: vi.fn(),
+  };
+  const { controller, elements, running } = createPendingLevelOneController({
+    storage,
+  });
+
+  confirmResetAll(elements);
+  const pristine = structuredClone(controller.getState());
+  const resetFocus = document.activeElement;
+  storage.setItem.mockClear();
+  running.reject(new Error("stale rejection after reset"));
+  await settleCallbacks();
+
+  expect(pristine).toEqual(createInitialState());
+  expect(controller.getState()).toEqual(pristine);
+  expect(storage.setItem).not.toHaveBeenCalled();
+  expectEmptyDestinationPresentation(elements);
+  expect(document.activeElement).toBe(resetFocus);
   controller.destroy();
 });
