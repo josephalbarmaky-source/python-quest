@@ -381,6 +381,14 @@ class _PQPolicy:
                     )
             elif isinstance(node, _pq_ast.ClassDef):
                 self.classes.add(node.name)
+                parent = self.parents.get(node)
+                self.bindings.setdefault(node.name, []).append(
+                    (
+                        self._source_position(node),
+                        self._binding_scope(parent),
+                        node,
+                    )
+                )
             elif isinstance(node, _pq_ast.Import):
                 for alias in node.names:
                     bound_name = alias.asname or alias.name
@@ -421,6 +429,15 @@ class _PQPolicy:
                             node.value,
                         )
                     )
+                elif (
+                    len(node.targets) == 1
+                    and isinstance(
+                        node.targets[0], (_pq_ast.Tuple, _pq_ast.List)
+                    )
+                ):
+                    self._record_unknown_target(node.targets[0], node)
+            elif isinstance(node, _pq_ast.For):
+                self._record_unknown_target(node.target, node)
             elif isinstance(node, _pq_ast.With):
                 for item in node.items:
                     if (
@@ -439,6 +456,19 @@ class _PQPolicy:
                                 item.context_expr,
                             )
                         )
+
+    def _record_unknown_target(self, target, statement):
+        if isinstance(target, _pq_ast.Name):
+            self.bindings.setdefault(target.id, []).append(
+                (
+                    self._source_position(statement),
+                    self._binding_scope(statement),
+                    None,
+                )
+            )
+        elif isinstance(target, (_pq_ast.Tuple, _pq_ast.List)):
+            for item in target.elts:
+                self._record_unknown_target(item, statement)
 
     def _source_position(self, node):
         return (
@@ -460,6 +490,9 @@ class _PQPolicy:
             if scope is self.tree:
                 return
             parent = self.parents.get(scope)
+            if isinstance(scope, _pq_ast.FunctionDef):
+                while isinstance(parent, _pq_ast.ClassDef):
+                    parent = self.parents.get(parent)
             while parent is not None and not isinstance(
                 parent, (_pq_ast.FunctionDef, _pq_ast.ClassDef)
             ):
@@ -510,11 +543,19 @@ class _PQPolicy:
             return "list"
         if isinstance(node, _pq_ast.Dict):
             return "dict"
+        if isinstance(node, _pq_ast.ClassDef):
+            return "learnerClass"
         if isinstance(node, _pq_ast.Call):
             receiver, name = _pq_call_parts(node)
             if receiver is None and name == "open":
                 return "textFile"
-            if receiver is None and name in self.classes:
+            if (
+                receiver is None
+                and isinstance(node.func, _pq_ast.Name)
+                and self._atomic_type(
+                    node.func, position, scope, seen
+                ) == "learnerClass"
+            ):
                 return "learnerInstance"
             return None
         if not isinstance(node, _pq_ast.Name):
