@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { readFileSync } from "node:fs";
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import { createController } from "../../src/app/controller.js";
 import { CSP_NONCE } from "../../src/app/security.js";
 import { getLevel, levels } from "../../src/curriculum/index.js";
@@ -48,6 +48,16 @@ test("creates the locked semantic application shell without authored inline asse
   expect(elements.onboardingHost).not.toBeNull();
   expect(elements.editorHost.getAttribute("role")).toBe("region");
   expect(elements.consoleHost.getAttribute("role")).toBe("region");
+  expect(elements.consoleHost.textContent).toContain("Your program’s output");
+  expect(elements.consoleHost.textContent).toContain(
+    "Errors and helpful hints",
+  );
+  expect(elements.stdout.getAttribute("aria-label")).toBe(
+    "Your program’s output",
+  );
+  expect(elements.stderr.getAttribute("aria-label")).toBe(
+    "Errors and helpful hints",
+  );
   expect(elements.feedbackHost.getAttribute("aria-live")).toBe("polite");
   expect(elements.settingsButton.textContent).toBe("Settings");
   expect(root.querySelectorAll("h1")).toHaveLength(1);
@@ -126,6 +136,51 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
   expect(host.textContent).toContain(level.challenge.hints[0]);
   expect(host.textContent).toContain(level.challenge.hints[1]);
   expect(host.textContent).not.toContain(level.challenge.hints[2]);
+});
+
+test("renders Level 1 teaching points in beginner-friendly language", () => {
+  const host = document.createElement("div");
+
+  renderLesson(host, getLevel(1));
+
+  expect(host.textContent).toContain(
+    "`print()` tells Python to show something",
+  );
+  expect(host.textContent).toContain("matching quote marks");
+  expect(host.textContent).toContain("program’s output");
+  expect(host.textContent).not.toMatch(
+    /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
+  );
+});
+
+test("renders no authored hints initially and invokes the lesson hint callback once", () => {
+  const host = document.createElement("div");
+  const onRevealHint = vi.fn();
+
+  renderLesson(host, getLevel(1), { onRevealHint });
+
+  const hints = host.querySelectorAll(".lesson-section")[7];
+  expect(hints.querySelectorAll("li")).toHaveLength(0);
+  expect(hints.querySelector("button")?.textContent).toBe("Reveal a hint");
+  hints.querySelector("button")?.click();
+  expect(onRevealHint).toHaveBeenCalledTimes(1);
+});
+
+test("renders exactly the revealed hints and disables the exhausted control", () => {
+  const host = document.createElement("div");
+  const level = getLevel(1);
+
+  for (const revealedHints of [1, 2, 3]) {
+    renderLesson(host, level, { revealedHints });
+    const hints = host.querySelectorAll(".lesson-section")[7];
+    expect(hints.querySelectorAll("li")).toHaveLength(revealedHints);
+  }
+
+  const button = host.querySelector(
+    ".lesson-section [data-action='show-hint']",
+  );
+  expect(button?.textContent).toBe("All hints revealed");
+  expect(button?.disabled).toBe(true);
 });
 
 test("renders fifty gated trail nodes with visible state text and hides locked details", () => {

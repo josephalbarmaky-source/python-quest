@@ -13,7 +13,6 @@ function createShellElements() {
   const resetButton = document.createElement("button");
   const previousButton = document.createElement("button");
   const nextButton = document.createElement("button");
-  const hintsHost = document.createElement("section");
   const consoleHost = document.createElement("section");
   const stdout = document.createElement("pre");
   const stderr = document.createElement("pre");
@@ -26,7 +25,6 @@ function createShellElements() {
     resetButton,
     previousButton,
     nextButton,
-    hintsHost,
     consoleHost,
     feedbackHost,
   );
@@ -36,7 +34,6 @@ function createShellElements() {
     resetButton,
     previousButton,
     nextButton,
-    hintsHost,
     consoleHost,
     stdout,
     stderr,
@@ -152,9 +149,7 @@ test("renders exact control states plus text-only console and structured feedbac
     canReset: true,
     canPrevious: true,
     canNext: false,
-    revealedHints: 1,
     onStop: () => selected.push("stop"),
-    onShowHint: () => selected.push("hint"),
   });
   elements.runButton.click();
   expect(elements.runButton.textContent).toBe("Stop");
@@ -168,10 +163,7 @@ test("renders exact control states plus text-only console and structured feedbac
     canReset: true,
     canPrevious: true,
     canNext: false,
-    revealedHints: 1,
-    onShowHint: () => selected.push("hint"),
   });
-  elements.hintsHost.querySelector("button").click();
   renderConsole(elements, {
     inputs: [{ prompt: "Name?", answer: "<Mira>" }],
     stdout: "<strong>safe</strong>",
@@ -194,7 +186,7 @@ test("renders exact control states plus text-only console and structured feedbac
   expect(elements.resetButton.disabled).toBe(false);
   expect(elements.previousButton.disabled).toBe(false);
   expect(elements.nextButton.disabled).toBe(true);
-  expect(selected).toEqual(["stop", "hint"]);
+  expect(selected).toEqual(["stop"]);
   expect(elements.stdout.textContent).toBe("<strong>safe</strong>");
   expect(elements.stdout.querySelector("strong")).toBeNull();
   expect(elements.stderr.textContent).toBe("warning");

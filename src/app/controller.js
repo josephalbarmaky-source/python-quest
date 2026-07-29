@@ -143,10 +143,15 @@ export function createController({
     }
   }
 
-  function revealHint() {
+  function revealHint(event) {
+    const origin = event?.currentTarget;
+    const restoreLessonHintFocus =
+      origin?.matches?.(".lesson-section [data-action='show-hint']") &&
+      origin === origin.ownerDocument.activeElement;
+    const level = selectCurrentLevel(state);
     const levelId = state.currentLevelId;
     const hintIndex = state.revealedHints[levelId] ?? 0;
-    if (hintIndex >= 3) {
+    if (hintIndex >= level.challenge.hints.length) {
       return;
     }
     dispatch({
@@ -154,6 +159,14 @@ export function createController({
       levelId,
       hintIndex,
     });
+    if (restoreLessonHintFocus) {
+      const replacement = elements.lessonHost.querySelector(
+        ".lesson-section [data-action='show-hint']",
+      );
+      if (replacement && !replacement.disabled) {
+        replacement.focus();
+      }
+    }
   }
 
   function saveDraft(code = editor?.getCode() ?? currentCode) {
@@ -323,6 +336,8 @@ export function createController({
 
     renderLesson(elements.lessonHost, level, {
       revealedHints: state.revealedHints[level.id] ?? 0,
+      onRevealHint: revealHint,
+      hintDisabled: state.runtime.status === "running",
     });
     renderTrailMap({
       mapHost: elements.mapHost,
@@ -386,13 +401,11 @@ export function createController({
       canReset: currentCode !== starterCode(level),
       canPrevious: navigation.previous !== null,
       canNext: navigation.canAdvance,
-      revealedHints: state.revealedHints[level.id] ?? 0,
       onRun: runCurrentLevel,
       onStop: stopCurrentRun,
       onReset: requestReset,
       onPrevious: () => goToLevel(navigation.previous),
       onNext: () => goToLevel(navigation.next),
-      onShowHint: revealHint,
       onRetry: retryRuntime,
     });
     const lineageButton = ensureLineageButton();

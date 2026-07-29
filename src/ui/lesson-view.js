@@ -11,7 +11,11 @@ function createSection(document, heading) {
   return section;
 }
 
-export function renderLesson(host, level, { revealedHints = 0 } = {}) {
+export function renderLesson(
+  host,
+  level,
+  { revealedHints = 0, onRevealHint = null, hintDisabled = false } = {},
+) {
   const { document } = host.ownerDocument.defaultView;
   const lesson = document.createElement("article");
   lesson.className = "lesson-anatomy";
@@ -79,7 +83,17 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   for (const hint of level.challenge.hints.slice(0, count)) {
     hintList.append(createElement(document, "li", hint));
   }
-  hints.append(hintList);
+  const hintButton = document.createElement("button");
+  hintButton.type = "button";
+  hintButton.className = "secondary-button hint-button";
+  hintButton.dataset.action = "show-hint";
+  hintButton.textContent =
+    count >= level.challenge.hints.length
+      ? "All hints revealed"
+      : "Reveal a hint";
+  hintButton.disabled = hintDisabled || count >= level.challenge.hints.length;
+  hintButton.onclick = onRevealHint;
+  hints.append(hintList, hintButton);
 
   lesson.append(
     title,

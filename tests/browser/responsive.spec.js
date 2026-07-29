@@ -117,6 +117,7 @@ test("desktop, tablet, and mobile preserve the required visual order", async ({
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#level=1");
+  await expect(page.locator(".hints-host")).toHaveCount(0);
   const desktop = await page.evaluate(() => {
     const bounds = (selector) =>
       document.querySelector(selector).getBoundingClientRect();
@@ -164,7 +165,6 @@ test("desktop, tablet, and mobile preserve the required visual order", async ({
         controls: bounds(".run-controls"),
         console: bounds("#console-region"),
         feedback: bounds("#feedback-region"),
-        hints: bounds(".hints-host"),
         navigation: bounds(".level-navigation"),
       };
     });
@@ -173,8 +173,7 @@ test("desktop, tablet, and mobile preserve the required visual order", async ({
     expect(mobile.editor.top).toBeLessThan(mobile.controls.top);
     expect(mobile.controls.top).toBeLessThan(mobile.console.top);
     expect(mobile.console.top).toBeLessThan(mobile.feedback.top);
-    expect(mobile.feedback.top).toBeLessThan(mobile.hints.top);
-    expect(mobile.hints.top).toBeLessThan(mobile.navigation.top);
+    expect(mobile.feedback.top).toBeLessThan(mobile.navigation.top);
   }
 });
 

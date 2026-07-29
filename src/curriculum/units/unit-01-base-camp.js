@@ -6,25 +6,25 @@ const levels = [
     kind: "lesson",
     title: "First Message",
     objective:
-      "Call `print()` with a string literal and recognize stdout as the program's visible result.",
+      "Use `print()` to tell Python to show `Hello, Python!` as your program’s output.",
     permittedThroughLevel: 1,
     introducedConcepts: ["C_PRINT", "C_STRING_LITERAL"],
     lesson: {
-      what: "`print()` sends a value to the console. Text written between matching quotes is a string.",
-      why: "Visible output lets you check what a program is doing.",
+      what: "`print()` tells Python to show something. Matching quote marks identify the text you want Python to show.",
+      why: "The text your program displays is its output, so you can see what your code asked Python to show.",
       example: {
         code: 'print("Trail ready")',
         stdout: "Trail ready",
         explanation:
-          "The example uses the new idea with different data from your mission.",
+          "`print()` tells Python to show the text between the matching quote marks, so `Trail ready` appears as the program’s output.",
       },
     },
     challenge: {
-      brief: "Print exactly `Hello, Python!` on one line.",
+      brief: "Use `print()` to show exactly `Hello, Python!` on one line.",
       constraints: [
-        "Require one `print` call with one string argument.",
-        "Visible stdout is exactly `Hello, Python!`.",
-        "Reject extra executable statements.",
+        "Use one `print()` line.",
+        "Put `Hello, Python!` between matching quote marks.",
+        "Your program’s output must be exactly `Hello, Python!` with no extra text.",
       ],
       starter: {
         kind: "inline",
@@ -35,9 +35,9 @@ const levels = [
       visibleCaseId: "visible",
       validationId: "level-01",
       hints: [
-        "Use the `print()` shape from the example.",
-        "Put the requested text between matching quotes.",
-        'The key line begins `print("Hello`.',
+        "Start with `print()`; it tells Python to show something.",
+        "Put `Hello, Python!` between matching quote marks inside the parentheses.",
+        'Your line can be `print("Hello, Python!")`.',
       ],
       feedback: {
         "Missing quotes": "Text needs matching quotes.",
