@@ -565,7 +565,11 @@ class _PQPolicy:
         if not isinstance(self.parents.get(parent), _pq_ast.ClassDef):
             return False
         positional = list(parent.args.posonlyargs) + list(parent.args.args)
-        return bool(positional and positional[0].arg == "self")
+        return bool(
+            positional
+            and positional[0].arg == "self"
+            and self._binding_lookup_scope(node) is parent
+        )
 
     def _atomic_type(self, node, position=None, scope=None, seen=None):
         if seen is None:
