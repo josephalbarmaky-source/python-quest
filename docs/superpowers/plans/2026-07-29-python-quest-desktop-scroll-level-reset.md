@@ -26,6 +26,9 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   and sticky tablet controls.
 - Preserve drafts, completion, unlocks, XP, attempts, project snapshots,
   settings, and revealed hints across level changes.
+- Keep every level-navigation route and the canonical hash on the current level
+  while runtime status is `running` or `stopping`; unlock navigation after the
+  final runtime status.
 - Do not merge, push, deploy, publish, or modify another worktree.
 
 ---
@@ -73,10 +76,16 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
 - [ ] **Step 2: Add the failing keyboard and responsive-scope assertions**
 
   Focus each of the three regions in turn, press `PageDown`, and assert only the
-  focused region scrolls. At `1024 × 768` and `390 × 844`, assert the document
-  is taller than its viewport and computed `overflowY` for the same three
-  elements is not `auto`; retain all existing visual-order, touch-target,
-  horizontal-overflow, focus, large-text, and motion assertions.
+  focused region scrolls. For each focused region, assert the computed
+  `outlineWidth` and `outlineOffset` are both `2px` and its bounds remain inside
+  the viewport. Repeat the bounded viewport, three overflowing regions, and
+  visible focus assertions after seeding
+  `settings: { motion: "system", fontScale: "large" }`.
+
+  At `1024 × 768` and `390 × 844`, assert the document is taller than its
+  viewport and computed `overflowY` for the same three elements is not `auto`;
+  retain all existing visual-order, touch-target, horizontal-overflow, focus,
+  and motion assertions.
 
 - [ ] **Step 3: Verify RED**
 
@@ -156,9 +165,15 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
 **Files:**
 
 - Modify: `tests/unit/reducer.test.js`
+- Create: `tests/unit/controller-level-transition.test.js`
+- Modify: `tests/unit/routing.test.js`
+- Modify: `tests/unit/tooling.test.js`
 - Modify: `tests/browser/progression.spec.js`
 - Modify: `src/state/reducer.js`
 - Modify: `src/app/controller.js`
+- Modify: `src/app/routing.js`
+- Modify: `src/ui/editor-view.js`
+- Modify: `src/ui/trail-map.js`
 
 **Interfaces:**
 
@@ -166,7 +181,8 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   `ACTIONS.RUN_FINISHED`, controller `activeRunLevelId`, and the existing
   renderers for console and feedback.
 - Produces: an atomic level-change reset of `runtime.progress` and
-  `runtime.result`, plus level-correlated progress and completion handling.
+  `runtime.result`, level-correlated progress and completion handling, and
+  consistent navigation locking while a run is active or stopping.
 
 - [ ] **Step 1: Add focused failing reducer tests**
 
@@ -205,18 +221,59 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   Dispatch `SELECT_LEVEL` for level 2 and assert the level changes, runtime
   status stays `"ready"`, progress/result become `null`, and every persistent
   field—including the level 2 draft and hints—remains equal to its prior value.
-  Separately assert that selecting level 1 while already on level 1 returns the
-  same state and preserves its result.
+
+  Separately build a current carry-forward project level with an upstream
+  project snapshot, no current draft, and a visible runtime result. Reselect
+  that same level and assert the draft is materialized through the existing
+  starter logic while the exact runtime object and result remain unchanged.
 
 - [ ] **Step 2: Add failing stale-event reducer tests**
 
-  Create a running state whose current level is 2. Dispatch
-  `RUN_PROGRESS` and `RUN_FINISHED` with `levelId: 1`. Assert both return the
-  identical state object. Then dispatch progress with `levelId: 2` and assert
-  it is accepted. This test must fail initially because `RUN_PROGRESS` does not
-  currently validate a level ID.
+  Create a running state whose current level is 2. Dispatch `RUN_PROGRESS` and
+  `RUN_FINISHED` with a missing `levelId`, invalid `levelId: 0`, and stale
+  `levelId: 1`. Assert every action returns the identical state object. Then
+  dispatch progress with explicit `levelId: 2` and assert it is accepted. This
+  test must fail initially because `RUN_PROGRESS` does not currently validate a
+  level ID and both actions currently allow the current-level fallback.
 
-- [ ] **Step 3: Add the failing Chromium level-transition integration test**
+- [ ] **Step 3: Add failing controller stale-callback tests**
+
+  Create `tests/unit/controller-level-transition.test.js` in the jsdom
+  environment. Build the real application shell and controller with a deferred
+  fake runtime whose `run()` promise and correlated request ID are controlled by
+  the test. Start a Level 1 run, then dispatch a valid `HYDRATE` state whose
+  current level is 2 and whose transient presentation is empty while preserving
+  a running runtime snapshot.
+
+  For a delayed progress event from the Level 1 request, assert no
+  `.console-progress` appears. In separate fresh-controller cases, resolve with
+  a complete Level 1 result and reject with a runtime error; after each promise
+  settles, assert Level 2 still has no output, error, progress, or feedback and
+  that focus remains on the Level 2 main landmark. Deliver the fake runtime's
+  final ready or failed state before settling its promise and assert the
+  controller reconciles that authoritative status and unlocks navigation even
+  though the active request belongs to the departed level. These assertions
+  must fail before the controller adds current-level checks: progress is
+  currently accepted, resolved/rejected callbacks can focus stale feedback, and
+  a ready notification is currently ignored whenever any request is active.
+
+- [ ] **Step 4: Add failing navigation-lock tests**
+
+  In `tests/unit/tooling.test.js`, render the trail with
+  `navigationDisabled: true` and assert every unlocked/current node is disabled
+  without changing its `data-state`. In `tests/unit/routing.test.js`, model a
+  controller that rejects selection while running; change the hash to a
+  different unlocked level and assert the router restores the current-level
+  hash.
+
+  In `tests/browser/progression.spec.js`, reuse the existing Worker interception
+  pattern to hold a real public run. Assert Previous, Next, the mobile All levels
+  trigger, and every unlocked trail node are disabled; assign a different
+  unlocked level hash and assert both heading and hash return to the current
+  level. Release the run, wait for the final ready state, and assert navigation
+  is enabled again.
+
+- [ ] **Step 5: Add the failing Chromium level-transition integration test**
 
   In `tests/browser/progression.spec.js`, create an in-page controller with the
   real shell, controller, CodeMirror editor, renderers, and a state matching
@@ -240,20 +297,22 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   state still contains the destination hint count, attempts, completion, XP,
   badges, and project snapshots.
 
-- [ ] **Step 4: Verify RED**
+- [ ] **Step 6: Verify RED**
 
   Run:
 
   ```bash
-  npx vitest run tests/unit/reducer.test.js
+  npx vitest run tests/unit/reducer.test.js tests/unit/controller-level-transition.test.js tests/unit/routing.test.js tests/unit/tooling.test.js
   npx playwright test tests/browser/progression.spec.js --project=chromium
   ```
 
   Expected: the new reset assertions fail because the prior runtime result and
   progress still render after selection, and the stale-progress assertion
-  fails because the reducer accepts progress without a level check.
+  fails because the reducer accepts progress without a level check. The
+  controller callback cases fail from stale progress/focus, and the navigation
+  cases fail because trail/hash/mobile routes are not consistently locked.
 
-- [ ] **Step 5: Implement the atomic reducer reset and level correlation**
+- [ ] **Step 7: Implement the atomic reducer reset and level correlation**
 
   In the valid, changed-level branch of `ACTIONS.SELECT_LEVEL`, preserve all
   selected state and set:
@@ -266,25 +325,47 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   }
   ```
 
-  Keep same-level selection as a reference-preserving no-op. In
-  `ACTIONS.RUN_PROGRESS`, resolve the action level ID and require it to equal
-  `state.currentLevelId` before accepting progress.
+  If selection stays on the same level, return `selected` so any existing
+  carry-forward draft materialization is preserved without clearing runtime
+  presentation. In both `ACTIONS.RUN_PROGRESS` and `ACTIONS.RUN_FINISHED`,
+  require `action.levelId` itself to pass `isLevelId` and equal
+  `state.currentLevelId`; do not use the fallback-to-current action helper for
+  either runtime event.
 
-- [ ] **Step 6: Strengthen controller stale-event handling**
+- [ ] **Step 8: Lock navigation and reconcile the URL**
+
+  In controller dispatch, reject a different-level `SELECT_LEVEL` while runtime
+  status is `running` or `stopping`. Pass a `navigationDisabled` flag into
+  `renderTrailMap`, disable `allLevelsButton` for the same statuses, and update
+  `renderEditorControls` so Previous/Next/Reset remain disabled during both
+  statuses.
+
+  Extend `renderTrailMap` and its internal map builder with
+  `navigationDisabled`; locked nodes remain locked, while otherwise
+  current/available nodes become temporarily disabled without changing visible
+  state text. In the hash router, dispatch the requested selection, read the
+  resulting current level, and restore its canonical hash when selection was
+  rejected. Keep hash restoration loop-safe with the existing pending-hash
+  mechanism.
+
+- [ ] **Step 9: Strengthen controller stale-event handling**
 
   In `handleRuntimeProgress`, require `activeRunLevelId` to match the current
-  level and dispatch its value as `levelId`. In both the resolved and rejected
-  branches of `runCurrentLevel`, return before normalization, state mutation,
-  celebration, or feedback focus when the active run level is no longer the
-  current level. Keep the existing request-ID comparison and the reducer's
-  `RUN_FINISHED` current-level guard.
+  level and dispatch its explicit value as `levelId`. In both the resolved and
+  rejected branches of `runCurrentLevel`, return before normalization, state
+  mutation, celebration, or feedback focus when the active run level is no
+  longer the current level. Keep the existing request-ID comparison and the
+  reducer's `RUN_FINISHED` current-level guard. In `handleRuntimeState`, suppress
+  an in-flight ready notification only when the active run still belongs to the
+  current level; otherwise accept the final authoritative status so navigation
+  unlocks normally before the delayed promise callback is discarded.
 
-- [ ] **Step 7: Verify GREEN and commit**
+- [ ] **Step 10: Verify GREEN and commit**
 
   Run:
 
   ```bash
-  npx vitest run tests/unit/reducer.test.js
+  npx vitest run tests/unit/reducer.test.js tests/unit/controller-level-transition.test.js tests/unit/routing.test.js tests/unit/tooling.test.js
   npx playwright test tests/browser/progression.spec.js --project=chromium
   npm run test:unit
   npm run lint
@@ -295,7 +376,7 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   Expected: all commands exit `0`. Commit only this task's files:
 
   ```bash
-  git add src/state/reducer.js src/app/controller.js tests/unit/reducer.test.js tests/browser/progression.spec.js
+  git add src/state/reducer.js src/app/controller.js src/app/routing.js src/ui/editor-view.js src/ui/trail-map.js tests/unit/reducer.test.js tests/unit/controller-level-transition.test.js tests/unit/routing.test.js tests/unit/tooling.test.js tests/browser/progression.spec.js
   git commit -m "fix: reset run results between levels"
   ```
 
@@ -349,7 +430,7 @@ with jsdom, Playwright Chromium, ESLint, Prettier, Vite.
   npm run test:curriculum
   npm run test:offline
   npm run test:browser
-  git diff --check
+  git diff --check 3cc45f5ad82108ecef0d4cfca02f01affec9001d..HEAD
   ```
 
   Expected: every command exits `0`.
