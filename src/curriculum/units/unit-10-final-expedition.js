@@ -75,7 +75,7 @@ const levels = [
         kind: "carry-forward",
         code: "# Carry forward parser and model; add class scaffolding.",
         fromLevelId: 46,
-        append: "\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # This replaces an existing quantity instead of accumulating it.\n        self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total",
+        append: "\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        pass\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        pass\n\n    def total(self):\n        # Sum and return all quantities.\n        pass",
       },
       visibleCaseId: "visible",
       validationId: "level-47",
