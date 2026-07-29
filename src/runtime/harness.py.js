@@ -514,6 +514,17 @@ class _PQPolicy:
             return self._binding_scope(self.parents.get(scope))
         return scope
 
+    def _is_nested_function_signature(self, node):
+        scope = self._binding_scope(node)
+        lookup_scope = self._binding_lookup_scope(node)
+        # Approved curriculum has no nested functions or annotations. Fail
+        # closed here instead of guessing when an enclosing function is called.
+        return (
+            isinstance(scope, _pq_ast.FunctionDef)
+            and lookup_scope is not scope
+            and isinstance(lookup_scope, _pq_ast.FunctionDef)
+        )
+
     def _binding_scope_chain(self, scope):
         while scope is not None:
             yield scope
@@ -893,6 +904,8 @@ class _PQPolicy:
         if isinstance(node, _pq_ast.ClassDef):
             return self._atomic_future(node, "C_CLASS_DEF")
         if isinstance(node, _pq_ast.Attribute):
+            if self._is_nested_function_signature(node):
+                return self._unsafe(node)
             parent = self.parents.get(node)
             if isinstance(parent, _pq_ast.Call) and parent.func is node:
                 return None

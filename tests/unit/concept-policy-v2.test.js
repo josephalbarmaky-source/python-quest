@@ -949,6 +949,45 @@ describe("backward-compatible harness feature gates", () => {
     expect(methodBodySelf.ok).toBe(true);
   });
 
+  test("fails closed for nested signatures with mixed outer rebindings", () => {
+    const [
+      moduleBeforeLearner,
+      learnerBeforeModule,
+      topLevelSignature,
+      methodSignature,
+      nestedBody,
+    ] = analyzeCases([
+      {
+        code: 'import math\nguide = math\ndef outer():\n    def nested(value=guide.pi):\n        print(value)\nclass Explorer:\n    label = "guide"\nguide = Explorer()',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef outer():\n    def nested(value=guide.label):\n        print(value)\nimport math\nguide = math',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef show(value=guide.label):\n    print(value)',
+        levelId: 77,
+      },
+      {
+        code: 'class Guide:\n    label = "guide"\nguide = Guide()\nclass Explorer:\n    def show(self, value=guide.label):\n        print(value)',
+        levelId: 80,
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef outer():\n    def nested():\n        print(guide.label)',
+        levelId: 77,
+      },
+    ]);
+
+    expect(moduleBeforeLearner.failureCode).toBe("unsafe_capability");
+    expect(learnerBeforeModule.failureCode).toBe("unsafe_capability");
+    expect(topLevelSignature.ok).toBe(true);
+    expect(methodSignature.ok).toBe(true);
+    expect(nestedBody.ok).toBe(true);
+  });
+
   test("permits open only as one named with item", () => {
     const [
       standaloneAtWith,
