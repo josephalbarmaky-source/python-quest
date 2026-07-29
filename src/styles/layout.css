@@ -105,6 +105,10 @@
   .workspace {
     position: static;
   }
+
+  .workspace {
+    grid-auto-rows: max-content;
+  }
 }
 
 @media (min-width: 768px) and (max-width: 1179px) {
