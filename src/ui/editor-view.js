@@ -1,15 +1,3 @@
-function ensureHintButton(elements) {
-  let button = elements.hintsHost.querySelector("[data-action='show-hint']");
-  if (!button) {
-    button = elements.hintsHost.ownerDocument.createElement("button");
-    button.type = "button";
-    button.className = "secondary-button hint-button";
-    button.dataset.action = "show-hint";
-    elements.hintsHost.append(button);
-  }
-  return button;
-}
-
 function ensureRetryButton(elements) {
   if (!elements.controlsHost) {
     return null;
@@ -35,13 +23,11 @@ export function renderEditorControls(
     canReset = false,
     canPrevious = false,
     canNext = false,
-    revealedHints = 0,
     onRun = null,
     onStop = null,
     onReset = null,
     onPrevious = null,
     onNext = null,
-    onShowHint = null,
     onRetry = null,
   } = {},
 ) {
@@ -58,16 +44,11 @@ export function renderEditorControls(
   elements.nextButton.disabled = !canNext || running;
   elements.nextButton.onclick = onNext;
 
-  const hintButton = ensureHintButton(elements);
-  hintButton.textContent = revealedHints >= 3 ? "All hints shown" : "Show hint";
-  hintButton.disabled = revealedHints >= 3 || running;
-  hintButton.onclick = onShowHint;
-
   const retryButton = ensureRetryButton(elements);
   if (retryButton) {
     retryButton.hidden = !failed;
     retryButton.onclick = onRetry;
   }
 
-  return { hintButton, retryButton };
+  return { retryButton };
 }

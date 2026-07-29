@@ -1,7 +1,6 @@
 .field-card,
 .shell-region,
-.feedback-host,
-.hints-host {
+.feedback-host {
   background: var(--paper);
   border: 2px solid var(--ink);
   box-shadow: 5px 5px 0 var(--shadow-ink);
@@ -105,14 +104,12 @@ button:disabled {
   color: #ffd8d2;
 }
 
-.feedback-host,
-.hints-host {
+.feedback-host {
   min-height: var(--target-min);
   padding: var(--space-3);
 }
 
-.feedback-host,
-.hints-host {
+.feedback-host {
   display: grid;
   gap: var(--space-3);
 }

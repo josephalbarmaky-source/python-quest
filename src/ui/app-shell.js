@@ -182,13 +182,13 @@ export function createAppShell(root) {
   const stdout = element(document, "pre", {
     className: "console-output stdout",
     role: "region",
-    ariaLabel: "Standard output",
+    ariaLabel: "Your program’s output",
     textContent: "(no output)",
   });
   const stderr = element(document, "pre", {
     className: "console-output stderr",
     role: "region",
-    ariaLabel: "Standard error",
+    ariaLabel: "Errors and helpful hints",
   });
   const inputTranscript = element(document, "div", {
     className: "input-transcript",
@@ -204,12 +204,12 @@ export function createAppShell(root) {
   consoleHost.append(
     element(document, "p", {
       className: "console-label",
-      textContent: "Stdout",
+      textContent: "Your program’s output",
     }),
     stdout,
     element(document, "p", {
       className: "console-label",
-      textContent: "Stderr",
+      textContent: "Errors and helpful hints",
     }),
     stderr,
     inputTranscript,
@@ -220,10 +220,6 @@ export function createAppShell(root) {
     ariaLive: "polite",
     role: "status",
     ariaLabel: "Run feedback",
-  });
-  const hintsHost = element(document, "section", {
-    className: "hints-host",
-    ariaLabel: "Hints",
   });
   const previousButton = element(document, "button", {
     type: "button",
@@ -253,14 +249,7 @@ export function createAppShell(root) {
       className: "workspace",
       ariaLabel: "Code and results",
     },
-    [
-      editorHost,
-      controlsHost,
-      consoleHost,
-      feedbackHost,
-      hintsHost,
-      navigationHost,
-    ],
+    [editorHost, controlsHost, consoleHost, feedbackHost, navigationHost],
   );
 
   const levelShell = element(
@@ -317,7 +306,6 @@ export function createAppShell(root) {
     stderr,
     inputTranscript,
     feedbackHost,
-    hintsHost,
     previousButton,
     nextButton,
     navigationHost,

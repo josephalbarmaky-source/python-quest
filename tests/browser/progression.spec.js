@@ -157,7 +157,7 @@ test("public grading gates progression and preserves completion after a replay f
   await expect(levelTwo).toBeDisabled();
   await expect(levelTwo).toHaveAttribute("data-state", "locked");
 
-  await page.locator("[data-action='show-hint']").click();
+  await page.locator(".lesson-anatomy [data-action='show-hint']").click();
   await expect(
     page.locator(".lesson-anatomy").getByText(getLevel(1).challenge.hints[0]),
   ).toBeVisible();

@@ -111,6 +111,70 @@ test("a normal lesson exposes one visible level heading followed by ordered less
   await expect(page.locator(".lesson-section > h3")).toHaveCount(8);
 });
 
+test("Level 1 uses plain-language console labels and progressively reveals persisted hints", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.evaluate(
+    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: storedState() },
+  );
+  await page.reload();
+
+  await expect(
+    page.getByRole("region", { name: "Your program’s output" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Errors and helpful hints" }),
+  ).toBeVisible();
+
+  const lesson = page.locator(".lesson-anatomy");
+  await expect(lesson).toContainText(
+    "`print()` tells Python to show something",
+  );
+  await expect(lesson).toContainText("matching quote marks");
+  await expect(lesson).toContainText("program’s output");
+  await expect(lesson).not.toContainText(
+    /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
+  );
+
+  const hints = page
+    .locator(".lesson-section")
+    .filter({ has: page.getByRole("heading", { name: "Hints", exact: true }) });
+  const reveal = hints.getByRole("button", { name: "Reveal a hint" });
+  await expect(reveal).toBeVisible();
+  await expect(hints.locator("li")).toHaveCount(0);
+
+  await reveal.focus();
+  await page.keyboard.press("Enter");
+  await expect(hints.locator("li")).toHaveCount(1);
+  await expect(hints.locator("li").first()).toHaveText(
+    getLevel(1).challenge.hints[0],
+  );
+  await expect(reveal).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(hints.locator("li")).toHaveCount(2);
+  await expect(hints.locator("li").nth(1)).toHaveText(
+    getLevel(1).challenge.hints[1],
+  );
+  await expect(reveal).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await expect(hints.locator("li")).toHaveCount(3);
+  const exhausted = hints.getByRole("button", {
+    name: "All hints revealed",
+  });
+  await expect(exhausted).toBeDisabled();
+  await expect(exhausted).not.toBeFocused();
+
+  await page.reload();
+  await expect(hints.locator("li")).toHaveCount(3);
+  await expect(
+    hints.getByRole("button", { name: "All hints revealed" }),
+  ).toBeDisabled();
+});
+
 test("failure, success, and checkpoint feedback keep their accessible output contracts", async ({
   page,
 }) => {
@@ -223,7 +287,7 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   await expect(failure).toContainText("Expected:");
   await expect(failure).toContainText("Actual:");
 
-  const hint = page.getByRole("button", { name: "Show hint" }).first();
+  const hint = failure.getByRole("button", { name: "Show hint" });
   await hint.focus();
   await page.keyboard.press("Enter");
   await expect(
@@ -264,10 +328,14 @@ test("CodeMirror content and technical output remain available to assistive tech
     "aria-hidden",
     "true",
   );
-  await expect(page.locator("pre[aria-label='Standard output']")).toBeVisible();
-  await expect(page.locator("pre[aria-label='Standard error']")).toBeVisible();
+  await expect(
+    page.locator("pre[aria-label='Your program’s output']"),
+  ).toBeVisible();
+  await expect(
+    page.locator("pre[aria-label='Errors and helpful hints']"),
+  ).toBeVisible();
   const selection = await page
-    .locator("pre[aria-label='Standard output']")
+    .locator("pre[aria-label='Your program’s output']")
     .evaluate((output) => getComputedStyle(output).userSelect);
   expect(selection).not.toBe("none");
 });
