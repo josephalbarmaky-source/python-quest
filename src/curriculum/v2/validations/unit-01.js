@@ -1,0 +1,68 @@
+const visible = (value) => ({
+  id: "visible",
+  visibility: "visible",
+  inputs: [],
+  seedFiles: {},
+  setup: [],
+  assertions: [{ type: "stdoutExact", value }],
+});
+
+export const validations = [
+  {
+    id: "level-01",
+    policy: { permittedThroughLevel: 1, allowedImports: [], fileAccess: false },
+    source: {
+      require: [{ kind: "call", name: "print", min: 1, max: 1, argCount: 1 }],
+      forbid: [],
+    },
+    cases: [visible("Hello, Python!")],
+  },
+  {
+    id: "level-02",
+    policy: { permittedThroughLevel: 2, allowedImports: [], fileAccess: false },
+    source: {
+      require: [{ kind: "node", node: "Comment", min: 1 }],
+      forbid: [],
+    },
+    cases: [visible("Ready")],
+  },
+  {
+    id: "level-03",
+    policy: { permittedThroughLevel: 3, allowedImports: [], fileAccess: false },
+    source: {
+      require: [{ kind: "call", name: "print", min: 1, max: 1, argCount: 1 }],
+      forbid: [],
+    },
+    cases: [visible("12")],
+  },
+  {
+    id: "level-04",
+    policy: { permittedThroughLevel: 4, allowedImports: [], fileAccess: false },
+    source: {
+      require: [
+        { kind: "operator", node: "BinOp", operator: "Add" },
+        { kind: "operator", node: "BinOp", operator: "Sub" },
+      ],
+      forbid: [],
+    },
+    cases: [visible("10")],
+  },
+  {
+    id: "level-05",
+    policy: { permittedThroughLevel: 5, allowedImports: [], fileAccess: false },
+    source: {
+      require: [{ kind: "operator", node: "BinOp", operator: "Mult" }],
+      forbid: [],
+    },
+    cases: [visible("18")],
+  },
+  {
+    id: "level-06",
+    policy: { permittedThroughLevel: 6, allowedImports: [], fileAccess: false },
+    source: {
+      require: [{ kind: "call", name: "print", min: 2, max: 2, argCount: 1 }],
+      forbid: [],
+    },
+    cases: [visible("Camp Supplies\n14")],
+  },
+];
