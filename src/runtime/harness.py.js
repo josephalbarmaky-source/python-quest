@@ -9,6 +9,7 @@ import random as _pq_random
 import re as _pq_re
 import shutil as _pq_shutil
 import time as _pq_time
+import tokenize as _pq_tokenize
 import traceback as _pq_traceback
 import types as _pq_types
 
@@ -257,11 +258,23 @@ def _pq_descriptor_matches(node, descriptor):
 
 
 class _PQPolicy:
-    def __init__(self, tree, permitted, allowed_imports, file_access):
+    def __init__(
+        self,
+        tree,
+        permitted,
+        allowed_imports,
+        file_access,
+        source="",
+        source_features=None,
+    ):
         self.tree = tree
         self.permitted = permitted
         self.allowed_imports = set(allowed_imports)
         self.file_access = file_access
+        self.source = source
+        self.source_features = (
+            None if source_features is None else set(source_features)
+        )
         self.parents = _pq_parent_map(tree)
         self.functions = set()
         self.classes = set()
@@ -271,6 +284,74 @@ class _PQPolicy:
         self.types = {}
         self.file_handles = set()
         self._collect()
+
+    def _is_elif(self, node):
+        parent = self.parents.get(node)
+        return (
+            isinstance(parent, _pq_ast.If)
+            and len(parent.orelse) == 1
+            and parent.orelse[0] is node
+            and parent.col_offset == node.col_offset
+        )
+
+    def _source_tokens(self):
+        try:
+            return list(
+                _pq_tokenize.generate_tokens(
+                    _pq_io.StringIO(self.source).readline
+                )
+            )
+        except (_pq_tokenize.TokenError, IndentationError):
+            return []
+
+    def _check_source_features(self):
+        if self.source_features is None:
+            return None
+        tokens = self._source_tokens()
+        for token in tokens:
+            if (
+                token.type == _pq_tokenize.COMMENT
+                and "C_COMMENT" not in self.source_features
+            ):
+                return self._future(self.tree)
+            if (
+                token.type == _pq_tokenize.STRING
+                and "\\n" in token.string
+                and "C_NEWLINE_ESCAPE" not in self.source_features
+            ):
+                return self._future(self.tree)
+
+        significant = [
+            token
+            for token in tokens
+            if token.type
+            not in {
+                _pq_tokenize.ENCODING,
+                _pq_tokenize.COMMENT,
+                _pq_tokenize.NL,
+                _pq_tokenize.NEWLINE,
+                _pq_tokenize.INDENT,
+                _pq_tokenize.DEDENT,
+                _pq_tokenize.ENDMARKER,
+            }
+        ]
+        for index, token in enumerate(significant):
+            if token.type != _pq_tokenize.OP or token.string != "(":
+                continue
+            previous = significant[index - 1] if index else None
+            is_call_or_heading = previous and (
+                previous.type == _pq_tokenize.NAME
+                or (
+                    previous.type == _pq_tokenize.OP
+                    and previous.string in {")", "]"}
+                )
+            )
+            if (
+                not is_call_or_heading
+                and "C_MULT_DIV_GROUP" not in self.source_features
+            ):
+                return self._future(self.tree)
+        return None
 
     def _collect(self):
         for node in _pq_ast.walk(self.tree):
@@ -368,10 +449,304 @@ class _PQPolicy:
         return None
 
     def concept_policy(self):
+        failure = self._check_source_features()
+        if failure:
+            return failure
+        if self.source_features is not None:
+            for node in _pq_ast.walk(self.tree):
+                failure = self._check_atomic_feature(node)
+                if failure:
+                    return failure
         for node in _pq_ast.walk(self.tree):
             failure = self._check_node(node)
             if failure:
                 return failure
+        return None
+
+    def _atomic_future(self, node, feature):
+        return None if feature in self.source_features else self._future(node)
+
+    def _check_atomic_feature(self, node):
+        if isinstance(node, _pq_ast.Constant):
+            if isinstance(node.value, str):
+                return self._atomic_future(node, "C_STRING_LITERAL")
+            if isinstance(node.value, int) and not isinstance(node.value, bool):
+                return self._atomic_future(node, "C_INTEGER_LITERAL")
+            return None
+        if isinstance(node, _pq_ast.Name):
+            parent = self.parents.get(node)
+            if (
+                isinstance(parent, _pq_ast.Call) and parent.func is node
+            ) or node.id == "__name__" or node.id in self.imported_modules or node.id in self.imported_names:
+                return None
+            named_features = {
+                "self": "C_SELF",
+                "ZeroDivisionError": "C_ZERO_DIVISION_ERROR",
+                "ValueError": "C_VALUE_ERROR",
+            }
+            return self._atomic_future(
+                node, named_features.get(node.id, "C_NAME")
+            )
+        if isinstance(node, _pq_ast.Assign):
+            target = node.targets[0] if len(node.targets) == 1 else None
+            if isinstance(target, _pq_ast.Name):
+                return self._atomic_future(node, "C_ASSIGNMENT")
+            if isinstance(target, _pq_ast.Tuple):
+                return self._atomic_future(node, "C_TUPLE_UNPACK")
+            if isinstance(target, _pq_ast.List):
+                return self._unsafe(node)
+            if isinstance(target, _pq_ast.Subscript):
+                return self._atomic_future(node, "C_DICT_UPDATE")
+            if isinstance(target, _pq_ast.Attribute):
+                return self._atomic_future(node, "C_PUBLIC_ATTRIBUTE")
+            return None
+        if isinstance(node, _pq_ast.AugAssign):
+            feature = {
+                _pq_ast.Name: "C_NAME_AUG_ASSIGN",
+                _pq_ast.Subscript: "C_DICT_UPDATE",
+                _pq_ast.Attribute: "C_ATTRIBUTE_AUG_ASSIGN",
+            }.get(type(node.target))
+            return self._atomic_future(node, feature) if feature else None
+        if isinstance(node, (_pq_ast.JoinedStr, _pq_ast.FormattedValue)):
+            return self._atomic_future(node, "C_F_STRING")
+        if isinstance(node, (_pq_ast.BinOp, _pq_ast.UnaryOp)):
+            operator = type(node.op).__name__
+            if operator in {"Add", "Sub", "UAdd", "USub"}:
+                return self._atomic_future(node, "C_ADD_SUB")
+            if operator in {"Mult", "Div"}:
+                return self._atomic_future(node, "C_MULT_DIV_GROUP")
+            return None
+        if isinstance(node, _pq_ast.Compare):
+            feature_by_operator = {
+                "Eq": "C_EQUALITY",
+                "NotEq": "C_EQUALITY",
+                "Lt": "C_ORDERING",
+                "LtE": "C_ORDERING",
+                "Gt": "C_ORDERING",
+                "GtE": "C_ORDERING",
+                "In": "C_MEMBERSHIP",
+                "NotIn": "C_MEMBERSHIP",
+            }
+            for operator in node.ops:
+                feature = feature_by_operator.get(type(operator).__name__)
+                if feature and feature not in self.source_features:
+                    return self._future(node)
+            return None
+        if isinstance(node, _pq_ast.If):
+            if self._is_elif(node) and "C_ELIF" not in self.source_features:
+                return self._future(node)
+            return self._atomic_future(node, "C_IF_ELSE")
+        if isinstance(node, _pq_ast.While):
+            return self._atomic_future(node, "C_WHILE_LOOP")
+        if isinstance(node, _pq_ast.For):
+            failure = self._atomic_future(node, "C_FOR_LOOP")
+            if failure:
+                return failure
+            if isinstance(node.target, _pq_ast.Tuple):
+                failure = self._atomic_future(
+                    node.target, "C_TUPLE_UNPACK"
+                )
+            elif isinstance(node.target, _pq_ast.List):
+                return self._unsafe(node.target)
+            if failure:
+                return failure
+            if isinstance(node.iter, _pq_ast.Name):
+                iterable_features = {
+                    "list": "F_LIST_ITERATION",
+                    "dict": "C_DICT_ITERATION",
+                    "textFile": "C_FILE_ITERATION",
+                }
+                feature = iterable_features.get(self.types.get(node.iter.id))
+                if feature:
+                    return self._atomic_future(node.iter, feature)
+            return None
+        if isinstance(node, _pq_ast.List):
+            return (
+                self._unsafe(node)
+                if isinstance(node.ctx, _pq_ast.Store)
+                else self._atomic_future(node, "C_LIST_LITERAL")
+            )
+        if isinstance(node, _pq_ast.Dict):
+            return self._atomic_future(node, "C_DICT_LITERAL")
+        if isinstance(node, _pq_ast.Tuple):
+            feature = (
+                "C_TUPLE_UNPACK"
+                if isinstance(node.ctx, _pq_ast.Store)
+                else "C_TUPLE_LITERAL"
+            )
+            return self._atomic_future(node, feature)
+        if isinstance(node, _pq_ast.Set):
+            return self._atomic_future(node, "C_SET_LITERAL")
+        if isinstance(node, _pq_ast.Subscript):
+            if isinstance(node.ctx, _pq_ast.Store):
+                return self._atomic_future(node, "C_DICT_UPDATE")
+            receiver = _pq_target_text(node.value)
+            feature = (
+                "C_DICT_LOOKUP"
+                if self.types.get(receiver) == "dict"
+                else "C_LIST_INDEX"
+            )
+            return self._atomic_future(node, feature)
+        if isinstance(node, _pq_ast.FunctionDef):
+            parent = self.parents.get(node)
+            if isinstance(parent, _pq_ast.ClassDef):
+                feature = (
+                    "C_INIT"
+                    if node.name == "__init__"
+                    else "C_INSTANCE_METHOD"
+                )
+            else:
+                feature = "C_FUNCTION"
+            failure = self._atomic_future(node, feature)
+            if failure:
+                return failure
+            positional = list(node.args.args)
+            if isinstance(parent, _pq_ast.ClassDef):
+                non_self = (
+                    positional[1:]
+                    if positional and positional[0].arg == "self"
+                    else positional
+                )
+                parameter_feature = (
+                    "C_PUBLIC_ATTRIBUTE"
+                    if node.name == "__init__"
+                    else "F_INSTANCE_METHOD_PARAMETERS"
+                )
+                if non_self:
+                    failure = self._atomic_future(node, parameter_feature)
+                    if failure:
+                        return failure
+            elif positional:
+                failure = self._atomic_future(
+                    node, "C_FUNCTION_PARAMETERS"
+                )
+                if failure:
+                    return failure
+            if node.args.defaults:
+                return self._atomic_future(node, "C_DEFAULT_PARAMETERS")
+            return None
+        if isinstance(node, _pq_ast.Return):
+            parent = self.parents.get(node)
+            while parent is not None and not isinstance(
+                parent, (_pq_ast.FunctionDef, _pq_ast.ClassDef)
+            ):
+                parent = self.parents.get(parent)
+            feature = (
+                "F_INSTANCE_METHOD_RETURN"
+                if isinstance(parent, _pq_ast.FunctionDef)
+                and isinstance(self.parents.get(parent), _pq_ast.ClassDef)
+                else "C_RETURN"
+            )
+            return self._atomic_future(node, feature)
+        if isinstance(node, _pq_ast.Pass):
+            return self._unsafe(node)
+        if isinstance(node, (_pq_ast.Try, _pq_ast.ExceptHandler)):
+            return self._atomic_future(node, "C_TRY_EXCEPT")
+        if isinstance(node, _pq_ast.With):
+            return self._atomic_future(node, "C_WITH_OPEN")
+        if isinstance(node, _pq_ast.Import):
+            if len(node.names) != 1:
+                return None
+            feature = {
+                "math": "C_IMPORT_MODULE",
+                "random": "C_RANDOM_SEED",
+            }.get(node.names[0].name)
+            return self._atomic_future(node, feature) if feature else None
+        if isinstance(node, _pq_ast.ImportFrom):
+            if node.names and node.names[0].asname:
+                failure = self._atomic_future(node, "C_IMPORT_ALIAS")
+                if failure:
+                    return failure
+            return self._atomic_future(node, "C_IMPORT_FROM_MEAN")
+        if isinstance(node, _pq_ast.ClassDef):
+            return self._atomic_future(node, "C_CLASS_DEF")
+        if isinstance(node, _pq_ast.Attribute):
+            parent = self.parents.get(node)
+            if isinstance(parent, _pq_ast.Call) and parent.func is node:
+                return None
+            feature = (
+                "C_PUBLIC_ATTRIBUTE"
+                if isinstance(node.ctx, _pq_ast.Store)
+                else "F_ATTRIBUTE_READ"
+            )
+            return self._atomic_future(node, feature)
+        if isinstance(node, _pq_ast.Call):
+            return self._check_atomic_call(node)
+        return None
+
+    def _check_atomic_call(self, node):
+        receiver, name = _pq_call_parts(node)
+        direct = {
+            "print": "C_PRINT",
+            "input": "C_INPUT",
+            "int": "C_INT_CONVERSION",
+            "len": "C_LEN",
+        }
+        if receiver is None and name in direct:
+            return self._atomic_future(node, direct[name])
+        if receiver is None and name == "range":
+            feature = (
+                "C_RANGE_ONE_ARGUMENT"
+                if len(node.args) == 1
+                else "C_RANGE_MULTI_ARGUMENT"
+            )
+            return self._atomic_future(node, feature)
+        if receiver is None and name == "open":
+            failure = self._atomic_future(node, "C_WITH_OPEN")
+            if failure:
+                return failure
+            mode = (
+                node.args[1].value
+                if len(node.args) == 2
+                and isinstance(node.args[1], _pq_ast.Constant)
+                else "r"
+            )
+            if mode == "r":
+                return self._atomic_future(node, "C_FILE_READ")
+            return None
+        if receiver is None and name in self.functions:
+            feature = (
+                "C_POSITIONAL_ARGUMENTS"
+                if node.args
+                else "C_NO_ARGUMENT_CALL"
+            )
+            return self._atomic_future(node, feature)
+        if receiver is None and name in self.classes:
+            failure = self._atomic_future(node, "C_CLASS_INSTANTIATION")
+            if failure:
+                return failure
+            return (
+                self._atomic_future(node, "C_INIT")
+                if node.args
+                else None
+            )
+        if receiver is None and name in self.imported_names:
+            return self._atomic_future(node, "C_IMPORT_FROM_MEAN")
+        method_features = {
+            "append": "C_LIST_APPEND",
+            "items": "C_DICT_ITEMS",
+            "write": "C_FILE_WRITE",
+            "read": "C_FILE_READ",
+            "strip": "C_STRIP",
+        }
+        if name in method_features:
+            return self._atomic_future(node, method_features[name])
+        module_features = {
+            ("math", "sqrt"): "C_MATH_SQRT",
+            ("math", "ceil"): "C_MATH_CEIL",
+            ("random", "seed"): "C_RANDOM_SEED",
+            ("random", "randint"): "C_RANDOM_RANDINT",
+        }
+        if (receiver, name) in module_features:
+            return self._atomic_future(node, module_features[(receiver, name)])
+        if name in self.instance_methods:
+            failure = self._atomic_future(node, "C_INSTANCE_METHOD")
+            if failure:
+                return failure
+            if node.args:
+                return self._atomic_future(
+                    node, "F_INSTANCE_METHOD_PARAMETERS"
+                )
         return None
 
     def _check_node(self, node):
@@ -1626,26 +2001,36 @@ def _pq_restricted_builtins(
     print_function,
     input_function,
     open_function,
+    source_features=None,
 ):
+    atomic_features = (
+        None if source_features is None else set(source_features)
+    )
+
+    def enabled(feature, legacy_unlock):
+        if atomic_features is None:
+            return permitted_through_level >= legacy_unlock
+        return feature in atomic_features
+
     allowed = {"print": print_function}
-    if permitted_through_level >= 6:
+    if enabled("C_INPUT", 6):
         allowed["input"] = input_function
-    if permitted_through_level >= 7:
+    if enabled("C_INT_CONVERSION", 7):
         allowed["int"] = _pq_builtins.int
-    if permitted_through_level >= 12:
+    if enabled("C_RANGE_ONE_ARGUMENT", 12):
         allowed["range"] = _pq_builtins.range
-    if permitted_through_level >= 16:
+    if enabled("C_LEN", 16):
         allowed["len"] = _pq_builtins.len
-    if permitted_through_level >= 31:
+    if enabled("C_ZERO_DIVISION_ERROR", 31):
         allowed["ZeroDivisionError"] = _pq_builtins.ZeroDivisionError
         allowed["EOFError"] = _pq_builtins.EOFError
-    if permitted_through_level >= 32:
+    if enabled("C_VALUE_ERROR", 32):
         allowed["ValueError"] = _pq_builtins.ValueError
-    if file_access and permitted_through_level >= 33:
+    if file_access and enabled("C_WITH_OPEN", 33):
         allowed["open"] = open_function
     if allowed_imports:
         allowed["__import__"] = _pq_make_importer(allowed_imports)
-    if permitted_through_level >= 41:
+    if enabled("C_CLASS_DEF", 41):
         allowed["__build_class__"] = _pq_builtins.__build_class__
         allowed["object"] = _pq_builtins.object
     return allowed
@@ -1672,6 +2057,8 @@ def _pq_analyze_source(payload):
         policy_data["permittedThroughLevel"],
         policy_data["allowedImports"],
         policy_data["fileAccess"],
+        code,
+        policy_data.get("sourceFeatures"),
     )
     failure = policy.global_policy()
     if failure:
@@ -2678,6 +3065,7 @@ def _pq_run_case(payload):
             print_function,
             input_queue,
             safe_files.open,
+            policy.get("sourceFeatures"),
         )
         namespace = {
             "__builtins__": restricted,
