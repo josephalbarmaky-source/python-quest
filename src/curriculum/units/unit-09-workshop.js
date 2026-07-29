@@ -25,7 +25,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: "# Define an empty Beacon class.\n\n# Create one Beacon and store it in beacon.\nprint(\"Beacon ready\")",
+        code: '# Define an empty Beacon class.\nclass Beacon:\n    pass\n\n# Create one Beacon and store it in beacon.\nprint("Beacon ready!")',
         fromLevelId: null,
         append: "",
       },
@@ -72,7 +72,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: 'class Explorer:\n    def __init__(self, name):\n        # Store name on this object.\n        pass\n\nexplorer = Explorer("Mira")\nprint(explorer.name)',
+        code: 'class Explorer:\n    def __init__(self, name):\n        # Store name on this object.\n        pass\n\nexplorer = Explorer("Mira")\nprint("ready")',
         fromLevelId: null,
         append: "",
       },
@@ -213,7 +213,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: 'class QuestPack:\n    def __init__(self):\n        # Start an empty inventory dictionary.\n        pass\n\n    def add(self, item, quantity):\n        # Add a new item or increase its existing quantity.\n        pass\n\n    def total(self):\n        # Return the sum of all quantities by looping over item keys.\n        pass\n\npack = QuestPack()\npack.add("water", 2)\npack.add("rope", 1)\npack.add("water", 3)\nprint(pack.inventory["water"])\nprint(pack.total())',
+        code: 'class QuestPack:\n    def __init__(self):\n        # Start an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Intentionally replace the existing quantity instead of merging.\n        self.inventory[item] = quantity\n\n    def total(self):\n        # Return the sum of all quantities by looping over item keys.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\npack = QuestPack()\npack.add("water", 2)\npack.add("rope", 1)\npack.add("water", 3)\nprint(pack.inventory["water"])\nprint(pack.total())',
         fromLevelId: null,
         append: "",
       },

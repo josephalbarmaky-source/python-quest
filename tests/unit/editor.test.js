@@ -20,7 +20,16 @@ function createShellElements() {
   const inputTranscript = document.createElement("div");
   const feedbackHost = document.createElement("section");
   consoleHost.append(stdout, stderr, inputTranscript);
-  document.body.append(editorHost, runButton, resetButton, previousButton, nextButton, hintsHost, consoleHost, feedbackHost);
+  document.body.append(
+    editorHost,
+    runButton,
+    resetButton,
+    previousButton,
+    nextButton,
+    hintsHost,
+    consoleHost,
+    feedbackHost,
+  );
   return {
     editorHost,
     runButton,
@@ -80,12 +89,24 @@ test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M anno
   });
   editor.view.focus();
 
-  editor.view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", ctrlKey: true, bubbles: true }));
-  editor.view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: "Enter",
+      ctrlKey: true,
+      bubbles: true,
+    }),
+  );
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
+  );
   expect(editor.getCode()).toBe("    line\n");
-  editor.view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }));
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", shiftKey: true, bubbles: true }),
+  );
   expect(editor.getCode()).toBe("line\n");
-  editor.view.contentDOM.dispatchEvent(new KeyboardEvent("keydown", { key: "m", ctrlKey: true, bubbles: true }));
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "m", ctrlKey: true, bubbles: true }),
+  );
 
   expect(runs).toEqual(["run"]);
   expect(modes).toEqual([true]);
@@ -97,10 +118,16 @@ test("supplies the fixed CSP nonce to every generated CodeMirror style element",
   const host = document.createElement("div");
   document.body.append(host);
   const editor = createEditor(host, { code: "" });
-  const styles = [...document.querySelectorAll("style")].filter((style) => style.textContent.includes("cm-"));
+  const styles = [...document.querySelectorAll("style")].filter((style) =>
+    style.textContent.includes("cm-"),
+  );
 
   expect(styles.length).toBeGreaterThan(0);
-  expect(styles.every((style) => style.getAttribute("nonce") === "python-quest-codemirror")).toBe(true);
+  expect(
+    styles.every(
+      (style) => style.getAttribute("nonce") === "python-quest-codemirror",
+    ),
+  ).toBe(true);
   editor.destroy();
   host.remove();
 });
@@ -145,6 +172,7 @@ test("renders exact control states plus text-only console and structured feedbac
     message: "Try the variable in print().",
     expected: "north",
     actual: "south",
+    failureCode: "visible_mismatch",
     hints: ["First hint", "Second hint", "Third hint"],
     revealedHints: 2,
     storageWarning: "Progress cannot be saved in this browser session",
@@ -161,11 +189,19 @@ test("renders exact control states plus text-only console and structured feedbac
   expect(elements.stderr.textContent).toBe("warning");
   expect(elements.inputTranscript.textContent).toContain("Prompt");
   expect(elements.inputTranscript.textContent).toContain("Answer");
-  expect(elements.consoleHost.textContent).toContain("Example passed. Checking another input...");
+  expect(elements.consoleHost.textContent).toContain(
+    "Example passed. Checking another input...",
+  );
   expect(elements.feedbackHost.textContent).toContain("Expected: north");
   expect(elements.feedbackHost.textContent).toContain("Actual: south");
+  expect(
+    elements.feedbackHost.querySelector(".failure-feedback")?.dataset
+      .failureCode,
+  ).toBe("visible_mismatch");
   expect(elements.feedbackHost.textContent).toContain("First hint");
   expect(elements.feedbackHost.textContent).toContain("Second hint");
   expect(elements.feedbackHost.textContent).not.toContain("Third hint");
-  expect(elements.feedbackHost.textContent).toContain("Progress cannot be saved");
+  expect(elements.feedbackHost.textContent).toContain(
+    "Progress cannot be saved",
+  );
 });

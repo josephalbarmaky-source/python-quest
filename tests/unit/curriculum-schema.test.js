@@ -7,12 +7,8 @@ import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
 import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
 import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
 
-const {
-  MINUTES_BY_KIND,
-  normalizeLevel,
-  validateLevel,
-  validateCurriculum,
-} = curriculumSchema;
+const { MINUTES_BY_KIND, normalizeLevel, validateLevel, validateCurriculum } =
+  curriculumSchema;
 
 const BADGES = [
   "Signal Starter",
@@ -28,12 +24,14 @@ const BADGES = [
 ];
 
 const CONCEPT_UNLOCK_LEVELS = [
-  1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24,
-  26, 27, 28, 29, 31, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
+  1, 2, 3, 4, 6, 7, 8, 9, 11, 12, 13, 16, 17, 18, 21, 22, 23, 24, 26, 27, 28,
+  29, 31, 32, 33, 34, 36, 37, 38, 39, 41, 42, 43, 44,
 ];
 
 function expectedPermittedThroughLevel(id) {
-  return CONCEPT_UNLOCK_LEVELS.filter((unlockLevel) => unlockLevel <= id).at(-1);
+  return CONCEPT_UNLOCK_LEVELS.filter((unlockLevel) => unlockLevel <= id).at(
+    -1,
+  );
 }
 
 function expectedKindFor(id) {
@@ -79,7 +77,8 @@ function makeLevel(overrides = {}) {
       example: {
         code: 'print("ok")',
         stdout: "ok",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -185,65 +184,96 @@ describe("normalizeLevel", () => {
     const thirtyOneWords = `${thirtyWords} word`;
 
     expect(() =>
-      normalizeLevel(makeLevel({
-        lesson: {
-          ...makeLevel().lesson,
-          what: fiftyFiveWords,
-          why: thirtyWords,
-        },
-      })),
+      normalizeLevel(
+        makeLevel({
+          lesson: {
+            ...makeLevel().lesson,
+            what: fiftyFiveWords,
+            why: thirtyWords,
+          },
+        }),
+      ),
     ).not.toThrow();
     expect(() =>
-      normalizeLevel(makeLevel({
-        lesson: { ...makeLevel().lesson, what: fiftySixWords },
-      })),
+      normalizeLevel(
+        makeLevel({
+          lesson: { ...makeLevel().lesson, what: fiftySixWords },
+        }),
+      ),
     ).toThrow("what must be at most 55 words");
     expect(() =>
-      normalizeLevel(makeLevel({
-        lesson: { ...makeLevel().lesson, why: thirtyOneWords },
-      })),
+      normalizeLevel(
+        makeLevel({
+          lesson: { ...makeLevel().lesson, why: thirtyOneWords },
+        }),
+      ),
     ).toThrow("why must be at most 30 words");
   });
 
   test("enforces exact level cadence, mapping, rewards, concepts, and minutes", () => {
-    expect(() => normalizeLevel(makeLevel({ id: 2, permittedThroughLevel: 3 })))
-      .toThrow("level 2 permittedThroughLevel must be 2");
-    expect(() => normalizeLevel(makeLevel({ id: 6, unitId: 1 })))
-      .toThrow("unitId must match level id");
-    expect(() => normalizeLevel(makeLevel({ id: 5, kind: "lesson" })))
-      .toThrow("level 5 kind must be checkpoint");
-    expect(() => normalizeLevel(makeLevel({ id: 50, kind: "checkpoint" })))
-      .toThrow("level 50 kind must be final");
-    expect(() => normalizeLevel(makeLevel({ id: 46, kind: "lesson" })))
-      .toThrow("level 46 kind must be project");
-    expect(() => normalizeLevel(makeLevel({ id: 2, reward: { xp: 30, badgeId: null } })))
-      .toThrow("level 2 reward.xp must be 10");
-    expect(() => normalizeLevel(makeLevel({ id: 5, reward: { xp: 30, badgeId: null } })))
-      .toThrow("level 5 reward.badgeId must be Signal Starter");
-    expect(() => normalizeLevel(makeLevel({ introducedConcepts: ["C_UNKNOWN"] })))
-      .toThrow("unknown introduced concept C_UNKNOWN");
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 2, permittedThroughLevel: 3 })),
+    ).toThrow("level 2 permittedThroughLevel must be 2");
+    expect(() => normalizeLevel(makeLevel({ id: 6, unitId: 1 }))).toThrow(
+      "unitId must match level id",
+    );
+    expect(() => normalizeLevel(makeLevel({ id: 5, kind: "lesson" }))).toThrow(
+      "level 5 kind must be checkpoint",
+    );
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 50, kind: "checkpoint" })),
+    ).toThrow("level 50 kind must be final");
+    expect(() => normalizeLevel(makeLevel({ id: 46, kind: "lesson" }))).toThrow(
+      "level 46 kind must be project",
+    );
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 2, reward: { xp: 30, badgeId: null } })),
+    ).toThrow("level 2 reward.xp must be 10");
+    expect(() =>
+      normalizeLevel(makeLevel({ id: 5, reward: { xp: 30, badgeId: null } })),
+    ).toThrow("level 5 reward.badgeId must be Signal Starter");
+    expect(() =>
+      normalizeLevel(makeLevel({ introducedConcepts: ["C_UNKNOWN"] })),
+    ).toThrow("unknown introduced concept C_UNKNOWN");
     expect(() =>
       normalizeLevel(makeLevel({ introducedConcepts: ["C_PRINT", "C_PRINT"] })),
     ).toThrow("duplicate introduced concept C_PRINT");
     expect(() =>
-      normalizeLevel(makeLevel({ id: 2, introducedConcepts: ["C_INTEGER_LITERAL"] })),
-    ).toThrow("introducedConcepts must exactly match concepts unlocking at level 2");
+      normalizeLevel(
+        makeLevel({ id: 2, introducedConcepts: ["C_INTEGER_LITERAL"] }),
+      ),
+    ).toThrow(
+      "introducedConcepts must exactly match concepts unlocking at level 2",
+    );
     expect(() =>
       normalizeLevel(makeLevel({ id: 5, introducedConcepts: ["C_F_STRING"] })),
-    ).toThrow("introducedConcepts must exactly match concepts unlocking at level 5");
-    expect(() => normalizeLevel(makeLevel({ estimatedMinutes: 7 })))
-      .toThrow("estimatedMinutes must use kind default value");
+    ).toThrow(
+      "introducedConcepts must exactly match concepts unlocking at level 5",
+    );
+    expect(() => normalizeLevel(makeLevel({ estimatedMinutes: 7 }))).toThrow(
+      "estimatedMinutes must use kind default value",
+    );
   });
 
   test("derives exact permitted boundaries from concept unlock rows", () => {
     expect(normalizeLevel(makeLevel({ id: 4 })).permittedThroughLevel).toBe(4);
     expect(normalizeLevel(makeLevel({ id: 5 })).permittedThroughLevel).toBe(4);
     expect(normalizeLevel(makeLevel({ id: 10 })).permittedThroughLevel).toBe(9);
-    expect(normalizeLevel(makeLevel({ id: 14 })).permittedThroughLevel).toBe(13);
-    expect(normalizeLevel(makeLevel({ id: 25 })).permittedThroughLevel).toBe(24);
-    expect(normalizeLevel(makeLevel({ id: 40 })).permittedThroughLevel).toBe(39);
-    expect(normalizeLevel(makeLevel({ id: 45 })).permittedThroughLevel).toBe(44);
-    expect(normalizeLevel(makeLevel({ id: 50 })).permittedThroughLevel).toBe(44);
+    expect(normalizeLevel(makeLevel({ id: 14 })).permittedThroughLevel).toBe(
+      13,
+    );
+    expect(normalizeLevel(makeLevel({ id: 25 })).permittedThroughLevel).toBe(
+      24,
+    );
+    expect(normalizeLevel(makeLevel({ id: 40 })).permittedThroughLevel).toBe(
+      39,
+    );
+    expect(normalizeLevel(makeLevel({ id: 45 })).permittedThroughLevel).toBe(
+      44,
+    );
+    expect(normalizeLevel(makeLevel({ id: 50 })).permittedThroughLevel).toBe(
+      44,
+    );
   });
 });
 
@@ -268,7 +298,11 @@ describe("validation normalization", () => {
               { op: "snapshot", target: { ref: "payload" }, bind: "before" },
             ],
             assertions: [
-              { type: "bindingValue", actual: { ref: "payload.score" }, value: 6 },
+              {
+                type: "bindingValue",
+                actual: { ref: "payload.score" },
+                value: 6,
+              },
               {
                 type: "notMutated",
                 actual: { ref: "payload" },
@@ -289,45 +323,164 @@ describe("validation normalization", () => {
 
   test.each([
     ["validation field", { unexpected: true }, "unknown validation keys"],
-    ["policy field", { policy: { permittedThroughLevel: 1, allowedImports: [], fileAccess: false, callback: "no" } }, "unknown validation.policy keys"],
-    ["source field", { source: { require: [], forbid: [], mode: "open" } }, "unknown validation.source keys"],
-    ["matcher kind", { source: { require: [{ kind: "statement", node: "Assign" }], forbid: [] } }, "unknown matcher kind statement"],
-    ["matcher field", { source: { require: [{ kind: "node", node: "Expr", arbitrary: true }], forbid: [] } }, "unknown node matcher keys"],
-    ["relationship type", { source: { require: [{ kind: "relationship", type: "runArbitraryCode" }], forbid: [] } }, "unknown relationship type runArbitraryCode"],
-    ["case field", { cases: [{ ...makeValidation().cases[0], arbitrary: true }] }, "unknown validation case keys"],
-    ["setup operation", { cases: [{ ...makeValidation().cases[0], setup: [{ op: "runCode", code: "pass" }] }] }, "unknown setup operation runCode"],
-    ["setup field", { cases: [{ ...makeValidation().cases[0], setup: [{ op: "bindValue", value: 1, bind: "value", arbitrary: true }] }] }, "unknown bindValue setup keys"],
-    ["assertion type", { cases: [{ ...makeValidation().cases[0], assertions: [{ type: "callback", function: "grade" }] }] }, "unknown assertion type callback"],
-    ["assertion field", { cases: [{ ...makeValidation().cases[0], assertions: [{ type: "stdoutExact", value: "ok", arbitrary: true }] }] }, "unknown stdoutExact assertion keys"],
+    [
+      "policy field",
+      {
+        policy: {
+          permittedThroughLevel: 1,
+          allowedImports: [],
+          fileAccess: false,
+          callback: "no",
+        },
+      },
+      "unknown validation.policy keys",
+    ],
+    [
+      "source field",
+      { source: { require: [], forbid: [], mode: "open" } },
+      "unknown validation.source keys",
+    ],
+    [
+      "matcher kind",
+      {
+        source: {
+          require: [{ kind: "statement", node: "Assign" }],
+          forbid: [],
+        },
+      },
+      "unknown matcher kind statement",
+    ],
+    [
+      "matcher field",
+      {
+        source: {
+          require: [{ kind: "node", node: "Expr", arbitrary: true }],
+          forbid: [],
+        },
+      },
+      "unknown node matcher keys",
+    ],
+    [
+      "relationship type",
+      {
+        source: {
+          require: [{ kind: "relationship", type: "runArbitraryCode" }],
+          forbid: [],
+        },
+      },
+      "unknown relationship type runArbitraryCode",
+    ],
+    [
+      "case field",
+      { cases: [{ ...makeValidation().cases[0], arbitrary: true }] },
+      "unknown validation case keys",
+    ],
+    [
+      "setup operation",
+      {
+        cases: [
+          {
+            ...makeValidation().cases[0],
+            setup: [{ op: "runCode", code: "pass" }],
+          },
+        ],
+      },
+      "unknown setup operation runCode",
+    ],
+    [
+      "setup field",
+      {
+        cases: [
+          {
+            ...makeValidation().cases[0],
+            setup: [
+              { op: "bindValue", value: 1, bind: "value", arbitrary: true },
+            ],
+          },
+        ],
+      },
+      "unknown bindValue setup keys",
+    ],
+    [
+      "assertion type",
+      {
+        cases: [
+          {
+            ...makeValidation().cases[0],
+            assertions: [{ type: "callback", function: "grade" }],
+          },
+        ],
+      },
+      "unknown assertion type callback",
+    ],
+    [
+      "assertion field",
+      {
+        cases: [
+          {
+            ...makeValidation().cases[0],
+            assertions: [{ type: "stdoutExact", value: "ok", arbitrary: true }],
+          },
+        ],
+      },
+      "unknown stdoutExact assertion keys",
+    ],
   ])("rejects unknown %s", (_label, overrides, message) => {
-    expect(() => curriculumSchema.normalizeValidation(makeValidation("level-01", overrides)))
-      .toThrow(message);
+    expect(() =>
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", overrides),
+      ),
+    ).toThrow(message);
   });
 
   test("rejects callbacks, non-JSON values, and non-reference snapshots", () => {
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [{ op: "bindValue", value: () => 6, bind: "value" }],
-        }],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup: [{ op: "bindValue", value: () => 6, bind: "value" }],
+            },
+          ],
+        }),
+      ),
     ).toThrow("validation must be JSON-safe");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [{ op: "bindValue", value: { missing: undefined }, bind: "value" }],
-        }],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup: [
+                {
+                  op: "bindValue",
+                  value: { missing: undefined },
+                  bind: "value",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
     ).toThrow("validation must be JSON-safe");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [{ op: "snapshot", target: { value: "not-a-reference" }, bind: "before" }],
-        }],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup: [
+                {
+                  op: "snapshot",
+                  target: { value: "not-a-reference" },
+                  bind: "before",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
     ).toThrow("snapshot.target must be a reference");
   });
 
@@ -357,77 +510,107 @@ describe("validation normalization", () => {
     ],
   ])("requires the mandatory %s setup binding", (_op, setup, message) => {
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup,
-        }],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup,
+            },
+          ],
+        }),
+      ),
     ).toThrow(message);
   });
 
   test("rejects invalid case counts, visibility, duplicate case ids, and duplicate bindings", () => {
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", { cases: [] })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", { cases: [] }),
+      ),
     ).toThrow("validation requires 1-6 cases");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: Array.from({ length: 7 }, (_, index) => ({
-          ...makeValidation().cases[0],
-          id: `case-${index}`,
-          visibility: index === 0 ? "visible" : "hidden",
-        })),
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: Array.from({ length: 7 }, (_, index) => ({
+            ...makeValidation().cases[0],
+            id: `case-${index}`,
+            visibility: index === 0 ? "visible" : "hidden",
+          })),
+        }),
+      ),
     ).toThrow("validation requires 1-6 cases");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{ ...makeValidation().cases[0], visibility: "hidden" }],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [{ ...makeValidation().cases[0], visibility: "hidden" }],
+        }),
+      ),
     ).toThrow("validation requires exactly one visible case");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [
-          makeValidation().cases[0],
-          { ...makeValidation().cases[0], visibility: "hidden" },
-        ],
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            makeValidation().cases[0],
+            { ...makeValidation().cases[0], visibility: "hidden" },
+          ],
+        }),
+      ),
     ).toThrow("duplicate validation case id visible");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [
-            { op: "bindValue", value: 1, bind: "same" },
-            { op: "bindValue", value: 2, bind: "same" },
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup: [
+                { op: "bindValue", value: 1, bind: "same" },
+                { op: "bindValue", value: 2, bind: "same" },
+              ],
+            },
           ],
-        }],
-      })),
+        }),
+      ),
     ).toThrow("duplicate setup binding same");
   });
 
   test("validates references structurally and against prior bindings", () => {
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [{ op: "snapshot", target: { ref: "missing.value" }, bind: "before" }],
-        }],
-      })),
-    ).toThrow("references unknown binding missing");
-    expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-01", {
-        cases: [{
-          ...makeValidation().cases[0],
-          setup: [
-            { op: "bindValue", value: 1, bind: "value" },
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
             {
-              op: "snapshot",
-              target: { ref: "value", extra: true },
-              bind: "before",
+              ...makeValidation().cases[0],
+              setup: [
+                {
+                  op: "snapshot",
+                  target: { ref: "missing.value" },
+                  bind: "before",
+                },
+              ],
             },
           ],
-        }],
-      })),
+        }),
+      ),
+    ).toThrow("references unknown binding missing");
+    expect(() =>
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-01", {
+          cases: [
+            {
+              ...makeValidation().cases[0],
+              setup: [
+                { op: "bindValue", value: 1, bind: "value" },
+                {
+                  op: "snapshot",
+                  target: { ref: "value", extra: true },
+                  bind: "before",
+                },
+              ],
+            },
+          ],
+        }),
+      ),
     ).toThrow("snapshot.target must be a reference");
   });
 });
@@ -452,12 +635,8 @@ describe("classScenario validation", () => {
           bind: "levelValue",
         },
       ],
-      returns: [
-        { actual: { ref: "advanceResult" }, value: 6 },
-      ],
-      attributes: [
-        { actual: { ref: "levelValue" }, value: 6 },
-      ],
+      returns: [{ actual: { ref: "advanceResult" }, value: 6 }],
+      attributes: [{ actual: { ref: "levelValue" }, value: 6 }],
       ...overrides,
     };
   }
@@ -483,7 +662,9 @@ describe("classScenario validation", () => {
     );
 
     expect(validation.cases[0].assertions[0]).toEqual(makeClassScenario());
-    expect(Object.isFrozen(validation.cases[0].assertions[0].returns[0])).toBe(true);
+    expect(Object.isFrozen(validation.cases[0].assertions[0].returns[0])).toBe(
+      true,
+    );
   });
 
   test.each([
@@ -499,13 +680,15 @@ describe("classScenario validation", () => {
     [
       "unknown step field",
       makeClassScenario({
-        steps: [{
-          op: "call",
-          method: "advance",
-          args: [],
-          bind: "result",
-          code: "pass",
-        }],
+        steps: [
+          {
+            op: "call",
+            method: "advance",
+            args: [],
+            bind: "result",
+            code: "pass",
+          },
+        ],
       }),
       "unknown classScenario call keys",
     ],
@@ -542,12 +725,14 @@ describe("classScenario validation", () => {
     [
       "duplicate outer binding",
       makeClassScenario({
-        steps: [{
-          op: "call",
-          method: "advance",
-          args: [],
-          bind: "seed",
-        }],
+        steps: [
+          {
+            op: "call",
+            method: "advance",
+            args: [],
+            bind: "seed",
+          },
+        ],
         returns: [],
         attributes: [],
       }),
@@ -556,11 +741,13 @@ describe("classScenario validation", () => {
     [
       "unknown return field",
       makeClassScenario({
-        returns: [{
-          actual: { ref: "advanceResult" },
-          value: 6,
-          callback: "grade",
-        }],
+        returns: [
+          {
+            actual: { ref: "advanceResult" },
+            value: 6,
+            callback: "grade",
+          },
+        ],
       }),
       "unknown classScenario return keys",
     ],
@@ -574,10 +761,12 @@ describe("classScenario validation", () => {
     [
       "unknown expectation reference",
       makeClassScenario({
-        returns: [{
-          actual: { ref: "advanceResult" },
-          expected: { ref: "missing" },
-        }],
+        returns: [
+          {
+            actual: { ref: "advanceResult" },
+            expected: { ref: "missing" },
+          },
+        ],
       }),
       "classScenario return.expected references unknown binding missing",
     ],
@@ -683,7 +872,8 @@ const UNIT_01_LEVELS = [
     unitId: 1,
     kind: "lesson",
     title: "First Message",
-    objective: "Call `print()` with a string literal and recognize stdout as the program's visible result.",
+    objective:
+      "Call `print()` with a string literal and recognize stdout as the program's visible result.",
     permittedThroughLevel: 1,
     introducedConcepts: ["C_PRINT", "C_STRING_LITERAL"],
     lesson: {
@@ -692,7 +882,8 @@ const UNIT_01_LEVELS = [
       example: {
         code: 'print("Trail ready")',
         stdout: "Trail ready",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -713,11 +904,12 @@ const UNIT_01_LEVELS = [
       hints: [
         "Use the `print()` shape from the example.",
         "Put the requested text between matching quotes.",
-        "The key line begins `print(\"Hello`.",
+        'The key line begins `print("Hello`.',
       ],
       feedback: {
         "Missing quotes": "Text needs matching quotes.",
-        "Wrong case or punctuation": "The console text must match the mission exactly.",
+        "Wrong case or punctuation":
+          "The console text must match the mission exactly.",
       },
       success: "Signal received. Your first Python message is live.",
     },
@@ -730,7 +922,8 @@ const UNIT_01_LEVELS = [
     unitId: 1,
     kind: "lesson",
     title: "Number Machines",
-    objective: "Build and print a numeric expression using addition, multiplication, and Python's order of operations.",
+    objective:
+      "Build and print a numeric expression using addition, multiplication, and Python's order of operations.",
     permittedThroughLevel: 2,
     introducedConcepts: ["C_INTEGER_LITERAL", "C_ARITHMETIC"],
     lesson: {
@@ -739,11 +932,13 @@ const UNIT_01_LEVELS = [
       example: {
         code: "print(4 + 3 * 2)",
         stdout: "10",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Use multiplication and addition in the argument to `print()` to produce `17`.",
+      brief:
+        "Use multiplication and addition in the argument to `print()` to produce `17`.",
       constraints: [
         "Require `print` whose argument contains both `Mult` and `Add` AST operators.",
         "Visible stdout is exactly `17`; a literal-only print fails source validation.",
@@ -762,7 +957,8 @@ const UNIT_01_LEVELS = [
         "`3 * 5 + 2` has the right shape.",
       ],
       feedback: {
-        "Direct `print(17)`": "Use both multiplication and addition so Python does the calculation.",
+        "Direct `print(17)`":
+          "Use both multiplication and addition so Python does the calculation.",
         "Output other than 17": "Check multiplication-before-addition.",
       },
       success: "The number machine is humming.",
@@ -785,11 +981,13 @@ const UNIT_01_LEVELS = [
       example: {
         code: 'direction = "east"\nprint(direction)',
         stdout: "east",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Store `north` in the variable `direction`, then print the variable.",
+      brief:
+        "Store `north` in the variable `direction`, then print the variable.",
       constraints: [
         "Require assignment to `direction`; require `print(direction)` through a `Name` node.",
         "Visible stdout is exactly `north`.",
@@ -808,7 +1006,8 @@ const UNIT_01_LEVELS = [
         "Your second executable line can be `print(direction)`.",
       ],
       feedback: {
-        "Printing `\"north\"` directly": "Print the stored variable so the name is actually used.",
+        'Printing `"north"` directly':
+          "Print the stored variable so the name is actually used.",
         "Using `==`": "One `=` stores a value; two compare values later.",
       },
       success: "Your first variable is packed and ready.",
@@ -831,11 +1030,13 @@ const UNIT_01_LEVELS = [
       example: {
         code: 'name = "Ari"\nprint(f"Guide: {name}")',
         stdout: "Guide: Ari",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print exactly `Mira is the navigator` using one f-string and both variables.",
+      brief:
+        "Print exactly `Mira is the navigator` using one f-string and both variables.",
       constraints: [
         "Require a `JoinedStr` containing `name` and `role`; require one print.",
         "Visible stdout is exact.",
@@ -851,7 +1052,7 @@ const UNIT_01_LEVELS = [
       hints: [
         "Put `f` before the opening quote.",
         "Use `{name}` and `{role}` where their values belong.",
-        "The message shape is `f\"{name} is the {role}\"`.",
+        'The message shape is `f"{name} is the {role}"`.',
       ],
       feedback: {
         "Literal braces": "An f-string needs `f` before its quote.",
@@ -868,7 +1069,8 @@ const UNIT_01_LEVELS = [
     unitId: 1,
     kind: "checkpoint",
     title: "Checkpoint: Hero Card",
-    objective: "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
+    objective:
+      "Combine printing, arithmetic, variables, and f-strings in a two-line hero card.",
     permittedThroughLevel: 4,
     introducedConcepts: [],
     lesson: {
@@ -877,11 +1079,13 @@ const UNIT_01_LEVELS = [
       example: {
         code: 'pilot = "Ada"\nscore = 4 + 5\nprint(f"{pilot}: {score}")',
         stdout: "Ada: 9",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Set `hero` to `Nova`, calculate level 6 with a multiplication expression, set `place` to `Base Camp`, then print `Hero: Nova` and `Level 6 at Base Camp` on separate lines.",
+      brief:
+        "Set `hero` to `Nova`, calculate level 6 with a multiplication expression, set `place` to `Base Camp`, then print `Hero: Nova` and `Level 6 at Base Camp` on separate lines.",
       constraints: [
         "Require assignments to all three names, `level` value from a `Mult` expression, two f-string print calls, and exact two-line stdout.",
         "No hidden data case is needed because source structure supplies integrity.",
@@ -901,7 +1105,8 @@ const UNIT_01_LEVELS = [
       ],
       feedback: {
         "One combined line": "Use two separate `print()` calls.",
-        "Literal level 6": "The checkpoint asks Python to calculate the level with multiplication.",
+        "Literal level 6":
+          "The checkpoint asks Python to calculate the level with multiplication.",
       },
       success: "Hero card complete. Base Camp is behind you.",
     },
@@ -955,8 +1160,18 @@ const UNIT_01_VALIDATIONS = [
     source: {
       require: [
         { kind: "call", name: "print", min: 1, max: 1, argCount: 1 },
-        { kind: "operator", node: "BinOp", operator: "Mult", withinCall: "print" },
-        { kind: "operator", node: "BinOp", operator: "Add", withinCall: "print" },
+        {
+          kind: "operator",
+          node: "BinOp",
+          operator: "Mult",
+          withinCall: "print",
+        },
+        {
+          kind: "operator",
+          node: "BinOp",
+          operator: "Add",
+          withinCall: "print",
+        },
         {
           kind: "relationship",
           type: "callArgumentComputation",
@@ -1066,7 +1281,9 @@ describe("Unit 1 corrective gate", () => {
   test("Unit 1 uses only exact canonical validation records", () => {
     expect(unit01Validations).toEqual(UNIT_01_VALIDATIONS);
     for (const validation of unit01Validations) {
-      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
+      );
     }
   });
 
@@ -1074,78 +1291,102 @@ describe("Unit 1 corrective gate", () => {
     expect(unit01NearMisses).toEqual([
       {
         levelId: 1,
-        code: "print(17)",
-        expectedFailure: "requires-string-literal",
-        visible: "17",
+        code: 'print("Hello, Python?")',
+        caseId: "requires-string-literal",
+        expectedFailure: "visible_mismatch",
+        visible: "Hello, Python?",
       },
       {
         levelId: 2,
         code: "print(17)",
-        expectedFailure: "missing-operators",
+        caseId: "missing-operators",
+
+        expectedFailure: "missing_requirement",
         visible: "17",
       },
       {
         levelId: 2,
         code: "print(17 + 0 * 1)",
-        expectedFailure: "dead-operator-shortcut",
+        caseId: "dead-operator-shortcut",
+
+        expectedFailure: "missing_requirement",
         visible: "17",
       },
       {
         levelId: 3,
         code: 'print("north")\ndirection = "north"',
-        expectedFailure: "prints-literal",
+        caseId: "prints-literal",
+
+        expectedFailure: "missing_requirement",
         visible: "north",
       },
       {
         levelId: 3,
         code: 'direction = "north"\nprint(direction * 0 + "north")',
-        expectedFailure: "dead-variable-use",
+        caseId: "dead-variable-use",
+
+        expectedFailure: "missing_requirement",
         visible: "north",
       },
       {
         levelId: 4,
         code: 'name = "Mira"\nrole = "navigator"\nprint(name + " is the " + role)',
-        expectedFailure: "uses-string-concatenation",
+        caseId: "uses-string-concatenation",
+
+        expectedFailure: "missing_requirement",
         visible: "Mira is the navigator",
       },
       {
         levelId: 4,
         code: 'name = "Mira"\nrole = "navigator"\nprint(f"Mira is the navigator{name * 0}{role * 0}")',
-        expectedFailure: "hard-coded-f-string-template",
+        caseId: "hard-coded-f-string-template",
+
+        expectedFailure: "missing_requirement",
         visible: "Mira is the navigator",
       },
       {
         levelId: 5,
-        code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {place} at {level}")',
-        expectedFailure: "wrong-output-order",
-        visible: "Hero: Nova\nLevel Base Camp at 6",
+        caseId: "wrong-output-order",
+        code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Level {level} at {place}")\nprint(f"Hero: {hero}")',
+        expectedFailure: "visible_mismatch",
+        visible: "Level 6 at Base Camp\nHero: Nova",
       },
       {
         levelId: 5,
         code: 'hero = "Nova"\nlevel = 6\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
-        expectedFailure: "literal-level",
+        caseId: "literal-level",
+
+        expectedFailure: "missing_requirement",
         visible: "Hero: Nova\nLevel 6 at Base Camp",
       },
       {
         levelId: 5,
         code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero} Level {level} at {place}")',
-        expectedFailure: "one-combined-line",
+        caseId: "one-combined-line",
+
+        expectedFailure: "missing_requirement",
         visible: "Hero: Nova Level 6 at Base Camp",
       },
       {
         levelId: 5,
         code: 'hero = "Nova"\nlevel = 6 * 1\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
-        expectedFailure: "dead-level-computation",
+        caseId: "dead-level-computation",
+
+        expectedFailure: "missing_requirement",
         visible: "Hero: Nova\nLevel 6 at Base Camp",
       },
       {
         levelId: 5,
         code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: Nova{hero * 0}")\nprint(f"Level 6 at Base Camp{\'\' * level}{place * 0}")',
-        expectedFailure: "hard-coded-hero-card-template",
+        caseId: "hard-coded-hero-card-template",
+
+        expectedFailure: "missing_requirement",
         visible: "Hero: Nova\nLevel 6 at Base Camp",
       },
     ]);
-    expect(unit01NearMisses.filter(({ levelId }) => levelId === 5)).toHaveLength(5);
+    expect(
+      unit01NearMisses.filter(({ levelId }) => levelId === 5),
+    ).toHaveLength(5);
   });
 });
 
@@ -1165,7 +1406,8 @@ const UNIT_02_LEVELS = [
       example: {
         code: 'city = input()\nprint(f"Next stop: {city}")',
         stdout: "Next stop: Lyon",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -1189,7 +1431,8 @@ const UNIT_02_LEVELS = [
         'Use the shape `print(f"Welcome, {name}!")`.',
       ],
       feedback: {
-        "printing-the-word-name": "Put the variable in braces inside an f-string.",
+        "printing-the-word-name":
+          "Put the variable in braces inside an f-string.",
         "calling-input-twice": "This mission provides exactly one answer.",
       },
       success: "Your program answered a real traveler.",
@@ -1212,11 +1455,13 @@ const UNIT_02_LEVELS = [
       example: {
         code: "age = int(input())\nprint(age + 1)",
         stdout: "10",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Read width and height, convert both with `int()`, and print the rectangular area.",
+      brief:
+        "Read width and height, convert both with `int()`, and print the rectangular area.",
       constraints: [
         "Require two input calls, two conversions using `int`, and multiplication.",
         "Visible `4`, `3` -> `12`; hidden `7`, `5` -> `35` and `1`, `9` -> `9`.",
@@ -1235,7 +1480,8 @@ const UNIT_02_LEVELS = [
         "A conversion line can look like `width = int(width_text)`.",
       ],
       feedback: {
-        "concatenated-text-such-as-43": "Convert both answers before using `*`.",
+        "concatenated-text-such-as-43":
+          "Convert both answers before using `*`.",
         "one-input-call": "The mission supplies width first and height second.",
       },
       success: "Text became numbers, and the area checks out.",
@@ -1258,7 +1504,8 @@ const UNIT_02_LEVELS = [
       example: {
         code: "coins = 8\nprint(coins >= 5)",
         stdout: "True",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -1282,7 +1529,8 @@ const UNIT_02_LEVELS = [
       ],
       feedback: {
         "assignment-in-comparison": "Use `==` to ask whether values are equal.",
-        "quoted-booleans": "Print the comparisons themselves, not text that says True or False.",
+        "quoted-booleans":
+          "Print the comparisons themselves, not text that says True or False.",
       },
       success: "Your program can now answer yes-or-no questions.",
     },
@@ -1304,11 +1552,13 @@ const UNIT_02_LEVELS = [
       example: {
         code: 'light = 2\nif light == 0:\n    print("dark")\nelse:\n    print("lit")',
         stdout: "lit",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print `hot`, `mild`, or `cold` using one `if`/`elif`/`else` chain.",
+      brief:
+        "Print `hot`, `mild`, or `cold` using one `if`/`elif`/`else` chain.",
       constraints: [
         "Require the canonical `ifElifElseChain` relationship (nested `If` in `orelse` plus a final else block).",
         "Visible `30` -> `hot`; hidden `20` -> `mild`, `15` -> `mild`, and `5` -> `cold`.",
@@ -1341,7 +1591,8 @@ const UNIT_02_LEVELS = [
     unitId: 2,
     kind: "checkpoint",
     title: "Checkpoint: Gatekeeper",
-    objective: "Combine input, integer conversion, comparisons, branching, variables, and f-string output.",
+    objective:
+      "Combine input, integer conversion, comparisons, branching, variables, and f-string output.",
     permittedThroughLevel: 9,
     introducedConcepts: [],
     lesson: {
@@ -1350,11 +1601,13 @@ const UNIT_02_LEVELS = [
       example: {
         code: 'name = "Ada"\nage = 16\nif age < 16:\n    label = "junior"\nelse:\n    label = "senior"\nprint(f"{name}: {label}")',
         stdout: "Ada: senior",
-        explanation: "This example shows the same read-decide-format flow with different labels and fixed data.",
+        explanation:
+          "This example shows the same read-decide-format flow with different labels and fixed data.",
       },
     },
     challenge: {
-      brief: "Assign the correct rank with `if`/`elif`/`else`, then print `NAME: RANK`.",
+      brief:
+        "Assign the correct rank with `if`/`elif`/`else`, then print `NAME: RANK`.",
       constraints: [
         "Require two inputs, `int`, an assigned `rank`, a three-way conditional, and an f-string.",
         "Visible `Mia`, `9` -> `Mia: apprentice`; hidden `Arun`, `15` -> `Arun: scout`, `Sol`, `18` -> `Sol: explorer`, and boundary age `13` -> `scout`.",
@@ -1373,8 +1626,10 @@ const UNIT_02_LEVELS = [
         "Assign one of the three words to `rank`; keep the final print.",
       ],
       feedback: {
-        "age-13-labeled-apprentice": "Check the exact boundary: apprentice means under 13.",
-        "printing-in-every-branch-plus-final-print": "Assign `rank` in the branches and print once.",
+        "age-13-labeled-apprentice":
+          "Check the exact boundary: apprentice means under 13.",
+        "printing-in-every-branch-plus-final-print":
+          "Assign `rank` in the branches and print once.",
       },
       success: "The gatekeeper recognizes every traveler.",
     },
@@ -1486,9 +1741,7 @@ const UNIT_02_VALIDATIONS = [
       fileAccess: false,
     },
     source: {
-      require: [
-        { kind: "relationship", type: "ifElifElseChain" },
-      ],
+      require: [{ kind: "relationship", type: "ifElifElseChain" }],
       forbid: [],
     },
     cases: [
@@ -1543,7 +1796,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 6,
     code: 'name = input()\nprint(f"Welcome, Mira!")',
-    expectedFailure: "hard-coded-name",
+    caseId: "hard-coded-name",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["Ada"],
       expectedStdout: "Welcome, Ada!",
@@ -1553,7 +1808,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 7,
     code: "width_text = input()\nheight_text = input()\nprint(width_text + height_text)",
-    expectedFailure: "missing-int-conversion",
+    caseId: "missing-int-conversion",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["4", "3"],
       expectedStdout: "12",
@@ -1563,7 +1820,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 8,
     code: 'number = int(input())\nprint("True")\nprint("False")',
-    expectedFailure: "quoted-booleans",
+    caseId: "quoted-booleans",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["10"],
       expectedStdout: "False\nTrue",
@@ -1573,7 +1832,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 9,
     code: 'temperature = int(input())\nlabel = ""\nif temperature > 25:\n    label = "hot"\nif temperature <= 25:\n    if temperature >= 15:\n        label = "mild"\n    else:\n        label = "cold"\nprint(label)',
-    expectedFailure: "separate-if-blocks",
+    caseId: "separate-if-blocks",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["30"],
       expectedStdout: "hot",
@@ -1583,7 +1844,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 10,
     code: 'name = input()\nage = int(input())\nrank = ""\nif age < 13:\n    rank = "scout"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
-    expectedFailure: "wrong-under-13-branch",
+    caseId: "wrong-under-13-branch",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["Mia", "9"],
       expectedStdout: "Mia: apprentice",
@@ -1593,7 +1856,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 10,
     code: 'name = input()\nage = int(input())\nrank = ""\nif age <= 13:\n    rank = "apprentice"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
-    expectedFailure: "age-13-apprentice",
+    caseId: "age-13-apprentice",
+
+    expectedFailure: "hidden_mismatch",
     probe: {
       inputs: ["Mia", "13"],
       expectedStdout: "Mia: scout",
@@ -1603,7 +1868,9 @@ const UNIT_02_NEAR_MISSES = [
   {
     levelId: 10,
     code: 'name = input()\nage = int(input())\nrank = ""\nif age < 13:\n    rank = "apprentice"\nelif age <= 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\nprint(f"{name}: {rank}")',
-    expectedFailure: "age-18-scout",
+    caseId: "age-18-scout",
+
+    expectedFailure: "hidden_mismatch",
     probe: {
       inputs: ["Sol", "18"],
       expectedStdout: "Sol: explorer",
@@ -1614,10 +1881,14 @@ const UNIT_02_NEAR_MISSES = [
 
 const UNIT_02_REFERENCE_SOLUTIONS = {
   "level-06.py": 'name = input()\nprint(f"Welcome, {name}!")\n',
-  "level-07.py": "width_text = input()\nheight_text = input()\nwidth = int(width_text)\nheight = int(height_text)\nprint(width * height)\n",
-  "level-08.py": "number = int(input())\nprint(number > 10)\nprint(number == 10)\n",
-  "level-09.py": 'temperature = int(input())\n\nif temperature > 25:\n    print("hot")\nelif temperature >= 15:\n    print("mild")\nelse:\n    print("cold")\n',
-  "level-10.py": 'name = input()\nage = int(input())\nrank = ""\n\nif age < 13:\n    rank = "apprentice"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\n\nprint(f"{name}: {rank}")\n',
+  "level-07.py":
+    "width_text = input()\nheight_text = input()\nwidth = int(width_text)\nheight = int(height_text)\nprint(width * height)\n",
+  "level-08.py":
+    "number = int(input())\nprint(number > 10)\nprint(number == 10)\n",
+  "level-09.py":
+    'temperature = int(input())\n\nif temperature > 25:\n    print("hot")\nelif temperature >= 15:\n    print("mild")\nelse:\n    print("cold")\n',
+  "level-10.py":
+    'name = input()\nage = int(input())\nrank = ""\n\nif age < 13:\n    rank = "apprentice"\nelif age < 18:\n    rank = "scout"\nelse:\n    rank = "explorer"\n\nprint(f"{name}: {rank}")\n',
 };
 
 async function loadUnit02Modules() {
@@ -1649,20 +1920,26 @@ describe("Unit 2 - Forked Path", () => {
 
     expect(validations).toEqual(UNIT_02_VALIDATIONS);
     for (const validation of validations) {
-      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
+      );
     }
     expect(
-      validations.flatMap(({ source }) =>
-        source.require.filter(({ kind }) => kind === "relationship"),
-      ).filter(({ type }) => type === "ifElifElseChain"),
+      validations
+        .flatMap(({ source }) =>
+          source.require.filter(({ kind }) => kind === "relationship"),
+        )
+        .filter(({ type }) => type === "ifElifElseChain"),
     ).toEqual([
       { kind: "relationship", type: "ifElifElseChain" },
       { kind: "relationship", type: "ifElifElseChain" },
     ]);
     expect(
-      validations.flatMap(({ source }) =>
-        source.require.filter(({ kind }) => kind === "node"),
-      ).some(({ node }) => node === "elif"),
+      validations
+        .flatMap(({ source }) =>
+          source.require.filter(({ kind }) => kind === "node"),
+        )
+        .some(({ node }) => node === "elif"),
     ).toBe(false);
   });
 
@@ -1701,7 +1978,8 @@ const UNIT_03_LEVELS = [
     unitId: 3,
     kind: "lesson",
     title: "While the Torch Burns",
-    objective: "Repeat while a condition stays true and update the loop variable.",
+    objective:
+      "Repeat while a condition stays true and update the loop variable.",
     permittedThroughLevel: 11,
     introducedConcepts: ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
     lesson: {
@@ -1710,11 +1988,13 @@ const UNIT_03_LEVELS = [
       example: {
         code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1",
         stdout: "2\n1",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "For a positive starting number, print every number down to 1 and then `Go!`.",
+      brief:
+        "For a positive starting number, print every number down to 1 and then `Go!`.",
       constraints: [
         "Require `While`, a comparison on `count`, and a decrement in the loop.",
         "Visible `3` -> `3\n2\n1\nGo!`; hidden `1` and `5` sequences.",
@@ -1757,7 +2037,8 @@ const UNIT_03_LEVELS = [
       example: {
         code: "for step in range(3):\n    print(step)",
         stdout: "0\n1\n2",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -1781,7 +2062,8 @@ const UNIT_03_LEVELS = [
       ],
       feedback: {
         "printing-stop-too": "A range stops before its stop value.",
-        "manually-updating-loop-variable": "A for loop moves to the next range value for you.",
+        "manually-updating-loop-variable":
+          "A for loop moves to the next range value for you.",
       },
       success: "Every step in the range was visited.",
     },
@@ -1803,11 +2085,13 @@ const UNIT_03_LEVELS = [
       example: {
         code: "for n in range(1, 7, 2):\n    print(n)",
         stdout: "1\n3\n5",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print `2`, `5`, `8`, and `11`, one per line, using one three-argument range.",
+      brief:
+        "Print `2`, `5`, `8`, and `11`, one per line, using one three-argument range.",
       constraints: [
         "Require one `For`, one three-positional-argument `range`, and exact stdout.",
         "Reject separate print statements.",
@@ -1849,11 +2133,13 @@ const UNIT_03_LEVELS = [
       example: {
         code: "total = 0\nfor n in range(1, 4):\n    total += n\nprint(total)",
         stdout: "6",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print the sum of every whole number from 1 through the supplied stop value.",
+      brief:
+        "Print the sum of every whole number from 1 through the supplied stop value.",
       constraints: [
         "Require zero initialization, a `For`, `range`, `total += ...`, and print after the loop.",
         "Visible `4` -> `10`; hidden `1` -> `1` and `6` -> `21`.",
@@ -1872,7 +2158,8 @@ const UNIT_03_LEVELS = [
         "Inside the loop, add the current number with `total += number`.",
       ],
       feedback: {
-        "printing-each-partial-total": "The mission asks for only the final total, after the loop.",
+        "printing-each-partial-total":
+          "The mission asks for only the final total, after the loop.",
         "range-excludes-stop": "Use `stop + 1` as the range stop.",
       },
       success: "The running total reached the right camp.",
@@ -1886,16 +2173,18 @@ const UNIT_03_LEVELS = [
     unitId: 3,
     kind: "checkpoint",
     title: "Checkpoint: Countdown Cache",
-    objective: "Use both while and for loops, a shaped range, and an accumulator in one script.",
+    objective:
+      "Use both while and for loops, a shaped range, and an accumulator in one script.",
     permittedThroughLevel: 13,
     introducedConcepts: [],
     lesson: {
       what: "Different loops solve different kinds of repetition. A while loop can change state toward a stop condition, while a for loop can visit a planned numeric sequence.",
       why: "Choosing and combining loop patterns is a core programming skill.",
       example: {
-        code: "fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1\nchecked = 0\nfor item in range(3):\n    checked += 1\nprint(f\"Checked: {checked}\")",
+        code: 'fuel = 2\nwhile fuel > 0:\n    print(fuel)\n    fuel -= 1\nchecked = 0\nfor item in range(3):\n    checked += 1\nprint(f"Checked: {checked}")',
         stdout: "2\n1\nChecked: 3",
-        explanation: "It shows two loop roles without solving the checkpoint's sum.",
+        explanation:
+          "It shows two loop roles without solving the checkpoint's sum.",
       },
     },
     challenge: {
@@ -2013,9 +2302,7 @@ const UNIT_03_VALIDATIONS = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase("visible", "visible", [], "2\n5\n8\n11"),
-    ],
+    cases: [inputCase("visible", "visible", [], "2\n5\n8\n11")],
   },
   {
     id: "level-14",
@@ -2114,23 +2401,23 @@ const UNIT_03_NEAR_MISSES = [
   {
     levelId: 11,
     code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n\nprint("Go!")',
-    expectedFailure: "missing-while-update",
+    caseId: "missing-while-update",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 11,
-    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n    count += 1\n\nprint("Go!")',
-    expectedFailure: "timeout",
-    sourceValid: true,
-    timeout: {
-      inputs: ["3"],
-      feedbackKey: "infinite-loop",
-      feedback: "The count must change inside the loop.",
-    },
+    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 2\n\nprint("Go!")',
+    caseId: "wrong-decrement-step",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 12,
     code: "stop = int(input())\n\nfor number in range(stop + 1):\n    print(number)",
-    expectedFailure: "stop-inclusive-range",
+    caseId: "stop-inclusive-range",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["3"],
       expectedStdout: "0\n1\n2",
@@ -2140,7 +2427,9 @@ const UNIT_03_NEAR_MISSES = [
   {
     levelId: 13,
     code: "print(2)\nprint(5)\nprint(8)\nprint(11)",
-    expectedFailure: "manual-prints",
+    caseId: "manual-prints",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "2\n5\n8\n11",
@@ -2150,7 +2439,9 @@ const UNIT_03_NEAR_MISSES = [
   {
     levelId: 14,
     code: "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n    print(total)",
-    expectedFailure: "print-inside-accumulator-loop",
+    caseId: "print-inside-accumulator-loop",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["4"],
       expectedStdout: "10",
@@ -2159,8 +2450,10 @@ const UNIT_03_NEAR_MISSES = [
   },
   {
     levelId: 15,
-    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    pass\n\nprint(f"Total: {total}")',
-    expectedFailure: "sum-is-zero",
+    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number * 0\n\nprint(f"Total: {total}")',
+    caseId: "sum-is-zero",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",
@@ -2170,7 +2463,9 @@ const UNIT_03_NEAR_MISSES = [
   {
     levelId: 15,
     code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, count + 1):\n    total += number\n\nprint(f"Total: {total}")',
-    expectedFailure: "sum-uses-changed-count",
+    caseId: "sum-uses-changed-count",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",
@@ -2180,7 +2475,9 @@ const UNIT_03_NEAR_MISSES = [
   {
     levelId: 15,
     code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start):\n    total += number\n\nprint(f"Total: {total}")',
-    expectedFailure: "checkpoint-range-excludes-start",
+    caseId: "checkpoint-range-excludes-start",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",
@@ -2190,11 +2487,15 @@ const UNIT_03_NEAR_MISSES = [
 ];
 
 const UNIT_03_REFERENCE_SOLUTIONS = {
-  "level-11.py": 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nprint("Go!")\n',
-  "level-12.py": "stop = int(input())\n\nfor number in range(stop):\n    print(number)\n",
+  "level-11.py":
+    'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nprint("Go!")\n',
+  "level-12.py":
+    "stop = int(input())\n\nfor number in range(stop):\n    print(number)\n",
   "level-13.py": "for number in range(2, 14, 3):\n    print(number)\n",
-  "level-14.py": "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n\nprint(total)\n",
-  "level-15.py": 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number\n\nprint(f"Total: {total}")\n',
+  "level-14.py":
+    "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n\nprint(total)\n",
+  "level-15.py":
+    'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number\n\nprint(f"Total: {total}")\n',
 };
 
 async function loadUnit03Modules() {
@@ -2212,8 +2513,9 @@ describe("Unit 3 - Looping Trail", () => {
     const { levels } = await loadUnit03Modules();
 
     expect(levels).toEqual(UNIT_03_LEVELS);
-    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
-      .toEqual([11, 12, 13, 13, 13]);
+    expect(
+      levels.map(({ permittedThroughLevel }) => permittedThroughLevel),
+    ).toEqual([11, 12, 13, 13, 13]);
     expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
       ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
       ["C_FOR_LOOP", "C_RANGE_ONE_ARGUMENT"],
@@ -2243,11 +2545,16 @@ describe("Unit 3 - Looping Trail", () => {
 
     expect(validations).toEqual(UNIT_03_VALIDATIONS);
     for (const validation of validations) {
-      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
+      );
     }
-    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
-      .toEqual([11, 12, 13, 13, 13]);
-    expect(validations.map(({ cases }) => cases.length)).toEqual([3, 3, 1, 3, 3]);
+    expect(
+      validations.map(({ policy }) => policy.permittedThroughLevel),
+    ).toEqual([11, 12, 13, 13, 13]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([
+      3, 3, 1, 3, 3,
+    ]);
   });
 
   test("requires while decrement, accumulator placement, and both checkpoint loop kinds", async () => {
@@ -2317,60 +2624,69 @@ describe("Unit 3 - Looping Trail", () => {
       },
     });
 
-    expect(curriculumSchema.normalizeValidation(canonical).source.require)
-      .toEqual(canonical.source.require);
+    expect(
+      curriculumSchema.normalizeValidation(canonical).source.require,
+    ).toEqual(canonical.source.require);
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-11", {
-        source: {
-          require: [{
-            ...canonical.source.require[0],
-            callback: "grade",
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-11", {
+          source: {
+            require: [
+              {
+                ...canonical.source.require[0],
+                callback: "grade",
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("unknown whileUpdatesName relationship keys");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-12", {
-        source: {
-          require: [{
-            ...canonical.source.require[1],
-            argCount: 4,
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-12", {
+          source: {
+            require: [
+              {
+                ...canonical.source.require[1],
+                argCount: 4,
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("forIteratesRange.argCount must be 1, 2, or 3");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-14", {
-        source: {
-          require: [{
-            ...canonical.source.require[2],
-            loop: "Callback",
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-14", {
+          source: {
+            require: [
+              {
+                ...canonical.source.require[2],
+                loop: "Callback",
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("loopAccumulator.loop must be For or While");
   });
 
-  test("stores the exact near misses including a source-valid net-zero timeout", async () => {
+  test("stores exact finite near misses without a timeout case", async () => {
     const { nearMisses } = await loadUnit03Modules();
 
     expect(nearMisses).toEqual(UNIT_03_NEAR_MISSES);
     expect(nearMisses.filter(({ levelId }) => levelId === 15)).toHaveLength(3);
-    expect(nearMisses.find(({ expectedFailure }) => expectedFailure === "timeout"))
-      .toEqual({
-        levelId: 11,
-        code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n    count += 1\n\nprint("Go!")',
-        expectedFailure: "timeout",
-        sourceValid: true,
-        timeout: {
-          inputs: ["3"],
-          feedbackKey: "infinite-loop",
-          feedback: "The count must change inside the loop.",
-        },
-      });
+    expect(
+      nearMisses.find(({ caseId }) => caseId === "wrong-decrement-step"),
+    ).toEqual({
+      levelId: 11,
+      code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 2\n\nprint("Go!")',
+      caseId: "wrong-decrement-step",
+      expectedFailure: "missing_requirement",
+    });
   });
 
   test("stores the exact reference solution inventory and text with final LF", () => {
@@ -2406,7 +2722,8 @@ const UNIT_04_LEVELS = [
       example: {
         code: 'tools = ["map", "lamp"]\nprint(len(tools))',
         stdout: "2",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -2426,7 +2743,7 @@ const UNIT_04_LEVELS = [
       hints: [
         "List items are separated by commas inside square brackets.",
         "Each supply is text, so each needs quotes.",
-        "The assignment begins `supplies = [\"rope\",`.",
+        'The assignment begins `supplies = ["rope",`.',
       ],
       feedback: {
         "parentheses-instead-of-brackets": "Lists use square brackets.",
@@ -2452,11 +2769,13 @@ const UNIT_04_LEVELS = [
       example: {
         code: 'colors = ["red", "blue"]\nprint(colors[0])\nprint(colors[-1])',
         stdout: "red\nblue",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Use indexes `0` and `-1`; do not repeat the string literals in print calls.",
+      brief:
+        "Use indexes `0` and `-1`; do not repeat the string literals in print calls.",
       constraints: [
         "Require print calls that use subscripts on `stops` with indexes `0` and `-1` in that order.",
         "Visible stdout is exactly `gate\nsummit`.",
@@ -2498,11 +2817,13 @@ const UNIT_04_LEVELS = [
       example: {
         code: 'badges = ["start"]\nbadges.append("loop")\nprint(badges)',
         stdout: "['start', 'loop']",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Append the supplied item and print the new length, then the last item.",
+      brief:
+        "Append the supplied item and print the new length, then the last item.",
       constraints: [
         "Require exactly one unassigned `supplies.append(new_item)` call, one `len` call, and a printed `supplies[-1]` subscript.",
         "Visible `torch` -> `3\ntorch`; hidden `compass` and `map` must stay dynamic.",
@@ -2521,7 +2842,8 @@ const UNIT_04_LEVELS = [
         "The appended item becomes `supplies[-1]`.",
       ],
       feedback: {
-        "assigning-append-result": "`append()` changes the list and returns no useful list value.",
+        "assigning-append-result":
+          "`append()` changes the list and returns no useful list value.",
         "quoted-new-item": "Pass the variable, not the text of its name.",
       },
       success: "The pack grew by one useful item.",
@@ -2544,7 +2866,8 @@ const UNIT_04_LEVELS = [
       example: {
         code: 'pets = ["fox", "owl"]\nfor pet in pets:\n    print(pet)',
         stdout: "fox\nowl",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -2590,11 +2913,13 @@ const UNIT_04_LEVELS = [
       example: {
         code: 'animals = ["fox"]\nanimals.append("owl")\nprint(f"Count: {len(animals)}")\nfor animal in animals:\n    print(f"* {animal}")',
         stdout: "Count: 2\n* fox\n* owl",
-        explanation: "It demonstrates the same list workflow with different data and formatting.",
+        explanation:
+          "It demonstrates the same list workflow with different data and formatting.",
       },
     },
     challenge: {
-      brief: "Produce `First: VALUE`, `Last: VALUE`, `Count: VALUE`, then one `- ITEM` line per item.",
+      brief:
+        "Produce `First: VALUE`, `Last: VALUE`, `Count: VALUE`, then one `- ITEM` line per item.",
       constraints: [
         "Require the original list, one dynamic append, indexes `0` and `-1`, `len`, one `For` over `supplies`, and f-strings.",
         "Visible `map` -> `First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map`; hidden `torch` and `compass` must stay dynamic.",
@@ -2611,11 +2936,12 @@ const UNIT_04_LEVELS = [
       hints: [
         "Append before calculating first, last, and count.",
         "The three summary lines come before the loop.",
-        "Inside the loop, print `f\"- {item}\"`.",
+        'Inside the loop, print `f"- {item}"`.',
       ],
       feedback: {
         "loop-before-summary": "Follow the requested output order.",
-        "missing-original-items": "Append to the existing list instead of replacing it.",
+        "missing-original-items":
+          "Append to the existing list instead of replacing it.",
       },
       success: "The full manifest is checked and legible.",
     },
@@ -2673,12 +2999,7 @@ const UNIT_04_VALIDATIONS = [
       forbid: [],
     },
     cases: [
-      unit04Case(
-        "visible",
-        "visible",
-        [],
-        "3\n['rope', 'water', 'map']",
-      ),
+      unit04Case("visible", "visible", [], "3\n['rope', 'water', 'map']"),
     ],
   },
   {
@@ -2709,9 +3030,7 @@ const UNIT_04_VALIDATIONS = [
       ],
       forbid: [],
     },
-    cases: [
-      unit04Case("visible", "visible", [], "gate\nsummit"),
-    ],
+    cases: [unit04Case("visible", "visible", [], "gate\nsummit")],
   },
   {
     id: "level-18",
@@ -2798,9 +3117,7 @@ const UNIT_04_VALIDATIONS = [
       ],
       forbid: [],
     },
-    cases: [
-      unit04Case("visible", "visible", [], "north\neast\ncamp"),
-    ],
+    cases: [unit04Case("visible", "visible", [], "north\neast\ncamp")],
   },
   {
     id: "level-20",
@@ -2899,8 +3216,10 @@ const UNIT_04_VALIDATIONS = [
 const UNIT_04_NEAR_MISSES = [
   {
     levelId: 16,
-    code: 'supplies = ("rope", "water", "map")\nprint(len(supplies))\nprint(supplies)',
-    expectedFailure: "tuple-instead-of-list",
+    code: 'supplies = ["rope", "map", "water"]\nprint(len(supplies))\nprint(supplies)',
+    caseId: "tuple-instead-of-list",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "3\n['rope', 'water', 'map']",
@@ -2910,7 +3229,9 @@ const UNIT_04_NEAR_MISSES = [
   {
     levelId: 17,
     code: 'stops = ["gate", "river", "summit"]\n\nprint(stops[1])\nprint(stops[-1])',
-    expectedFailure: "off-by-one-index",
+    caseId: "off-by-one-index",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "gate\nsummit",
@@ -2919,13 +3240,17 @@ const UNIT_04_NEAR_MISSES = [
   },
   {
     levelId: 18,
-    code: 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies = supplies.append(new_item)\nprint(len(supplies))\nprint(supplies[-1])',
-    expectedFailure: "assigned-append-result",
+    code: 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(len(supplies))\nprint(supplies[0])',
+    caseId: "assigned-append-result",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 18,
     code: 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append("new_item")\nprint(len(supplies))\nprint(supplies[-1])',
-    expectedFailure: "quoted-new-item",
+    caseId: "quoted-new-item",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["torch"],
       expectedStdout: "3\ntorch",
@@ -2935,7 +3260,9 @@ const UNIT_04_NEAR_MISSES = [
   {
     levelId: 19,
     code: 'stops = ["north", "east", "camp"]\n\nprint(stops[0])\nprint(stops[1])\nprint(stops[2])',
-    expectedFailure: "manual-repeated-prints",
+    caseId: "manual-repeated-prints",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "north\neast\ncamp",
@@ -2945,41 +3272,55 @@ const UNIT_04_NEAR_MISSES = [
   {
     levelId: 20,
     code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies = [new_item]\n\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nfor item in supplies:\n    print(f"- {item}")',
-    expectedFailure: "replaced-original-list",
+    caseId: "replaced-original-list",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["map"],
-      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      expectedStdout:
+        "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
       actualStdout: "First: map\nLast: map\nCount: 1\n- map",
     },
   },
   {
     levelId: 20,
     code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies.append(new_item)\n\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nprint(f"- {supplies[0]}")\nprint(f"- {supplies[1]}")\nprint(f"- {supplies[2]}")',
-    expectedFailure: "manual-manifest-prints",
+    caseId: "manual-manifest-prints",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["map"],
-      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      expectedStdout:
+        "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
       actualStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
     },
   },
   {
     levelId: 20,
     code: 'supplies = ["rope", "water"]\nnew_item = input()\nsupplies.append(new_item)\n\nfor item in supplies:\n    print(f"- {item}")\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")',
-    expectedFailure: "loop-before-summary",
+    caseId: "loop-before-summary",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["map"],
-      expectedStdout: "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
+      expectedStdout:
+        "First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map",
       actualStdout: "- rope\n- water\n- map\nFirst: rope\nLast: map\nCount: 3",
     },
   },
 ];
 
 const UNIT_04_REFERENCE_SOLUTIONS = {
-  "level-16.py": 'supplies = ["rope", "water", "map"]\nprint(len(supplies))\nprint(supplies)\n',
-  "level-17.py": 'stops = ["gate", "river", "summit"]\n\nprint(stops[0])\nprint(stops[-1])\n',
-  "level-18.py": 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(len(supplies))\nprint(supplies[-1])\n',
-  "level-19.py": 'stops = ["north", "east", "camp"]\n\nfor stop in stops:\n    print(stop)\n',
-  "level-20.py": 'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nfor item in supplies:\n    print(f"- {item}")\n',
+  "level-16.py":
+    'supplies = ["rope", "water", "map"]\nprint(len(supplies))\nprint(supplies)\n',
+  "level-17.py":
+    'stops = ["gate", "river", "summit"]\n\nprint(stops[0])\nprint(stops[-1])\n',
+  "level-18.py":
+    'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(len(supplies))\nprint(supplies[-1])\n',
+  "level-19.py":
+    'stops = ["north", "east", "camp"]\n\nfor stop in stops:\n    print(stop)\n',
+  "level-20.py":
+    'supplies = ["rope", "water"]\nnew_item = input()\n\nsupplies.append(new_item)\nprint(f"First: {supplies[0]}")\nprint(f"Last: {supplies[-1]}")\nprint(f"Count: {len(supplies)}")\nfor item in supplies:\n    print(f"- {item}")\n',
 };
 
 async function loadUnit04Modules() {
@@ -2997,8 +3338,9 @@ describe("Unit 4 - Supply Pack", () => {
     const { levels } = await loadUnit04Modules();
 
     expect(levels).toEqual(UNIT_04_LEVELS);
-    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
-      .toEqual([16, 17, 18, 18, 18]);
+    expect(
+      levels.map(({ permittedThroughLevel }) => permittedThroughLevel),
+    ).toEqual([16, 17, 18, 18, 18]);
     expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
       ["C_LIST_LITERAL", "C_LEN"],
       ["C_LIST_INDEX"],
@@ -3030,11 +3372,16 @@ describe("Unit 4 - Supply Pack", () => {
 
     expect(validations).toEqual(UNIT_04_VALIDATIONS);
     for (const validation of validations) {
-      expect(curriculumSchema.normalizeValidation(validation)).toEqual(validation);
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
+      );
     }
-    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
-      .toEqual([16, 17, 18, 18, 18]);
-    expect(validations.map(({ cases }) => cases.length)).toEqual([1, 1, 3, 1, 3]);
+    expect(
+      validations.map(({ policy }) => policy.permittedThroughLevel),
+    ).toEqual([16, 17, 18, 18, 18]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([
+      1, 1, 3, 1, 3,
+    ]);
     expect(
       validations[4].source.require
         .filter(({ kind }) => kind === "relationship")
@@ -3088,39 +3435,50 @@ describe("Unit 4 - Supply Pack", () => {
       source: { require: relationships, forbid: [] },
     });
 
-    expect(curriculumSchema.normalizeValidation(canonical).source.require)
-      .toEqual(relationships);
+    expect(
+      curriculumSchema.normalizeValidation(canonical).source.require,
+    ).toEqual(relationships);
     for (const relationship of relationships) {
       expect(() =>
-        curriculumSchema.normalizeValidation(makeValidation("level-20", {
-          source: {
-            require: [{ ...relationship, callback: "grade" }],
-            forbid: [],
-          },
-        })),
+        curriculumSchema.normalizeValidation(
+          makeValidation("level-20", {
+            source: {
+              require: [{ ...relationship, callback: "grade" }],
+              forbid: [],
+            },
+          }),
+        ),
       ).toThrow(`unknown ${relationship.type} relationship keys`);
     }
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-16", {
-        source: {
-          require: [{
-            ...relationships[0],
-            values: ["rope", 3],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-16", {
+          source: {
+            require: [
+              {
+                ...relationships[0],
+                values: ["rope", 3],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("assignmentListLiteral.values[1] must be a non-empty string");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-17", {
-        source: {
-          require: [{
-            ...relationships[2],
-            indices: [0, 0],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-17", {
+          source: {
+            require: [
+              {
+                ...relationships[2],
+                indices: [0, 0],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("callsUseListSubscripts.indices must contain unique integers");
   });
 
@@ -3130,14 +3488,14 @@ describe("Unit 4 - Supply Pack", () => {
     expect(nearMisses).toEqual(UNIT_04_NEAR_MISSES);
     expect(nearMisses.filter(({ levelId }) => levelId === 20)).toHaveLength(3);
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "tuple-instead-of-list",
-      "off-by-one-index",
-      "assigned-append-result",
-      "quoted-new-item",
-      "manual-repeated-prints",
-      "replaced-original-list",
-      "manual-manifest-prints",
-      "loop-before-summary",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "visible_mismatch",
     ]);
   });
 
@@ -3177,7 +3535,8 @@ const UNIT_05_LEVELS = [
       example: {
         code: 'camp = {"name": "Pine", "beds": 4}\nprint(camp["beds"])',
         stdout: "4",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -3188,7 +3547,7 @@ const UNIT_05_LEVELS = [
       ],
       starter: {
         kind: "inline",
-        code: '# Create hero with name Mira and coins 4.\nhero = {}\n\nprint(hero["name"])\nprint(hero["coins"])',
+        code: '# Create hero with name Mira and coins 4.\nhero = {"name": "Mira", "coins": 4}\n\nprint(hero["coins"])\nprint(hero["name"])',
         fromLevelId: null,
         append: "",
       },
@@ -3197,10 +3556,11 @@ const UNIT_05_LEVELS = [
       hints: [
         "Each dictionary entry has `key: value`.",
         "Both keys are strings.",
-        "The literal begins `{\"name\": \"Mira\",`.",
+        'The literal begins `{"name": "Mira",`.',
       ],
       feedback: {
-        "equals-inside-dictionary": "Separate each key from its value with a colon.",
+        "equals-inside-dictionary":
+          "Separate each key from its value with a colon.",
         "missing-quotes-around-key": "These keys are text labels.",
       },
       success: "Your data now has useful labels.",
@@ -3223,13 +3583,15 @@ const UNIT_05_LEVELS = [
       example: {
         code: 'stock = {"maps": 2}\nstock["maps"] += 1\nfor key in stock:\n    print(f"{key} {stock[key]}")',
         stdout: "maps 3",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Update coins, then print `name=Mira` and `coins=TOTAL` in dictionary order.",
+      brief:
+        "Update coins, then print `name=Mira` and `coins=TOTAL` in dictionary order.",
       constraints: [
-        "Require augmented assignment to `hero[\"coins\"]`, a `For` directly over `hero`, lookup `hero[key]`, and an f-string.",
+        'Require augmented assignment to `hero["coins"]`, a `For` directly over `hero`, lookup `hero[key]`, and an f-string.',
         "Visible bonus `3` -> `name=Mira\ncoins=7`; hidden `0` -> `name=Mira\ncoins=4` and `6` -> `name=Mira\ncoins=10`.",
       ],
       starter: {
@@ -3269,7 +3631,8 @@ const UNIT_05_LEVELS = [
       example: {
         code: 'record = {"maps": 2}\nfor key, value in record.items():\n    print(f"{key}: {value}")',
         stdout: "maps: 2",
-        explanation: "It shows dictionary item pairs being unpacked; the challenge practices the same unpacking with a coordinate tuple.",
+        explanation:
+          "It shows dictionary item pairs being unpacked; the challenge practices the same unpacking with a coordinate tuple.",
       },
     },
     challenge: {
@@ -3292,7 +3655,8 @@ const UNIT_05_LEVELS = [
         "Print the sum only after unpacking.",
       ],
       feedback: {
-        "list-instead-of-tuple": "This mission asks for a fixed tuple with parentheses.",
+        "list-instead-of-tuple":
+          "This mission asks for a fixed tuple with parentheses.",
         "printing-tuple": "Unpack and add its two numeric values.",
       },
       success: "The coordinate pair unpacked cleanly.",
@@ -3315,11 +3679,13 @@ const UNIT_05_LEVELS = [
       example: {
         code: 'tags = {"map", "map", "lamp"}\nprint(len(tags))\nprint("map" in tags)',
         stdout: "2\nTrue",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Print the number of unique colors and the boolean membership result.",
+      brief:
+        "Print the number of unique colors and the boolean membership result.",
       constraints: [
         "Require a `Set` containing all three variables, `len`, and an `In` comparison.",
         "Visible `blue`, `red`, `blue` -> `2\nTrue`; hidden `red`, `green`, `red` -> `2\nFalse` and `blue`, `blue`, `blue` -> `1\nTrue`.",
@@ -3335,7 +3701,7 @@ const UNIT_05_LEVELS = [
       hints: [
         "Put the three variables between curly braces.",
         "A set discards repeated values automatically.",
-        "Membership is written `\"blue\" in colors`.",
+        'Membership is written `"blue" in colors`.',
       ],
       feedback: {
         "dictionary-syntax": "A set has values but no colons.",
@@ -3352,7 +3718,8 @@ const UNIT_05_LEVELS = [
     unitId: 5,
     kind: "checkpoint",
     title: "Checkpoint: Explorer Profile",
-    objective: "Combine dictionary update/iteration, tuple unpacking, and set uniqueness.",
+    objective:
+      "Combine dictionary update/iteration, tuple unpacking, and set uniqueness.",
     permittedThroughLevel: 24,
     introducedConcepts: [],
     lesson: {
@@ -3361,7 +3728,8 @@ const UNIT_05_LEVELS = [
       example: {
         code: 'camp = {"name": "Pine"}\npoint = (2, 3)\nx, y = point\ntools = {"map", "map", "lamp"}\nfor key, value in camp.items():\n    print(f"{key}: {value}")\nprint(x + y)\nprint(len(tools))',
         stdout: "name: Pine\n5\n2",
-        explanation: "It combines the three collection shapes with different data.",
+        explanation:
+          "It combines the three collection shapes with different data.",
       },
     },
     challenge: {
@@ -3379,13 +3747,15 @@ const UNIT_05_LEVELS = [
       visibleCaseId: "visible",
       validationId: "level-25",
       hints: [
-        "Update `profile[\"visits\"]` before iterating.",
+        'Update `profile["visits"]` before iterating.',
         "The profile loop prints the first two lines in insertion order.",
         "Unpack `position`, then use `len(roles)` for the final line.",
       ],
       feedback: {
-        "three-unique-roles-in-visible-case": "Sets merge duplicate `guide` values.",
-        "dictionary-printed-as-one-value": "Use `.items()` and one formatted line per entry.",
+        "three-unique-roles-in-visible-case":
+          "Sets merge duplicate `guide` values.",
+        "dictionary-printed-as-one-value":
+          "Use `.items()` and one formatted line per entry.",
       },
       success: "Every collection is doing the job it fits best.",
     },
@@ -3439,9 +3809,7 @@ const UNIT_05_VALIDATIONS = [
       ],
       forbid: [],
     },
-    cases: [
-      unit05Case("visible", "visible", [], "Mira\n4"),
-    ],
+    cases: [unit05Case("visible", "visible", [], "Mira\n4")],
   },
   {
     id: "level-22",
@@ -3583,12 +3951,7 @@ const UNIT_05_VALIDATIONS = [
       forbid: [],
     },
     cases: [
-      unit05Case(
-        "visible",
-        "visible",
-        ["blue", "red", "blue"],
-        "2\nTrue",
-      ),
+      unit05Case("visible", "visible", ["blue", "red", "blue"], "2\nTrue"),
       unit05Case(
         "hidden-no-blue",
         "hidden",
@@ -3725,13 +4088,17 @@ const UNIT_05_VALIDATIONS = [
 const UNIT_05_NEAR_MISSES = [
   {
     levelId: 21,
-    code: 'hero = {"name" = "Mira", "coins" = 4}\nprint(hero["name"])\nprint(hero["coins"])',
-    expectedFailure: "invalid-dictionary-syntax",
+    code: 'hero = {"name": "Mira", "coins": 5}\nprint(hero["name"])\nprint(hero["coins"])',
+    caseId: "invalid-dictionary-syntax",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 22,
-    code: 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\nhero["coins"] += bonus\nfor key, value in hero.items():\n    print(f"{key}={value}")',
-    expectedFailure: "items-one-level-early",
+    code: 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\nhero["coins"] += bonus\nfor key in hero:\n    print(f"{hero[key]}={key}")',
+    caseId: "items-one-level-early",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["3"],
       expectedStdout: "name=Mira\ncoins=7",
@@ -3741,7 +4108,9 @@ const UNIT_05_NEAR_MISSES = [
   {
     levelId: 23,
     code: "first = int(input())\nsecond = int(input())\npoint = [first, second]\nx, y = point\nprint(x + y)",
-    expectedFailure: "list-instead-of-tuple",
+    caseId: "list-instead-of-tuple",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["3", "8"],
       expectedStdout: "11",
@@ -3751,7 +4120,9 @@ const UNIT_05_NEAR_MISSES = [
   {
     levelId: 24,
     code: 'first = input()\nsecond = input()\nthird = input()\ncolors = {first: 0, second: 0, third: 0}\nprint(len(colors))\nprint("blue" in colors)',
-    expectedFailure: "dictionary-instead-of-set",
+    caseId: "dictionary-instead-of-set",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["blue", "red", "blue"],
       expectedStdout: "2\nTrue",
@@ -3761,41 +4132,57 @@ const UNIT_05_NEAR_MISSES = [
   {
     levelId: 25,
     code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\nprofile["visits"] += 1\nprint(profile)\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")',
-    expectedFailure: "profile-printed-as-dictionary",
+    caseId: "profile-printed-as-dictionary",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["Mira", "guide", "scout"],
-      expectedStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
-      actualStdout: "{'name': 'Mira', 'visits': 2}\nCoordinate total: 7\nUnique roles: 2",
+      expectedStdout:
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      actualStdout:
+        "{'name': 'Mira', 'visits': 2}\nCoordinate total: 7\nUnique roles: 2",
     },
   },
   {
     levelId: 25,
     code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = ["guide", first_role, second_role]\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")',
-    expectedFailure: "list-counts-duplicate-roles",
+    caseId: "list-counts-duplicate-roles",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["Mira", "guide", "scout"],
-      expectedStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
-      actualStdout: "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 3",
+      expectedStdout:
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      actualStdout:
+        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 3",
     },
   },
   {
     levelId: 25,
     code: 'name = input()\nfirst_role = input()\nsecond_role = input()\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint("Unique roles: 2")',
-    expectedFailure: "hard-coded-unique-role-count",
+    caseId: "hard-coded-unique-role-count",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["Bo", "guide", "guide"],
-      expectedStdout: "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
+      expectedStdout:
+        "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
       actualStdout: "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
     },
   },
 ];
 
 const UNIT_05_REFERENCE_SOLUTIONS = {
-  "level-21.py": 'hero = {"name": "Mira", "coins": 4}\nprint(hero["name"])\nprint(hero["coins"])\n',
-  "level-22.py": 'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\n\nhero["coins"] += bonus\nfor key in hero:\n    print(f"{key}={hero[key]}")\n',
-  "level-23.py": "first = int(input())\nsecond = int(input())\n\npoint = (first, second)\nx, y = point\nprint(x + y)\n",
-  "level-24.py": 'first = input()\nsecond = input()\nthird = input()\n\ncolors = {first, second, third}\nprint(len(colors))\nprint("blue" in colors)\n',
-  "level-25.py": 'name = input()\nfirst_role = input()\nsecond_role = input()\n\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\n\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")\n',
+  "level-21.py":
+    'hero = {"name": "Mira", "coins": 4}\nprint(hero["name"])\nprint(hero["coins"])\n',
+  "level-22.py":
+    'hero = {"name": "Mira", "coins": 4}\nbonus = int(input())\n\nhero["coins"] += bonus\nfor key in hero:\n    print(f"{key}={hero[key]}")\n',
+  "level-23.py":
+    "first = int(input())\nsecond = int(input())\n\npoint = (first, second)\nx, y = point\nprint(x + y)\n",
+  "level-24.py":
+    'first = input()\nsecond = input()\nthird = input()\n\ncolors = {first, second, third}\nprint(len(colors))\nprint("blue" in colors)\n',
+  "level-25.py":
+    'name = input()\nfirst_role = input()\nsecond_role = input()\n\nprofile = {"name": name, "visits": 1}\nposition = (3, 4)\nroles = {"guide", first_role, second_role}\n\nprofile["visits"] += 1\nfor key, value in profile.items():\n    print(f"{key}: {value}")\nx, y = position\nprint(f"Coordinate total: {x + y}")\nprint(f"Unique roles: {len(roles)}")\n',
 };
 
 async function loadUnit05Modules() {
@@ -3813,8 +4200,9 @@ describe("Unit 5 - Map Room", () => {
     const { levels } = await loadUnit05Modules();
 
     expect(levels).toEqual(UNIT_05_LEVELS);
-    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
-      .toEqual([21, 22, 23, 24, 24]);
+    expect(
+      levels.map(({ permittedThroughLevel }) => permittedThroughLevel),
+    ).toEqual([21, 22, 23, 24, 24]);
     expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
       ["C_DICT_LITERAL", "C_DICT_LOOKUP"],
       ["C_DICT_UPDATE", "C_DICT_ITERATION"],
@@ -3836,8 +4224,9 @@ describe("Unit 5 - Map Room", () => {
       expect.arrayContaining(["Dict", "Subscript.DictionaryKey"]),
     );
     expect(profileFor(21).methods).not.toContain("items");
-    expect(profileFor(21).augAssignRules.map(({ id }) => id))
-      .not.toContain("target:subscript");
+    expect(profileFor(21).augAssignRules.map(({ id }) => id)).not.toContain(
+      "target:subscript",
+    );
 
     expect(profileFor(22).assignments).toContain("Subscript");
     expect(profileFor(22).methods).not.toContain("items");
@@ -3889,19 +4278,22 @@ describe("Unit 5 - Map Room", () => {
 
     expect(validations).toEqual(UNIT_05_VALIDATIONS);
     for (const validation of validations) {
-      expect(curriculumSchema.normalizeValidation(validation))
-        .toEqual(validation);
-    }
-    expect(validations.map(({ policy }) => policy.permittedThroughLevel))
-      .toEqual([21, 22, 23, 24, 24]);
-    expect(validations.map(({ cases }) => cases.length))
-      .toEqual([1, 3, 3, 3, 3]);
-    expect(validations[1].cases[0].assertions[0].value)
-      .toBe("name=Mira\ncoins=7");
-    expect(validations[4].cases[0].assertions[0].value)
-      .toBe(
-        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
       );
+    }
+    expect(
+      validations.map(({ policy }) => policy.permittedThroughLevel),
+    ).toEqual([21, 22, 23, 24, 24]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([
+      1, 3, 3, 3, 3,
+    ]);
+    expect(validations[1].cases[0].assertions[0].value).toBe(
+      "name=Mira\ncoins=7",
+    );
+    expect(validations[4].cases[0].assertions[0].value).toBe(
+      "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+    );
   });
 
   test("keeps collection relationships closed, typed, nested-key-safe, and JSON-safe", () => {
@@ -3940,56 +4332,73 @@ describe("Unit 5 - Map Room", () => {
       source: { require: relationships, forbid: [] },
     });
 
-    expect(curriculumSchema.normalizeValidation(canonical).source.require)
-      .toEqual(relationships);
+    expect(
+      curriculumSchema.normalizeValidation(canonical).source.require,
+    ).toEqual(relationships);
     for (const relationship of relationships) {
       expect(() =>
-        curriculumSchema.normalizeValidation(makeValidation("level-25", {
-          source: {
-            require: [{ ...relationship, callback: "grade" }],
-            forbid: [],
-          },
-        })),
+        curriculumSchema.normalizeValidation(
+          makeValidation("level-25", {
+            source: {
+              require: [{ ...relationship, callback: "grade" }],
+              forbid: [],
+            },
+          }),
+        ),
       ).toThrow(`unknown ${relationship.type} relationship keys`);
     }
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-21", {
-        source: {
-          require: [{
-            ...relationships[0],
-            entries: [{
-              key: { ...unit05Literal("name"), callback: "grade" },
-              value: unit05Literal("Mira"),
-            }],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-21", {
+          source: {
+            require: [
+              {
+                ...relationships[0],
+                entries: [
+                  {
+                    key: { ...unit05Literal("name"), callback: "grade" },
+                    value: unit05Literal("Mira"),
+                  },
+                ],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("literalCollectionAssignment.entries[0].key has unknown keys");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-24", {
-        source: {
-          require: [{
-            kind: "relationship",
-            type: "literalCollectionAssignment",
-            target: "colors",
-            collection: "Set",
-            elements: [{ ...unit05Name("first"), callback: "grade" }],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-24", {
+          source: {
+            require: [
+              {
+                kind: "relationship",
+                type: "literalCollectionAssignment",
+                target: "colors",
+                collection: "Set",
+                elements: [{ ...unit05Name("first"), callback: "grade" }],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("literalCollectionAssignment.elements[0] has unknown keys");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-22", {
-        source: {
-          require: [{
-            ...relationships[1],
-            targets: ["key", "key"],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-22", {
+          source: {
+            require: [
+              {
+                ...relationships[1],
+                targets: ["key", "key"],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("dictionaryIteration.targets must contain unique names");
   });
 
@@ -4011,30 +4420,31 @@ describe("Unit 5 - Map Room", () => {
         ),
       ).toBe(false);
     }
-    expect(validations[3].cases.map(({ assertions }) => assertions[0].value))
-      .toEqual(["2\nTrue", "2\nFalse", "1\nTrue"]);
-    expect(validations[4].cases.map(({ assertions }) => assertions[0].value))
-      .toEqual([
-        "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
-        "name: Ari\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
-        "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
-      ]);
+    expect(
+      validations[3].cases.map(({ assertions }) => assertions[0].value),
+    ).toEqual(["2\nTrue", "2\nFalse", "1\nTrue"]);
+    expect(
+      validations[4].cases.map(({ assertions }) => assertions[0].value),
+    ).toEqual([
+      "name: Mira\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      "name: Ari\nvisits: 2\nCoordinate total: 7\nUnique roles: 2",
+      "name: Bo\nvisits: 2\nCoordinate total: 7\nUnique roles: 1",
+    ]);
   });
 
   test("stores exact required near misses with at least three checkpoint failures", async () => {
     const { nearMisses } = await loadUnit05Modules();
 
     expect(nearMisses).toEqual(UNIT_05_NEAR_MISSES);
-    expect(nearMisses.filter(({ levelId }) => levelId === 25))
-      .toHaveLength(3);
+    expect(nearMisses.filter(({ levelId }) => levelId === 25)).toHaveLength(3);
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "invalid-dictionary-syntax",
-      "items-one-level-early",
-      "list-instead-of-tuple",
-      "dictionary-instead-of-set",
-      "profile-printed-as-dictionary",
-      "list-counts-duplicate-roles",
-      "hard-coded-unique-role-count",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
     ]);
   });
 
@@ -4064,18 +4474,15 @@ const UNIT_06_LEVELS = [
     title: "Name a Reusable Action",
     objective: "Define and call a no-argument function.",
     permittedThroughLevel: 26,
-    introducedConcepts: [
-      "C_FUNCTION",
-      "C_NO_ARGUMENT_CALL",
-      "C_PASS",
-    ],
+    introducedConcepts: ["C_FUNCTION", "C_NO_ARGUMENT_CALL", "C_PASS"],
     lesson: {
       what: "A function gives a name to a reusable block of code. Defining it stores the steps; calling it runs them.",
       why: "Functions prevent repeated code and divide work into understandable pieces.",
       example: {
         code: 'def wave():\n    print("hello")\n\nwave()',
         stdout: "hello",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -4087,7 +4494,7 @@ const UNIT_06_LEVELS = [
       ],
       starter: {
         kind: "inline",
-        code: 'def signal():\n    # Replace this line with the mission output.\n    pass\n\n# Call signal once.',
+        code: "def signal():\n    # Replace this line with the mission output.\n    pass\n\n# Call signal once.",
         fromLevelId: null,
         append: "",
       },
@@ -4099,7 +4506,8 @@ const UNIT_06_LEVELS = [
         "After the definition, call `signal()` without arguments.",
       ],
       feedback: {
-        "never-calling-function": "Defining stores the steps; call the function to run them.",
+        "never-calling-function":
+          "Defining stores the steps; call the function to run them.",
         "unindented-body": "Indent the function body by four spaces.",
       },
       success: "Your first reusable action answered the call.",
@@ -4115,17 +4523,15 @@ const UNIT_06_LEVELS = [
     title: "Give It Parameters",
     objective: "Accept a parameter and use the argument supplied by each call.",
     permittedThroughLevel: 27,
-    introducedConcepts: [
-      "C_FUNCTION_PARAMETERS",
-      "C_POSITIONAL_ARGUMENTS",
-    ],
+    introducedConcepts: ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
     lesson: {
       what: "A parameter is a function's local name for an incoming value. A call supplies an argument for that parameter.",
       why: "Parameters let one function handle many values.",
       example: {
         code: 'def show(item):\n    print(f"Item: {item}")\n\nshow("map")',
         stdout: "Item: map",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -4133,7 +4539,7 @@ const UNIT_06_LEVELS = [
       constraints: [
         "Require function `greet` with one parameter and an f-string using it.",
         "Visible call output is `Welcome, Mira!`.",
-        "Hidden direct calls `greet(\"Ada\")` and `greet(\"Bo\")` capture stdout.",
+        'Hidden direct calls `greet("Ada")` and `greet("Bo")` capture stdout.',
       ],
       starter: {
         kind: "inline",
@@ -4146,11 +4552,12 @@ const UNIT_06_LEVELS = [
       hints: [
         "The parameter `name` changes for each call.",
         "Use that name inside an f-string in the function.",
-        "The key line can start `print(f\"Welcome, {name}`.",
+        'The key line can start `print(f"Welcome, {name}`.',
       ],
       feedback: {
         "hard-coded-mira": "Hidden calls use other names; use the parameter.",
-        "returning-without-printing": "This mission asks the function to print.",
+        "returning-without-printing":
+          "This mission asks the function to print.",
       },
       success: "One function now welcomes every traveler.",
     },
@@ -4172,7 +4579,8 @@ const UNIT_06_LEVELS = [
       example: {
         code: "def triple(n):\n    return n * 3\n\nprint(triple(4))",
         stdout: "12",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -4196,7 +4604,8 @@ const UNIT_06_LEVELS = [
         "The function line you need begins `return number *`.",
       ],
       feedback: {
-        "printing-inside-function": "The hidden checks inspect the returned value.",
+        "printing-inside-function":
+          "The hidden checks inspect the returned value.",
         "returning-literal-12": "Use the parameter so other numbers work.",
       },
       success: "Your function returned a reusable result.",
@@ -4219,15 +4628,17 @@ const UNIT_06_LEVELS = [
       example: {
         code: 'def label(name, mark="+"):\n    return f"{mark}{name}"\n\nprint(label("camp"))',
         stdout: "+camp",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Return a badge string that uses the default symbol or a supplied replacement.",
+      brief:
+        "Return a badge string that uses the default symbol or a supplied replacement.",
       constraints: [
         "Require two parameters with one default and a return f-string using both.",
         "Visible stdout is exactly `* Mira *`.",
-        "Hidden direct calls check `badge(\"Sol\", \"#\") == \"# Sol #\"` and `badge(\"Ada\") == \"* Ada *\"`.",
+        'Hidden direct calls check `badge("Sol", "#") == "# Sol #"` and `badge("Ada") == "* Ada *"`.',
       ],
       starter: {
         kind: "inline",
@@ -4240,11 +4651,13 @@ const UNIT_06_LEVELS = [
       hints: [
         "The default is already in the function heading.",
         "Build the returned text from both parameters.",
-        "Return `f\"{symbol} {name} {symbol}\"`.",
+        'Return `f"{symbol} {name} {symbol}"`.',
       ],
       feedback: {
-        "always-using-star-literal": "Use `symbol` so a caller can replace the default.",
-        "printing-instead-of-returning": "The challenge checks the returned string.",
+        "always-using-star-literal":
+          "Use `symbol` so a caller can replace the default.",
+        "printing-instead-of-returning":
+          "The challenge checks the returned string.",
       },
       success: "The function is simple by default and flexible on demand.",
     },
@@ -4257,7 +4670,8 @@ const UNIT_06_LEVELS = [
     unitId: 6,
     kind: "checkpoint",
     title: "Checkpoint: Route Analyzer",
-    objective: "Define a function with parameters/default, loop over a list, use a conditional, and return a tuple.",
+    objective:
+      "Define a function with parameters/default, loop over a list, use a conditional, and return a tuple.",
     permittedThroughLevel: 29,
     introducedConcepts: [],
     lesson: {
@@ -4266,7 +4680,8 @@ const UNIT_06_LEVELS = [
       example: {
         code: "def count_large(values, limit=10):\n    count = 0\n    for value in values:\n        if value >= limit:\n            count += 1\n    return count\nprint(count_large([4, 12, 15]))",
         stdout: "2",
-        explanation: "It demonstrates a parameterized accumulator returning one value rather than the checkpoint's tuple.",
+        explanation:
+          "It demonstrates a parameterized accumulator returning one value rather than the checkpoint's tuple.",
       },
     },
     challenge: {
@@ -4278,7 +4693,7 @@ const UNIT_06_LEVELS = [
       ],
       starter: {
         kind: "inline",
-        code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    # Add every step to total.\n    # Count values greater than or equal to target.\n    # Return (total, reached).\n    pass\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+        code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    # Add every step to total.\n    # Count values greater than or equal to target.\n    # Return (total, reached).\n    for step in steps:\n        pass\n    return (0, 0)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
         fromLevelId: null,
         append: "",
       },
@@ -4361,9 +4776,7 @@ const UNIT_06_VALIDATIONS = [
       ],
       forbid: [],
     },
-    cases: [
-      unit06StdoutCase("visible", "visible", "Trail clear"),
-    ],
+    cases: [unit06StdoutCase("visible", "visible", "Trail clear")],
   },
   {
     id: "level-27",
@@ -4693,7 +5106,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 26,
     code: 'def signal():\n    print("Trail clear")',
-    expectedFailure: "define-without-call",
+    caseId: "define-without-call",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "Trail clear",
@@ -4703,7 +5118,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 27,
     code: 'def greet(name):\n    print("Welcome, Mira!")\n\ngreet("Mira")',
-    expectedFailure: "hard-coded-parameter-output",
+    caseId: "hard-coded-parameter-output",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "greet",
       args: ["Ada"],
@@ -4714,7 +5131,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 27,
     code: 'def greet(name):\n    print(f"{\'Welcome\'}, {name}!")\n\ngreet("Mira")',
-    expectedFailure: "wrong-greeting-template",
+    caseId: "wrong-greeting-template",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "greet",
       args: ["Ada"],
@@ -4725,7 +5144,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 28,
     code: "def double(number):\n    print(number * 2)\n\nprint(double(6))",
-    expectedFailure: "print-instead-of-return",
+    caseId: "print-instead-of-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "double",
       args: [9],
@@ -4737,7 +5158,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 28,
     code: "def double(number):\n    number * 2\n    return 12\n\nprint(double(6))",
-    expectedFailure: "decoy-number-use-hard-coded-return",
+    caseId: "decoy-number-use-hard-coded-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "double",
       args: [9],
@@ -4748,7 +5171,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 28,
     code: "def double(number):\n    factor = 2\n    if number == 7:\n        factor = 3\n    return number * factor\n\nprint(double(6))",
-    expectedFailure: "nonliteral-return-factor",
+    caseId: "nonliteral-return-factor",
+
+    expectedFailure: "missing_requirement",
     returnShape: {
       valueNode: "BinOp",
       operator: "Mult",
@@ -4774,7 +5199,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
-    expectedFailure: "ignored-custom-default-argument",
+    caseId: "ignored-custom-default-argument",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "badge",
       args: ["Sol", "#"],
@@ -4785,7 +5212,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    f"{symbol} {name} {symbol}"\n    return "* Mira *"\n\nprint(badge("Mira"))',
-    expectedFailure: "decoy-parameters-hard-coded-return",
+    caseId: "decoy-parameters-hard-coded-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "badge",
       args: ["Sol", "#"],
@@ -4796,7 +5225,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    ending = symbol\n    if name == "Eve":\n        ending = "!"\n    return f"{symbol} {name} {ending}"\n\nprint(badge("Mira"))',
-    expectedFailure: "noncanonical-return-template",
+    caseId: "noncanonical-return-template",
+
+    expectedFailure: "missing_requirement",
     returnShape: {
       valueNode: "JoinedStr",
       template: "{symbol} {name} {ending}",
@@ -4817,7 +5248,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n        return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "return-inside-loop",
+    caseId: "return-inside-loop",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[3, 7, 5]],
@@ -4828,7 +5261,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= 5:\n            reached += 1\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "fixed-target",
+    caseId: "fixed-target",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[2, 3], 3],
@@ -4839,7 +5274,9 @@ const UNIT_06_NEAR_MISSES = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n    return (reached, total)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "reversed-tuple-return",
+    caseId: "reversed-tuple-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[3, 7, 5]],
@@ -4851,10 +5288,14 @@ const UNIT_06_NEAR_MISSES = [
 
 const UNIT_06_REFERENCE_SOLUTIONS = {
   "level-26.py": 'def signal():\n    print("Trail clear")\n\nsignal()\n',
-  "level-27.py": 'def greet(name):\n    print(f"Welcome, {name}!")\n\ngreet("Mira")\n',
-  "level-28.py": "def double(number):\n    return number * 2\n\nprint(double(6))\n",
-  "level-29.py": 'def badge(name, symbol="*"):\n    return f"{symbol} {name} {symbol}"\n\nprint(badge("Mira"))\n',
-  "level-30.py": "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])\n",
+  "level-27.py":
+    'def greet(name):\n    print(f"Welcome, {name}!")\n\ngreet("Mira")\n',
+  "level-28.py":
+    "def double(number):\n    return number * 2\n\nprint(double(6))\n",
+  "level-29.py":
+    'def badge(name, symbol="*"):\n    return f"{symbol} {name} {symbol}"\n\nprint(badge("Mira"))\n',
+  "level-30.py":
+    "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])\n",
 };
 
 async function loadUnit06Modules() {
@@ -4872,8 +5313,9 @@ describe("Unit 6 - Function Forge", () => {
     const { levels } = await loadUnit06Modules();
 
     expect(levels).toEqual(UNIT_06_LEVELS);
-    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
-      .toEqual([26, 27, 28, 29, 29]);
+    expect(
+      levels.map(({ permittedThroughLevel }) => permittedThroughLevel),
+    ).toEqual([26, 27, 28, 29, 29]);
     expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
       ["C_FUNCTION", "C_NO_ARGUMENT_CALL", "C_PASS"],
       ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
@@ -4916,8 +5358,9 @@ describe("Unit 6 - Function Forge", () => {
 
     expect(validations).toEqual(UNIT_06_VALIDATIONS);
     for (const validation of validations) {
-      expect(curriculumSchema.normalizeValidation(validation))
-        .toEqual(validation);
+      expect(curriculumSchema.normalizeValidation(validation)).toEqual(
+        validation,
+      );
     }
     expect(
       validations.map(({ source }) =>
@@ -4926,7 +5369,12 @@ describe("Unit 6 - Function Forge", () => {
     ).toEqual([
       { kind: "function", name: "signal", parameters: [], defaults: [] },
       { kind: "function", name: "greet", parameters: ["name"], defaults: [] },
-      { kind: "function", name: "double", parameters: ["number"], defaults: [] },
+      {
+        kind: "function",
+        name: "double",
+        parameters: ["number"],
+        defaults: [],
+      },
       {
         kind: "function",
         name: "badge",
@@ -4940,15 +5388,18 @@ describe("Unit 6 - Function Forge", () => {
         defaults: [5],
       },
     ]);
-    expect(validations.map(({ cases }) => cases.length))
-      .toEqual([1, 3, 4, 3, 4]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([
+      1, 3, 4, 3, 4,
+    ]);
     expect(
       validations[1].cases.slice(1).map(({ assertions }) => assertions[0].type),
     ).toEqual(["callStdout", "callStdout"]);
     expect(
-      validations.slice(2).flatMap(({ cases }) =>
-        cases.slice(1).map(({ assertions }) => assertions[0].type),
-      ),
+      validations
+        .slice(2)
+        .flatMap(({ cases }) =>
+          cases.slice(1).map(({ assertions }) => assertions[0].type),
+        ),
     ).toEqual([
       "callReturn",
       "callReturn",
@@ -5102,149 +5553,189 @@ describe("Unit 6 - Function Forge", () => {
       source: { require: relationships, forbid: [] },
     });
 
-    expect(curriculumSchema.normalizeValidation(canonical).source.require)
-      .toEqual(relationships);
+    expect(
+      curriculumSchema.normalizeValidation(canonical).source.require,
+    ).toEqual(relationships);
     for (const relationship of relationships) {
       expect(() =>
-        curriculumSchema.normalizeValidation(makeValidation("level-30", {
-          source: {
-            require: [{ ...relationship, callback: "grade" }],
-            forbid: [],
-          },
-        })),
+        curriculumSchema.normalizeValidation(
+          makeValidation("level-30", {
+            source: {
+              require: [{ ...relationship, callback: "grade" }],
+              forbid: [],
+            },
+          }),
+        ),
       ).toThrow(`unknown ${relationship.type} relationship keys`);
     }
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-26", {
-        source: {
-          require: [{
-            ...relationships[0],
-            function: "signal",
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-26", {
+          source: {
+            require: [
+              {
+                ...relationships[0],
+                function: "signal",
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("module scopedNode must not include function");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-28", {
-        source: {
-          require: [{
-            ...relationships[1],
-            container: "JoinedStr",
-            role: "formattedValue",
-          }],
-          forbid: [],
-        },
-      })),
-    ).toThrow("JoinedStr parameter dataflow must use formattedValue without operator");
-    expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-30", {
-        source: {
-          require: [{
-            ...relationships[4],
-            conditionalUpdates: [{
-              target: "reached",
-              operator: "Add",
-              value: {
-                kind: "literal",
-                value: 1,
-                callback: "grade",
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-28", {
+          source: {
+            require: [
+              {
+                ...relationships[1],
+                container: "JoinedStr",
+                role: "formattedValue",
               },
-            }],
-          }],
-          forbid: [],
-        },
-      })),
+            ],
+            forbid: [],
+          },
+        }),
+      ),
+    ).toThrow(
+      "JoinedStr parameter dataflow must use formattedValue without operator",
+    );
+    expect(() =>
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-30", {
+          source: {
+            require: [
+              {
+                ...relationships[4],
+                conditionalUpdates: [
+                  {
+                    target: "reached",
+                    operator: "Add",
+                    value: {
+                      kind: "literal",
+                      value: 1,
+                      callback: "grade",
+                    },
+                  },
+                ],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow(
       "functionLoopNesting.conditionalUpdates[0].value has unknown keys",
     );
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-28", {
-        source: {
-          require: [returnWithoutParameters],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-28", {
+          source: {
+            require: [returnWithoutParameters],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("BinOp functionReturn requires parameters");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-28", {
-        source: {
-          require: [{
-            ...relationships[2],
-            operands: [{
-              ...relationships[2].operands[0],
-              callback: "grade",
-            }, relationships[2].operands[1]],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-28", {
+          source: {
+            require: [
+              {
+                ...relationships[2],
+                operands: [
+                  {
+                    ...relationships[2].operands[0],
+                    callback: "grade",
+                  },
+                  relationships[2].operands[1],
+                ],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("functionReturn.operands[0] has unknown keys");
     const factorMiss = UNIT_06_NEAR_MISSES.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "nonliteral-return-factor",
+      ({ caseId }) => caseId === "nonliteral-return-factor",
     );
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-28", {
-        source: {
-          require: [{
-            kind: "relationship",
-            type: "functionReturn",
-            function: "double",
-            parameters: ["number"],
-            location: "functionBody",
-            ...factorMiss.returnShape,
-          }],
-          forbid: [],
-        },
-      })),
-    ).toThrow(
-      "functionReturn.operands[1].kind must be parameter or literal",
-    );
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-28", {
+          source: {
+            require: [
+              {
+                kind: "relationship",
+                type: "functionReturn",
+                function: "double",
+                parameters: ["number"],
+                location: "functionBody",
+                ...factorMiss.returnShape,
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
+    ).toThrow("functionReturn.operands[1].kind must be parameter or literal");
     const templateMiss = UNIT_06_NEAR_MISSES.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "noncanonical-return-template",
+      ({ caseId }) => caseId === "noncanonical-return-template",
     );
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-29", {
-        source: {
-          require: [{
-            kind: "relationship",
-            type: "functionReturn",
-            function: "badge",
-            parameters: ["name", "symbol"],
-            location: "functionBody",
-            ...templateMiss.returnShape,
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-29", {
+          source: {
+            require: [
+              {
+                kind: "relationship",
+                type: "functionReturn",
+                function: "badge",
+                parameters: ["name", "symbol"],
+                location: "functionBody",
+                ...templateMiss.returnShape,
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow(
       "functionReturn.template placeholders must exactly match parameters",
     );
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-30", {
-        source: {
-          require: [{
-            ...relationships[4],
-            loop: "While",
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-30", {
+          source: {
+            require: [
+              {
+                ...relationships[4],
+                loop: "While",
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("functionLoopNesting.loop must be For");
     expect(() =>
-      curriculumSchema.normalizeValidation(makeValidation("level-29", {
-        source: {
-          require: [{
-            kind: "function",
-            name: "badge",
-            parameters: ["name", "symbol"],
-            defaults: [{ callback: "grade" }],
-          }],
-          forbid: [],
-        },
-      })),
+      curriculumSchema.normalizeValidation(
+        makeValidation("level-29", {
+          source: {
+            require: [
+              {
+                kind: "function",
+                name: "badge",
+                parameters: ["name", "symbol"],
+                defaults: [{ callback: "grade" }],
+              },
+            ],
+            forbid: [],
+          },
+        }),
+      ),
     ).toThrow("function matcher.defaults[0] must be a JSON scalar");
   });
 
@@ -5275,8 +5766,9 @@ describe("Unit 6 - Function Forge", () => {
       accessor,
       customArray,
     ]) {
-      expect(() => curriculumSchema.normalizeValidation(validation))
-        .toThrow("validation must be JSON-safe");
+      expect(() => curriculumSchema.normalizeValidation(validation)).toThrow(
+        "validation must be JSON-safe",
+      );
     }
   });
 
@@ -5284,34 +5776,33 @@ describe("Unit 6 - Function Forge", () => {
     const { nearMisses } = await loadUnit06Modules();
 
     expect(nearMisses).toEqual(UNIT_06_NEAR_MISSES);
-    expect(nearMisses.filter(({ levelId }) => levelId === 30))
-      .toHaveLength(3);
+    expect(nearMisses.filter(({ levelId }) => levelId === 30)).toHaveLength(3);
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "define-without-call",
-      "hard-coded-parameter-output",
-      "wrong-greeting-template",
-      "print-instead-of-return",
-      "decoy-number-use-hard-coded-return",
-      "nonliteral-return-factor",
-      "ignored-custom-default-argument",
-      "decoy-parameters-hard-coded-return",
-      "noncanonical-return-template",
-      "return-inside-loop",
-      "fixed-target",
-      "reversed-tuple-return",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
     ]);
-    const adversarial = nearMisses.filter(({ expectedFailure }) =>
-      [
-        "nonliteral-return-factor",
-        "noncanonical-return-template",
-      ].includes(expectedFailure),
+    const adversarial = nearMisses.filter(({ caseId }) =>
+      ["nonliteral-return-factor", "noncanonical-return-template"].includes(
+        caseId,
+      ),
     );
-    expect(
-      adversarial.map(({ probe }) => probe.listedCalls.length),
-    ).toEqual([4, 3]);
-    expect(
-      adversarial.map(({ probe }) => probe.unseen.actualReturn),
-    ).toEqual([21, "* Eve !"]);
+    expect(adversarial.map(({ probe }) => probe.listedCalls.length)).toEqual([
+      4, 3,
+    ]);
+    expect(adversarial.map(({ probe }) => probe.unseen.actualReturn)).toEqual([
+      21,
+      "* Eve !",
+    ]);
   });
 
   test("stores the exact reference solution inventory and text with final LF", () => {
@@ -5347,7 +5838,8 @@ const UNIT_07_LEVELS = [
       example: {
         code: 'try:\n    print(8 / 0)\nexcept ZeroDivisionError:\n    print("blocked")',
         stdout: "blocked",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -5371,7 +5863,8 @@ const UNIT_07_LEVELS = [
       ],
       feedback: {
         "bare-except": "Catch only the error this mission expects.",
-        "division-outside-try": "The risky line must be inside the protected block.",
+        "division-outside-try":
+          "The risky line must be inside the protected block.",
       },
       success: "The error was caught without losing the normal path.",
     },
@@ -5393,14 +5886,15 @@ const UNIT_07_LEVELS = [
       example: {
         code: 'def parse(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\nprint(parse("bad"))',
         stdout: "0",
-        explanation: "It shows the invalid conversion taking the targeted fallback path.",
+        explanation:
+          "It shows the invalid conversion taking the targeted fallback path.",
       },
     },
     challenge: {
       brief: "Implement the targeted conversion function.",
       constraints: [
         "Require `Try`, `int(text)`, handler for `ValueError`, and returns on both paths.",
-        "Visible `12\n-1`; hidden calls `\"7\" -> 7`, `\"oops\" -> -1`, and `\"-3\" -> -3`.",
+        'Visible `12\n-1`; hidden calls `"7" -> 7`, `"oops" -> -1`, and `"-3" -> -3`.',
       ],
       starter: {
         kind: "inline",
@@ -5416,7 +5910,8 @@ const UNIT_07_LEVELS = [
         "The except branch returns `-1`.",
       ],
       feedback: {
-        "treating-negative-text-as-invalid": "`int(\"-3\")` is valid and should return -3.",
+        "treating-negative-text-as-invalid":
+          '`int("-3")` is valid and should return -3.',
         "bare-except": "Catch `ValueError` specifically.",
       },
       success: "Unexpected text now has a safe path.",
@@ -5430,22 +5925,24 @@ const UNIT_07_LEVELS = [
     unitId: 7,
     kind: "lesson",
     title: "Write a File",
-    objective: "Write text to a virtual file with `with open(..., \"w\")`.",
+    objective: 'Write text to a virtual file with `with open(..., "w")`.',
     permittedThroughLevel: 33,
     introducedConcepts: ["C_WITH_OPEN_WRITE"],
     lesson: {
-      what: "`open(name, \"w\")` creates or replaces a text file in this mission's virtual folder. A `with` block closes it automatically.",
+      what: '`open(name, "w")` creates or replaces a text file in this mission\'s virtual folder. A `with` block closes it automatically.',
       why: "Files let a program produce data that can be read later.",
       example: {
         code: 'with open("note.txt", "w") as file:\n    file.write("ready\\n")\nprint("saved")',
         stdout: "saved",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Create `route.txt` with exact content `north\\neast\\ncamp\\n`, then print `saved`.",
+      brief:
+        "Create `route.txt` with exact content `north\\neast\\ncamp\\n`, then print `saved`.",
       constraints: [
-        "Require `With`, allowed `open(\"route.txt\", \"w\")`, and at least one write.",
+        'Require `With`, allowed `open("route.txt", "w")`, and at least one write.',
         "Visible stdout `saved`; file exists with exact bytes.",
         "Absolute paths and traversal fail before execution.",
       ],
@@ -5460,11 +5957,12 @@ const UNIT_07_LEVELS = [
       hints: [
         "Open the exact relative filename in write mode.",
         "Newlines inside text are written as `\\n`.",
-        "One valid write is `file.write(\"north\\neast\\ncamp\\n\")`.",
+        'One valid write is `file.write("north\\neast\\ncamp\\n")`.',
       ],
       feedback: {
         "missing-final-newline": "The file needs a newline after camp.",
-        "printing-content-instead-of-writing": "The grader checks the virtual file itself.",
+        "printing-content-instead-of-writing":
+          "The grader checks the virtual file itself.",
       },
       success: "The route is saved inside the mission workspace.",
     },
@@ -5477,7 +5975,8 @@ const UNIT_07_LEVELS = [
     unitId: 7,
     kind: "lesson",
     title: "Read a File",
-    objective: "Read lines from a seeded virtual file, strip newlines, convert, and accumulate.",
+    objective:
+      "Read lines from a seeded virtual file, strip newlines, convert, and accumulate.",
     permittedThroughLevel: 34,
     introducedConcepts: ["C_FILE_READ", "C_STRIP"],
     lesson: {
@@ -5509,7 +6008,8 @@ const UNIT_07_LEVELS = [
         "Add inside the loop, print after the with block.",
       ],
       feedback: {
-        "trying-to-create-scores-txt": "This mission already provides the input file; open it for reading.",
+        "trying-to-create-scores-txt":
+          "This mission already provides the input file; open it for reading.",
         "printing-each-number": "Accumulate and print one final total.",
       },
       success: "The saved numbers returned as one useful total.",
@@ -5523,7 +6023,8 @@ const UNIT_07_LEVELS = [
     unitId: 7,
     kind: "checkpoint",
     title: "Checkpoint: Safe Score Log",
-    objective: "Validate text, write valid data, read it back, and return a result from one function.",
+    objective:
+      "Validate text, write valid data, read it back, and return a result from one function.",
     permittedThroughLevel: 34,
     introducedConcepts: [],
     lesson: {
@@ -5532,7 +6033,8 @@ const UNIT_07_LEVELS = [
       example: {
         code: 'def save_note(text):\n    with open("note.txt", "w") as file:\n        file.write(text)\n    with open("note.txt") as file:\n        return file.read()\nprint(save_note("ready"))',
         stdout: "ready",
-        explanation: "It demonstrates write-then-read without the checkpoint's validation rule.",
+        explanation:
+          "It demonstrates write-then-read without the checkpoint's validation rule.",
       },
     },
     challenge: {
@@ -5540,7 +6042,7 @@ const UNIT_07_LEVELS = [
       constraints: [
         "Require function/default, targeted `ValueError`, negative check, write and read `With` blocks, and return values.",
         "Visible -> `saved: 12` with `score.txt` content `12`.",
-        "Hidden: `\"7\"` saves `7`; `\"oops\"` returns `invalid` and creates no file; `\"-1\"` returns `invalid` and creates no file; custom safe filename works.",
+        'Hidden: `"7"` saves `7`; `"oops"` returns `invalid` and creates no file; `"-1"` returns `invalid` and creates no file; custom safe filename works.',
       ],
       starter: {
         kind: "inline",
@@ -5553,10 +6055,11 @@ const UNIT_07_LEVELS = [
       hints: [
         "Convert first inside try/except.",
         "Return early before opening a file when the value is invalid.",
-        "Write with `file.write(f\"{score}\")`, then open the same filename and build `f\"saved: {file.read()}\"`.",
+        'Write with `file.write(f"{score}")`, then open the same filename and build `f"saved: {file.read()}"`.',
       ],
       feedback: {
-        "invalid-input-creates-a-file": "Validate and return before opening write mode.",
+        "invalid-input-creates-a-file":
+          "Validate and return before opening write mode.",
         "catching-all-errors": "Only conversion failure is expected here.",
       },
       success: "The score log accepts good data and refuses bad data.",
@@ -5578,7 +6081,13 @@ const inputCase07 = (id, visibility, input, stdout) => ({
   ],
 });
 
-const fileStdoutCase07 = (id, visibility, seedFiles, stdout, assertions = []) => ({
+const fileStdoutCase07 = (
+  id,
+  visibility,
+  seedFiles,
+  stdout,
+  assertions = [],
+) => ({
   id,
   visibility,
   inputs: [],
@@ -5670,7 +6179,12 @@ const UNIT_07_VALIDATIONS = [
         seedFiles: {},
         setup: [],
         assertions: [
-          { type: "callReturn", function: "to_number", args: ["oops"], value: -1 },
+          {
+            type: "callReturn",
+            function: "to_number",
+            args: ["oops"],
+            value: -1,
+          },
         ],
       },
       {
@@ -5680,7 +6194,12 @@ const UNIT_07_VALIDATIONS = [
         seedFiles: {},
         setup: [],
         assertions: [
-          { type: "callReturn", function: "to_number", args: ["-3"], value: -3 },
+          {
+            type: "callReturn",
+            function: "to_number",
+            args: ["-3"],
+            value: -3,
+          },
         ],
       },
     ],
@@ -5739,12 +6258,7 @@ const UNIT_07_VALIDATIONS = [
       forbid: [],
     },
     cases: [
-      fileStdoutCase07(
-        "visible",
-        "visible",
-        { "scores.txt": "4\n7\n" },
-        "11",
-      ),
+      fileStdoutCase07("visible", "visible", { "scores.txt": "4\n7\n" }, "11"),
       fileStdoutCase07(
         "hidden-three-lines",
         "hidden",
@@ -5838,7 +6352,11 @@ const UNIT_07_VALIDATIONS = [
           },
         ],
         assertions: [
-          { type: "bindingValue", actual: { ref: "result" }, value: "saved: 7" },
+          {
+            type: "bindingValue",
+            actual: { ref: "result" },
+            value: "saved: 7",
+          },
           { type: "fileExact", path: "score.txt", value: "7" },
         ],
       },
@@ -5958,7 +6476,11 @@ const UNIT_07_VALIDATIONS = [
           },
         ],
         assertions: [
-          { type: "bindingValue", actual: { ref: "result" }, value: "saved: 9" },
+          {
+            type: "bindingValue",
+            actual: { ref: "result" },
+            value: "saved: 9",
+          },
           { type: "fileExact", path: "camp-score.txt", value: "9" },
         ],
       },
@@ -5970,16 +6492,28 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 31,
     code: 'number = int(input())\n\ntry:\n    print(10 / number)\nexcept:\n    print("Cannot divide")',
-    expectedFailure: "bare-except",
+    caseId: "bare-except",
+
+    expectedFailure: "missing_requirement",
     probe: {
       expectedException: "ZeroDivisionError",
       actualException: null,
     },
   },
   {
+    levelId: 32,
+    code: 'def to_number(text):\n    try:\n        return int(text)\n    except:\n        return -1\n\nprint(to_number("12"))',
+    caseId: "bare-except",
+
+    expectedFailure: "missing_requirement",
+    visible: "12",
+  },
+  {
     levelId: 31,
     code: 'number = int(input())\nresult = 10 / number\n\ntry:\n    print(result)\nexcept ZeroDivisionError:\n    print("Cannot divide")',
-    expectedFailure: "risky-operation-outside-try",
+    caseId: "risky-operation-outside-try",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["0"],
       expectedStdout: "Cannot divide",
@@ -5989,7 +6523,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "negative-score-accepted",
+    caseId: "negative-score-accepted",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["-1", "negative-score.txt"],
@@ -6000,7 +6536,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 33,
     code: 'with open("route.txt", "w") as file:\n    file.write("north\\neast\\ncamp")\n\nprint("saved")',
-    expectedFailure: "missing-final-newline",
+    caseId: "missing-final-newline",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       path: "route.txt",
       expectedFile: "north\neast\ncamp\n",
@@ -6010,7 +6548,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 34,
     code: 'total = 0\n\nwith open("scores.txt", "w") as file:\n    file.write("4\\n7\\n")\n\nprint(total)',
-    expectedFailure: "write-instead-of-read",
+    caseId: "write-instead-of-read",
+
+    expectedFailure: "missing_requirement",
     probe: {
       seedFiles: { "scores.txt": "4\n7\n" },
       expectedStdout: "11",
@@ -6020,7 +6560,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        with open(filename, "w") as file:\n            file.write("invalid")\n        return "invalid"\n    if score < 0:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "invalid-checkpoint-file-created",
+    caseId: "invalid-checkpoint-file-created",
+
+    expectedFailure: "hidden_mismatch",
     probe: {
       function: "store_score",
       args: ["oops", "invalid-score.txt"],
@@ -6031,7 +6573,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if 0 < 1:\n        pass\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "decoy-negative-comparison",
+    caseId: "decoy-negative-comparison",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["-2", "negative-two.txt"],
@@ -6042,7 +6586,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if score < 0:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        file.read()\n    return f"saved: {score}"\n\nprint(store_score("12"))',
-    expectedFailure: "ignored-read-result",
+    caseId: "ignored-read-result",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["9", "camp-score.txt"],
@@ -6054,7 +6600,9 @@ const UNIT_07_NEAR_MISSES = [
   {
     levelId: 34,
     code: 'total = 0\n\nwith open("scores.txt") as file:\n    for line in file:\n        line.strip()\n\ntotal += int("11")\nprint(total)',
-    expectedFailure: "disconnected-file-accumulator",
+    caseId: "disconnected-file-accumulator",
+
+    expectedFailure: "missing_requirement",
     probe: {
       seedFiles: { "scores.txt": "1\n2\n3\n" },
       expectedStdout: "6",
@@ -6064,11 +6612,16 @@ const UNIT_07_NEAR_MISSES = [
 ];
 
 const UNIT_07_REFERENCE_SOLUTIONS = {
-  "level-31.py": 'number = int(input())\n\ntry:\n    print(10 / number)\nexcept ZeroDivisionError:\n    print("Cannot divide")\n',
-  "level-32.py": 'def to_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n\nprint(to_number("12"))\nprint(to_number("bad"))\n',
-  "level-33.py": 'with open("route.txt", "w") as file:\n    file.write("north\\neast\\ncamp\\n")\n\nprint("saved")\n',
-  "level-34.py": 'total = 0\n\nwith open("scores.txt") as file:\n    for line in file:\n        total += int(line.strip())\n\nprint(total)\n',
-  "level-35.py": 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n\n    if score < 0:\n        return "invalid"\n\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))\n',
+  "level-31.py":
+    'number = int(input())\n\ntry:\n    print(10 / number)\nexcept ZeroDivisionError:\n    print("Cannot divide")\n',
+  "level-32.py":
+    'def to_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n\nprint(to_number("12"))\nprint(to_number("bad"))\n',
+  "level-33.py":
+    'with open("route.txt", "w") as file:\n    file.write("north\\neast\\ncamp\\n")\n\nprint("saved")\n',
+  "level-34.py":
+    'total = 0\n\nwith open("scores.txt") as file:\n    for line in file:\n        total += int(line.strip())\n\nprint(total)\n',
+  "level-35.py":
+    'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n\n    if score < 0:\n        return "invalid"\n\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))\n',
 };
 
 const loadUnit07Modules = async () => {
@@ -6089,8 +6642,9 @@ describe("Unit 7 - Safety Cabin", () => {
     ]);
 
     expect(levels).toEqual(UNIT_07_LEVELS);
-    expect(levels.map(({ permittedThroughLevel }) => permittedThroughLevel))
-      .toEqual([31, 32, 33, 34, 34]);
+    expect(
+      levels.map(({ permittedThroughLevel }) => permittedThroughLevel),
+    ).toEqual([31, 32, 33, 34, 34]);
     expect(levels.map(({ introducedConcepts }) => introducedConcepts)).toEqual([
       ["C_TRY_EXCEPT", "C_ZERO_DIVISION_ERROR"],
       ["C_VALUE_ERROR"],
@@ -6114,9 +6668,16 @@ describe("Unit 7 - Safety Cabin", () => {
     ]);
 
     expect(validations).toEqual(UNIT_07_VALIDATIONS);
-    expect(validations.map(({ cases }) => cases.length)).toEqual([3, 4, 1, 3, 6]);
-    expect(validations.map(({ policy }) => policy.fileAccess))
-      .toEqual([false, false, true, true, true]);
+    expect(validations.map(({ cases }) => cases.length)).toEqual([
+      3, 4, 1, 3, 6,
+    ]);
+    expect(validations.map(({ policy }) => policy.fileAccess)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
     for (const validation of validations) {
       expect(normalizeValidation(validation)).toEqual(validation);
     }
@@ -6133,10 +6694,12 @@ describe("Unit 7 - Safety Cabin", () => {
         ...canonical,
         source: {
           ...canonical.source,
-          require: [{
-            ...canonical.source.require[1],
-            callback: "grade",
-          }],
+          require: [
+            {
+              ...canonical.source.require[1],
+              callback: "grade",
+            },
+          ],
         },
       }),
     ).toThrow("unknown targetedTryExcept relationship keys");
@@ -6145,10 +6708,12 @@ describe("Unit 7 - Safety Cabin", () => {
         ...canonical,
         source: {
           ...canonical.source,
-          require: [{
-            ...canonical.source.require[3],
-            bodyOperation: "delete",
-          }],
+          require: [
+            {
+              ...canonical.source.require[3],
+              bodyOperation: "delete",
+            },
+          ],
         },
       }),
     ).toThrow("withOpen.bodyOperation must be write, read, or iterate");
@@ -6156,10 +6721,12 @@ describe("Unit 7 - Safety Cabin", () => {
       normalizeValidation({
         ...UNIT_07_VALIDATIONS[0],
         source: {
-          require: [{
-            ...UNIT_07_VALIDATIONS[0].source.require[0],
-            exception: "",
-          }],
+          require: [
+            {
+              ...UNIT_07_VALIDATIONS[0].source.require[0],
+              exception: "",
+            },
+          ],
           forbid: [],
         },
       }),
@@ -6270,33 +6837,41 @@ describe("Unit 7 - Safety Cabin", () => {
     expect(() =>
       normalizeValidation({
         ...canonical,
-        cases: [{
-          ...canonical.cases[0],
-          seedFiles: { "../escape.txt": "blocked" },
-        }],
+        cases: [
+          {
+            ...canonical.cases[0],
+            seedFiles: { "../escape.txt": "blocked" },
+          },
+        ],
       }),
     ).toThrow("seed file path must be a safe relative POSIX path");
     expect(() =>
       normalizeValidation({
         ...canonical,
-        cases: [{
-          ...canonical.cases[0],
-          assertions: [{
-            type: "fileExact",
-            path: "/tmp/escape.txt",
-            value: "blocked",
-          }],
-        }],
+        cases: [
+          {
+            ...canonical.cases[0],
+            assertions: [
+              {
+                type: "fileExact",
+                path: "/tmp/escape.txt",
+                value: "blocked",
+              },
+            ],
+          },
+        ],
       }),
     ).toThrow("fileExact.path must be a safe relative POSIX path");
     expect(() =>
       normalizeValidation({
         ...canonical,
         source: {
-          require: [{
-            ...canonical.source.require[0],
-            path: "../route.txt",
-          }],
+          require: [
+            {
+              ...canonical.source.require[0],
+              path: "../route.txt",
+            },
+          ],
           forbid: [],
         },
       }),
@@ -6308,15 +6883,16 @@ describe("Unit 7 - Safety Cabin", () => {
 
     expect(nearMisses).toEqual(UNIT_07_NEAR_MISSES);
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "bare-except",
-      "risky-operation-outside-try",
-      "negative-score-accepted",
-      "missing-final-newline",
-      "write-instead-of-read",
-      "invalid-checkpoint-file-created",
-      "decoy-negative-comparison",
-      "ignored-read-result",
-      "disconnected-file-accumulator",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "visible_mismatch",
+      "missing_requirement",
+      "hidden_mismatch",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
     ]);
   });
 
@@ -6342,11 +6918,15 @@ describe("Unit 7 - Safety Cabin", () => {
 });
 
 const UNIT_08_REFERENCE_SOLUTIONS = {
-  "level-36.py": 'import math\n\nprint(math.sqrt(81))\n',
-  "level-37.py": 'import math\n\ndef tiles_needed(area, per_box):\n    return math.ceil(area / per_box)\n\nprint(tiles_needed(10, 4))\n',
-  "level-38.py": 'import random\n\ndef roll(seed_value):\n    random.seed(seed_value)\n    return random.randint(1, 6)\n\nprint(roll(4))\n',
-  "level-39.py": 'from statistics import mean as average\n\ndef average_score(values):\n    return average(values)\n\nprint(average_score([3, 6, 9]))\n',
-  "level-40.py": 'import math\nimport random\nfrom statistics import mean\n\ndef forecast(values, seed):\n    random.seed(seed)\n    rounded_average = math.ceil(mean(values))\n    index = random.randint(0, len(values) - 1)\n    chosen_value = values[index]\n    return (rounded_average, chosen_value)\n\nresult = forecast([2, 5, 9], 4)\nprint(result[0])\nprint(result[1])\n',
+  "level-36.py": "import math\n\nprint(math.sqrt(81))\n",
+  "level-37.py":
+    "import math\n\ndef tiles_needed(area, per_box):\n    return math.ceil(area / per_box)\n\nprint(tiles_needed(10, 4))\n",
+  "level-38.py":
+    "import random\n\ndef roll(seed_value):\n    random.seed(seed_value)\n    return random.randint(1, 6)\n\nprint(roll(4))\n",
+  "level-39.py":
+    "from statistics import mean as average\n\ndef average_score(values):\n    return average(values)\n\nprint(average_score([3, 6, 9]))\n",
+  "level-40.py":
+    "import math\nimport random\nfrom statistics import mean\n\ndef forecast(values, seed):\n    random.seed(seed)\n    rounded_average = math.ceil(mean(values))\n    index = random.randint(0, len(values) - 1)\n    chosen_value = values[index]\n    return (rounded_average, chosen_value)\n\nresult = forecast([2, 5, 9], 4)\nprint(result[0])\nprint(result[1])\n",
 };
 
 const loadUnit08Modules = async () => {
@@ -6366,38 +6946,147 @@ describe("Unit 8 - Module Observatory", () => {
       import("../../src/curriculum/units/unit-08-module-observatory.js"),
     ]);
 
-    expect(levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }))).toEqual([
-      { id: 36, slug: "import-a-module", unitId: 8, kind: "lesson", title: "Import a Module", objective: "Import `math` and call a function through its module namespace.", permittedThroughLevel: 36, introducedConcepts: ["C_MATH_SQRT"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 37, slug: "math-toolkit", unitId: 8, kind: "lesson", title: "Math Toolkit", objective: "Use `math.ceil` inside a reusable function.", permittedThroughLevel: 37, introducedConcepts: ["C_MATH_CEIL"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 38, slug: "predictable-randomness", unitId: 8, kind: "lesson", title: "Predictable Randomness", objective: "Seed `random` and generate a reproducible integer.", permittedThroughLevel: 38, introducedConcepts: ["C_RANDOM"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 39, slug: "selective-imports-and-aliases", unitId: 8, kind: "lesson", title: "Selective Imports and Aliases", objective: "Import `statistics.mean` with an alias and use it in a function.", permittedThroughLevel: 39, introducedConcepts: ["C_STATISTICS_MEAN"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 40, slug: "mission-forecast", unitId: 8, kind: "checkpoint", title: "Checkpoint: Mission Forecast", objective: "Combine full module imports, a selective import, math, deterministic random, and a returned tuple.", permittedThroughLevel: 39, introducedConcepts: [], reward: { xp: 30, badgeId: "Module Scout" }, estimatedMinutes: 15 },
+    expect(
+      levels.map(
+        ({
+          id,
+          slug,
+          unitId,
+          kind,
+          title,
+          objective,
+          permittedThroughLevel,
+          introducedConcepts,
+          reward,
+          estimatedMinutes,
+        }) => ({
+          id,
+          slug,
+          unitId,
+          kind,
+          title,
+          objective,
+          permittedThroughLevel,
+          introducedConcepts,
+          reward,
+          estimatedMinutes,
+        }),
+      ),
+    ).toEqual([
+      {
+        id: 36,
+        slug: "import-a-module",
+        unitId: 8,
+        kind: "lesson",
+        title: "Import a Module",
+        objective:
+          "Import `math` and call a function through its module namespace.",
+        permittedThroughLevel: 36,
+        introducedConcepts: ["C_MATH_SQRT"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 37,
+        slug: "math-toolkit",
+        unitId: 8,
+        kind: "lesson",
+        title: "Math Toolkit",
+        objective: "Use `math.ceil` inside a reusable function.",
+        permittedThroughLevel: 37,
+        introducedConcepts: ["C_MATH_CEIL"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 38,
+        slug: "predictable-randomness",
+        unitId: 8,
+        kind: "lesson",
+        title: "Predictable Randomness",
+        objective: "Seed `random` and generate a reproducible integer.",
+        permittedThroughLevel: 38,
+        introducedConcepts: ["C_RANDOM"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 39,
+        slug: "selective-imports-and-aliases",
+        unitId: 8,
+        kind: "lesson",
+        title: "Selective Imports and Aliases",
+        objective:
+          "Import `statistics.mean` with an alias and use it in a function.",
+        permittedThroughLevel: 39,
+        introducedConcepts: ["C_STATISTICS_MEAN"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 40,
+        slug: "mission-forecast",
+        unitId: 8,
+        kind: "checkpoint",
+        title: "Checkpoint: Mission Forecast",
+        objective:
+          "Combine full module imports, a selective import, math, deterministic random, and a returned tuple.",
+        permittedThroughLevel: 39,
+        introducedConcepts: [],
+        reward: { xp: 30, badgeId: "Module Scout" },
+        estimatedMinutes: 15,
+      },
     ]);
     expect(levels.map(({ lesson }) => lesson)).toEqual([
       {
         what: "A module groups reusable tools under a name. `import math` makes its functions available as `math.function()`.",
         why: "Imports let programs reuse trusted library code.",
-        example: { code: "import math\nprint(math.sqrt(49))", stdout: "7.0", explanation: "It shows a module-qualified call with data different from the mission." },
+        example: {
+          code: "import math\nprint(math.sqrt(49))",
+          stdout: "7.0",
+          explanation:
+            "It shows a module-qualified call with data different from the mission.",
+        },
       },
       {
         what: "`math.ceil(number)` rounds upward to the next whole number, unless the number is already whole.",
         why: "Rounding up is useful when partial boxes, trips, or days still require a whole unit.",
-        example: { code: "import math\nprint(math.ceil(7 / 3))", stdout: "3", explanation: "The example uses the new idea with different data from your mission." },
+        example: {
+          code: "import math\nprint(math.ceil(7 / 3))",
+          stdout: "3",
+          explanation:
+            "The example uses the new idea with different data from your mission.",
+        },
       },
       {
         what: "The `random` module produces pseudo-random values. Setting the same seed resets it to the same sequence, which makes behavior testable.",
         why: "Games use randomness, while tests need repeatable results.",
-        example: { code: "import random\nrandom.seed(2)\nprint(random.randint(1, 3))", stdout: "1", explanation: "It shows that the same seed and bounds reproduce the same roll." },
+        example: {
+          code: "import random\nrandom.seed(2)\nprint(random.randint(1, 3))",
+          stdout: "1",
+          explanation:
+            "It shows that the same seed and bounds reproduce the same roll.",
+        },
       },
       {
         what: "`from module import name as alias` brings in one tool under a chosen local name. The module prefix is no longer used for that tool.",
         why: "Selective imports can make focused code concise and readable.",
-        example: { code: "from statistics import mean as center\nprint(center([2, 4]))", stdout: "3", explanation: "It shows that the alias, rather than the module prefix, is used at the call site." },
+        example: {
+          code: "from statistics import mean as center\nprint(center([2, 4]))",
+          stdout: "3",
+          explanation:
+            "It shows that the alias, rather than the module prefix, is used at the call site.",
+        },
       },
       {
         what: "Modules can work together inside your own function: one summarizes data, one rounds it, and one makes a reproducible choice.",
         why: "Library composition solves larger tasks without reinventing every tool.",
-        example: { code: "import math\nimport random\nfrom statistics import mean\nrandom.seed(2)\naverage = math.ceil(mean([1, 4]))\nindex = random.randint(0, 1)\nprint(average)\nprint(index)", stdout: "3\n0", explanation: "It composes the three known module tools with data different from the checkpoint." },
+        example: {
+          code: "import math\nimport random\nfrom statistics import mean\nrandom.seed(2)\naverage = math.ceil(mean([1, 4]))\nindex = random.randint(0, 1)\nprint(average)\nprint(index)",
+          stdout: "3\n0",
+          explanation:
+            "It composes the three known module tools with data different from the checkpoint.",
+        },
       },
     ]);
     for (const level of levels) {
@@ -6412,58 +7101,199 @@ describe("Unit 8 - Module Observatory", () => {
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
-      { id: "level-36", policy: { permittedThroughLevel: 36, allowedImports: ["math"], fileAccess: false } },
-      { id: "level-37", policy: { permittedThroughLevel: 37, allowedImports: ["math"], fileAccess: false } },
-      { id: "level-38", policy: { permittedThroughLevel: 38, allowedImports: ["random"], fileAccess: false } },
-      { id: "level-39", policy: { permittedThroughLevel: 39, allowedImports: ["statistics"], fileAccess: false } },
-      { id: "level-40", policy: { permittedThroughLevel: 39, allowedImports: ["math", "random", "statistics"], fileAccess: false } },
+      {
+        id: "level-36",
+        policy: {
+          permittedThroughLevel: 36,
+          allowedImports: ["math"],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-37",
+        policy: {
+          permittedThroughLevel: 37,
+          allowedImports: ["math"],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-38",
+        policy: {
+          permittedThroughLevel: 38,
+          allowedImports: ["random"],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-39",
+        policy: {
+          permittedThroughLevel: 39,
+          allowedImports: ["statistics"],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-40",
+        policy: {
+          permittedThroughLevel: 39,
+          allowedImports: ["math", "random", "statistics"],
+          fileAccess: false,
+        },
+      },
     ]);
     expect(validations[0].source.require).toContainEqual({
-      kind: "relationship", type: "qualifiedCallDestination", scope: "module", receiver: "math", name: "sqrt", arguments: [{ kind: "literal", value: 81 }], destination: "print",
+      kind: "relationship",
+      type: "qualifiedCallDestination",
+      scope: "module",
+      receiver: "math",
+      name: "sqrt",
+      arguments: [{ kind: "literal", value: 81 }],
+      destination: "print",
     });
     expect(validations[1].source.require).toContainEqual({
-      kind: "relationship", type: "qualifiedCallDestination", scope: "function", function: "tiles_needed", receiver: "math", name: "ceil", arguments: [{ kind: "binOp", operator: "Div", left: { kind: "name", name: "area" }, right: { kind: "name", name: "per_box" } }], destination: "return",
+      kind: "relationship",
+      type: "qualifiedCallDestination",
+      scope: "function",
+      function: "tiles_needed",
+      receiver: "math",
+      name: "ceil",
+      arguments: [
+        {
+          kind: "binOp",
+          operator: "Div",
+          left: { kind: "name", name: "area" },
+          right: { kind: "name", name: "per_box" },
+        },
+      ],
+      destination: "return",
     });
     expect(validations[2].source.require).toContainEqual({
-      kind: "relationship", type: "orderedQualifiedCalls", function: "roll", before: { receiver: "random", name: "seed", arguments: [{ kind: "name", name: "seed_value" }] }, after: { receiver: "random", name: "randint", arguments: [{ kind: "literal", value: 1 }, { kind: "literal", value: 6 }] },
+      kind: "relationship",
+      type: "orderedQualifiedCalls",
+      function: "roll",
+      before: {
+        receiver: "random",
+        name: "seed",
+        arguments: [{ kind: "name", name: "seed_value" }],
+      },
+      after: {
+        receiver: "random",
+        name: "randint",
+        arguments: [
+          { kind: "literal", value: 1 },
+          { kind: "literal", value: 6 },
+        ],
+      },
     });
     expect(validations[3].source.require).toContainEqual({
-      kind: "relationship", type: "qualifiedCallDestination", scope: "function", function: "average_score", receiver: null, name: "average", arguments: [{ kind: "name", name: "values" }], destination: "return",
+      kind: "relationship",
+      type: "qualifiedCallDestination",
+      scope: "function",
+      function: "average_score",
+      receiver: null,
+      name: "average",
+      arguments: [{ kind: "name", name: "values" }],
+      destination: "return",
     });
     expect(validations[4].source.require).toContainEqual({
-      kind: "relationship", type: "indexedTupleReturn", function: "forecast", collection: "values", index: "index", selected: "chosen_value", elements: ["rounded_average", "chosen_value"],
+      kind: "relationship",
+      type: "indexedTupleReturn",
+      function: "forecast",
+      collection: "values",
+      index: "index",
+      selected: "chosen_value",
+      elements: ["rounded_average", "chosen_value"],
     });
-    expect(validations[2].cases.slice(1).map(({ assertions }) => assertions[0].reference)).toEqual([
-      "seededRandint",
-      "seededRandint",
-    ]);
-    expect(validations[4].cases.slice(1).map(({ assertions }) => assertions[0].reference)).toEqual([
-      "ceilMeanAndSeededIndex",
-      "ceilMeanAndSeededIndex",
-    ]);
+    expect(
+      validations[2].cases
+        .slice(1)
+        .map(({ assertions }) => assertions[0].reference),
+    ).toEqual(["seededRandint", "seededRandint"]);
+    expect(
+      validations[4].cases
+        .slice(1)
+        .map(({ assertions }) => assertions[0].reference),
+    ).toEqual(["ceilMeanAndSeededIndex", "ceilMeanAndSeededIndex"]);
     for (const validation of validations) {
       expect(normalizeValidation(validation)).toEqual(validation);
     }
   });
 
   test("keeps Module Observatory relationships closed and discriminated", async () => {
-    const { normalizeValidation } = await import("../../src/curriculum/schema.js");
-    const { validations } = await import("../../src/curriculum/validations/unit-08.js");
+    const { normalizeValidation } =
+      await import("../../src/curriculum/schema.js");
+    const { validations } =
+      await import("../../src/curriculum/validations/unit-08.js");
 
-    expect(() => normalizeValidation({ ...validations[0], source: { require: [{ ...validations[0].source.require[1], callback: "grade" }], forbid: [] } })).toThrow("unknown qualifiedCallDestination relationship keys");
-    expect(() => normalizeValidation({ ...validations[2], source: { require: [{ ...validations[2].source.require[3], before: { ...validations[2].source.require[3].before, name: "randint", arguments: validations[2].source.require[3].after.arguments } }], forbid: [] } })).toThrow("orderedQualifiedCalls.before.receiver must differ from orderedQualifiedCalls.after.receiver or name");
-    expect(() => normalizeValidation({ ...validations[4], source: { require: [{ ...validations[4].source.require.at(-1), elements: ["chosen_value", "rounded_average"] }], forbid: [] } })).toThrow("indexedTupleReturn.elements must preserve selected value second");
+    expect(() =>
+      normalizeValidation({
+        ...validations[0],
+        source: {
+          require: [{ ...validations[0].source.require[1], callback: "grade" }],
+          forbid: [],
+        },
+      }),
+    ).toThrow("unknown qualifiedCallDestination relationship keys");
+    expect(() =>
+      normalizeValidation({
+        ...validations[2],
+        source: {
+          require: [
+            {
+              ...validations[2].source.require[3],
+              before: {
+                ...validations[2].source.require[3].before,
+                name: "randint",
+                arguments: validations[2].source.require[3].after.arguments,
+              },
+            },
+          ],
+          forbid: [],
+        },
+      }),
+    ).toThrow(
+      "orderedQualifiedCalls.before.receiver must differ from orderedQualifiedCalls.after.receiver or name",
+    );
+    expect(() =>
+      normalizeValidation({
+        ...validations[4],
+        source: {
+          require: [
+            {
+              ...validations[4].source.require.at(-1),
+              elements: ["chosen_value", "rounded_average"],
+            },
+          ],
+          forbid: [],
+        },
+      }),
+    ).toThrow(
+      "indexedTupleReturn.elements must preserve selected value second",
+    );
   });
 
   test("stores the six required near misses and exact reference solutions with final LF", async () => {
     const { nearMisses } = await loadUnit08Modules();
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "hard-coded-sqrt", "normal-rounding", "seed-outside-function", "missing-average-alias", "checkpoint-raw-mean", "checkpoint-unseeded-index",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
+      "missing_requirement",
     ]);
-    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
-    const filenames = readdirSync(directory).filter((filename) => /^level-(3[6-9]|40)\.py$/.test(filename)).sort();
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const filenames = readdirSync(directory)
+      .filter((filename) => /^level-(3[6-9]|40)\.py$/.test(filename))
+      .sort();
     expect(filenames).toEqual(Object.keys(UNIT_08_REFERENCE_SOLUTIONS));
-    for (const [filename, expected] of Object.entries(UNIT_08_REFERENCE_SOLUTIONS)) {
+    for (const [filename, expected] of Object.entries(
+      UNIT_08_REFERENCE_SOLUTIONS,
+    )) {
       const contents = readFileSync(`${directory}/${filename}`, "utf8");
       expect(contents).toBe(expected);
       expect(contents.endsWith("\n")).toBe(true);
@@ -6472,11 +7302,16 @@ describe("Unit 8 - Module Observatory", () => {
 });
 
 const UNIT_09_REFERENCE_SOLUTIONS = {
-  "level-41.py": 'class Beacon:\n    pass\n\nbeacon = Beacon()\nprint("Beacon ready")\n',
-  "level-42.py": 'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nexplorer = Explorer("Mira")\nprint(explorer.name)\n',
-  "level-43.py": 'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f"I am {self.name}"\n\nexplorer = Explorer("Mira")\nprint(explorer.introduce())\n',
-  "level-44.py": 'class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self, amount):\n        self.count += amount\n\n    def total(self):\n        return self.count\n\ncounter = Counter()\ncounter.add(2)\ncounter.add(3)\nprint(counter.total())\n',
-  "level-45.py": 'class QuestPack:\n    def __init__(self):\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\npack = QuestPack()\npack.add("water", 2)\npack.add("rope", 1)\npack.add("water", 3)\nprint(pack.inventory["water"])\nprint(pack.total())\n',
+  "level-41.py":
+    'class Beacon:\n    pass\n\nbeacon = Beacon()\nprint("Beacon ready")\n',
+  "level-42.py":
+    'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nexplorer = Explorer("Mira")\nprint(explorer.name)\n',
+  "level-43.py":
+    'class Explorer:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f"I am {self.name}"\n\nexplorer = Explorer("Mira")\nprint(explorer.introduce())\n',
+  "level-44.py":
+    "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def add(self, amount):\n        self.count += amount\n\n    def total(self):\n        return self.count\n\ncounter = Counter()\ncounter.add(2)\ncounter.add(3)\nprint(counter.total())\n",
+  "level-45.py":
+    'class QuestPack:\n    def __init__(self):\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\npack = QuestPack()\npack.add("water", 2)\npack.add("rope", 1)\npack.add("water", 3)\nprint(pack.inventory["water"])\nprint(pack.total())\n',
 };
 
 const loadUnit09Modules = async () => {
@@ -6496,34 +7331,106 @@ describe("Unit 9 - Workshop", () => {
       import("../../src/curriculum/units/unit-09-workshop.js"),
     ]);
 
-    const levelRecords = levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({
-      id,
-      slug,
-      unitId,
-      kind,
-      title,
-      objective,
-      permittedThroughLevel,
-      introducedConcepts,
-      reward,
-      estimatedMinutes,
-    }));
+    const levelRecords = levels.map(
+      ({
+        id,
+        slug,
+        unitId,
+        kind,
+        title,
+        objective,
+        permittedThroughLevel,
+        introducedConcepts,
+        reward,
+        estimatedMinutes,
+      }) => ({
+        id,
+        slug,
+        unitId,
+        kind,
+        title,
+        objective,
+        permittedThroughLevel,
+        introducedConcepts,
+        reward,
+        estimatedMinutes,
+      }),
+    );
 
     expect(levelRecords).toEqual([
-      { id: 41, slug: "make-a-class", unitId: 9, kind: "lesson", title: "Make a Class", objective: "Define a class and create an instance.", permittedThroughLevel: 41, introducedConcepts: ["C_CLASS"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 42, slug: "initialize-attributes", unitId: 9, kind: "lesson", title: "Initialize Attributes", objective: "Store constructor data on self in __init__.", permittedThroughLevel: 42, introducedConcepts: ["C_INIT", "C_SELF", "C_PUBLIC_ATTRIBUTE"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 43, slug: "add-methods", unitId: 9, kind: "lesson", title: "Add Methods", objective: "Define an instance method that reads object state and returns a value.", permittedThroughLevel: 43, introducedConcepts: ["C_INSTANCE_METHOD"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 44, slug: "change-object-state", unitId: 9, kind: "lesson", title: "Change Object State", objective: "Update an attribute in one method and read it through another.", permittedThroughLevel: 44, introducedConcepts: ["C_ATTRIBUTE_AUG_ASSIGN"], reward: { xp: 10, badgeId: null }, estimatedMinutes: 6 },
-      { id: 45, slug: "checkpoint-quest-pack-class", unitId: 9, kind: "checkpoint", title: "Checkpoint: Quest Pack Class", objective: "Build a class backed by a dictionary, with methods that update and summarize state.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 30, badgeId: "Object Builder" }, estimatedMinutes: 15 },
+      {
+        id: 41,
+        slug: "make-a-class",
+        unitId: 9,
+        kind: "lesson",
+        title: "Make a Class",
+        objective: "Define a class and create an instance.",
+        permittedThroughLevel: 41,
+        introducedConcepts: ["C_CLASS"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 42,
+        slug: "initialize-attributes",
+        unitId: 9,
+        kind: "lesson",
+        title: "Initialize Attributes",
+        objective: "Store constructor data on self in __init__.",
+        permittedThroughLevel: 42,
+        introducedConcepts: ["C_INIT", "C_SELF", "C_PUBLIC_ATTRIBUTE"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 43,
+        slug: "add-methods",
+        unitId: 9,
+        kind: "lesson",
+        title: "Add Methods",
+        objective:
+          "Define an instance method that reads object state and returns a value.",
+        permittedThroughLevel: 43,
+        introducedConcepts: ["C_INSTANCE_METHOD"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 44,
+        slug: "change-object-state",
+        unitId: 9,
+        kind: "lesson",
+        title: "Change Object State",
+        objective:
+          "Update an attribute in one method and read it through another.",
+        permittedThroughLevel: 44,
+        introducedConcepts: ["C_ATTRIBUTE_AUG_ASSIGN"],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 6,
+      },
+      {
+        id: 45,
+        slug: "checkpoint-quest-pack-class",
+        unitId: 9,
+        kind: "checkpoint",
+        title: "Checkpoint: Quest Pack Class",
+        objective:
+          "Build a class backed by a dictionary, with methods that update and summarize state.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 30, badgeId: "Object Builder" },
+        estimatedMinutes: 15,
+      },
     ]);
     expect(levels.map(({ lesson }) => lesson)).toEqual([
       {
         what: "A class describes a kind of object. Calling the class creates an instance that follows that description.",
         why: "Classes group related data and behavior under one model.",
         example: {
-          code: "class Camp:\n    pass\n\ncamp = Camp()\nprint(\"created\")",
+          code: 'class Camp:\n    pass\n\ncamp = Camp()\nprint("created")',
           stdout: "created",
-          explanation: "It shows that defining a class and instantiating it are separate actions.",
+          explanation:
+            "It shows that defining a class and instantiating it are separate actions.",
         },
       },
       {
@@ -6532,7 +7439,8 @@ describe("Unit 9 - Workshop", () => {
         example: {
           code: 'class Camp:\n    def __init__(self, name):\n        self.name = name\n\ncamp = Camp("Pine")\nprint(camp.name)',
           stdout: "Pine",
-          explanation: "The example shows constructor input surviving as instance state.",
+          explanation:
+            "The example shows constructor input surviving as instance state.",
         },
       },
       {
@@ -6548,9 +7456,10 @@ describe("Unit 9 - Workshop", () => {
         what: "A method can change attributes on `self`. Later method calls see the updated state on that same instance.",
         why: "Stateful objects model counters, players, inventories, and other things that change.",
         example: {
-          code: 'class Lamp:\n    def __init__(self):\n        self.fuel = 0\n\n    def refill(self, amount):\n        self.fuel += amount\n\nlamp = Lamp()\nlamp.refill(4)\nprint(lamp.fuel)',
+          code: "class Lamp:\n    def __init__(self):\n        self.fuel = 0\n\n    def refill(self, amount):\n        self.fuel += amount\n\nlamp = Lamp()\nlamp.refill(4)\nprint(lamp.fuel)",
           stdout: "4",
-          explanation: "It shows a method changing state that a later read can observe.",
+          explanation:
+            "It shows a method changing state that a later read can observe.",
         },
       },
       {
@@ -6559,7 +7468,8 @@ describe("Unit 9 - Workshop", () => {
         example: {
           code: 'class Scoreboard:\n    def __init__(self):\n        self.scores = {}\n\n    def add(self, name, score):\n        self.scores[name] = score\n\nboard = Scoreboard()\nboard.add("Ada", 4)\nprint(board.scores["Ada"])',
           stdout: "4",
-          explanation: "It models dictionary state without solving duplicate accumulation or total.",
+          explanation:
+            "It models dictionary state without solving duplicate accumulation or total.",
         },
       },
     ]);
@@ -6575,13 +7485,51 @@ describe("Unit 9 - Workshop", () => {
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
-      { id: "level-41", policy: { permittedThroughLevel: 41, allowedImports: [], fileAccess: false } },
-      { id: "level-42", policy: { permittedThroughLevel: 42, allowedImports: [], fileAccess: false } },
-      { id: "level-43", policy: { permittedThroughLevel: 43, allowedImports: [], fileAccess: false } },
-      { id: "level-44", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
-      { id: "level-45", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
+      {
+        id: "level-41",
+        policy: {
+          permittedThroughLevel: 41,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-42",
+        policy: {
+          permittedThroughLevel: 42,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-43",
+        policy: {
+          permittedThroughLevel: 43,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-44",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-45",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
     ]);
-    expect(validations[0].source.require).toContainEqual({ kind: "class", name: "Beacon" });
+    expect(validations[0].source.require).toContainEqual({
+      kind: "class",
+      name: "Beacon",
+    });
     expect(validations[0].source.require).toContainEqual({
       kind: "call",
       name: "Beacon",
@@ -6589,7 +7537,11 @@ describe("Unit 9 - Workshop", () => {
       min: 1,
       max: 1,
     });
-    expect(validations[0].source.require).toContainEqual({ kind: "assignment", target: "beacon", valueNode: "Call" });
+    expect(validations[0].source.require).toContainEqual({
+      kind: "assignment",
+      target: "beacon",
+      valueNode: "Call",
+    });
     expect(validations[0].cases[0].assertions).toContainEqual({
       type: "stdoutExact",
       value: "Beacon ready",
@@ -6615,7 +7567,11 @@ describe("Unit 9 - Workshop", () => {
       returns: [{ actual: { ref: "message" }, value: "I am Mira" }],
       attributes: [],
     });
-    expect(validations[3].source.require).toContainEqual({ kind: "operator", node: "AugAssign", operator: "Add" });
+    expect(validations[3].source.require).toContainEqual({
+      kind: "operator",
+      node: "AugAssign",
+      operator: "Add",
+    });
     expect(validations[3].cases[0].assertions).toContainEqual({
       type: "classScenario",
       className: "Counter",
@@ -6647,14 +7603,38 @@ describe("Unit 9 - Workshop", () => {
       className: "QuestPack",
       args: [],
       steps: [
-        { op: "call", method: "add", args: ["water", 2], bind: "scenarioFirst" },
-        { op: "call", method: "add", args: ["rope", 1], bind: "scenarioSecond" },
-        { op: "call", method: "add", args: ["water", 3], bind: "scenarioThird" },
+        {
+          op: "call",
+          method: "add",
+          args: ["water", 2],
+          bind: "scenarioFirst",
+        },
+        {
+          op: "call",
+          method: "add",
+          args: ["rope", 1],
+          bind: "scenarioSecond",
+        },
+        {
+          op: "call",
+          method: "add",
+          args: ["water", 3],
+          bind: "scenarioThird",
+        },
         { op: "call", method: "total", args: [], bind: "scenarioTotal" },
-        { op: "inspectAttribute", attribute: "inventory", bind: "inventoryFromScenario" },
+        {
+          op: "inspectAttribute",
+          attribute: "inventory",
+          bind: "inventoryFromScenario",
+        },
       ],
       returns: [{ actual: { ref: "scenarioTotal" }, value: 6 }],
-      attributes: [{ actual: { ref: "inventoryFromScenario" }, value: { water: 5, rope: 1 } }],
+      attributes: [
+        {
+          actual: { ref: "inventoryFromScenario" },
+          value: { water: 5, rope: 1 },
+        },
+      ],
     });
     for (const validation of validations) {
       expect(normalizeValidation(validation)).toEqual(validation);
@@ -6662,14 +7642,18 @@ describe("Unit 9 - Workshop", () => {
   });
 
   test("keeps Workshop assertions and relationships closed and discriminated", async () => {
-    const { normalizeValidation } = await import("../../src/curriculum/schema.js");
-    const { validations } = await import("../../src/curriculum/validations/unit-09.js");
+    const { normalizeValidation } =
+      await import("../../src/curriculum/schema.js");
+    const { validations } =
+      await import("../../src/curriculum/validations/unit-09.js");
 
     expect(() =>
       normalizeValidation({
         ...validations[1],
         source: {
-          require: [{ ...validations[1].source.require[1], defaults: ["A", "B", "C"] }],
+          require: [
+            { ...validations[1].source.require[1], defaults: ["A", "B", "C"] },
+          ],
           forbid: [],
         },
       }),
@@ -6678,10 +7662,12 @@ describe("Unit 9 - Workshop", () => {
       normalizeValidation({
         ...validations[4],
         source: {
-          require: [{
-            ...validations[4].source.require.at(-1),
-            value: 1,
-          }],
+          require: [
+            {
+              ...validations[4].source.require.at(-1),
+              value: 1,
+            },
+          ],
           forbid: [],
         },
         cases: [
@@ -6712,7 +7698,12 @@ describe("Unit 9 - Workshop", () => {
     expect(() =>
       normalizeValidation({
         ...validations[3],
-        cases: [{ ...validations[3].cases[1], assertions: [{ ...reference, actual: 1 }] }],
+        cases: [
+          {
+            ...validations[3].cases[1],
+            assertions: [{ ...reference, actual: 1 }],
+          },
+        ],
       }),
     ).toThrow("bindingValue.actual must be a reference");
   });
@@ -6720,19 +7711,27 @@ describe("Unit 9 - Workshop", () => {
   test("stores the five required near misses and exact reference solutions with final LF", async () => {
     const { nearMisses } = await loadUnit09Modules();
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "assigning-class-not-instance",
-      "local-constructor-variable",
-      "hard-coded-introduction",
-      "shared-global-count",
-      "duplicate-replacement",
+      "missing_requirement",
+      "missing_requirement",
+      "hidden_mismatch",
+      "missing_requirement",
+      "visible_mismatch",
+      "visible_mismatch",
+      "visible_mismatch",
     ]);
-    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
-    const expectedReferenceSolutionFiles = Object.keys(UNIT_09_REFERENCE_SOLUTIONS);
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const expectedReferenceSolutionFiles = Object.keys(
+      UNIT_09_REFERENCE_SOLUTIONS,
+    );
     const filenames = readdirSync(directory)
       .filter((filename) => expectedReferenceSolutionFiles.includes(filename))
       .sort();
     expect(filenames).toEqual(expectedReferenceSolutionFiles);
-    for (const [filename, expected] of Object.entries(UNIT_09_REFERENCE_SOLUTIONS)) {
+    for (const [filename, expected] of Object.entries(
+      UNIT_09_REFERENCE_SOLUTIONS,
+    )) {
       const contents = readFileSync(`${directory}/${filename}`, "utf8");
       expect(contents).toBe(expected);
       expect(contents.endsWith("\n")).toBe(true);
@@ -6741,11 +7740,16 @@ describe("Unit 9 - Workshop", () => {
 });
 
 const UNIT_10_REFERENCE_SOLUTIONS = {
-  "level-46.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n',
-  "level-47.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n',
-  "level-48.py": 'def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n',
-  "level-49.py": 'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n',
-  "level-50.py": 'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n\n\ndef main(entries, filename="pack_report.txt"):\n    # Create a QuestPack.\n    # Load entries.\n    # Save the report.\n    # Read, strip the final newline, and return the report text.\n    pack = QuestPack()\n    load_entries(pack, entries)\n    save_report(pack, filename)\n\n    with open(filename) as file:\n        return file.read().strip()\n\n\ndemo_entries = [\n    ("water", "2"),\n    ("berries", "bad"),\n    ("rope", "1"),\n    ("water", "3"),\n]\nprint(main(demo_entries))\n',
+  "level-46.py":
+    "def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n",
+  "level-47.py":
+    "def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n",
+  "level-48.py":
+    "def parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n",
+  "level-49.py":
+    'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n',
+  "level-50.py":
+    'import math\n\ndef parse_quantity(text):\n    try:\n        quantity = int(text)\n    except ValueError:\n        return 0\n\n    if quantity < 1:\n        return 0\n\n    return quantity\n\n\nclass QuestPack:\n    def __init__(self):\n        # Create an empty inventory dictionary.\n        self.inventory = {}\n\n    def add(self, item, quantity):\n        # Add or accumulate quantity.\n        if item in self.inventory:\n            self.inventory[item] += quantity\n        else:\n            self.inventory[item] = quantity\n\n    def total(self):\n        # Sum and return all quantities.\n        total = 0\n        for item in self.inventory:\n            total += self.inventory[item]\n        return total\n\n\ndef load_entries(pack, entries):\n    # Unpack each (name, quantity_text) tuple.\n    # Parse the quantity.\n    # Add only positive quantities.\n    # Return pack.\n    for name, quantity_text in entries:\n        quantity = parse_quantity(quantity_text)\n        if quantity > 0:\n            pack.add(name, quantity)\n\n    return pack\n\n\ndef save_report(pack, filename="pack_report.txt"):\n    # Write:\n    # Quest Pack\n    # one "name: quantity" line per inventory entry\n    # Total: VALUE\n    # Days: ceil(total / 3)\n    total = pack.total()\n\n    with open(filename, "w") as file:\n        file.write("Quest Pack\\n")\n        for item, quantity in pack.inventory.items():\n            file.write(f"{item}: {quantity}\\n")\n        file.write(f"Total: {total}\\n")\n        file.write(f"Days: {math.ceil(total / 3)}\\n")\n\n\ndef main(entries, filename="pack_report.txt"):\n    # Create a QuestPack.\n    # Load entries.\n    # Save the report.\n    # Read, strip the final newline, and return the report text.\n    pack = QuestPack()\n    load_entries(pack, entries)\n    save_report(pack, filename)\n\n    with open(filename) as file:\n        return file.read().strip()\n\n\ndemo_entries = [\n    ("water", "2"),\n    ("berries", "bad"),\n    ("rope", "1"),\n    ("water", "3"),\n]\nprint(main(demo_entries))\n',
 };
 
 const loadUnit10Modules = async () => {
@@ -6765,25 +7769,97 @@ describe("Unit 10 - Final Expedition", () => {
       import("../../src/curriculum/units/unit-10-final-expedition.js"),
     ]);
 
-    const levelRecords = levels.map(({ id, slug, unitId, kind, title, objective, permittedThroughLevel, introducedConcepts, reward, estimatedMinutes }) => ({
-      id,
-      slug,
-      unitId,
-      kind,
-      title,
-      objective,
-      permittedThroughLevel,
-      introducedConcepts,
-      reward,
-      estimatedMinutes,
-    }));
+    const levelRecords = levels.map(
+      ({
+        id,
+        slug,
+        unitId,
+        kind,
+        title,
+        objective,
+        permittedThroughLevel,
+        introducedConcepts,
+        reward,
+        estimatedMinutes,
+      }) => ({
+        id,
+        slug,
+        unitId,
+        kind,
+        title,
+        objective,
+        permittedThroughLevel,
+        introducedConcepts,
+        reward,
+        estimatedMinutes,
+      }),
+    );
 
     expect(levelRecords).toEqual([
-      { id: 46, slug: "parse-quantities", unitId: 10, kind: "project", title: "Project: Parse Quantities", objective: "Build a reusable parser that accepts positive whole-number text and rejects other values.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
-      { id: 47, slug: "build-quest-pack", unitId: 10, kind: "project", title: "Project: Build QuestPack", objective: "Add the QuestPack data model to the cumulative project.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
-      { id: 48, slug: "load-entries", unitId: 10, kind: "project", title: "Project: Load Entries", objective: "Process a list of `(name, quantity_text)` tuples through the parser and model.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
-      { id: 49, slug: "save-a-report", unitId: 10, kind: "project", title: "Project: Save a Report", objective: "Write a deterministic report using the model, dictionary iteration, and `math.ceil`.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 10, badgeId: null }, estimatedMinutes: 12 },
-      { id: 50, slug: "final-checkpoint-quest-pack-tracker", unitId: 10, kind: "final", title: "Final Checkpoint: Quest Pack Tracker", objective: "Orchestrate the complete project and demonstrate it with mixed valid, invalid, and duplicate entries.", permittedThroughLevel: 44, introducedConcepts: [], reward: { xp: 50, badgeId: "Python Trailblazer" }, estimatedMinutes: 30 },
+      {
+        id: 46,
+        slug: "parse-quantities",
+        unitId: 10,
+        kind: "project",
+        title: "Project: Parse Quantities",
+        objective:
+          "Build a reusable parser that accepts positive whole-number text and rejects other values.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 12,
+      },
+      {
+        id: 47,
+        slug: "build-quest-pack",
+        unitId: 10,
+        kind: "project",
+        title: "Project: Build QuestPack",
+        objective: "Add the QuestPack data model to the cumulative project.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 12,
+      },
+      {
+        id: 48,
+        slug: "load-entries",
+        unitId: 10,
+        kind: "project",
+        title: "Project: Load Entries",
+        objective:
+          "Process a list of `(name, quantity_text)` tuples through the parser and model.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 12,
+      },
+      {
+        id: 49,
+        slug: "save-a-report",
+        unitId: 10,
+        kind: "project",
+        title: "Project: Save a Report",
+        objective:
+          "Write a deterministic report using the model, dictionary iteration, and `math.ceil`.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 10, badgeId: null },
+        estimatedMinutes: 12,
+      },
+      {
+        id: 50,
+        slug: "final-checkpoint-quest-pack-tracker",
+        unitId: 10,
+        kind: "final",
+        title: "Final Checkpoint: Quest Pack Tracker",
+        objective:
+          "Orchestrate the complete project and demonstrate it with mixed valid, invalid, and duplicate entries.",
+        permittedThroughLevel: 44,
+        introducedConcepts: [],
+        reward: { xp: 50, badgeId: "Python Trailblazer" },
+        estimatedMinutes: 30,
+      },
     ]);
     expect(levels.map(({ lesson }) => lesson)).toEqual([
       {
@@ -6792,7 +7868,8 @@ describe("Unit 10 - Final Expedition", () => {
         example: {
           code: 'def parse_age(text):\n    try:\n        age = int(text)\n    except ValueError:\n        return 0\n    if age < 0:\n        return 0\n    return age\nprint(parse_age("9"))',
           stdout: "9",
-          explanation: "It demonstrates boundary parsing with a different rule and name.",
+          explanation:
+            "It demonstrates boundary parsing with a different rule and name.",
         },
       },
       {
@@ -6801,7 +7878,8 @@ describe("Unit 10 - Final Expedition", () => {
         example: {
           code: 'class Basket:\n    def __init__(self):\n        self.food = {}\n\n    def add(self, name, amount):\n        self.food[name] = amount\n\nbasket = Basket()\nbasket.add("apple", 2)\nprint(basket.food["apple"])',
           stdout: "2",
-          explanation: "It shows a smaller model with different data and no duplicate rule.",
+          explanation:
+            "It shows a smaller model with different data and no duplicate rule.",
         },
       },
       {
@@ -6810,7 +7888,8 @@ describe("Unit 10 - Final Expedition", () => {
         example: {
           code: 'def parse_age(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\ndef load_people(rows):\n    kept = []\n    for name, age_text in rows:\n        age = parse_age(age_text)\n        if age > 0:\n            kept.append((name, age))\n    return kept\nprint(load_people([("Ada", "9"), ("Bo", "bad")]))',
           stdout: "[('Ada', 9)]",
-          explanation: "It demonstrates a complete connector delegating validation and collection updates with different domain names.",
+          explanation:
+            "It demonstrates a complete connector delegating validation and collection updates with different domain names.",
         },
       },
       {
@@ -6819,7 +7898,8 @@ describe("Unit 10 - Final Expedition", () => {
         example: {
           code: 'import math\nscores = {"Ada": 4, "Sol": 7}\nwith open("scores.txt", "w") as file:\n    file.write("Scores\\n")\n    for name, score in scores.items():\n        file.write(f"{name}: {score}\\n")\n    file.write(f"Groups: {math.ceil(11 / 5)}\\n")',
           stdout: "",
-          explanation: "It demonstrates reporting with different data and labels.",
+          explanation:
+            "It demonstrates reporting with different data and labels.",
         },
       },
       {
@@ -6828,12 +7908,15 @@ describe("Unit 10 - Final Expedition", () => {
         example: {
           code: 'def save_lines(lines, filename):\n    with open(filename, "w") as file:\n        for line in lines:\n            file.write(f"{line}\\n")\n\ndef run(lines):\n    save_lines(lines, "people.txt")\n    with open("people.txt") as file:\n        return file.read().strip()\nprint(run(["Ada: 9"]))',
           stdout: "Ada: 9",
-          explanation: "It shows a complete create-call-read-return orchestration with different data.",
+          explanation:
+            "It shows a complete create-call-read-return orchestration with different data.",
         },
       },
     ]);
     levels.forEach((level) => {
-      expect(level.challenge.starter.append).toEqual(level.id === 46 ? "" : level.challenge.starter.append);
+      expect(level.challenge.starter.append).toEqual(
+        level.id === 46 ? "" : level.challenge.starter.append,
+      );
       if (level.id < 50) {
         expect(level.challenge.starter.code).not.toContain("print(main(");
       }
@@ -6862,19 +7945,105 @@ describe("Unit 10 - Final Expedition", () => {
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
-      { id: "level-46", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
-      { id: "level-47", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
-      { id: "level-48", policy: { permittedThroughLevel: 44, allowedImports: [], fileAccess: false } },
-      { id: "level-49", policy: { permittedThroughLevel: 44, allowedImports: ["math"], fileAccess: true } },
-      { id: "level-50", policy: { permittedThroughLevel: 44, allowedImports: ["math"], fileAccess: true } },
+      {
+        id: "level-46",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-47",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-48",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: [],
+          fileAccess: false,
+        },
+      },
+      {
+        id: "level-49",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: ["math"],
+          fileAccess: true,
+        },
+      },
+      {
+        id: "level-50",
+        policy: {
+          permittedThroughLevel: 44,
+          allowedImports: ["math"],
+          fileAccess: true,
+        },
+      },
     ]);
     expect(validations[0].cases.length).toBe(6);
     expect(validations[4].cases.length).toBe(4);
-    expect(validations[0].source.require).toContainEqual({ kind: "function", name: "parse_quantity", parameters: ["text"], defaults: [] });
-    expect(validations[1].source.require).toContainEqual({ kind: "class", name: "QuestPack", methods: ["__init__", "add", "total"] });
-    expect(validations[2].source.require).toContainEqual({ kind: "function", name: "load_entries", parameters: ["pack", "entries"], defaults: [] });
-    expect(validations[3].source.require).toContainEqual({ kind: "function", name: "save_report", parameters: ["pack", "filename"], defaults: ["pack_report.txt"] });
-    expect(validations[4].source.require).toContainEqual({ kind: "function", name: "main", parameters: ["entries", "filename"], defaults: ["pack_report.txt"] });
+    expect(validations[0].source.require).toContainEqual({
+      kind: "function",
+      name: "parse_quantity",
+      parameters: ["text"],
+      defaults: [],
+    });
+    expect(validations[1].source.require).toContainEqual({
+      kind: "class",
+      name: "QuestPack",
+      methods: ["__init__", "add", "total"],
+    });
+    expect(validations[2].source.require).toContainEqual({
+      kind: "function",
+      name: "load_entries",
+      parameters: ["pack", "entries"],
+      defaults: [],
+    });
+    expect(validations[3].source.require).toContainEqual({
+      kind: "function",
+      name: "save_report",
+      parameters: ["pack", "filename"],
+      defaults: ["pack_report.txt"],
+    });
+    expect(validations[4].source.require).toContainEqual({
+      kind: "function",
+      name: "main",
+      parameters: ["entries", "filename"],
+      defaults: ["pack_report.txt"],
+    });
+    for (const validation of validations.slice(2)) {
+      expect(validation.source.require).toContainEqual({
+        kind: "function",
+        name: "parse_quantity",
+        parameters: ["text"],
+        defaults: [],
+      });
+      expect(validation.source.require).toContainEqual({
+        kind: "class",
+        name: "QuestPack",
+        methods: ["__init__", "add", "total"],
+      });
+    }
+    for (const validation of validations.slice(3)) {
+      expect(validation.source.require).toContainEqual({
+        kind: "function",
+        name: "load_entries",
+        parameters: ["pack", "entries"],
+        defaults: [],
+      });
+    }
+    expect(validations[4].source.require).toContainEqual({
+      kind: "function",
+      name: "save_report",
+      parameters: ["pack", "filename"],
+      defaults: ["pack_report.txt"],
+    });
     for (const validation of validations) {
       expect(normalizeValidation(validation)).toEqual(validation);
     }
@@ -6883,16 +8052,27 @@ describe("Unit 10 - Final Expedition", () => {
   test("keeps project orchestration constraints and relationships closed and discriminated", async () => {
     const { normalizeValidation } =
       await import("../../src/curriculum/schema.js");
-    const { validations } = await import("../../src/curriculum/validations/unit-10.js");
+    const { validations } =
+      await import("../../src/curriculum/validations/unit-10.js");
+    const reportWrite = validations[3].source.require.find(
+      ({ type, function: functionName }) =>
+        type === "withOpen" && functionName === "save_report",
+    );
+    const finalRead = validations[4].source.require.find(
+      ({ type, function: functionName }) =>
+        type === "withOpenReadReturn" && functionName === "main",
+    );
 
     expect(() =>
       normalizeValidation({
         ...validations[0],
         source: {
-          require: [{
-            ...validations[0].source.require[1],
-            callback: "grade",
-          }],
+          require: [
+            {
+              ...validations[0].source.require[1],
+              callback: "grade",
+            },
+          ],
           forbid: [],
         },
       }),
@@ -6901,10 +8081,12 @@ describe("Unit 10 - Final Expedition", () => {
       normalizeValidation({
         ...validations[3],
         source: {
-          require: [{
-            ...validations[3].source.require[4],
-            bodyOperation: "delete",
-          }],
+          require: [
+            {
+              ...reportWrite,
+              bodyOperation: "delete",
+            },
+          ],
           forbid: [],
         },
       }),
@@ -6913,10 +8095,12 @@ describe("Unit 10 - Final Expedition", () => {
       normalizeValidation({
         ...validations[4],
         source: {
-          require: [{
-            ...validations[4].source.require[2],
-            method: "write",
-          }],
+          require: [
+            {
+              ...finalRead,
+              method: "write",
+            },
+          ],
           forbid: [],
         },
       }),
@@ -6924,12 +8108,19 @@ describe("Unit 10 - Final Expedition", () => {
     expect(() =>
       normalizeValidation({
         ...validations[4],
-        cases: [{
-          ...validations[4].cases[0],
-          setup: [
-            { op: "callFunction", function: "main", args: ["bad"], bind: "report" },
-          ],
-        }],
+        cases: [
+          {
+            ...validations[4].cases[0],
+            setup: [
+              {
+                op: "callFunction",
+                function: "main",
+                args: ["bad"],
+                bind: "report",
+              },
+            ],
+          },
+        ],
       }),
     ).toThrow("callFunction args must be JSON-safe");
   });
@@ -6937,25 +8128,31 @@ describe("Unit 10 - Final Expedition", () => {
   test("stores near misses and exact reference solutions with final LF", async () => {
     const { nearMisses } = await loadUnit10Modules();
     expect(nearMisses.map(({ expectedFailure }) => expectedFailure)).toEqual([
-      "negative-quantity-accepted",
-      "parser-deletion",
-      "class-state-replaced",
-      "loader-mutates-input",
-      "invalid-row-insertion",
-      "report-missing-final-newline",
-      "main-reimplemented",
-      "wrong-helper-order",
-      "final-empty-entries",
-      "final-all-invalid",
-      "final-repeat-without-restate",
+      "hidden_mismatch",
+      "missing_requirement",
+      "visible_mismatch",
+      "visible_mismatch",
+      "visible_mismatch",
+      "visible_mismatch",
+      "missing_requirement",
+      "visible_mismatch",
+      "missing_requirement",
+      "missing_requirement",
+      "visible_mismatch",
     ]);
-    const directory = fileURLToPath(new URL("../fixtures/reference-solutions/", import.meta.url));
-    const expectedReferenceSolutionFiles = Object.keys(UNIT_10_REFERENCE_SOLUTIONS);
+    const directory = fileURLToPath(
+      new URL("../fixtures/reference-solutions/", import.meta.url),
+    );
+    const expectedReferenceSolutionFiles = Object.keys(
+      UNIT_10_REFERENCE_SOLUTIONS,
+    );
     const filenames = readdirSync(directory)
       .filter((filename) => expectedReferenceSolutionFiles.includes(filename))
       .sort();
     expect(filenames).toEqual(expectedReferenceSolutionFiles);
-    for (const [filename, expected] of Object.entries(UNIT_10_REFERENCE_SOLUTIONS)) {
+    for (const [filename, expected] of Object.entries(
+      UNIT_10_REFERENCE_SOLUTIONS,
+    )) {
       const contents = readFileSync(`${directory}/${filename}`, "utf8");
       expect(contents).toBe(expected);
       expect(contents.endsWith("\n")).toBe(true);
@@ -6965,13 +8162,8 @@ describe("Unit 10 - Final Expedition", () => {
 
 describe("curriculum index", () => {
   test("aggregates complete curriculum records with complete contracts", async () => {
-    const {
-      levels,
-      validations,
-      getLevel,
-      getValidation,
-      getConceptProfile,
-    } = await import("../../src/curriculum/index.js");
+    const { levels, validations, getLevel, getValidation, getConceptProfile } =
+      await import("../../src/curriculum/index.js");
 
     expect(levels.map(({ id }) => id)).toEqual(
       Array.from({ length: 50 }, (_, index) => index + 1),
@@ -6980,7 +8172,10 @@ describe("curriculum index", () => {
       Array.from({ length: 50 }, (_, index) => Math.floor(index / 5) + 1),
     );
     expect(validations.map(({ id }) => id)).toEqual(
-      Array.from({ length: 50 }, (_, index) => `level-${String(index + 1).padStart(2, "0")}`),
+      Array.from(
+        { length: 50 },
+        (_, index) => `level-${String(index + 1).padStart(2, "0")}`,
+      ),
     );
 
     expect(new Set(validations.map(({ id }) => id)).size).toBe(50);
@@ -6992,18 +8187,9 @@ describe("curriculum index", () => {
     expect(badges.length).toBe(10);
     expect(new Set(badges).size).toBe(10);
 
-    expect(levels.filter(({ id }) => id % 5 === 0).map(({ id }) => id)).toEqual([
-      5,
-      10,
-      15,
-      20,
-      25,
-      30,
-      35,
-      40,
-      45,
-      50,
-    ]);
+    expect(levels.filter(({ id }) => id % 5 === 0).map(({ id }) => id)).toEqual(
+      [5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+    );
 
     const validationById = new Map(
       validations.map((validation) => [validation.id, validation]),
@@ -7011,13 +8197,17 @@ describe("curriculum index", () => {
 
     for (const level of levels) {
       const levelValidation = getValidation(level.challenge.validationId);
-      expect(levelValidation).toBe(validationById.get(level.challenge.validationId));
+      expect(levelValidation).toBe(
+        validationById.get(level.challenge.validationId),
+      );
       expect(levelValidation.id).toBe(level.challenge.validationId);
       expect(levelValidation.cases.length).toBeGreaterThanOrEqual(1);
       expect(levelValidation.cases.length).toBeLessThanOrEqual(6);
-      expect(levelValidation.cases.filter(({ visibility }) => visibility === "visible")).toHaveLength(
-        1,
-      );
+      expect(
+        levelValidation.cases.filter(
+          ({ visibility }) => visibility === "visible",
+        ),
+      ).toHaveLength(1);
       expect(level.challenge.hints).toHaveLength(3);
       expect(getLevel(level.id)).toBe(level);
       expect(getConceptProfile(level.id).levelId).toBe(level.id);

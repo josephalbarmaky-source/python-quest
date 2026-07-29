@@ -27,8 +27,7 @@ import { openMobileTrailMap, renderTrailMap } from "../ui/trail-map.js";
 
 const ONBOARDING_COPY =
   "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
-const STORAGE_WARNING =
-  "Progress cannot be saved in this browser session";
+const STORAGE_WARNING = "Progress cannot be saved in this browser session";
 function normalizeEditorCode(code) {
   return code.replace(/^[ \t\u00a0]+/gm, (indentation) =>
     indentation.replaceAll("\u00a0", " "),
@@ -118,9 +117,7 @@ export function createController({
       return starter.code;
     }
     const snapshot = state.projectSnapshots[starter.fromLevelId];
-    return snapshot
-      ? `${snapshot.code}${starter.append}`
-      : starter.code;
+    return snapshot ? `${snapshot.code}${starter.append}` : starter.code;
   }
 
   function syncEditor({ focusMain = false } = {}) {
@@ -295,15 +292,11 @@ export function createController({
     };
     const runResult = state.runtime.result;
     const visible = runResult?.visible ?? {};
-    const hiddenChecking =
-      state.runtime.progress?.stage === "hidden-checking";
+    const hiddenChecking = state.runtime.progress?.stage === "hidden-checking";
 
     for (const [name, value] of Object.entries(attributes)) {
       elements.root.setAttribute(name, value);
-      elements.root.ownerDocument.documentElement.setAttribute(
-        name,
-        value,
-      );
+      elements.root.ownerDocument.documentElement.setAttribute(name, value);
     }
 
     elements.unitStatus.textContent = `Unit ${level.unitId} · Level ${level.id}`;
@@ -341,12 +334,11 @@ export function createController({
             ? "failed"
             : "idle",
       message: runResult
-        ? [runResult.message, runResult.diagnostic]
-            .filter(Boolean)
-            .join(" ")
+        ? [runResult.message, runResult.diagnostic].filter(Boolean).join(" ")
         : "",
       expected: runResult?.expected ?? null,
       actual: runResult?.actual ?? null,
+      failureCode: runResult?.failureCode ?? null,
       hints: level.challenge.hints,
       revealedHints: state.revealedHints[level.id] ?? 0,
       storageWarning,
@@ -396,8 +388,7 @@ export function createController({
     lineageButton.disabled = state.runtime.status === "running";
     lineageButton.onclick = requestLatestProject;
     editor?.setReadOnly(
-      state.runtime.status === "running" ||
-        state.runtime.status === "stopping",
+      state.runtime.status === "running" || state.runtime.status === "stopping",
     );
   }
 
@@ -440,8 +431,7 @@ export function createController({
   }
 
   function diagnosticFor(error) {
-    const wasm =
-      typeof WebAssembly === "object" ? "available" : "missing";
+    const wasm = typeof WebAssembly === "object" ? "available" : "missing";
     const workerFeature =
       typeof Worker === "function" ? "available" : "missing";
     const detail =
@@ -465,7 +455,7 @@ export function createController({
     runtimeDiagnostic = null;
     dispatch({ type: ACTIONS.RUNTIME_STATUS_CHANGED, status: "loading" });
     const startMethod = retry
-      ? runtime.retry ?? runtime.reset ?? runtime.start
+      ? (runtime.retry ?? runtime.reset ?? runtime.start)
       : runtime.start;
     const operation = Promise.resolve()
       .then(() => startMethod.call(runtime))
@@ -533,8 +523,7 @@ export function createController({
       });
       const presented = {
         ...normalized,
-        firstPassXp:
-          normalized.verified && firstPass ? level.reward.xp : null,
+        firstPassXp: normalized.verified && firstPass ? level.reward.xp : null,
       };
       dispatch({
         type: ACTIONS.RUN_FINISHED,
@@ -551,10 +540,7 @@ export function createController({
             passedAt: now(),
           },
         });
-        if (
-          level.kind === "checkpoint" ||
-          level.kind === "final"
-        ) {
+        if (level.kind === "checkpoint" || level.kind === "final") {
           checkpointCelebration = {
             levelId: level.id,
             firstPass,
@@ -676,10 +662,7 @@ export function createController({
     editor?.flush();
     editor?.destroy();
     editor = null;
-    elements.startButton.removeEventListener(
-      "click",
-      completeOnboarding,
-    );
+    elements.startButton.removeEventListener("click", completeOnboarding);
     elements.settingsButton.removeEventListener("click", showSettings);
     elements.allLevelsButton.removeEventListener("click", showMobileTrailMap);
     elements.skipLink.removeEventListener("click", skipToMission);

@@ -221,7 +221,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    # Add every step to total.\n    # Count values greater than or equal to target.\n    # Return (total, reached).\n    pass\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
+        code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n\n    # Add every step to total.\n    # Count values greater than or equal to target.\n    # Return (total, reached).\n    for step in steps:\n        pass\n    return (0, 0)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
         fromLevelId: null,
         append: "",
       },

@@ -2,7 +2,9 @@ export const nearMisses = [
   {
     levelId: 26,
     code: 'def signal():\n    print("Trail clear")',
-    expectedFailure: "define-without-call",
+    caseId: "define-without-call",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "Trail clear",
@@ -12,7 +14,9 @@ export const nearMisses = [
   {
     levelId: 27,
     code: 'def greet(name):\n    print("Welcome, Mira!")\n\ngreet("Mira")',
-    expectedFailure: "hard-coded-parameter-output",
+    caseId: "hard-coded-parameter-output",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "greet",
       args: ["Ada"],
@@ -23,7 +27,9 @@ export const nearMisses = [
   {
     levelId: 27,
     code: 'def greet(name):\n    print(f"{\'Welcome\'}, {name}!")\n\ngreet("Mira")',
-    expectedFailure: "wrong-greeting-template",
+    caseId: "wrong-greeting-template",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "greet",
       args: ["Ada"],
@@ -34,7 +40,9 @@ export const nearMisses = [
   {
     levelId: 28,
     code: "def double(number):\n    print(number * 2)\n\nprint(double(6))",
-    expectedFailure: "print-instead-of-return",
+    caseId: "print-instead-of-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "double",
       args: [9],
@@ -46,7 +54,9 @@ export const nearMisses = [
   {
     levelId: 28,
     code: "def double(number):\n    number * 2\n    return 12\n\nprint(double(6))",
-    expectedFailure: "decoy-number-use-hard-coded-return",
+    caseId: "decoy-number-use-hard-coded-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "double",
       args: [9],
@@ -57,7 +67,9 @@ export const nearMisses = [
   {
     levelId: 28,
     code: "def double(number):\n    factor = 2\n    if number == 7:\n        factor = 3\n    return number * factor\n\nprint(double(6))",
-    expectedFailure: "nonliteral-return-factor",
+    caseId: "nonliteral-return-factor",
+
+    expectedFailure: "missing_requirement",
     returnShape: {
       valueNode: "BinOp",
       operator: "Mult",
@@ -83,7 +95,9 @@ export const nearMisses = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    return f"* {name} *"\n\nprint(badge("Mira"))',
-    expectedFailure: "ignored-custom-default-argument",
+    caseId: "ignored-custom-default-argument",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "badge",
       args: ["Sol", "#"],
@@ -94,7 +108,9 @@ export const nearMisses = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    f"{symbol} {name} {symbol}"\n    return "* Mira *"\n\nprint(badge("Mira"))',
-    expectedFailure: "decoy-parameters-hard-coded-return",
+    caseId: "decoy-parameters-hard-coded-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "badge",
       args: ["Sol", "#"],
@@ -105,7 +121,9 @@ export const nearMisses = [
   {
     levelId: 29,
     code: 'def badge(name, symbol="*"):\n    ending = symbol\n    if name == "Eve":\n        ending = "!"\n    return f"{symbol} {name} {ending}"\n\nprint(badge("Mira"))',
-    expectedFailure: "noncanonical-return-template",
+    caseId: "noncanonical-return-template",
+
+    expectedFailure: "missing_requirement",
     returnShape: {
       valueNode: "JoinedStr",
       template: "{symbol} {name} {ending}",
@@ -126,7 +144,9 @@ export const nearMisses = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n        return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "return-inside-loop",
+    caseId: "return-inside-loop",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[3, 7, 5]],
@@ -137,7 +157,9 @@ export const nearMisses = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= 5:\n            reached += 1\n    return (total, reached)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "fixed-target",
+    caseId: "fixed-target",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[2, 3], 3],
@@ -148,7 +170,9 @@ export const nearMisses = [
   {
     levelId: 30,
     code: "def analyze(steps, target=5):\n    total = 0\n    reached = 0\n    for step in steps:\n        total += step\n        if step >= target:\n            reached += 1\n    return (reached, total)\n\nresult = analyze([3, 7, 5])\nprint(result[0])\nprint(result[1])",
-    expectedFailure: "reversed-tuple-return",
+    caseId: "reversed-tuple-return",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "analyze",
       args: [[3, 7, 5]],
