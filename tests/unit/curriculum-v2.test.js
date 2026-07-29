@@ -1,4 +1,6 @@
 import { describe, expect, test } from "vitest";
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { levels, validations } from "../../src/curriculum/v2/index.js";
 import { validateCurriculumV2 } from "../../src/curriculum/v2/schema.js";
@@ -51,6 +53,20 @@ describe("version two curriculum registry", () => {
     );
   });
 
+  test("Unit 3 teaches number input and branching with authored starters", () => {
+    expect(levels.slice(12, 18).map(({ title }) => title)).toEqual([
+      "Turn Number Text into a Number",
+      "Ask Whether Values Match",
+      "Compare Size and Boundaries",
+      "Choose Between Two Paths",
+      "Choose Among Three Paths",
+      "Checkpoint: Trail Gate",
+    ]);
+    expect(levels[12].challenge.starter.code).toContain("int(input())");
+    expect(levels[17].challenge.starter.code).toContain("int(input())");
+    expect(levels[17].challenge.allowedTools).toContain("if / elif / else");
+  });
+
   test("accepts the authored Unit 1 records with the strict v2 contract", () => {
     expect(
       validateCurriculumV2(levels, validations, {
@@ -58,5 +74,43 @@ describe("version two curriculum registry", () => {
         requireContiguous: true,
       }),
     ).toEqual({ ok: true, errors: [] });
+  });
+
+  test("keeps one locally reviewable reference program for every authored level", () => {
+    for (const level of levels) {
+      const filename = `../fixtures/v2/reference-solutions/level-${String(
+        level.id,
+      ).padStart(2, "0")}.py`;
+      expect(
+        existsSync(fileURLToPath(new URL(filename, import.meta.url))),
+      ).toBe(true);
+    }
+  });
+
+  test("replaces the later-unit scaffold with level-specific content and cases", async () => {
+    for (const level of levels.slice(12)) {
+      expect(level.lesson.what).not.toBe(level.objective);
+      expect(level.lesson.example.code).not.toContain("Trail example");
+      expect(level.challenge.starter.code).not.toContain('print("change me")');
+      expect(level.challenge.successCriteria).toHaveLength(3);
+      expect(level.challenge.hints).toHaveLength(3);
+      const validation = validations.find(
+        ({ id }) => id === level.challenge.validationId,
+      );
+      expect(validation?.cases.length).toBeGreaterThan(0);
+    }
+
+    const units = await Promise.all(
+      Array.from(
+        { length: 13 },
+        (_, index) =>
+          import(
+            `../fixtures/v2/near-misses/unit-${String(index + 3).padStart(2, "0")}.js`
+          ),
+      ),
+    );
+    expect(
+      units.every(({ default: misses }) => Object.keys(misses).length > 0),
+    ).toBe(true);
   });
 });

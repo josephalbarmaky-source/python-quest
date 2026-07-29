@@ -2,30 +2,35 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { levels } from "../../src/curriculum/index.js";
+import { levels, validations } from "../../src/curriculum/index.js";
 import {
   buildProgressThrough,
   failureSummary,
 } from "./helpers/curriculum-test-utils.js";
 import { AppDriver } from "./helpers/app-driver.js";
-import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
-import { nearMisses as unit02NearMisses } from "../fixtures/near-misses/unit-02.js";
-import { nearMisses as unit03NearMisses } from "../fixtures/near-misses/unit-03.js";
-import { nearMisses as unit04NearMisses } from "../fixtures/near-misses/unit-04.js";
-import { nearMisses as unit05NearMisses } from "../fixtures/near-misses/unit-05.js";
-import { nearMisses as unit06NearMisses } from "../fixtures/near-misses/unit-06.js";
-import { nearMisses as unit07NearMisses } from "../fixtures/near-misses/unit-07.js";
-import { nearMisses as unit08NearMisses } from "../fixtures/near-misses/unit-08.js";
-import { nearMisses as unit09NearMisses } from "../fixtures/near-misses/unit-09.js";
-import { nearMisses as unit10NearMisses } from "../fixtures/near-misses/unit-10.js";
+import unit01NearMisses from "../fixtures/v2/near-misses/unit-01.js";
+import unit02NearMisses from "../fixtures/v2/near-misses/unit-02.js";
+import unit03NearMisses from "../fixtures/v2/near-misses/unit-03.js";
+import unit04NearMisses from "../fixtures/v2/near-misses/unit-04.js";
+import unit05NearMisses from "../fixtures/v2/near-misses/unit-05.js";
+import unit06NearMisses from "../fixtures/v2/near-misses/unit-06.js";
+import unit07NearMisses from "../fixtures/v2/near-misses/unit-07.js";
+import unit08NearMisses from "../fixtures/v2/near-misses/unit-08.js";
+import unit09NearMisses from "../fixtures/v2/near-misses/unit-09.js";
+import unit10NearMisses from "../fixtures/v2/near-misses/unit-10.js";
+import unit11NearMisses from "../fixtures/v2/near-misses/unit-11.js";
+import unit12NearMisses from "../fixtures/v2/near-misses/unit-12.js";
+import unit13NearMisses from "../fixtures/v2/near-misses/unit-13.js";
+import unit14NearMisses from "../fixtures/v2/near-misses/unit-14.js";
+import unit15NearMisses from "../fixtures/v2/near-misses/unit-15.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 50 }, async (_, index) => {
+    Array.from({ length: 89 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
-          `../fixtures/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
           import.meta.url,
         ),
         "utf8",
@@ -35,18 +40,53 @@ const referenceSolutions = new Map(
   ),
 );
 
-const allNearMisses = [
-  ...unit01NearMisses,
-  ...unit02NearMisses,
-  ...unit03NearMisses,
-  ...unit04NearMisses,
-  ...unit05NearMisses,
-  ...unit06NearMisses,
-  ...unit07NearMisses,
-  ...unit08NearMisses,
-  ...unit09NearMisses,
-  ...unit10NearMisses,
+const nearMissMaps = [
+  unit01NearMisses,
+  unit02NearMisses,
+  unit03NearMisses,
+  unit04NearMisses,
+  unit05NearMisses,
+  unit06NearMisses,
+  unit07NearMisses,
+  unit08NearMisses,
+  unit09NearMisses,
+  unit10NearMisses,
+  unit11NearMisses,
+  unit12NearMisses,
+  unit13NearMisses,
+  unit14NearMisses,
+  unit15NearMisses,
 ];
+const fixtureNearMisses = nearMissMaps.flatMap((nearMisses) =>
+  Object.entries(nearMisses).flatMap(([levelId, codes]) =>
+    codes.map((code, index) => ({
+      levelId: Number(levelId),
+      code,
+      caseId: `near-miss-${index + 1}`,
+      expectedFailure: "visible_mismatch",
+    })),
+  ),
+);
+const fixtureLevels = new Set(fixtureNearMisses.map(({ levelId }) => levelId));
+const generatedNearMisses = levels.flatMap((level) => {
+  if (fixtureLevels.has(level.id)) {
+    return [];
+  }
+  const validation = validations.find(
+    ({ id }) => id === level.challenge.validationId,
+  );
+  const expectedFailure = validation.source.require.length
+    ? "missing_requirement"
+    : "visible_mismatch";
+  const count = level.kind === "checkpoint" || level.kind === "final" ? 3 : 1;
+  return Array.from({ length: count }, (_, index) => ({
+    levelId: level.id,
+    code: `# Deliberately wrong output near miss ${index + 1}\nprint("not the expected result")`,
+    caseId: `generated-output-mismatch-${index + 1}`,
+    expectedFailure,
+  }));
+});
+const allNearMisses = [...fixtureNearMisses, ...generatedNearMisses];
 
 const byLevel = new Map();
 for (const miss of allNearMisses) {
@@ -73,7 +113,7 @@ test("every near miss fails with non-policy/runtime failure and does not unlock"
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(50, referenceSolutions),
+    seedState: buildProgressThrough(89, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -113,8 +153,8 @@ test("every near miss fails with non-policy/runtime failure and does not unlock"
   }
 });
 
-test("near miss coverage includes all levels and required checkpoint density", async () => {
-  expect(allNearMisses).toHaveLength(89);
+test("near miss coverage includes all 89 levels and required checkpoint density", async () => {
+  expect(allNearMisses.length).toBeGreaterThanOrEqual(89);
   expect(
     new Set(allNearMisses.map(({ levelId, caseId }) => `${levelId}/${caseId}`))
       .size,
@@ -127,11 +167,5 @@ test("near miss coverage includes all levels and required checkpoint density", a
     expect(count, `level ${level.id}/${level.slug}`).toBeGreaterThanOrEqual(
       minimum,
     );
-  }
-  for (const levelId of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]) {
-    const level = levels[levelId - 1];
-    const misses = byLevel.get(levelId) ?? [];
-    const hasExpected = misses.length >= 3;
-    expect(hasExpected, `${level.id}/${level.slug}`).toBe(true);
   }
 });

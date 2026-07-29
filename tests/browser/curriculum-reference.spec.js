@@ -7,11 +7,11 @@ import { AppDriver } from "./helpers/app-driver.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 50 }, async (_, index) => {
+    Array.from({ length: 89 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
-          `../fixtures/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
           import.meta.url,
         ),
         "utf8",
@@ -37,7 +37,7 @@ test("reference solutions pass all levels in real Pyodide", async ({
     timeout: 60_000,
   });
 
-  for (let levelId = 1; levelId <= 50; levelId += 1) {
+  for (let levelId = 1; levelId <= levels.length; levelId += 1) {
     const level = getLevel(levelId);
     const reference = referenceSolutions.get(levelId);
     await app.goToLevel(levelId);
@@ -76,5 +76,5 @@ test("reference solutions pass all levels in real Pyodide", async ({
 
   const finalProgress = await app.readProgress();
   expect(finalProgress.xp).toBe(expectedTotalXp);
-  expect(finalProgress.highestUnlockedLevelId).toBe(50);
+  expect(finalProgress.highestUnlockedLevelId).toBe(levels.length);
 });

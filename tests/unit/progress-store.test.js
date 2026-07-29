@@ -9,6 +9,7 @@ import {
   saveProgress,
 } from "../../src/persistence/progress-store.js";
 import { migrateProgress } from "../../src/persistence/migrations.js";
+import { SCHEMA_VERSION } from "../../src/persistence/defaults.js";
 
 const TIME = "2026-07-28T10:00:00.000Z";
 
@@ -27,7 +28,7 @@ function completion(levelId, overrides = {}) {
 
 function rawProgress(overrides = {}) {
   return {
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     onboardingComplete: true,
     currentLevelId: 2,
     highestUnlockedLevelId: 2,
@@ -56,11 +57,26 @@ function completedThrough(levelId) {
 }
 
 describe("Task 15 progress repair", () => {
+  test("upgrades legacy 50-level progress without treating level 50 as the final boundary", () => {
+    expect(
+      migrateProgress({
+        schemaVersion: 1,
+        currentLevelId: 50,
+        highestUnlockedLevelId: 50,
+      }),
+    ).toMatchObject({
+      schemaVersion: SCHEMA_VERSION,
+      currentLevelId: 50,
+      highestUnlockedLevelId: 50,
+    });
+    expect(SCHEMA_VERSION).toBeGreaterThan(1);
+  });
+
   test("repairs the exact persisted example and recomputes forged rewards", () => {
     const repaired = repairProgress(rawProgress(), levels);
 
     expect(repaired).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       onboardingComplete: true,
       currentLevelId: 2,
       highestUnlockedLevelId: 2,
@@ -96,7 +112,7 @@ describe("Task 15 progress repair", () => {
     });
     expect(repaired).not.toHaveProperty("unknown");
     expect(migrateProgress({ onboardingComplete: true })).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
     });
   });
 

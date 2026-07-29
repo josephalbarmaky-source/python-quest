@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { getLevel } from "../../src/curriculum/index.js";
+import { SCHEMA_VERSION } from "../../src/persistence/defaults.js";
 import {
   ACTIONS,
   createInitialState,
@@ -46,7 +47,7 @@ describe("Task 14 reducer", () => {
     const state = createInitialState();
 
     expect(state).toEqual({
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       onboardingComplete: false,
       currentLevelId: 1,
       highestUnlockedLevelId: 1,
