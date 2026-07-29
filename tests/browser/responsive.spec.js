@@ -354,6 +354,67 @@ test("desktop columns keep keyboard scrolling and focus inside the viewport", as
   }
 });
 
+test("desktop workspace keeps success feedback clear of the enabled Next button", async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+  await page.evaluate(async () => {
+    const { renderFeedback } = await import("/src/ui/feedback-view.js");
+    renderFeedback(document.querySelector(".feedback-host"), {
+      status: "passed",
+      message: "All public checks passed.",
+      firstPassXp: 10,
+    });
+    const next = [
+      ...document.querySelectorAll(".level-navigation button"),
+    ].find((button) => button.textContent === "Next");
+    next.disabled = false;
+    const workspace = document.querySelector(".workspace");
+    workspace.scrollTop = workspace.scrollHeight;
+  });
+
+  const workspaceLayout = await page.evaluate(() => {
+    const children = [...document.querySelector(".workspace").children].map(
+      (child) => ({
+        className: child.className,
+        ...child.getBoundingClientRect().toJSON(),
+      }),
+    );
+    const feedback = document.querySelector(".success-feedback");
+    const navigation = document.querySelector(".level-navigation");
+    const next = [
+      ...document.querySelectorAll(".level-navigation button"),
+    ].find((button) => button.textContent === "Next");
+    const nextBounds = next.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      nextBounds.left + nextBounds.width / 2,
+      nextBounds.top + nextBounds.height / 2,
+    );
+    return {
+      children,
+      feedbackBottom: feedback.getBoundingClientRect().bottom,
+      navigationTop: navigation.getBoundingClientRect().top,
+      nextHitIsActionable: hit === next || next.contains(hit),
+    };
+  });
+
+  for (let index = 0; index < workspaceLayout.children.length - 1; index += 1) {
+    const current = workspaceLayout.children[index];
+    const next = workspaceLayout.children[index + 1];
+    expect(
+      current.bottom,
+      `${current.className} overlaps ${next.className}`,
+    ).toBeLessThanOrEqual(next.top);
+  }
+  expect(workspaceLayout.feedbackBottom).toBeLessThanOrEqual(
+    workspaceLayout.navigationTop,
+  );
+  expect(workspaceLayout.nextHitIsActionable).toBe(true);
+});
+
 test("desktop, tablet, and mobile preserve the required visual order", async ({
   page,
 }) => {
