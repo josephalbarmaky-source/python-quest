@@ -81,7 +81,7 @@ test("renders the exact onboarding and transitions through the permanent control
   controller.start();
 
   expect(elements.onboardingHost.textContent).toContain(
-    "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.",
+    "Learn Python by writing it. Eighty-nine short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.",
   );
   expect(elements.onboardingHost.textContent).toContain(
     "Read one tiny lesson.",
@@ -120,10 +120,11 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
   ).toEqual([
     "Mission",
     "What",
+    "Teaching points",
     "Why",
     "Example",
     "Challenge",
-    "Constraints",
+    "What your code needs to do",
     "Reward",
     "Hints",
   ]);
@@ -131,8 +132,8 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
   expect(host.textContent).toContain(
     '<img src=x onerror="alert(1)">Teaching text',
   );
-  expect(host.textContent).toContain("Checkpoint");
-  expect(host.textContent).toContain("Signal Starter");
+  expect(host.textContent).toContain("Lesson");
+  expect(host.textContent).toContain("10 XP");
   expect(host.textContent).toContain(level.challenge.hints[0]);
   expect(host.textContent).toContain(level.challenge.hints[1]);
   expect(host.textContent).not.toContain(level.challenge.hints[2]);
@@ -143,11 +144,9 @@ test("renders Level 1 teaching points in beginner-friendly language", () => {
 
   renderLesson(host, getLevel(1));
 
-  expect(host.textContent).toContain(
-    "`print()` tells Python to show something",
-  );
-  expect(host.textContent).toContain("matching quote marks");
-  expect(host.textContent).toContain("program’s output");
+  expect(host.textContent).toContain("print() asks Python to show something");
+  expect(host.textContent).toContain("Matching quotes");
+  expect(host.textContent).toContain("result");
   expect(host.textContent).not.toMatch(
     /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
   );
@@ -159,7 +158,9 @@ test("renders no authored hints initially and invokes the lesson hint callback o
 
   renderLesson(host, getLevel(1), { onRevealHint });
 
-  const hints = host.querySelectorAll(".lesson-section")[7];
+  const hints = [...host.querySelectorAll(".lesson-section")].find(
+    (section) => section.querySelector("h3")?.textContent === "Hints",
+  );
   expect(hints.querySelectorAll("li")).toHaveLength(0);
   expect(hints.querySelector("button")?.textContent).toBe("Reveal a hint");
   hints.querySelector("button")?.click();
@@ -172,7 +173,9 @@ test("renders exactly the revealed hints and disables the exhausted control", ()
 
   for (const revealedHints of [1, 2, 3]) {
     renderLesson(host, level, { revealedHints });
-    const hints = host.querySelectorAll(".lesson-section")[7];
+    const hints = [...host.querySelectorAll(".lesson-section")].find(
+      (section) => section.querySelector("h3")?.textContent === "Hints",
+    );
     expect(hints.querySelectorAll("li")).toHaveLength(revealedHints);
   }
 
@@ -183,7 +186,7 @@ test("renders exactly the revealed hints and disables the exhausted control", ()
   expect(button?.disabled).toBe(true);
 });
 
-test("renders fifty gated trail nodes with visible state text and hides locked details", () => {
+test("renders 89 gated trail nodes with visible state text and hides locked details", () => {
   const mapHost = document.createElement("div");
   const unitSelector = document.createElement("div");
   const state = {
@@ -198,17 +201,17 @@ test("renders fifty gated trail nodes with visible state text and hides locked d
   const completed = mapHost.querySelector("[data-level-id='1']");
   const current = mapHost.querySelector("[data-level-id='2']");
   const locked = mapHost.querySelector("[data-level-id='6']");
-  const checkpoint = mapHost.querySelector("[data-level-id='5']");
+  const checkpoint = mapHost.querySelector("[data-level-id='6']");
 
-  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(50);
-  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(10);
-  expect(unitSelector.querySelectorAll("button")).toHaveLength(10);
+  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(89);
+  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(15);
+  expect(unitSelector.querySelectorAll("button")).toHaveLength(15);
   expect(completed.dataset.state).toBe("completed");
   expect(completed.textContent).toContain("Completed");
   expect(current.dataset.state).toBe("current");
   expect(current.textContent).toContain("Current");
   expect(locked.dataset.state).toBe("locked");
-  expect(locked.textContent).toBe("Level 6 Locked");
+  expect(locked.textContent).toBe("Level 6 Locked Checkpoint");
   expect(locked.disabled).toBe(true);
   expect(checkpoint.textContent).toContain("Checkpoint");
 });
@@ -282,21 +285,26 @@ test("renders checkpoint rewards and suppresses celebration sparks under reduced
   const host = document.createElement("div");
 
   renderCelebration(host, {
-    level: getLevel(5),
+    level: getLevel(6),
     firstPass: true,
     reducedMotion: false,
   });
 
   expect(host.textContent).toContain("30 XP");
-  expect(host.textContent).toContain("Signal Starter");
+  expect(host.textContent).toContain("First Signal");
   expect(host.querySelectorAll(".celebration-spark")).not.toHaveLength(0);
 
   host.replaceChildren();
   const reduced = renderCelebration(host, {
-    level: getLevel(5),
+    level: getLevel(6),
     reducedMotion: true,
   });
   expect(reduced).not.toBeNull();
   expect(host.textContent).toContain("Replay complete");
   expect(host.querySelector(".celebration-sparks")).toBeNull();
+});
+
+test("keeps Playwright browser specifications out of the default Vitest scope", async () => {
+  const { default: config } = await import("../../vite.config.js");
+  expect(config.test.exclude).toContain("tests/browser/**");
 });

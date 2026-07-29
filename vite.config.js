@@ -50,6 +50,9 @@ const defaultCsp =
   );
 
 export default defineConfig({
+  test: {
+    exclude: ["**/node_modules/**", "tests/browser/**"],
+  },
   build: {
     assetsDir: "assets",
     manifest: true,

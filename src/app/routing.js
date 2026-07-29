@@ -1,4 +1,5 @@
 import { ACTIONS } from "../state/reducer.js";
+import { TOTAL_LEVELS } from "../persistence/defaults.js";
 
 const LEVEL_HASH = /^#level=(\d+)$/;
 
@@ -12,8 +13,8 @@ export function parseLevelHash(hash) {
 }
 
 export function serializeLevelHash(levelId) {
-  if (!Number.isInteger(levelId) || levelId < 1 || levelId > 50) {
-    throw new Error("levelId must be an integer between 1 and 50");
+  if (!Number.isInteger(levelId) || levelId < 1 || levelId > TOTAL_LEVELS) {
+    throw new Error(`levelId must be an integer between 1 and ${TOTAL_LEVELS}`);
   }
   return `#level=${levelId}`;
 }
@@ -22,7 +23,7 @@ export function canonicalLevelId(hash, highestUnlockedLevelId) {
   const highest =
     Number.isInteger(highestUnlockedLevelId) &&
     highestUnlockedLevelId >= 1 &&
-    highestUnlockedLevelId <= 50
+    highestUnlockedLevelId <= TOTAL_LEVELS
       ? highestUnlockedLevelId
       : 1;
   const levelId = parseLevelHash(hash);

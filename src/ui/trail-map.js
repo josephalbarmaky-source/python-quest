@@ -1,4 +1,5 @@
 import { openDialog } from "./dialog.js";
+import { TOTAL_UNITS, UNITS } from "../curriculum/structure.js";
 
 function levelState(level, state) {
   if (level.id === state.currentLevelId) {
@@ -19,12 +20,12 @@ function buildMap(
 ) {
   const map = document.createElement("div");
   map.className = "trail-map";
-  for (let unitId = 1; unitId <= 10; unitId += 1) {
+  for (let unitId = 1; unitId <= TOTAL_UNITS; unitId += 1) {
     const unit = document.createElement("section");
     unit.className = "trail-unit";
     unit.dataset.unitId = String(unitId);
     const heading = document.createElement("h3");
-    heading.textContent = `Unit ${unitId}`;
+    heading.textContent = `Unit ${unitId}: ${UNITS[unitId - 1].title}`;
     const nodes = document.createElement("ol");
     nodes.className = "trail-nodes";
     for (const level of levels.filter(
@@ -64,7 +65,7 @@ export function renderTrailMap({
   const { document } = mapHost.ownerDocument.defaultView;
   const map = buildMap(document, levels, state, onSelect, navigationDisabled);
   const unitButtons = document.createDocumentFragment();
-  for (let unitId = 1; unitId <= 10; unitId += 1) {
+  for (let unitId = 1; unitId <= TOTAL_UNITS; unitId += 1) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "unit-button";

@@ -1,3 +1,5 @@
+import { permittedThroughLevelFor } from "../concepts.js";
+
 const visible = (value) => ({
   id: "visible",
   visibility: "visible",
@@ -10,7 +12,11 @@ const visible = (value) => ({
 export const validations = [
   {
     id: "level-01",
-    policy: { permittedThroughLevel: 1, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(1),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [{ kind: "call", name: "print", min: 1, max: 1, argCount: 1 }],
       forbid: [],
@@ -19,7 +25,11 @@ export const validations = [
   },
   {
     id: "level-02",
-    policy: { permittedThroughLevel: 2, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(2),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [{ kind: "node", node: "Comment", min: 1 }],
       forbid: [],
@@ -28,7 +38,11 @@ export const validations = [
   },
   {
     id: "level-03",
-    policy: { permittedThroughLevel: 3, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(3),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [{ kind: "call", name: "print", min: 1, max: 1, argCount: 1 }],
       forbid: [],
@@ -37,7 +51,11 @@ export const validations = [
   },
   {
     id: "level-04",
-    policy: { permittedThroughLevel: 4, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(4),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [
         { kind: "operator", node: "BinOp", operator: "Add" },
@@ -49,7 +67,11 @@ export const validations = [
   },
   {
     id: "level-05",
-    policy: { permittedThroughLevel: 5, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(5),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [{ kind: "operator", node: "BinOp", operator: "Mult" }],
       forbid: [],
@@ -58,7 +80,11 @@ export const validations = [
   },
   {
     id: "level-06",
-    policy: { permittedThroughLevel: 6, allowedImports: [], fileAccess: false },
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(6),
+      allowedImports: [],
+      fileAccess: false,
+    },
     source: {
       require: [{ kind: "call", name: "print", min: 2, max: 2, argCount: 1 }],
       forbid: [],
