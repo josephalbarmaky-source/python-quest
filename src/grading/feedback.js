@@ -16,8 +16,7 @@ export const GENERIC_ERROR_FEEDBACK = Object.freeze({
   KeyError:
     "That dictionary does not contain the requested key. Check its exact spelling.",
   ZeroDivisionError: "A number cannot be divided by zero.",
-  EOFError:
-    "The program asked for more input than this mission provides.",
+  EOFError: "The program asked for more input than this mission provides.",
 });
 
 export const VALIDATOR_FEEDBACK = Object.freeze({

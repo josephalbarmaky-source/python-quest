@@ -21,7 +21,9 @@ function buildMap(document, levels, state, onSelect) {
     heading.textContent = `Unit ${unitId}`;
     const nodes = document.createElement("ol");
     nodes.className = "trail-nodes";
-    for (const level of levels.filter((candidate) => candidate.unitId === unitId)) {
+    for (const level of levels.filter(
+      (candidate) => candidate.unitId === unitId,
+    )) {
       const stateName = levelState(level, state);
       const node = document.createElement("button");
       node.type = "button";
@@ -45,7 +47,13 @@ function buildMap(document, levels, state, onSelect) {
   return map;
 }
 
-export function renderTrailMap({ mapHost, unitSelector, levels, state, onSelect = null }) {
+export function renderTrailMap({
+  mapHost,
+  unitSelector,
+  levels,
+  state,
+  onSelect = null,
+}) {
   const { document } = mapHost.ownerDocument.defaultView;
   const map = buildMap(document, levels, state, onSelect);
   const unitButtons = document.createDocumentFragment();
@@ -55,7 +63,9 @@ export function renderTrailMap({ mapHost, unitSelector, levels, state, onSelect 
     button.className = "unit-button";
     button.textContent = `Unit ${unitId}`;
     button.addEventListener("click", () => {
-      map.querySelector(`[data-unit-id='${unitId}']`)?.scrollIntoView({ block: "nearest" });
+      map
+        .querySelector(`[data-unit-id='${unitId}']`)
+        ?.scrollIntoView({ block: "nearest" });
     });
     unitButtons.append(button);
   }
@@ -64,7 +74,13 @@ export function renderTrailMap({ mapHost, unitSelector, levels, state, onSelect 
   return map;
 }
 
-export function openMobileTrailMap({ dialogHost, levels, state, onSelect = null, trigger = null }) {
+export function openMobileTrailMap({
+  dialogHost,
+  levels,
+  state,
+  onSelect = null,
+  trigger = null,
+}) {
   const { document } = dialogHost.ownerDocument.defaultView;
   let dialog = null;
   const content = buildMap(document, levels, state, (levelId) => {

@@ -77,22 +77,23 @@ const { normalized: normalizedLevels, errors: levelErrors } = normalizeEntries(
   (_level, index) => `level index ${index + 1}`,
 );
 
-const { normalized: normalizedValidations, errors: validationErrors } = normalizeEntries(
-  rawValidations,
-  normalizeValidation,
-  (validation, index) => {
+const { normalized: normalizedValidations, errors: validationErrors } =
+  normalizeEntries(rawValidations, normalizeValidation, (validation, index) => {
     const label = validation?.id ?? `index ${index + 1}`;
     return `validation ${label}`;
-  },
-);
+  });
 
 const errors = [...levelErrors, ...validationErrors];
 
 if (errors.length === 0) {
-  const { ok, errors: curriculumErrors } = validateCurriculum(normalizedLevels, normalizedValidations, {
-    requireContiguous: true,
-    requireAllLevels: true,
-  });
+  const { ok, errors: curriculumErrors } = validateCurriculum(
+    normalizedLevels,
+    normalizedValidations,
+    {
+      requireContiguous: true,
+      requireAllLevels: true,
+    },
+  );
   if (!ok) {
     errors.push(...curriculumErrors);
   }

@@ -15,7 +15,9 @@ function fakeWindow(initialHash = "") {
     addEventListener: (type, listener) => listeners.set(type, listener),
     removeEventListener: (type) => listeners.delete(type),
     emit: (type) => listeners.get(type)?.(),
-    reload: () => { throw new Error("routing must not reload"); },
+    reload: () => {
+      throw new Error("routing must not reload");
+    },
   };
 }
 

@@ -46,9 +46,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      inputCase("visible", "visible", [], "Mira\n4"),
-    ],
+    cases: [inputCase("visible", "visible", [], "Mira\n4")],
   },
   {
     id: "level-22",
@@ -186,12 +184,7 @@ export const validations = [
       forbid: [],
     },
     cases: [
-      inputCase(
-        "visible",
-        "visible",
-        ["blue", "red", "blue"],
-        "2\nTrue",
-      ),
+      inputCase("visible", "visible", ["blue", "red", "blue"], "2\nTrue"),
       inputCase(
         "hidden-no-blue",
         "hidden",
@@ -247,11 +240,7 @@ export const validations = [
           type: "literalCollectionAssignment",
           target: "roles",
           collection: "Set",
-          elements: [
-            literal("guide"),
-            name("first_role"),
-            name("second_role"),
-          ],
+          elements: [literal("guide"), name("first_role"), name("second_role")],
         },
         {
           kind: "assignment",

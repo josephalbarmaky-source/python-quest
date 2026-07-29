@@ -15,10 +15,17 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   const { document } = host.ownerDocument.defaultView;
   const lesson = document.createElement("article");
   lesson.className = "lesson-anatomy";
-  const title = createElement(document, "h2", `Level ${level.id}: ${level.title}`);
+  const title = createElement(
+    document,
+    "h2",
+    `Level ${level.id}: ${level.title}`,
+  );
 
   const mission = createSection(document, "Mission");
-  const kind = level.kind === "checkpoint" || level.kind === "final" ? "Checkpoint" : "Lesson";
+  const kind =
+    level.kind === "checkpoint" || level.kind === "final"
+      ? "Checkpoint"
+      : "Lesson";
   mission.append(
     createElement(document, "p", kind),
     createElement(document, "p", level.objective),
@@ -33,7 +40,11 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   const example = createSection(document, "Example");
   const exampleCode = createElement(document, "pre", level.lesson.example.code);
   exampleCode.className = "lesson-code";
-  const exampleOutput = createElement(document, "pre", level.lesson.example.stdout || "(no output)");
+  const exampleOutput = createElement(
+    document,
+    "pre",
+    level.lesson.example.stdout || "(no output)",
+  );
   exampleOutput.className = "lesson-output";
   example.append(
     createElement(document, "p", "Code"),
@@ -54,18 +65,33 @@ export function renderLesson(host, level, { revealedHints = 0 } = {}) {
   constraints.append(constraintList);
 
   const reward = createSection(document, "Reward");
-  const badge = level.reward.badgeId ? ` and the ${level.reward.badgeId} badge` : "";
+  const badge = level.reward.badgeId
+    ? ` and the ${level.reward.badgeId} badge`
+    : "";
   reward.append(createElement(document, "p", `${level.reward.xp} XP${badge}.`));
 
   const hints = createSection(document, "Hints");
   const hintList = document.createElement("ol");
-  const count = Math.min(Math.max(0, revealedHints), level.challenge.hints.length);
+  const count = Math.min(
+    Math.max(0, revealedHints),
+    level.challenge.hints.length,
+  );
   for (const hint of level.challenge.hints.slice(0, count)) {
     hintList.append(createElement(document, "li", hint));
   }
   hints.append(hintList);
 
-  lesson.append(title, mission, what, why, example, challenge, constraints, reward, hints);
+  lesson.append(
+    title,
+    mission,
+    what,
+    why,
+    example,
+    challenge,
+    constraints,
+    reward,
+    hints,
+  );
   host.replaceChildren(lesson);
   return lesson;
 }

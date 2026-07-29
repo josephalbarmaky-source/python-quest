@@ -54,7 +54,13 @@ button:disabled {
   place-items: center;
   border: 2px solid var(--ink);
   border-radius: 50%;
-  background: conic-gradient(from 45deg, transparent 0 25%, var(--sun) 25% 50%, transparent 50% 75%, var(--coral) 75%);
+  background: conic-gradient(
+    from 45deg,
+    transparent 0 25%,
+    var(--sun) 25% 50%,
+    transparent 50% 75%,
+    var(--coral) 75%
+  );
 }
 
 .compass-mark::after {
@@ -253,16 +259,32 @@ button:disabled {
   background: var(--coral);
 }
 
-.celebration-spark:nth-child(2) { transform: translate(32px, -45px); }
-.celebration-spark:nth-child(3) { transform: translate(-42px, -34px); }
-.celebration-spark:nth-child(4) { transform: translate(48px, 18px); }
-.celebration-spark:nth-child(5) { transform: translate(-50px, 20px); }
-.celebration-spark:nth-child(6) { transform: translate(8px, 48px); }
-.celebration-spark:nth-child(7) { transform: translate(-8px, -54px); }
+.celebration-spark:nth-child(2) {
+  transform: translate(32px, -45px);
+}
+.celebration-spark:nth-child(3) {
+  transform: translate(-42px, -34px);
+}
+.celebration-spark:nth-child(4) {
+  transform: translate(48px, 18px);
+}
+.celebration-spark:nth-child(5) {
+  transform: translate(-50px, 20px);
+}
+.celebration-spark:nth-child(6) {
+  transform: translate(8px, 48px);
+}
+.celebration-spark:nth-child(7) {
+  transform: translate(-8px, -54px);
+}
 
 @keyframes reward-spark {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 @media (max-width: 767px) {

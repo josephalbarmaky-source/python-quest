@@ -5,7 +5,8 @@ const levels = [
     unitId: 8,
     kind: "lesson",
     title: "Import a Module",
-    objective: "Import `math` and call a function through its module namespace.",
+    objective:
+      "Import `math` and call a function through its module namespace.",
     permittedThroughLevel: 36,
     introducedConcepts: ["C_MATH_SQRT"],
     lesson: {
@@ -14,7 +15,8 @@ const levels = [
       example: {
         code: "import math\nprint(math.sqrt(49))",
         stdout: "7.0",
-        explanation: "It shows a module-qualified call with data different from the mission.",
+        explanation:
+          "It shows a module-qualified call with data different from the mission.",
       },
     },
     challenge: {
@@ -37,7 +39,8 @@ const levels = [
         "Use `print(math.sqrt(81))` after importing.",
       ],
       feedback: {
-        "calling-sqrt-alone": "A normal module import keeps the `math.` prefix.",
+        "calling-sqrt-alone":
+          "A normal module import keeps the `math.` prefix.",
         "hard-coded-9": "Use the module function requested.",
       },
       success: "The first library tool is online.",
@@ -60,7 +63,8 @@ const levels = [
       example: {
         code: "import math\nprint(math.ceil(7 / 3))",
         stdout: "3",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -83,7 +87,8 @@ const levels = [
         "Return the call rather than printing inside the function.",
       ],
       feedback: {
-        "normal-rounding": "A partly filled box still counts, so always round upward.",
+        "normal-rounding":
+          "A partly filled box still counts, so always round upward.",
         "hard-coded-divisor": "Use the `per_box` parameter.",
       },
       success: "The math toolkit packed exactly enough boxes.",
@@ -106,7 +111,8 @@ const levels = [
       example: {
         code: "import random\nrandom.seed(2)\nprint(random.randint(1, 3))",
         stdout: "1",
-        explanation: "It shows that the same seed and bounds reproduce the same roll.",
+        explanation:
+          "It shows that the same seed and bounds reproduce the same roll.",
       },
     },
     challenge: {
@@ -129,7 +135,8 @@ const levels = [
         "Return `random.randint(1, 6)` after seeding.",
       ],
       feedback: {
-        "seed-outside-function": "Each call must be reproducible from its argument.",
+        "seed-outside-function":
+          "Each call must be reproducible from its argument.",
         "returning-seed": "Return the generated integer.",
       },
       success: "The die is random enough to play and stable enough to test.",
@@ -143,7 +150,8 @@ const levels = [
     unitId: 8,
     kind: "lesson",
     title: "Selective Imports and Aliases",
-    objective: "Import `statistics.mean` with an alias and use it in a function.",
+    objective:
+      "Import `statistics.mean` with an alias and use it in a function.",
     permittedThroughLevel: 39,
     introducedConcepts: ["C_STATISTICS_MEAN"],
     lesson: {
@@ -152,11 +160,13 @@ const levels = [
       example: {
         code: "from statistics import mean as center\nprint(center([2, 4]))",
         stdout: "3",
-        explanation: "It shows that the alias, rather than the module prefix, is used at the call site.",
+        explanation:
+          "It shows that the alias, rather than the module prefix, is used at the call site.",
       },
     },
     challenge: {
-      brief: "Use the exact alias `average` and return the mean of any numeric list.",
+      brief:
+        "Use the exact alias `average` and return the mean of any numeric list.",
       constraints: [
         "Require `ImportFrom statistics`, alias `mean -> average`, and `average(values)` in the return path.",
         "Visible `6`; hidden `[2, 4] -> 3`, `[10] -> 10`, and `[1, 2, 6] -> 3`.",
@@ -189,7 +199,8 @@ const levels = [
     unitId: 8,
     kind: "checkpoint",
     title: "Checkpoint: Mission Forecast",
-    objective: "Combine full module imports, a selective import, math, deterministic random, and a returned tuple.",
+    objective:
+      "Combine full module imports, a selective import, math, deterministic random, and a returned tuple.",
     permittedThroughLevel: 39,
     introducedConcepts: [],
     lesson: {
@@ -198,7 +209,8 @@ const levels = [
       example: {
         code: "import math\nimport random\nfrom statistics import mean\nrandom.seed(2)\naverage = math.ceil(mean([1, 4]))\nindex = random.randint(0, 1)\nprint(average)\nprint(index)",
         stdout: "3\n0",
-        explanation: "It composes the three known module tools with data different from the checkpoint.",
+        explanation:
+          "It composes the three known module tools with data different from the checkpoint.",
       },
     },
     challenge: {
@@ -222,7 +234,8 @@ const levels = [
       ],
       feedback: {
         "returning-raw-mean": "The first result must be rounded upward.",
-        "random-result-changes": "Seed with the function parameter before choosing.",
+        "random-result-changes":
+          "Seed with the function parameter before choosing.",
       },
       success: "Three modules now cooperate inside one reliable forecast.",
     },

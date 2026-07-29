@@ -1,7 +1,7 @@
 export const nearMisses = [
   {
     levelId: 46,
-    code: 'def parse_quantity(text):\n    try:\n        q = int(text)\n    except ValueError:\n        return 0\n\n    if q < 1:\n        return q\n\n    return q',
+    code: "def parse_quantity(text):\n    try:\n        q = int(text)\n    except ValueError:\n        return 0\n\n    if q < 1:\n        return q\n\n    return q",
     caseId: "negative-quantity-accepted",
 
     expectedFailure: "hidden_mismatch",

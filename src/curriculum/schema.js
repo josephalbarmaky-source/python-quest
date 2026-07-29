@@ -1,7 +1,4 @@
-import {
-  concepts,
-  permittedThroughLevelFor,
-} from "./concepts.js";
+import { concepts, permittedThroughLevelFor } from "./concepts.js";
 
 const MINUTES_BY_KIND = Object.freeze({
   lesson: 6,
@@ -91,13 +88,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "valueType",
   ],
   executableStatementCount: ["kind", "type", "count"],
-  callArgumentIsName: [
-    "kind",
-    "type",
-    "call",
-    "argumentIndex",
-    "name",
-  ],
+  callArgumentIsName: ["kind", "type", "call", "argumentIndex", "name"],
   callArgumentComputation: [
     "kind",
     "type",
@@ -133,13 +124,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "operator",
     "amount",
   ],
-  forIteratesRange: [
-    "kind",
-    "type",
-    "target",
-    "argCount",
-    "argumentNames",
-  ],
+  forIteratesRange: ["kind", "type", "target", "argCount", "argumentNames"],
   loopAccumulator: [
     "kind",
     "type",
@@ -154,13 +139,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
   callUsesListLength: ["kind", "type", "call", "list"],
   callsUseListSubscripts: ["kind", "type", "call", "list", "indices"],
   listAppendFromName: ["kind", "type", "list", "argument"],
-  forIteratesList: [
-    "kind",
-    "type",
-    "iterable",
-    "target",
-    "printTemplate",
-  ],
+  forIteratesList: ["kind", "type", "iterable", "target", "printTemplate"],
   literalCollectionAssignment: [
     "kind",
     "type",
@@ -301,13 +280,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
     "destination",
     "target",
   ],
-  orderedQualifiedCalls: [
-    "kind",
-    "type",
-    "function",
-    "before",
-    "after",
-  ],
+  orderedQualifiedCalls: ["kind", "type", "function", "before", "after"],
   indexedTupleReturn: [
     "kind",
     "type",
@@ -322,13 +295,7 @@ const RELATIONSHIP_KEYS = Object.freeze({
 const SETUP_KEYS = Object.freeze({
   bindValue: ["op", "value", "bind"],
   construct: ["op", "className", "args", "bind"],
-  callFunction: [
-    "op",
-    "function",
-    "args",
-    "bind",
-    "captureStdoutAs",
-  ],
+  callFunction: ["op", "function", "args", "bind", "captureStdoutAs"],
   callMethod: ["op", "target", "method", "args", "bind"],
   snapshot: ["op", "target", "bind"],
   instrumentFunctions: ["op", "names", "bind"],
@@ -450,8 +417,7 @@ function validateTargetedTryExcept(matcher) {
   validateRelationshipScope(matcher, "targetedTryExcept");
   ensureString(matcher.exception, "targetedTryExcept.exception");
   assert(
-    matcher.protectedKind === "call" ||
-      matcher.protectedKind === "operator",
+    matcher.protectedKind === "call" || matcher.protectedKind === "operator",
     "targetedTryExcept.protectedKind must be call or operator",
   );
   assert(
@@ -520,43 +486,29 @@ function validateWithOpen(matcher) {
     );
   } else {
     assert(
-      matcher.bodyOperation === "read" ||
-        matcher.bodyOperation === "iterate",
+      matcher.bodyOperation === "read" || matcher.bodyOperation === "iterate",
       "read withOpen must use read or iterate bodyOperation",
     );
   }
 }
 
 function validateGuardedReturnBeforeWithOpen(matcher) {
-  ensureString(
-    matcher.function,
-    "guardedReturnBeforeWithOpen.function",
-  );
+  ensureString(matcher.function, "guardedReturnBeforeWithOpen.function");
   ensureString(matcher.name, "guardedReturnBeforeWithOpen.name");
   assert(
     matcher.operator === "Lt",
     "guardedReturnBeforeWithOpen.operator must be Lt",
   );
-  assert(
-    matcher.value === 0,
-    "guardedReturnBeforeWithOpen.value must be 0",
-  );
-  ensureString(
-    matcher.returnValue,
-    "guardedReturnBeforeWithOpen.returnValue",
-  );
-  ensureString(
-    matcher.pathName,
-    "guardedReturnBeforeWithOpen.pathName",
-  );
+  assert(matcher.value === 0, "guardedReturnBeforeWithOpen.value must be 0");
+  ensureString(matcher.returnValue, "guardedReturnBeforeWithOpen.returnValue");
+  ensureString(matcher.pathName, "guardedReturnBeforeWithOpen.pathName");
   ensureUniqueNames(
     matcher.beforeModes,
     "guardedReturnBeforeWithOpen.beforeModes",
     2,
   );
   assert(
-    matcher.beforeModes[0] === "write" &&
-      matcher.beforeModes[1] === "read",
+    matcher.beforeModes[0] === "write" && matcher.beforeModes[1] === "read",
     "guardedReturnBeforeWithOpen.beforeModes must be write then read",
   );
 }
@@ -572,10 +524,7 @@ function validateWithOpenReadReturn(matcher) {
   } else {
     ensureString(matcher.path, "withOpenReadReturn.path");
   }
-  assert(
-    matcher.method === "read",
-    "withOpenReadReturn.method must be read",
-  );
+  assert(matcher.method === "read", "withOpenReadReturn.method must be read");
   ensureString(matcher.template, "withOpenReadReturn.template");
   const contentMarkers = matcher.template.split("{content}").length - 1;
   assert(
@@ -593,29 +542,14 @@ function validateWithOpenLineAccumulator(matcher) {
     "withOpenLineAccumulator.pathKind must be literal or name",
   );
   if (matcher.pathKind === "literal") {
-    ensureSafeRelativePath(
-      matcher.path,
-      "withOpenLineAccumulator.path",
-    );
+    ensureSafeRelativePath(matcher.path, "withOpenLineAccumulator.path");
   } else {
     ensureString(matcher.path, "withOpenLineAccumulator.path");
   }
-  ensureString(
-    matcher.lineTarget,
-    "withOpenLineAccumulator.lineTarget",
-  );
-  ensureString(
-    matcher.stripMethod,
-    "withOpenLineAccumulator.stripMethod",
-  );
-  ensureString(
-    matcher.convertCall,
-    "withOpenLineAccumulator.convertCall",
-  );
-  ensureString(
-    matcher.accumulator,
-    "withOpenLineAccumulator.accumulator",
-  );
+  ensureString(matcher.lineTarget, "withOpenLineAccumulator.lineTarget");
+  ensureString(matcher.stripMethod, "withOpenLineAccumulator.stripMethod");
+  ensureString(matcher.convertCall, "withOpenLineAccumulator.convertCall");
+  ensureString(matcher.accumulator, "withOpenLineAccumulator.accumulator");
   assert(
     matcher.operator === "Add",
     "withOpenLineAccumulator.operator must be Add",
@@ -628,16 +562,12 @@ function validateWithOpenLineAccumulator(matcher) {
 
 function validateFunctionLoopNesting(matcher) {
   ensureString(matcher.function, "functionLoopNesting.function");
-  assert(
-    matcher.loop === "For",
-    "functionLoopNesting.loop must be For",
-  );
+  assert(matcher.loop === "For", "functionLoopNesting.loop must be For");
   ensureString(matcher.iterable, "functionLoopNesting.iterable");
   ensureString(matcher.target, "functionLoopNesting.target");
 
   assert(
-    Array.isArray(matcher.initializers) &&
-      matcher.initializers.length > 0,
+    Array.isArray(matcher.initializers) && matcher.initializers.length > 0,
     "functionLoopNesting.initializers must be a non-empty array",
   );
   const initializerTargets = new Set();
@@ -654,10 +584,7 @@ function validateFunctionLoopNesting(matcher) {
       "functionLoopNesting.initializers must have unique targets",
     );
     initializerTargets.add(initializer.target);
-    assert(
-      Number.isFinite(initializer.value),
-      `${label}.value must be finite`,
-    );
+    assert(Number.isFinite(initializer.value), `${label}.value must be finite`);
   });
 
   assertOnlyKeys(
@@ -711,10 +638,7 @@ function validateFunctionLoopNesting(matcher) {
     });
   };
 
-  validateUpdates(
-    matcher.unconditionalUpdates,
-    "unconditionalUpdates",
-  );
+  validateUpdates(matcher.unconditionalUpdates, "unconditionalUpdates");
   validateUpdates(matcher.conditionalUpdates, "conditionalUpdates");
 }
 
@@ -820,16 +744,12 @@ function isJsonSafe(value, seen = new Set()) {
   if (Array.isArray(value)) {
     const expectedKeys = new Set([
       "length",
-      ...Array.from(
-        { length: value.length },
-        (_, index) => String(index),
-      ),
+      ...Array.from({ length: value.length }, (_, index) => String(index)),
     ]);
     safe =
       ownKeys.length === expectedKeys.size &&
       ownKeys.every(
-        (key) =>
-          typeof key === "string" && expectedKeys.has(key),
+        (key) => typeof key === "string" && expectedKeys.has(key),
       ) &&
       Array.from({ length: value.length }, (_, index) => {
         const descriptor = descriptors[String(index)];
@@ -886,7 +806,11 @@ function expectedRewardFor(id) {
 }
 
 export function normalizeLevel(rawLevel) {
-  assertOnlyKeys(rawLevel, LEVEL_KEYS, `unknown level keys: ${Object.keys(rawLevel ?? {})}`);
+  assertOnlyKeys(
+    rawLevel,
+    LEVEL_KEYS,
+    `unknown level keys: ${Object.keys(rawLevel ?? {})}`,
+  );
 
   assert(Number.isInteger(rawLevel.id), "id must be integer");
   assert(rawLevel.id >= 1 && rawLevel.id <= 50, "id must be between 1 and 50");
@@ -917,8 +841,14 @@ export function normalizeLevel(rawLevel) {
   ensureStringArray(introducedConcepts, "introducedConcepts");
   const seenConcepts = new Set();
   introducedConcepts.forEach((conceptId) => {
-    assert(KNOWN_CONCEPT_IDS.has(conceptId), `unknown introduced concept ${conceptId}`);
-    assert(!seenConcepts.has(conceptId), `duplicate introduced concept ${conceptId}`);
+    assert(
+      KNOWN_CONCEPT_IDS.has(conceptId),
+      `unknown introduced concept ${conceptId}`,
+    );
+    assert(
+      !seenConcepts.has(conceptId),
+      `duplicate introduced concept ${conceptId}`,
+    );
     seenConcepts.add(conceptId);
   });
   const expectedConceptIds = concepts
@@ -938,11 +868,7 @@ export function normalizeLevel(rawLevel) {
   assert(countWords(lesson.why) <= 30, "why must be at most 30 words");
 
   const lessonExample = lesson.example;
-  assertOnlyKeys(
-    lessonExample,
-    EXAMPLE_KEYS,
-    "unknown lesson.example keys",
-  );
+  assertOnlyKeys(lessonExample, EXAMPLE_KEYS, "unknown lesson.example keys");
   ensureString(lessonExample.code, "lesson.example.code");
   assert(
     typeof lessonExample.stdout === "string",
@@ -966,11 +892,7 @@ export function normalizeLevel(rawLevel) {
   );
 
   const starter = challenge.starter;
-  assertOnlyKeys(
-    starter,
-    STARTER_KEYS,
-    "unknown challenge.starter keys",
-  );
+  assertOnlyKeys(starter, STARTER_KEYS, "unknown challenge.starter keys");
   assert(
     starter.kind === "inline" || starter.kind === "carry-forward",
     "invalid challenge.starter.kind",
@@ -1143,7 +1065,10 @@ function validateCallArgumentDescriptor(argument, label) {
       `${label}.receiver must be a string or null`,
     );
     ensureString(argument.name, `${label}.name`);
-    assert(Array.isArray(argument.arguments), `${label}.arguments must be an array`);
+    assert(
+      Array.isArray(argument.arguments),
+      `${label}.arguments must be an array`,
+    );
     argument.arguments.forEach((child, index) =>
       validateCallArgumentDescriptor(child, `${label}.arguments[${index}]`),
     );
@@ -1195,7 +1120,10 @@ function validateQualifiedCallDestination(matcher) {
 
 function validateOrderedQualifiedCalls(matcher) {
   ensureString(matcher.function, "orderedQualifiedCalls.function");
-  validateQualifiedCallDescriptor(matcher.before, "orderedQualifiedCalls.before");
+  validateQualifiedCallDescriptor(
+    matcher.before,
+    "orderedQualifiedCalls.before",
+  );
   validateQualifiedCallDescriptor(matcher.after, "orderedQualifiedCalls.after");
   assert(
     matcher.before.receiver !== matcher.after.receiver ||
@@ -1298,10 +1226,7 @@ function validateMatcher(matcher) {
         },
       );
       if (matcher.function !== undefined) {
-        ensureString(
-          matcher.function,
-          "callsMatchJoinedStrTemplates.function",
-        );
+        ensureString(matcher.function, "callsMatchJoinedStrTemplates.function");
       }
     } else if (matcher.type === "returnUsesParameter") {
       ensureString(matcher.function, "returnUsesParameter.function");
@@ -1312,9 +1237,7 @@ function validateMatcher(matcher) {
     } else if (matcher.type === "whileUpdatesName") {
       ensureString(matcher.name, "whileUpdatesName.name");
       assert(
-        ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(
-          matcher.comparison,
-        ),
+        ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(matcher.comparison),
         "whileUpdatesName.comparison must be a comparison operator",
       );
       assert(
@@ -1363,11 +1286,9 @@ function validateMatcher(matcher) {
       );
     } else if (matcher.type === "assignmentListLiteral") {
       ensureString(matcher.target, "assignmentListLiteral.target");
-      ensureStringArray(
-        matcher.values,
-        "assignmentListLiteral.values",
-        { allowEmpty: false },
-      );
+      ensureStringArray(matcher.values, "assignmentListLiteral.values", {
+        allowEmpty: false,
+      });
     } else if (matcher.type === "callUsesListLength") {
       ensureString(matcher.call, "callUsesListLength.call");
       ensureString(matcher.list, "callUsesListLength.list");
@@ -1401,15 +1322,9 @@ function validateMatcher(matcher) {
         "dictionaryIteration.targets",
         matcher.mode === "keys" ? 1 : 2,
       );
-      ensureString(
-        matcher.printTemplate,
-        "dictionaryIteration.printTemplate",
-      );
+      ensureString(matcher.printTemplate, "dictionaryIteration.printTemplate");
       if (matcher.mode === "keys") {
-        ensureString(
-          matcher.valueLookup,
-          "dictionaryIteration.valueLookup",
-        );
+        ensureString(matcher.valueLookup, "dictionaryIteration.valueLookup");
       } else {
         assert(
           matcher.valueLookup === undefined,
@@ -1418,11 +1333,7 @@ function validateMatcher(matcher) {
       }
     } else if (matcher.type === "unpackFeedsOperator") {
       ensureString(matcher.source, "unpackFeedsOperator.source");
-      ensureUniqueNames(
-        matcher.targets,
-        "unpackFeedsOperator.targets",
-        2,
-      );
+      ensureUniqueNames(matcher.targets, "unpackFeedsOperator.targets", 2);
       assert(
         ["Add", "Sub", "Mult", "Div"].includes(matcher.operator),
         "unpackFeedsOperator.operator must be Add, Sub, Mult, or Div",
@@ -1447,27 +1358,19 @@ function validateMatcher(matcher) {
         ensureString(matcher.name, "scopedNode.name");
         if (matcher.argCount !== undefined) {
           assert(
-            Number.isInteger(matcher.argCount) &&
-              matcher.argCount >= 0,
+            Number.isInteger(matcher.argCount) && matcher.argCount >= 0,
             "scopedNode.argCount must be an integer >= 0",
           );
         }
       } else {
         assert(
-          matcher.name === undefined &&
-            matcher.argCount === undefined,
+          matcher.name === undefined && matcher.argCount === undefined,
           "non-Call scopedNode must not include name or argCount",
         );
       }
     } else if (matcher.type === "functionParameterDataflow") {
-      ensureString(
-        matcher.function,
-        "functionParameterDataflow.function",
-      );
-      ensureString(
-        matcher.parameter,
-        "functionParameterDataflow.parameter",
-      );
+      ensureString(matcher.function, "functionParameterDataflow.function");
+      ensureString(matcher.parameter, "functionParameterDataflow.parameter");
       const combinations = {
         JoinedStr: ["formattedValue"],
         BinOp: ["operand"],
@@ -1490,15 +1393,12 @@ function validateMatcher(matcher) {
         );
       } else if (matcher.container === "Compare") {
         assert(
-          ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(
-            matcher.operator,
-          ),
+          ["Eq", "NotEq", "Lt", "LtE", "Gt", "GtE"].includes(matcher.operator),
           "Compare parameter dataflow requires a comparison operator",
         );
       } else if (matcher.container === "JoinedStr") {
         assert(
-          matcher.role === "formattedValue" &&
-            matcher.operator === undefined,
+          matcher.role === "formattedValue" && matcher.operator === undefined,
           "JoinedStr parameter dataflow must use formattedValue without operator",
         );
       } else {
@@ -1514,27 +1414,19 @@ function validateMatcher(matcher) {
         "functionReturn.valueNode must be BinOp, JoinedStr, or Tuple",
       );
       assert(
-        matcher.location === "functionBody" ||
-          matcher.location === "afterLoop",
+        matcher.location === "functionBody" || matcher.location === "afterLoop",
         "functionReturn.location must be functionBody or afterLoop",
       );
-      if (
-        matcher.valueNode === "BinOp" ||
-        matcher.valueNode === "JoinedStr"
-      ) {
+      if (matcher.valueNode === "BinOp" || matcher.valueNode === "JoinedStr") {
         assert(
-          Array.isArray(matcher.parameters) &&
-            matcher.parameters.length > 0,
+          Array.isArray(matcher.parameters) && matcher.parameters.length > 0,
           `${matcher.valueNode} functionReturn requires parameters`,
         );
-        ensureStringArray(
-          matcher.parameters,
-          "functionReturn.parameters",
-          { allowEmpty: false },
-        );
+        ensureStringArray(matcher.parameters, "functionReturn.parameters", {
+          allowEmpty: false,
+        });
         assert(
-          new Set(matcher.parameters).size ===
-            matcher.parameters.length,
+          new Set(matcher.parameters).size === matcher.parameters.length,
           "functionReturn.parameters must contain unique names",
         );
       } else {
@@ -1579,11 +1471,9 @@ function validateMatcher(matcher) {
           "functionReturn.operands parameters must exactly match parameters",
         );
       } else if (matcher.valueNode === "Tuple") {
-        ensureStringArray(
-          matcher.elements,
-          "functionReturn.elements",
-          { allowEmpty: false },
-        );
+        ensureStringArray(matcher.elements, "functionReturn.elements", {
+          allowEmpty: false,
+        });
         assert(
           new Set(matcher.elements).size === matcher.elements.length,
           "functionReturn.elements must contain unique names",
@@ -1598,8 +1488,7 @@ function validateMatcher(matcher) {
         );
       } else {
         assert(
-          matcher.operator === undefined &&
-            matcher.elements === undefined,
+          matcher.operator === undefined && matcher.elements === undefined,
           "JoinedStr functionReturn must not include operator or elements",
         );
         assert(
@@ -1617,9 +1506,7 @@ function validateMatcher(matcher) {
         assert(
           !/[{}]/.test(templateWithoutPlaceholders) &&
             placeholders.length >= matcher.parameters.length &&
-            placeholders.every((name) =>
-              matcher.parameters.includes(name),
-            ) &&
+            placeholders.every((name) => matcher.parameters.includes(name)) &&
             matcher.parameters.every((name) => placeholders.includes(name)),
           "functionReturn.template placeholders must exactly match parameters",
         );
@@ -1648,11 +1535,7 @@ function validateMatcher(matcher) {
 
   const allowedKeys = MATCHER_KEYS[matcher.kind];
   assert(allowedKeys, `unknown matcher kind ${matcher.kind}`);
-  assertOnlyKeys(
-    matcher,
-    allowedKeys,
-    `unknown ${matcher.kind} matcher keys`,
-  );
+  assertOnlyKeys(matcher, allowedKeys, `unknown ${matcher.kind} matcher keys`);
 
   if (matcher.kind === "node") {
     ensureString(matcher.node, "node matcher.node");
@@ -1685,8 +1568,7 @@ function validateMatcher(matcher) {
     ensureStringArray(matcher.parameters, "function matcher.parameters");
     if (Number.isInteger(matcher.defaults)) {
       assert(
-        matcher.defaults >= 0 &&
-          matcher.defaults <= matcher.parameters.length,
+        matcher.defaults >= 0 && matcher.defaults <= matcher.parameters.length,
         "function matcher.defaults must fit the parameter list",
       );
     } else {
@@ -1774,11 +1656,7 @@ function validateSetupOperation(operation, bindings) {
   ensureString(operation.op, "setup.op");
   const allowedKeys = SETUP_KEYS[operation.op];
   assert(allowedKeys, `unknown setup operation ${operation.op}`);
-  assertOnlyKeys(
-    operation,
-    allowedKeys,
-    `unknown ${operation.op} setup keys`,
-  );
+  assertOnlyKeys(operation, allowedKeys, `unknown ${operation.op} setup keys`);
 
   const pendingBindings = [];
   if (operation.op === "bindValue") {
@@ -1813,11 +1691,9 @@ function validateSetupOperation(operation, bindings) {
     ensureBindingName(operation.bind, "snapshot.bind");
     pendingBindings.push(operation.bind);
   } else if (operation.op === "instrumentFunctions") {
-    ensureStringArray(
-      operation.names,
-      "instrumentFunctions.names",
-      { allowEmpty: false },
-    );
+    ensureStringArray(operation.names, "instrumentFunctions.names", {
+      allowEmpty: false,
+    });
     ensureBindingName(operation.bind, "instrumentFunctions.bind");
     pendingBindings.push(operation.bind);
   }
@@ -1827,10 +1703,7 @@ function validateSetupOperation(operation, bindings) {
 
 function addClassScenarioBinding(bindings, binding, label) {
   ensureBindingName(binding, `${label}.bind`);
-  assert(
-    !bindings.has(binding),
-    `duplicate classScenario binding ${binding}`,
-  );
+  assert(!bindings.has(binding), `duplicate classScenario binding ${binding}`);
   bindings.add(binding);
 }
 
@@ -1843,19 +1716,14 @@ function validateClassScenarioStep(step, bindings) {
   };
   const allowedKeys = keysByOperation[step.op];
   assert(allowedKeys, `unknown classScenario step ${step.op}`);
-  assertOnlyKeys(
-    step,
-    allowedKeys,
-    `unknown classScenario ${step.op} keys`,
-  );
+  assertOnlyKeys(step, allowedKeys, `unknown classScenario ${step.op} keys`);
   if (step.op === "call") {
     ensureString(step.method, "classScenario call.method");
-    assert(Array.isArray(step.args), "classScenario call.args must be an array");
-    validateArgumentReferences(
-      step.args,
-      "classScenario call.args",
-      bindings,
+    assert(
+      Array.isArray(step.args),
+      "classScenario call.args must be an array",
     );
+    validateArgumentReferences(step.args, "classScenario call.args", bindings);
     addClassScenarioBinding(bindings, step.bind, "classScenario call");
   } else if (step.op === "inspectAttribute") {
     ensureString(step.attribute, "classScenario inspectAttribute.attribute");
@@ -1887,11 +1755,7 @@ function validateClassScenarioExpectation(expectation, label, bindings) {
     `${label} requires exactly one of value or expected`,
   );
   if (hasValue) {
-    validateArgumentReferences(
-      expectation.value,
-      `${label}.value`,
-      bindings,
-    );
+    validateArgumentReferences(expectation.value, `${label}.value`, bindings);
   } else {
     validateReference(expectation.expected, `${label}.expected`, bindings);
   }
@@ -1909,7 +1773,10 @@ function validateAssertion(assertion, bindings) {
   );
 
   if (assertion.type === "stdoutExact" || assertion.type === "stderrExact") {
-    assert(typeof assertion.value === "string", `${assertion.type}.value must be a string`);
+    assert(
+      typeof assertion.value === "string",
+      `${assertion.type}.value must be a string`,
+    );
   } else if (
     assertion.type === "inputsConsumed" ||
     assertion.type === "fileCountAtMost"
@@ -1923,7 +1790,10 @@ function validateAssertion(assertion, bindings) {
     ensureString(assertion.symbolType, "symbolExists.symbolType");
   } else if (assertion.type === "namespaceValue") {
     ensureString(assertion.path, "namespaceValue.path");
-    assert(Object.hasOwn(assertion, "value"), "namespaceValue.value is required");
+    assert(
+      Object.hasOwn(assertion, "value"),
+      "namespaceValue.value is required",
+    );
   } else if (assertion.type === "callReturn") {
     ensureString(assertion.function, "callReturn.function");
     assert(Array.isArray(assertion.args), "callReturn.args must be an array");
@@ -1940,16 +1810,21 @@ function validateAssertion(assertion, bindings) {
     ensureString(assertion.function, "callStdout.function");
     assert(Array.isArray(assertion.args), "callStdout.args must be an array");
     validateArgumentReferences(assertion.args, "callStdout.args", bindings);
-    assert(typeof assertion.value === "string", "callStdout.value must be a string");
+    assert(
+      typeof assertion.value === "string",
+      "callStdout.value must be a string",
+    );
   } else if (assertion.type === "classScenario") {
     ensureString(assertion.className, "classScenario.className");
-    assert(Array.isArray(assertion.args), "classScenario.args must be an array");
-    validateArgumentReferences(
-      assertion.args,
-      "classScenario.args",
-      bindings,
+    assert(
+      Array.isArray(assertion.args),
+      "classScenario.args must be an array",
     );
-    assert(Array.isArray(assertion.steps), "classScenario.steps must be an array");
+    validateArgumentReferences(assertion.args, "classScenario.args", bindings);
+    assert(
+      Array.isArray(assertion.steps),
+      "classScenario.steps must be an array",
+    );
     assert(
       Array.isArray(assertion.returns),
       "classScenario.returns must be an array",
@@ -1978,13 +1853,19 @@ function validateAssertion(assertion, bindings) {
     );
   } else if (assertion.type === "fileExact") {
     ensureSafeRelativePath(assertion.path, "fileExact.path");
-    assert(typeof assertion.value === "string", "fileExact.value must be a string");
+    assert(
+      typeof assertion.value === "string",
+      "fileExact.value must be a string",
+    );
   } else if (assertion.type === "fileAbsent") {
     ensureSafeRelativePath(assertion.path, "fileAbsent.path");
   } else if (assertion.type === "bindingValue") {
     validateReference(assertion.actual, "bindingValue.actual", bindings);
     assert(Object.hasOwn(assertion, "value"), "bindingValue.value is required");
-    if (isPlainObject(assertion.value) && Object.hasOwn(assertion.value, "ref")) {
+    if (
+      isPlainObject(assertion.value) &&
+      Object.hasOwn(assertion.value, "ref")
+    ) {
       validateReference(assertion.value, "bindingValue.value", bindings);
     }
   } else if (assertion.type === "sameIdentity") {
@@ -2000,7 +1881,10 @@ function validateAssertion(assertion, bindings) {
     ensureString(assertion.actualPath, "referenceEqual.actualPath");
     ensureString(assertion.reference, "referenceEqual.reference");
     if (assertion.args !== undefined) {
-      assert(Array.isArray(assertion.args), "referenceEqual.args must be an array");
+      assert(
+        Array.isArray(assertion.args),
+        "referenceEqual.args must be an array",
+      );
       validateArgumentReferences(
         assertion.args,
         "referenceEqual.args",
@@ -2011,23 +1895,31 @@ function validateAssertion(assertion, bindings) {
 }
 
 function validateCase(testCase) {
-  assertOnlyKeys(
-    testCase,
-    CASE_KEYS,
-    "unknown validation case keys",
-  );
+  assertOnlyKeys(testCase, CASE_KEYS, "unknown validation case keys");
   ensureString(testCase.id, "validation case.id");
   assert(
     testCase.visibility === "visible" || testCase.visibility === "hidden",
     "validation case.visibility must be visible or hidden",
   );
-  assert(Array.isArray(testCase.inputs), "validation case.inputs must be an array");
-  assert(isPlainObject(testCase.seedFiles), "validation case.seedFiles must be an object");
+  assert(
+    Array.isArray(testCase.inputs),
+    "validation case.inputs must be an array",
+  );
+  assert(
+    isPlainObject(testCase.seedFiles),
+    "validation case.seedFiles must be an object",
+  );
   Object.entries(testCase.seedFiles).forEach(([path, contents]) => {
     ensureSafeRelativePath(path, "seed file path");
-    assert(typeof contents === "string", `seed file ${path} must contain a string`);
+    assert(
+      typeof contents === "string",
+      `seed file ${path} must contain a string`,
+    );
   });
-  assert(Array.isArray(testCase.setup), "validation case.setup must be an array");
+  assert(
+    Array.isArray(testCase.setup),
+    "validation case.setup must be an array",
+  );
   assert(
     Array.isArray(testCase.assertions),
     "validation case.assertions must be an array",
@@ -2046,11 +1938,7 @@ export function normalizeValidation(rawValidation) {
   assert(isJsonSafe(rawValidation), "validation must be JSON-safe");
   const validation = cloneJson(rawValidation);
 
-  assertOnlyKeys(
-    validation,
-    VALIDATION_KEYS,
-    "unknown validation keys",
-  );
+  assertOnlyKeys(validation, VALIDATION_KEYS, "unknown validation keys");
   ensureString(validation.id, "validation.id");
 
   assertOnlyKeys(
@@ -2078,8 +1966,14 @@ export function normalizeValidation(rawValidation) {
     SOURCE_KEYS,
     "unknown validation.source keys",
   );
-  assert(Array.isArray(validation.source.require), "source.require must be an array");
-  assert(Array.isArray(validation.source.forbid), "source.forbid must be an array");
+  assert(
+    Array.isArray(validation.source.require),
+    "source.require must be an array",
+  );
+  assert(
+    Array.isArray(validation.source.forbid),
+    "source.forbid must be an array",
+  );
   validation.source.require.forEach(validateMatcher);
   validation.source.forbid.forEach(validateMatcher);
 
@@ -2211,8 +2105,7 @@ export function validateCurriculum(levels, validations, options = {}) {
     }
 
     if (
-      validation.policy.permittedThroughLevel !==
-      level.permittedThroughLevel
+      validation.policy.permittedThroughLevel !== level.permittedThroughLevel
     ) {
       errors.push(
         `validation ${validation.id} permittedThroughLevel must equal level boundary ${level.permittedThroughLevel}`,

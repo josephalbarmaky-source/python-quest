@@ -10,7 +10,13 @@ const inputCase = (id, visibility, input, stdout) => ({
   ],
 });
 
-const fileStdoutCase = (id, visibility, seedFiles, stdout, assertions = []) => ({
+const fileStdoutCase = (
+  id,
+  visibility,
+  seedFiles,
+  stdout,
+  assertions = [],
+) => ({
   id,
   visibility,
   inputs: [],
@@ -102,7 +108,12 @@ export const validations = [
         seedFiles: {},
         setup: [],
         assertions: [
-          { type: "callReturn", function: "to_number", args: ["oops"], value: -1 },
+          {
+            type: "callReturn",
+            function: "to_number",
+            args: ["oops"],
+            value: -1,
+          },
         ],
       },
       {
@@ -112,7 +123,12 @@ export const validations = [
         seedFiles: {},
         setup: [],
         assertions: [
-          { type: "callReturn", function: "to_number", args: ["-3"], value: -3 },
+          {
+            type: "callReturn",
+            function: "to_number",
+            args: ["-3"],
+            value: -3,
+          },
         ],
       },
     ],
@@ -171,12 +187,7 @@ export const validations = [
       forbid: [],
     },
     cases: [
-      fileStdoutCase(
-        "visible",
-        "visible",
-        { "scores.txt": "4\n7\n" },
-        "11",
-      ),
+      fileStdoutCase("visible", "visible", { "scores.txt": "4\n7\n" }, "11"),
       fileStdoutCase(
         "hidden-three-lines",
         "hidden",
@@ -270,7 +281,11 @@ export const validations = [
           },
         ],
         assertions: [
-          { type: "bindingValue", actual: { ref: "result" }, value: "saved: 7" },
+          {
+            type: "bindingValue",
+            actual: { ref: "result" },
+            value: "saved: 7",
+          },
           { type: "fileExact", path: "score.txt", value: "7" },
         ],
       },
@@ -390,7 +405,11 @@ export const validations = [
           },
         ],
         assertions: [
-          { type: "bindingValue", actual: { ref: "result" }, value: "saved: 9" },
+          {
+            type: "bindingValue",
+            actual: { ref: "result" },
+            value: "saved: 9",
+          },
           { type: "fileExact", path: "camp-score.txt", value: "9" },
         ],
       },

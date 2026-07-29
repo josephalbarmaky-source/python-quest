@@ -1,23 +1,32 @@
 function focusableElements(dialog) {
-  return [...dialog.querySelectorAll("button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])")];
+  return [
+    ...dialog.querySelectorAll(
+      "button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])",
+    ),
+  ];
 }
 
-export function openDialog(host, {
-  title,
-  description,
-  content = null,
-  confirmLabel = null,
-  cancelLabel = "Cancel",
-  trigger = host.ownerDocument.activeElement,
-  onConfirm = null,
-  onCancel = null,
-  destructive = false,
-} = {}) {
+export function openDialog(
+  host,
+  {
+    title,
+    description,
+    content = null,
+    confirmLabel = null,
+    cancelLabel = "Cancel",
+    trigger = host.ownerDocument.activeElement,
+    onConfirm = null,
+    onCancel = null,
+    destructive = false,
+  } = {},
+) {
   const { document } = host.ownerDocument.defaultView;
   const overlay = document.createElement("div");
   overlay.className = "dialog-backdrop";
   const dialog = document.createElement("section");
-  dialog.className = destructive ? "dialog-card destructive-dialog" : "dialog-card";
+  dialog.className = destructive
+    ? "dialog-card destructive-dialog"
+    : "dialog-card";
   dialog.setAttribute("role", "dialog");
   dialog.setAttribute("aria-modal", "true");
   dialog.setAttribute("aria-labelledby", "dialog-title");
@@ -96,20 +105,15 @@ export function openDialog(host, {
 export function openDestructiveDialog(host, options = {}) {
   return openDialog(host, {
     title: "Reset all progress?",
-    description: "This removes your saved progress, drafts, snapshots, hints, attempts, XP, and badges from this browser. It does not clear unrelated browser data.",
+    description:
+      "This removes your saved progress, drafts, snapshots, hints, attempts, XP, and badges from this browser. It does not clear unrelated browser data.",
     confirmLabel: "Reset all progress",
     destructive: true,
     ...options,
   });
 }
 
-function radioGroup(document, {
-  legend,
-  name,
-  value,
-  choices,
-  onChange,
-}) {
+function radioGroup(document, { legend, name, value, choices, onChange }) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "settings-group";
   const heading = document.createElement("legend");
@@ -134,12 +138,15 @@ function radioGroup(document, {
   return fieldset;
 }
 
-export function openSettingsDialog(host, {
-  settings,
-  trigger = host.ownerDocument.activeElement,
-  onChange = null,
-  onReset = null,
-} = {}) {
+export function openSettingsDialog(
+  host,
+  {
+    settings,
+    trigger = host.ownerDocument.activeElement,
+    onChange = null,
+    onReset = null,
+  } = {},
+) {
   const { document } = host.ownerDocument.defaultView;
   const content = document.createElement("div");
   content.className = "settings-content";
@@ -177,8 +184,7 @@ export function openSettingsDialog(host, {
 
   const dialog = openDialog(host, {
     title: "Settings",
-    description:
-      "Changes apply immediately and stay in this browser.",
+    description: "Changes apply immediately and stay in this browser.",
     content,
     cancelLabel: "Close",
     trigger,

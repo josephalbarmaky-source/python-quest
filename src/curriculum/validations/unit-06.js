@@ -59,9 +59,7 @@ export const validations = [
       ],
       forbid: [],
     },
-    cases: [
-      stdoutCase("visible", "visible", "Trail clear"),
-    ],
+    cases: [stdoutCase("visible", "visible", "Trail clear")],
   },
   {
     id: "level-27",

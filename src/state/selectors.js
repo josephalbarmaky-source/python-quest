@@ -65,7 +65,10 @@ export function selectResolvedStarter(state, level) {
   if (snapshot) {
     return {
       code: `${snapshot.code}${starter.append}`,
-      baseSnapshot: { levelId: starter.fromLevelId, revision: snapshot.revision },
+      baseSnapshot: {
+        levelId: starter.fromLevelId,
+        revision: snapshot.revision,
+      },
     };
   }
 

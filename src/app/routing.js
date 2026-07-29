@@ -19,11 +19,16 @@ export function serializeLevelHash(levelId) {
 }
 
 export function canonicalLevelId(hash, highestUnlockedLevelId) {
-  const highest = Number.isInteger(highestUnlockedLevelId) && highestUnlockedLevelId >= 1 && highestUnlockedLevelId <= 50
-    ? highestUnlockedLevelId
-    : 1;
+  const highest =
+    Number.isInteger(highestUnlockedLevelId) &&
+    highestUnlockedLevelId >= 1 &&
+    highestUnlockedLevelId <= 50
+      ? highestUnlockedLevelId
+      : 1;
   const levelId = parseLevelHash(hash);
-  return levelId !== null && levelId >= 1 && levelId <= highest ? levelId : highest;
+  return levelId !== null && levelId >= 1 && levelId <= highest
+    ? levelId
+    : highest;
 }
 
 export function createHashRouter({ window, getState, dispatch }) {
@@ -31,7 +36,10 @@ export function createHashRouter({ window, getState, dispatch }) {
 
   function selectForHash() {
     const state = getState();
-    const levelId = canonicalLevelId(window.location.hash, state.highestUnlockedLevelId);
+    const levelId = canonicalLevelId(
+      window.location.hash,
+      state.highestUnlockedLevelId,
+    );
     const canonicalHash = serializeLevelHash(levelId);
     if (window.location.hash !== canonicalHash) {
       pendingHash = canonicalHash;
@@ -59,7 +67,10 @@ export function createHashRouter({ window, getState, dispatch }) {
     },
     navigate(levelId) {
       const state = getState();
-      const canonicalLevel = canonicalLevelId(serializeLevelHash(levelId), state.highestUnlockedLevelId);
+      const canonicalLevel = canonicalLevelId(
+        serializeLevelHash(levelId),
+        state.highestUnlockedLevelId,
+      );
       const hash = serializeLevelHash(canonicalLevel);
       if (window.location.hash !== hash) {
         pendingHash = hash;

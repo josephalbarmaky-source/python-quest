@@ -14,7 +14,8 @@ const levels = [
       example: {
         code: 'tools = ["map", "lamp"]\nprint(len(tools))',
         stdout: "2",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -34,7 +35,7 @@ const levels = [
       hints: [
         "List items are separated by commas inside square brackets.",
         "Each supply is text, so each needs quotes.",
-        "The assignment begins `supplies = [\"rope\",`.",
+        'The assignment begins `supplies = ["rope",`.',
       ],
       feedback: {
         "parentheses-instead-of-brackets": "Lists use square brackets.",
@@ -60,11 +61,13 @@ const levels = [
       example: {
         code: 'colors = ["red", "blue"]\nprint(colors[0])\nprint(colors[-1])',
         stdout: "red\nblue",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Use indexes `0` and `-1`; do not repeat the string literals in print calls.",
+      brief:
+        "Use indexes `0` and `-1`; do not repeat the string literals in print calls.",
       constraints: [
         "Require print calls that use subscripts on `stops` with indexes `0` and `-1` in that order.",
         "Visible stdout is exactly `gate\nsummit`.",
@@ -106,11 +109,13 @@ const levels = [
       example: {
         code: 'badges = ["start"]\nbadges.append("loop")\nprint(badges)',
         stdout: "['start', 'loop']",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
-      brief: "Append the supplied item and print the new length, then the last item.",
+      brief:
+        "Append the supplied item and print the new length, then the last item.",
       constraints: [
         "Require exactly one unassigned `supplies.append(new_item)` call, one `len` call, and a printed `supplies[-1]` subscript.",
         "Visible `torch` -> `3\ntorch`; hidden `compass` and `map` must stay dynamic.",
@@ -129,7 +134,8 @@ const levels = [
         "The appended item becomes `supplies[-1]`.",
       ],
       feedback: {
-        "assigning-append-result": "`append()` changes the list and returns no useful list value.",
+        "assigning-append-result":
+          "`append()` changes the list and returns no useful list value.",
         "quoted-new-item": "Pass the variable, not the text of its name.",
       },
       success: "The pack grew by one useful item.",
@@ -152,7 +158,8 @@ const levels = [
       example: {
         code: 'pets = ["fox", "owl"]\nfor pet in pets:\n    print(pet)',
         stdout: "fox\nowl",
-        explanation: "The example uses the new idea with different data from your mission.",
+        explanation:
+          "The example uses the new idea with different data from your mission.",
       },
     },
     challenge: {
@@ -198,11 +205,13 @@ const levels = [
       example: {
         code: 'animals = ["fox"]\nanimals.append("owl")\nprint(f"Count: {len(animals)}")\nfor animal in animals:\n    print(f"* {animal}")',
         stdout: "Count: 2\n* fox\n* owl",
-        explanation: "It demonstrates the same list workflow with different data and formatting.",
+        explanation:
+          "It demonstrates the same list workflow with different data and formatting.",
       },
     },
     challenge: {
-      brief: "Produce `First: VALUE`, `Last: VALUE`, `Count: VALUE`, then one `- ITEM` line per item.",
+      brief:
+        "Produce `First: VALUE`, `Last: VALUE`, `Count: VALUE`, then one `- ITEM` line per item.",
       constraints: [
         "Require the original list, one dynamic append, indexes `0` and `-1`, `len`, one `For` over `supplies`, and f-strings.",
         "Visible `map` -> `First: rope\nLast: map\nCount: 3\n- rope\n- water\n- map`; hidden `torch` and `compass` must stay dynamic.",
@@ -219,11 +228,12 @@ const levels = [
       hints: [
         "Append before calculating first, last, and count.",
         "The three summary lines come before the loop.",
-        "Inside the loop, print `f\"- {item}\"`.",
+        'Inside the loop, print `f"- {item}"`.',
       ],
       feedback: {
         "loop-before-summary": "Follow the requested output order.",
-        "missing-original-items": "Append to the existing list instead of replacing it.",
+        "missing-original-items":
+          "Append to the existing list instead of replacing it.",
       },
       success: "The full manifest is checked and legible.",
     },
