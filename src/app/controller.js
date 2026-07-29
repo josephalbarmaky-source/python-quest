@@ -107,8 +107,7 @@ export function createController({
   let editor = null;
   let currentCode = "";
   let navigate = null;
-  let activeRequestId = null;
-  let activeRunLevelId = null;
+  let activeRun = null;
   let checkpointCelebration = null;
 
   function persist() {
@@ -444,6 +443,13 @@ export function createController({
     }
     state = nextState;
     const levelChanged = state.currentLevelId !== priorLevelId;
+    if (
+      levelChanged ||
+      action.type === ACTIONS.HYDRATE ||
+      action.type === ACTIONS.RESET_ALL
+    ) {
+      activeRun = null;
+    }
     if (levelChanged) {
       checkpointCelebration = null;
     }
@@ -546,16 +552,29 @@ export function createController({
     const firstPass = !state.completed[level.id];
     dispatch({ type: ACTIONS.RUN_STARTED, levelId: level.id });
     persist();
-    activeRunLevelId = level.id;
+    const ownership = Symbol("run");
+    activeRun = Object.freeze({
+      ownership,
+      levelId: level.id,
+      requestId: null,
+    });
 
     try {
       const running = runtime.run({ level, validation, code });
-      activeRequestId = runtime.check().activeRequestId;
+      const requestId = runtime.check().activeRequestId;
+      if (activeRun?.ownership !== ownership) {
+        return;
+      }
+      activeRun = Object.freeze({
+        ownership,
+        levelId: level.id,
+        requestId,
+      });
       const result = await running;
       if (
-        activeRequestId !== result.requestId ||
-        activeRunLevelId !== level.id ||
-        activeRunLevelId !== state.currentLevelId
+        activeRun?.ownership !== ownership ||
+        requestId !== result.requestId ||
+        activeRun.levelId !== state.currentLevelId
       ) {
         return;
       }
@@ -569,11 +588,15 @@ export function createController({
         ...normalized,
         firstPassXp: normalized.verified && firstPass ? level.reward.xp : null,
       };
-      dispatch({
+      const beforeFinished = state;
+      const finished = dispatch({
         type: ACTIONS.RUN_FINISHED,
         levelId: level.id,
         result: presented,
       });
+      if (finished === beforeFinished || activeRun?.ownership !== ownership) {
+        return;
+      }
       if (normalized.verified) {
         dispatch({
           type: ACTIONS.LEVEL_PASSED,
@@ -592,11 +615,13 @@ export function createController({
           render();
         }
       }
-      focusFeedback();
+      if (activeRun?.ownership === ownership) {
+        focusFeedback();
+      }
     } catch (error) {
       if (
-        activeRunLevelId !== level.id ||
-        activeRunLevelId !== state.currentLevelId
+        activeRun?.ownership !== ownership ||
+        activeRun.levelId !== state.currentLevelId
       ) {
         return;
       }
@@ -606,23 +631,27 @@ export function createController({
         runtimeStatus: runtime?.status ?? state.runtime.status,
         error,
       });
-      if (state.runtime.status === "running") {
-        dispatch({
-          type: ACTIONS.RUN_FINISHED,
-          levelId: level.id,
-          result: normalized,
-        });
-      } else {
-        dispatch({
-          type: ACTIONS.RUNTIME_STATUS_CHANGED,
-          status: state.runtime.status,
-          result: normalized,
-        });
+      const beforeFinished = state;
+      const finished =
+        state.runtime.status === "running"
+          ? dispatch({
+              type: ACTIONS.RUN_FINISHED,
+              levelId: level.id,
+              result: normalized,
+            })
+          : dispatch({
+              type: ACTIONS.RUNTIME_STATUS_CHANGED,
+              status: state.runtime.status,
+              result: normalized,
+            });
+      if (finished === beforeFinished || activeRun?.ownership !== ownership) {
+        return;
       }
       focusFeedback();
     } finally {
-      activeRequestId = null;
-      activeRunLevelId = null;
+      if (activeRun?.ownership === ownership) {
+        activeRun = null;
+      }
     }
   }
 
@@ -638,8 +667,8 @@ export function createController({
     }
     if (
       snapshot.status === "ready" &&
-      activeRequestId !== null &&
-      activeRunLevelId === state.currentLevelId
+      activeRun?.requestId !== null &&
+      activeRun?.levelId === state.currentLevelId
     ) {
       return;
     }
@@ -664,16 +693,16 @@ export function createController({
   function handleRuntimeProgress(progress) {
     if (
       state.runtime.status !== "running" ||
-      activeRequestId === null ||
-      activeRunLevelId !== state.currentLevelId ||
-      progress?.requestId !== activeRequestId ||
+      activeRun?.requestId === null ||
+      activeRun?.levelId !== state.currentLevelId ||
+      progress?.requestId !== activeRun.requestId ||
       progress.stage !== "hidden-checking"
     ) {
       return;
     }
     dispatch({
       type: ACTIONS.RUN_PROGRESS,
-      levelId: activeRunLevelId,
+      levelId: activeRun.levelId,
       progress: {
         requestId: progress.requestId,
         stage: progress.stage,
