@@ -207,6 +207,9 @@ stage the parent directories or use a wildcard with `git add`.
 `src/curriculum/v2/index.js`, `tests/unit/curriculum-v2.test.js`
 
 - [ ] Add the RED test `Unit 1 First Commands contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 1 First Commands contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author L1-6 exactly: `print()`/parentheses/quotes/text; comments and line
   order; unquoted integers; add/subtract; multiply/divide/grouping; Camp Supply
   Sign checkpoint. Do not put a comment in the L1 starter.
@@ -220,6 +223,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-12.py`, v2 near-miss `unit-02.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 2 Names and Messages contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 2 Names and Messages contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author assignment, reuse/reassignment, one and two f-string
   substitutions, and `input()`. L9 must explain `f`, both surrounding quotes,
   `{`, `}`, and the variable inside; show quoted text before and f-string after
@@ -234,6 +240,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-18.py`, v2 near-miss `unit-03.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 3 Decisions contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 3 Decisions contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author `int`, equality/inequality, ordering/boundaries, `if`/`else`,
   `elif`, and Trail Gate. Explain boolean, colons, and indentation before use.
 - [ ] Add exact checkpoint cases/references/near misses.
@@ -246,6 +255,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-24.py`, v2 near-miss `unit-04.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 4 Repetition contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 4 Repetition contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author augmented assignment, while, for/in/range(stop), shaped range, and
   accumulator placement; finish with Expedition Counter using only prior tools.
 - [ ] Add exact checkpoint cases/references/near misses.
@@ -258,6 +270,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-30.py`, v2 near-miss `unit-05.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 5 Lists contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 5 Lists contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author list literal, length, index, append, iteration, and Supply Manifest.
   Explain brackets, commas, zero/negative position, dot, method, and mutation.
 - [ ] Add exact checkpoint cases/references/near misses.
@@ -270,6 +285,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-36.py`, v2 near-miss `unit-06.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 6 Dictionaries contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 6 Dictionaries contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author literal, lookup, update, key iteration, pair iteration, and Explorer
   Record. Explain braces, key/value colon, lookup brackets, and `.items()`.
 - [ ] Add exact checkpoint cases/references/near misses.
@@ -282,6 +300,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-42.py`, v2 near-miss `unit-07.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 7 Collection Shapes contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 7 Collection Shapes contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author tuple pack/unpack, set uniqueness, membership, cross-collection
   membership, bounded collection choice, and Route Tags. Keep tuple unpack and
   tuple literal feature gates distinct.
@@ -295,6 +316,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-48.py`, v2 near-miss `unit-08.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 8 Functions contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 8 Functions contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author definition/call, parameter, supplied argument, return, default, and
   Route Analyzer. Define parameter versus argument plainly. Never use `pass`;
   starters are syntactically valid but fail grading.
@@ -308,6 +332,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-54.py`, v2 near-miss `unit-09.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 9 Errors and Safe Values contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 9 Errors and Safe Values contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author friendly error reading, exact `ZeroDivisionError` and `ValueError`
   handling, converter practice, early return, and `safe_average` checkpoint.
   Target both error types without exposing internal setup/assertion language.
@@ -323,6 +350,9 @@ stage the parent directories or use a wildcard with `git add`.
 - [ ] Add RED test `Unit 10 Text Files contract`, including an exact L55
   assertion for separate meanings for `with`, `open`, filename quotes, comma,
   `"w"`, `as`, the file variable, colon, and indentation.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 10 Text Files contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author safe open at L55, `.write` at L56, `\n` at L57, whole-file read at
   L58, file iteration at L59, `strip` at L60, and Score Log at L61.
 - [ ] Add exact file setup/bytes/cases/references/near misses and path safety.
@@ -335,6 +365,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-67.py`, v2 near-miss `unit-11.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 11 Math and Random contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 11 Math and Random contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author module import, `sqrt`, `ceil`, random seed, `randint`, and
   Expedition Planner. Seed must precede generation where required.
 - [ ] Add exact import/call-order/cases/references/near misses.
@@ -347,6 +380,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-72.py`, v2 near-miss `unit-12.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 12 Selective Imports contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 12 Selective Imports contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author one-tool import, alias, module-result composition, repeatable list
   choice, and Mission Forecast. Do not introduce new syntax in L72.
 - [ ] Add exact form/alias/order/cases/references/near misses.
@@ -359,6 +395,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-78.py`, v2 near-miss `unit-13.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 13 Classes and Objects contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 13 Classes and Objects contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author class definition, construction, `__init__`, storage, reading, and
   Explorer Card Class. Do not use `pass`; withhold method concepts until Unit 14.
 - [ ] Add construction/identity/independence cases/references/near misses.
@@ -371,6 +410,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-84.py`, v2 near-miss `unit-14.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 14 Methods and State contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 14 Methods and State contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Author method, method parameter/argument, method return, state change,
   independent objects, and Quest Pack Class.
 - [ ] Add exact call sequences, identity, non-mutation, independence,
@@ -384,6 +426,9 @@ stage the parent directories or use a wildcard with `git add`.
 `level-89.py`, v2 near-miss `unit-15.js`, v2 index, v2 contract test.
 
 - [ ] Add RED test `Unit 15 Final Expedition contract`.
+- [ ] Run
+  `npx vitest run tests/unit/curriculum-v2.test.js -t "Unit 15 Final Expedition contract"`
+  and verify the expected missing-unit failure before authoring.
 - [ ] Preserve four cumulative carry-forward stages and exact
   85→86→87→88→89 lineage, helper names, parser/model/loader/reporter/final
   safety, identity, file, non-mutation, and call order. Introduce no syntax.
@@ -393,11 +438,14 @@ stage the parent directories or use a wildcard with `git add`.
 
 ## Task 20: Full staged curriculum and inactive migration
 
-**Allowlist:** `src/curriculum/v2/**`,
-`src/curriculum/learner-language.js`, `src/persistence/migrations.js`,
-`tests/unit/curriculum-v2.test.js`,
-`tests/unit/learner-language.test.js`,
-`tests/unit/legacy-progress-migration.test.js`, `tests/fixtures/v2/**`
+**Allowlist:** the three exact v2 root files `index.js`, `schema.js`, and
+`concepts.js`; the 15 exact v2 unit and 15 exact v2 validation paths in §2;
+`src/curriculum/learner-language.js`; `src/persistence/migrations.js`;
+`tests/unit/curriculum-v2.test.js`; `tests/unit/learner-language.test.js`;
+`tests/unit/legacy-progress-migration.test.js`; the 89 exact v2 reference files
+`level-01.py` through `level-89.py`; and the 15 exact v2 near-miss files
+`unit-01.js` through `unit-15.js`. Expand these names in the staged manifest;
+never stage a parent directory or wildcard.
 
 - [ ] Add RED full-catalog tests for exact 15/89 ordering/totals, every authored
   field, checkpoint coverage declarations/cases, fixture completeness, and no
@@ -408,8 +456,10 @@ stage the parent directories or use a wildcard with `git add`.
   comparable grader vocabulary. Never relax the list to accommodate copy.
 - [ ] Add RED migration tests for old prefixes 0-50 (including collisions and
   corrupted/noncontiguous data), explicit §10.2 endpoints, migration credit,
-  exact-once historical XP, old badge mapping, replay upgrade, idempotence, and
-  exact 46→85 through 50→89 project code/revision/snapshot/draft lineage.
+  exact-once historical XP preservation, old badge mapping, migration-output
+  idempotence, and exact 46→85 through 50→89 project
+  code/revision/snapshot/draft lineage. Replay rewards are deliberately deferred
+  to Task 21 because they require the live store and reducer.
 - [ ] Implement an exported inactive `migrateV1ProgressToV2` using explicit
   tables. Do not bump the live schema version or call it from the store yet.
 - [ ] Run focused files, then the invariant. Format only allowlisted changed
@@ -420,8 +470,9 @@ stage the parent directories or use a wildcard with `git add`.
 
 **Production allowlist:**
 
-- `src/curriculum/index.js`, `schema.js`, `concepts.js`, `structure.js`,
-  `learner-language.js`, and all `src/curriculum/v2/**`;
+- `src/curriculum/index.js`, `schema.js`, `concepts.js`, `structure.js`, and
+  `learner-language.js`; the three exact v2 root files, 15 v2 unit files, and 15
+  v2 validation files enumerated in Task 20;
 - `src/runtime/harness.py.js`;
 - `src/persistence/defaults.js`, `migrations.js`, `progress-store.js`;
 - `src/app/controller.js`, `routing.js`;
@@ -430,8 +481,23 @@ stage the parent directories or use a wildcard with `git add`.
 - `src/ui/lesson-view.js`, `trail-map.js`, `console-view.js`,
   `feedback-view.js`, `celebration.js`, `dialog.js`, and `app-shell.js`.
 
-**Test/tool allowlist:** affected `tests/unit/**`, `tests/browser/**`,
-`tests/fixtures/v2/**`, `package.json`, `vite.config.js`.
+**Test/tool allowlist:** `tests/unit/curriculum-schema.test.js`,
+`tests/unit/concept-policy.test.js`, `tests/unit/tooling.test.js`,
+`tests/unit/progress-store.test.js`, `tests/unit/reducer.test.js`,
+`tests/unit/routing.test.js`, `tests/unit/feedback.test.js`,
+`tests/unit/runtime-recovery-ui.test.js`,
+`tests/unit/legacy-progress-migration.test.js`,
+`tests/browser/helpers/curriculum-test-utils.js`,
+`tests/browser/helpers/app-driver.js`,
+`tests/browser/curriculum-reference.spec.js`,
+`tests/browser/curriculum-content.spec.js`,
+`tests/browser/curriculum-near-miss.spec.js`,
+`tests/browser/runtime.spec.js`, `tests/browser/progression.spec.js`,
+`tests/browser/persistence.spec.js`, `tests/browser/accessibility.spec.js`,
+`tests/browser/responsive.spec.js`, `package.json`, and `vite.config.js`.
+The fixture allowlist is the exact 89 references and 15 near-miss modules
+enumerated in Task 20. Create and review an explicit changed-file manifest from
+these names before staging; never stage a parent directory or wildcard.
 
 - [ ] Write RED integration tests for live 89/15 bounds, L89 terminal behavior,
   dynamic totals, 15 badges, route canonicalization, trail count, learner
@@ -442,16 +508,26 @@ stage the parent directories or use a wildcard with `git add`.
   all dialogs, feedback view/generic feedback, celebrations, trail labels, and
   console messages. Do not audit only source constants.
 - [ ] Write RED live-store/browser migration tests before wiring schema v2.
-- [ ] Change `npm test`/Vitest scope so browser specs cannot be collected.
+- [ ] Add RED credited-replay tests in `progress-store.test.js` and
+  `reducer.test.js`: verified replay of credited ordinary, checkpoint, and final
+  records replaces credit provenance, awards current XP/badge once, and a
+  second verified replay awards nothing.
+- [ ] Add a failing `tests/unit/tooling.test.js` assertion that the default
+  Vitest scope excludes `tests/browser/**`; run `npm test` and verify the known
+  Playwright collection failure/RED before changing configuration.
+- [ ] Change `npm test`/Vitest scope so browser specs cannot be collected, and
+  verify `npm test` GREEN.
 - [ ] Activate, in one working-tree transaction:
   1. v2 index/schema/concepts and exact import array from §2;
   2. progress schema version 2 and `migrateV1ProgressToV2`;
-  3. dynamic routing/state/grading/UI totals from `structure.js`;
-  4. learner-only lesson rendering in design §4.3 order;
-  5. friendly console failure summary with error type/message/traceback under
+  3. credited replay upgrade and one-time rewards in
+     `progress-store.js`/`reducer.js`;
+  4. dynamic routing/state/grading/UI totals from `structure.js`;
+  5. learner-only lesson rendering in design §4.3 order;
+  6. friendly console failure summary with error type/message/traceback under
      collapsed “Technical details”, without changing labels/reset/state;
-  6. v2 fixture discovery and browser expectations;
-  7. global beginner copy.
+  7. v2 fixture discovery and browser expectations;
+  8. global beginner copy.
 - [ ] Delete these legacy level modules:
   `unit-01-base-camp.js`, `unit-02-forked-path.js`,
   `unit-03-looping-trail.js`, `unit-04-supply-pack.js`,
@@ -471,11 +547,17 @@ stage the parent directories or use a wildcard with `git add`.
   npm run test:unit
   npm run build
   npm run test:curriculum
+  npx playwright test tests/browser/runtime.spec.js --project=chromium -g "atomic concept policy"
   npx playwright test tests/browser/progression.spec.js tests/browser/persistence.spec.js --project=chromium
   npx playwright test tests/browser/accessibility.spec.js tests/browser/responsive.spec.js --project=chromium
+  npm run test:browser
   npm run test:offline
   ```
 
+- [ ] The pre-commit real-Pyodide atomic-policy test must prove, at minimum,
+  `elif`, tuple unpack versus tuple literal, file open/write/read/iteration,
+  seed versus `randint`, class definition versus construction, and class methods
+  at the immediately preceding and own level boundaries.
 - [ ] Stage only the enumerated allowlists, inspect every cached path/diff, and
   specifically confirm `console-view.js` contains error-disclosure-only changes
   and no scroll/reset/state change.
@@ -483,13 +565,24 @@ stage the parent directories or use a wildcard with `git add`.
 
 ## Task 22: Real-Pyodide, beginner UI, and screenshot evidence
 
-**Allowlist:** affected `tests/browser/**`, `tests/fixtures/v2/**`, focused
-production paths proven necessary by a failing test.
+**Allowlist:** `tests/browser/helpers/curriculum-test-utils.js`,
+`tests/browser/helpers/app-driver.js`,
+`tests/browser/curriculum-reference.spec.js`,
+`tests/browser/curriculum-content.spec.js`,
+`tests/browser/curriculum-near-miss.spec.js`,
+`tests/browser/runtime.spec.js`, `tests/browser/progression.spec.js`,
+`tests/browser/persistence.spec.js`, `tests/browser/accessibility.spec.js`, and
+`tests/browser/responsive.spec.js`; plus the exact 89 reference and 15 near-miss
+fixture paths named in Task 20. If a new failing test proves a production edit
+necessary, add that one exact production path to this allowlist in the plan
+before editing it. Generate and review an explicit changed-file manifest before
+staging; never stage a parent directory or wildcard.
 
 - [ ] Ensure dynamic discovery asserts 89 examples, starters, references, and 15
   near-miss modules with unique IDs and required density.
 - [ ] Run all examples, starters, references, near misses, visible/hidden cases,
-  cumulative carry-forward, and atomic policy boundaries in real Pyodide.
+  and cumulative carry-forward in real Pyodide. Task 21 already gates the live
+  atomic policy before cutover; keep that coverage in the full suite here.
 - [ ] Add focused L1/L9/L55 lesson/checklist/hint/no-jargon browser coverage,
   15-unit/89-level progression, representative v1 migrations, keyboard/focus/
   axe/zoom/reduced-motion, and defined mobile overflow checks.
