@@ -920,6 +920,35 @@ describe("backward-compatible harness feature gates", () => {
     }
   });
 
+  test("resolves method signature self in the enclosing scope", () => {
+    const [moduleDefault, moduleAnnotation, safeDefault, methodBodySelf] =
+      analyzeCases([
+        {
+          code: "import math\nself = math\nclass Explorer:\n    def show(self=self.pi):\n        print(self)",
+          levelId: 79,
+          policy: { allowedImports: ["math"] },
+        },
+        {
+          code: "import math\nself = math\nclass Explorer:\n    def show(self: self.pi):\n        print(self)",
+          levelId: 79,
+          policy: { allowedImports: ["math"] },
+        },
+        {
+          code: 'class Explorer:\n    def show(self="guide"):\n        print(self)',
+          levelId: 79,
+        },
+        {
+          code: "class Explorer:\n    def show(self):\n        self.label",
+          levelId: 79,
+        },
+      ]);
+
+    expect(moduleDefault.failureCode).toBe("unsafe_capability");
+    expect(moduleAnnotation.failureCode).toBe("unsafe_capability");
+    expect(safeDefault.ok).toBe(true);
+    expect(methodBodySelf.ok).toBe(true);
+  });
+
   test("permits open only as one named with item", () => {
     const [
       standaloneAtWith,
