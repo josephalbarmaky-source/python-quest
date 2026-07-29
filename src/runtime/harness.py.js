@@ -362,6 +362,13 @@ class _PQPolicy:
                     self.instance_methods.add(node.name)
                 else:
                     self.functions.add(node.name)
+                self.bindings.setdefault(node.name, []).append(
+                    (
+                        self._source_end_position(node),
+                        self._binding_scope(parent),
+                        None,
+                    )
+                )
                 positional = list(node.args.posonlyargs) + list(
                     node.args.args
                 )
@@ -384,7 +391,7 @@ class _PQPolicy:
                 parent = self.parents.get(node)
                 self.bindings.setdefault(node.name, []).append(
                     (
-                        self._source_position(node),
+                        self._source_end_position(node),
                         self._binding_scope(parent),
                         node,
                     )
@@ -395,7 +402,7 @@ class _PQPolicy:
                     self.imported_modules.add(bound_name)
                     self.bindings.setdefault(bound_name, []).append(
                         (
-                            self._source_position(node),
+                            self._source_end_position(node),
                             self._binding_scope(node),
                             None,
                         )
@@ -406,7 +413,7 @@ class _PQPolicy:
                     self.imported_names.add(bound_name)
                     self.bindings.setdefault(bound_name, []).append(
                         (
-                            self._source_position(node),
+                            self._source_end_position(node),
                             self._binding_scope(node),
                             None,
                         )
@@ -424,7 +431,7 @@ class _PQPolicy:
                 ):
                     self.bindings.setdefault(node.targets[0].id, []).append(
                         (
-                            self._source_position(node),
+                            self._source_end_position(node.value),
                             self._binding_scope(node),
                             node.value,
                         )
@@ -435,9 +442,11 @@ class _PQPolicy:
                         node.targets[0], (_pq_ast.Tuple, _pq_ast.List)
                     )
                 ):
-                    self._record_unknown_target(node.targets[0], node)
+                    self._record_unknown_target(
+                        node.targets[0], node, node.value
+                    )
             elif isinstance(node, _pq_ast.For):
-                self._record_unknown_target(node.target, node)
+                self._record_unknown_target(node.target, node, node.iter)
             elif isinstance(node, _pq_ast.With):
                 for item in node.items:
                     if (
@@ -451,29 +460,35 @@ class _PQPolicy:
                             item.optional_vars.id, []
                         ).append(
                             (
-                                self._source_position(item.context_expr),
+                                self._source_end_position(item.context_expr),
                                 self._binding_scope(node),
                                 item.context_expr,
                             )
                         )
 
-    def _record_unknown_target(self, target, statement):
+    def _record_unknown_target(self, target, statement, activation):
         if isinstance(target, _pq_ast.Name):
             self.bindings.setdefault(target.id, []).append(
                 (
-                    self._source_position(statement),
+                    self._source_end_position(activation),
                     self._binding_scope(statement),
                     None,
                 )
             )
         elif isinstance(target, (_pq_ast.Tuple, _pq_ast.List)):
             for item in target.elts:
-                self._record_unknown_target(item, statement)
+                self._record_unknown_target(item, statement, activation)
 
     def _source_position(self, node):
         return (
             getattr(node, "lineno", 0),
             getattr(node, "col_offset", -1),
+        )
+
+    def _source_end_position(self, node):
+        return (
+            getattr(node, "end_lineno", getattr(node, "lineno", 0)),
+            getattr(node, "end_col_offset", getattr(node, "col_offset", -1)),
         )
 
     def _binding_scope(self, node):

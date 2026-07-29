@@ -733,6 +733,49 @@ describe("backward-compatible harness feature gates", () => {
     }
   });
 
+  test("activates for targets after evaluating the iterable", () => {
+    const variants = [
+      {
+        code: 'items = ["rope"]\nfor items in items:\n    print(items)',
+        previousLevel: 28,
+        ownLevel: 29,
+        policy: {},
+      },
+      {
+        code: 'items = {"rope": 1}\nfor items in items:\n    print(items)',
+        previousLevel: 33,
+        ownLevel: 34,
+        policy: {},
+      },
+      {
+        code: 'with open("notes.txt", "r") as items:\n    for items in items:\n        print(items)',
+        previousLevel: 58,
+        ownLevel: 59,
+        policy: { fileAccess: true },
+      },
+    ];
+    const results = analyzeCases(
+      variants.flatMap(({ code, previousLevel, ownLevel, policy }) => [
+        { code, levelId: previousLevel, policy },
+        { code, levelId: ownLevel, policy },
+      ]),
+    );
+
+    for (let index = 0; index < results.length; index += 2) {
+      expectBoundary(results, index);
+    }
+  });
+
+  test("activates assignment targets after evaluating the right-hand side", () => {
+    const code = 'items = {"rope": 1}\nitems = items["rope"]\nprint(items)';
+    const results = analyzeCases([
+      { code, levelId: 31 },
+      { code, levelId: 32 },
+    ]);
+
+    expectBoundary(results, 0);
+  });
+
   test("requires an active learner-class binding for instance inference", () => {
     const [shadowedClass] = analyzeCases([
       {
@@ -743,6 +786,18 @@ describe("backward-compatible harness feature gates", () => {
     ]);
 
     expect(shadowedClass.failureCode).toBe("unsafe_capability");
+  });
+
+  test("treats a function definition as shadowing a learner class", () => {
+    const [result] = analyzeCases([
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\ndef Explorer():\n    return math\nvalue = Explorer()\nprint(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+    ]);
+
+    expect(result.failureCode).toBe("unsafe_capability");
   });
 
   test("resolves local self assignments before the declared receiver", () => {
