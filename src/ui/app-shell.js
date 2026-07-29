@@ -107,6 +107,7 @@ export function createAppShell(root) {
     {
       className: "trail-nav field-card",
       ariaLabel: "Quest trail",
+      tabIndex: 0,
     },
     [
       element(document, "h2", { textContent: "Trail map" }),
@@ -123,7 +124,8 @@ export function createAppShell(root) {
     {
       id: "main-content",
       className: "mission-main",
-      tabIndex: -1,
+      tabIndex: 0,
+      ariaLabel: "Current lesson",
     },
     [
       element(
@@ -248,6 +250,7 @@ export function createAppShell(root) {
     {
       className: "workspace",
       ariaLabel: "Code and results",
+      tabIndex: 0,
     },
     [editorHost, controlsHost, consoleHost, feedbackHost, navigationHost],
   );

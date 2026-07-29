@@ -1,8 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 const STORAGE_KEY = "teaching-myself:python-quest:v1";
+const DESKTOP_SCROLL_REGIONS = [
+  { selector: ".trail-nav", label: "Quest trail" },
+  { selector: ".mission-main", label: "Current lesson" },
+  { selector: ".workspace", label: "Code and results" },
+];
 
-function storedState() {
+function storedState(settings = { motion: "system", fontScale: "normal" }) {
   return {
     schemaVersion: 1,
     onboardingComplete: true,
@@ -15,19 +20,145 @@ function storedState() {
     projectSnapshots: {},
     xp: 0,
     badges: [],
-    settings: { motion: "system", fontScale: "normal" },
+    settings,
   };
 }
 
-async function seedStorage(page) {
+async function seedStorage(page, state = storedState()) {
   await page.addInitScript(
     ({ key, value }) => {
       if (localStorage.getItem(key) === null) {
         localStorage.setItem(key, JSON.stringify(value));
       }
     },
-    { key: STORAGE_KEY, value: storedState() },
+    { key: STORAGE_KEY, value: state },
   );
+}
+
+async function desktopScrollMetrics(page) {
+  return page.evaluate((regions) => {
+    const bounds = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { top: rect.top, bottom: rect.bottom };
+    };
+    const header = document.querySelector(".app-header");
+    const footer = document.querySelector(".app-footer");
+    return {
+      documentMetrics: {
+        clientHeight: document.documentElement.clientHeight,
+        scrollHeight: document.documentElement.scrollHeight,
+      },
+      header: bounds(header),
+      footer: bounds(footer),
+      regions: regions.map(({ selector }) => {
+        const element = document.querySelector(selector);
+        return {
+          selector,
+          clientHeight: element.clientHeight,
+          scrollHeight: element.scrollHeight,
+          overflowY: getComputedStyle(element).overflowY,
+          tabIndex: element.tabIndex,
+          label: element.getAttribute("aria-label"),
+          ...bounds(element),
+        };
+      }),
+    };
+  }, DESKTOP_SCROLL_REGIONS);
+}
+
+async function resetDesktopScrollOffsets(page) {
+  await page.evaluate((regions) => {
+    window.scrollTo(0, 0);
+    for (const { selector } of regions) {
+      document.querySelector(selector).scrollTop = 0;
+    }
+  }, DESKTOP_SCROLL_REGIONS);
+}
+
+async function scrollOffsets(page) {
+  return page.evaluate(
+    (regions) => ({
+      page: window.scrollY,
+      regions: regions.map(({ selector }) => ({
+        selector,
+        scrollTop: document.querySelector(selector).scrollTop,
+      })),
+    }),
+    DESKTOP_SCROLL_REGIONS,
+  );
+}
+
+async function waitForCardReveal(page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [
+          ...document.querySelectorAll(
+            ".field-card, .shell-region, .feedback-host",
+          ),
+        ]
+          .flatMap((element) => element.getAnimations())
+          .every((animation) => animation.playState === "finished"),
+      ),
+    )
+    .toBe(true);
+}
+
+async function waitForDesktopScrollToSettle(page) {
+  let previousOffsets = null;
+  await expect
+    .poll(
+      async () => {
+        const offsets = await scrollOffsets(page);
+        const settled = JSON.stringify(offsets) === previousOffsets;
+        previousOffsets = JSON.stringify(offsets);
+        return settled;
+      },
+      { intervals: [100, 150, 250, 500] },
+    )
+    .toBe(true);
+}
+
+function expectDesktopRegionsToBeBounded(metrics) {
+  expect(metrics.documentMetrics.scrollHeight).toBeLessThanOrEqual(
+    metrics.documentMetrics.clientHeight,
+  );
+  for (const [index, region] of metrics.regions.entries()) {
+    expect(region.overflowY).toBe("auto");
+    expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    expect(region.top).toBeGreaterThanOrEqual(metrics.header.bottom);
+    expect(region.bottom).toBeLessThanOrEqual(metrics.footer.top);
+    expect(region.tabIndex).toBe(0);
+    expect(region.label).toBe(DESKTOP_SCROLL_REGIONS[index].label);
+  }
+}
+
+async function expectOnlyRegionToScroll(page, selector) {
+  await resetDesktopScrollOffsets(page);
+  await page.locator(selector).hover();
+  await page.mouse.wheel(0, 500);
+  await expect
+    .poll(async () => {
+      const offsets = await scrollOffsets(page);
+      return (
+        offsets.page === 0 &&
+        offsets.regions.every((region) =>
+          region.selector === selector
+            ? region.scrollTop > 0
+            : region.scrollTop === 0,
+        )
+      );
+    })
+    .toBe(true);
+  const offsets = await scrollOffsets(page);
+  for (const region of offsets.regions) {
+    if (region.selector === selector) {
+      expect(region.scrollTop).toBeGreaterThan(0);
+    } else {
+      expect(region.scrollTop).toBe(0);
+    }
+  }
+  expect(offsets.page).toBe(0);
 }
 
 async function expectNoPageHorizontalOverflow(page) {
@@ -107,6 +238,119 @@ test("defined viewports and 200 percent viewport emulation avoid horizontal page
     await expectNoPageHorizontalOverflow(page);
     await expectVisibleButtonsAreTouchSized(page);
     await expectRequiredTextStaysWithinTheViewport(page);
+  }
+});
+
+test("desktop columns keep wheel scrolling isolated from the document", async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+
+  const metrics = await desktopScrollMetrics(page);
+  expectDesktopRegionsToBeBounded(metrics);
+  for (const { selector } of DESKTOP_SCROLL_REGIONS) {
+    await expectOnlyRegionToScroll(page, selector);
+  }
+});
+
+test("desktop columns keep keyboard scrolling and focus inside the viewport", async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+
+  for (const { selector } of DESKTOP_SCROLL_REGIONS) {
+    await resetDesktopScrollOffsets(page);
+    const region = page.locator(selector);
+    await region.focus();
+    await expect(region).toBeFocused();
+    const scrollStarted = region.evaluate(
+      (element) =>
+        new Promise((resolve) => {
+          element.addEventListener("scroll", resolve, { once: true });
+        }),
+    );
+    await page.keyboard.press("PageDown");
+    await scrollStarted;
+    await expect
+      .poll(async () => {
+        const offsets = await scrollOffsets(page);
+        return (
+          offsets.page === 0 &&
+          offsets.regions.every((candidate) =>
+            candidate.selector === selector
+              ? candidate.scrollTop > 0
+              : candidate.scrollTop === 0,
+          )
+        );
+      })
+      .toBe(true);
+    const focus = await region.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      const bounds = element.getBoundingClientRect();
+      return {
+        outlineWidth: styles.outlineWidth,
+        outlineOffset: styles.outlineOffset,
+        top: bounds.top,
+        bottom: bounds.bottom,
+        scrollTop: element.scrollTop,
+      };
+    });
+    expect(focus.scrollTop).toBeGreaterThan(0);
+    expect(focus.outlineWidth).toBe("2px");
+    expect(focus.outlineOffset).toBe("2px");
+    expect(focus.top).toBeGreaterThanOrEqual(0);
+    expect(focus.bottom).toBeLessThanOrEqual(600);
+    await waitForDesktopScrollToSettle(page);
+  }
+
+  await page.evaluate(
+    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+    {
+      key: STORAGE_KEY,
+      value: storedState({ motion: "system", fontScale: "large" }),
+    },
+  );
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+  expectDesktopRegionsToBeBounded(await desktopScrollMetrics(page));
+  for (const { selector } of DESKTOP_SCROLL_REGIONS) {
+    const region = page.locator(selector);
+    await region.focus();
+    const focus = await region.evaluate((element) => {
+      const styles = getComputedStyle(element);
+      const bounds = element.getBoundingClientRect();
+      return {
+        outlineWidth: styles.outlineWidth,
+        outlineOffset: styles.outlineOffset,
+        top: bounds.top,
+        bottom: bounds.bottom,
+      };
+    });
+    expect(focus.outlineWidth).toBe("2px");
+    expect(focus.outlineOffset).toBe("2px");
+    expect(focus.top).toBeGreaterThanOrEqual(0);
+    expect(focus.bottom).toBeLessThanOrEqual(600);
+  }
+
+  for (const viewport of [
+    { width: 1024, height: 768 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#level=1");
+    const metrics = await desktopScrollMetrics(page);
+    expect(metrics.documentMetrics.scrollHeight).toBeGreaterThan(
+      metrics.documentMetrics.clientHeight,
+    );
+    for (const region of metrics.regions) {
+      expect(region.overflowY).not.toBe("auto");
+    }
   }
 });
 

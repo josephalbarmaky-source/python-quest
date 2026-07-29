@@ -64,6 +64,49 @@
   display: none;
 }
 
+@media (min-width: 1180px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  #app {
+    height: 100vh;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  #dialog-host {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  #dialog-host > * {
+    pointer-events: auto;
+  }
+
+  .app-layout {
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .trail-nav,
+  .mission-main,
+  .workspace {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+
+  .trail-nav,
+  .workspace {
+    position: static;
+  }
+}
+
 @media (min-width: 768px) and (max-width: 1179px) {
   .app-layout {
     grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
