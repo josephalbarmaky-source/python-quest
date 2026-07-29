@@ -25,7 +25,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: '# Create hero with name Mira and coins 4.\nhero = {}\n\nprint(hero["name"])\nprint(hero["coins"])',
+        code: '# Create hero with name Mira and coins 4.\nhero = {"name": "Mira", "coins": 4}\n\nprint(hero["coins"])\nprint(hero["name"])',
         fromLevelId: null,
         append: "",
       },

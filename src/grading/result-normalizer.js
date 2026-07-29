@@ -14,10 +14,7 @@ export const RESULT_CATEGORIES = Object.freeze([
 ]);
 
 const AVAILABLE_RUNTIME_STATES = new Set(["ready", "running"]);
-const UNSAFE_FAILURES = new Set([
-  "source_too_large",
-  "unsafe_capability",
-]);
+const UNSAFE_FAILURES = new Set(["source_too_large", "unsafe_capability"]);
 const MISSING_FAILURES = new Set([
   "missing_requirement",
   "forbidden_requirement",
@@ -165,6 +162,7 @@ export function normalizeResult({
     diagnostic: authoredDiagnostic(levelId, result, message),
     expected: visibleMismatch ? visibleExpected(validation) : null,
     actual: visibleMismatch ? (result?.visible?.stdout ?? "") : null,
+    failureCode: result?.grading?.failureCode ?? null,
     visible: {
       stdout: result?.visible?.stdout ?? "",
       stderr: result?.visible?.stderr ?? "",

@@ -1,74 +1,96 @@
 export const nearMisses = [
   {
     levelId: 1,
-    code: "print(17)",
-    expectedFailure: "requires-string-literal",
-    visible: "17",
+    code: 'print("Hello, Python?")',
+    caseId: "requires-string-literal",
+    expectedFailure: "visible_mismatch",
+    visible: "Hello, Python?",
   },
   {
     levelId: 2,
     code: "print(17)",
-    expectedFailure: "missing-operators",
+    caseId: "missing-operators",
+
+    expectedFailure: "missing_requirement",
     visible: "17",
   },
   {
     levelId: 2,
     code: "print(17 + 0 * 1)",
-    expectedFailure: "dead-operator-shortcut",
+    caseId: "dead-operator-shortcut",
+
+    expectedFailure: "missing_requirement",
     visible: "17",
   },
   {
     levelId: 3,
     code: 'print("north")\ndirection = "north"',
-    expectedFailure: "prints-literal",
+    caseId: "prints-literal",
+
+    expectedFailure: "missing_requirement",
     visible: "north",
   },
   {
     levelId: 3,
     code: 'direction = "north"\nprint(direction * 0 + "north")',
-    expectedFailure: "dead-variable-use",
+    caseId: "dead-variable-use",
+
+    expectedFailure: "missing_requirement",
     visible: "north",
   },
   {
     levelId: 4,
     code: 'name = "Mira"\nrole = "navigator"\nprint(name + " is the " + role)',
-    expectedFailure: "uses-string-concatenation",
+    caseId: "uses-string-concatenation",
+
+    expectedFailure: "missing_requirement",
     visible: "Mira is the navigator",
   },
   {
     levelId: 4,
     code: 'name = "Mira"\nrole = "navigator"\nprint(f"Mira is the navigator{name * 0}{role * 0}")',
-    expectedFailure: "hard-coded-f-string-template",
+    caseId: "hard-coded-f-string-template",
+
+    expectedFailure: "missing_requirement",
     visible: "Mira is the navigator",
   },
   {
     levelId: 5,
-    code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {place} at {level}")',
-    expectedFailure: "wrong-output-order",
-    visible: "Hero: Nova\nLevel Base Camp at 6",
+    caseId: "wrong-output-order",
+    code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Level {level} at {place}")\nprint(f"Hero: {hero}")',
+    expectedFailure: "visible_mismatch",
+    visible: "Level 6 at Base Camp\nHero: Nova",
   },
   {
     levelId: 5,
     code: 'hero = "Nova"\nlevel = 6\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
-    expectedFailure: "literal-level",
+    caseId: "literal-level",
+
+    expectedFailure: "missing_requirement",
     visible: "Hero: Nova\nLevel 6 at Base Camp",
   },
   {
     levelId: 5,
     code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: {hero} Level {level} at {place}")',
-    expectedFailure: "one-combined-line",
+    caseId: "one-combined-line",
+
+    expectedFailure: "missing_requirement",
     visible: "Hero: Nova Level 6 at Base Camp",
   },
   {
     levelId: 5,
     code: 'hero = "Nova"\nlevel = 6 * 1\nplace = "Base Camp"\nprint(f"Hero: {hero}")\nprint(f"Level {level} at {place}")',
-    expectedFailure: "dead-level-computation",
+    caseId: "dead-level-computation",
+
+    expectedFailure: "missing_requirement",
     visible: "Hero: Nova\nLevel 6 at Base Camp",
   },
   {
     levelId: 5,
     code: 'hero = "Nova"\nlevel = 2 * 3\nplace = "Base Camp"\nprint(f"Hero: Nova{hero * 0}")\nprint(f"Level 6 at Base Camp{\'\' * level}{place * 0}")',
-    expectedFailure: "hard-coded-hero-card-template",
+    caseId: "hard-coded-hero-card-template",
+
+    expectedFailure: "missing_requirement",
     visible: "Hero: Nova\nLevel 6 at Base Camp",
   },
 ];

@@ -26,6 +26,154 @@ const functionCallCase = (id, functionName, args, value) => ({
 
 const STANDARD_REPORT = "Quest Pack\nwater: 5\nrope: 1\nTotal: 6\nDays: 2\n";
 
+const PARSE_QUANTITY_REQUIREMENTS = [
+  {
+    kind: "function",
+    name: "parse_quantity",
+    parameters: ["text"],
+    defaults: [],
+  },
+  {
+    kind: "relationship",
+    type: "targetedTryExcept",
+    scope: "function",
+    function: "parse_quantity",
+    exception: "ValueError",
+    protectedKind: "call",
+    protectedCall: "int",
+    protectedArgumentNames: ["text"],
+    allowProtectedOutside: false,
+    tryReturns: true,
+    handlerReturns: true,
+  },
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "parse_quantity",
+    node: "Return",
+    min: 1,
+  },
+];
+
+const QUEST_PACK_REQUIREMENTS = [
+  {
+    kind: "class",
+    name: "QuestPack",
+    methods: ["__init__", "add", "total"],
+  },
+  {
+    kind: "relationship",
+    type: "dictionaryIteration",
+    dictionary: "self.inventory",
+    mode: "keys",
+    targets: ["item"],
+    valueLookup: "self.inventory[item]",
+    printTemplate: "item={self.inventory[item]}",
+  },
+];
+
+const LOAD_ENTRIES_REQUIREMENTS = [
+  {
+    kind: "function",
+    name: "load_entries",
+    parameters: ["pack", "entries"],
+    defaults: [],
+  },
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "load_entries",
+    node: "Call",
+    name: "parse_quantity",
+    min: 1,
+  },
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "load_entries",
+    node: "Call",
+    name: "add",
+    min: 1,
+  },
+];
+
+const REPORT_REQUIREMENTS = [
+  { kind: "import", module: "math" },
+  {
+    kind: "function",
+    name: "save_report",
+    parameters: ["pack", "filename"],
+    defaults: ["pack_report.txt"],
+  },
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "save_report",
+    node: "Call",
+    name: "open",
+    min: 1,
+  },
+  { kind: "call", name: "ceil", min: 1 },
+  {
+    kind: "relationship",
+    type: "dictionaryIteration",
+    dictionary: "pack.inventory",
+    mode: "items",
+    targets: ["item", "quantity"],
+    printTemplate: "{item}: {quantity}",
+  },
+  {
+    kind: "relationship",
+    type: "withOpen",
+    scope: "function",
+    function: "save_report",
+    pathKind: "name",
+    path: "filename",
+    mode: "write",
+    bodyOperation: "write",
+  },
+];
+
+const NO_CONSTRUCTOR_PRINT = [
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "__init__",
+    node: "Call",
+    name: "print",
+    min: 1,
+  },
+];
+
+const NO_LOAD_ENTRIES_PRINT = [
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "load_entries",
+    node: "Call",
+    name: "print",
+    min: 1,
+  },
+];
+
+const NO_REPORT_PRINT = [
+  {
+    kind: "relationship",
+    type: "scopedNode",
+    scope: "function",
+    function: "save_report",
+    node: "Call",
+    name: "print",
+    min: 1,
+  },
+];
+
 export const validations = [
   {
       id: "level-46",
@@ -35,35 +183,7 @@ export const validations = [
       fileAccess: false,
     },
     source: {
-      require: [
-        {
-          kind: "function",
-          name: "parse_quantity",
-          parameters: ["text"],
-          defaults: [],
-        },
-        {
-          kind: "relationship",
-          type: "targetedTryExcept",
-          scope: "function",
-          function: "parse_quantity",
-          exception: "ValueError",
-          protectedKind: "call",
-          protectedCall: "int",
-          protectedArgumentNames: ["text"],
-          allowProtectedOutside: false,
-          tryReturns: true,
-          handlerReturns: true,
-        },
-        {
-          kind: "relationship",
-          type: "scopedNode",
-          scope: "function",
-          function: "parse_quantity",
-          node: "Return",
-          min: 1,
-        },
-      ],
+      require: PARSE_QUANTITY_REQUIREMENTS,
       forbid: [],
     },
     cases: [
@@ -93,32 +213,10 @@ export const validations = [
     },
     source: {
       require: [
-        {
-          kind: "class",
-          name: "QuestPack",
-          methods: ["__init__", "add", "total"],
-        },
-        {
-          kind: "relationship",
-          type: "dictionaryIteration",
-          dictionary: "self.inventory",
-          mode: "keys",
-          targets: ["item"],
-          valueLookup: "self.inventory[item]",
-          printTemplate: "item={self.inventory[item]}",
-        },
+        ...PARSE_QUANTITY_REQUIREMENTS,
+        ...QUEST_PACK_REQUIREMENTS,
       ],
-      forbid: [
-        {
-          kind: "relationship",
-          type: "scopedNode",
-          scope: "function",
-          function: "__init__",
-          node: "Call",
-          name: "print",
-          min: 1,
-        },
-      ],
+      forbid: NO_CONSTRUCTOR_PRINT,
     },
     cases: [
       {
@@ -127,6 +225,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["3"], bind: "parsedThree" },
+          { op: "callFunction", function: "parse_quantity", args: ["bad"], bind: "parsedBad" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callMethod", target: { ref: "pack" }, method: "add", args: ["water", 2], bind: "addWater" },
           { op: "callMethod", target: { ref: "pack" }, method: "add", args: ["rope", 1], bind: "addRope" },
@@ -137,6 +237,8 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedThree" }, value: 3 },
+          { type: "bindingValue", actual: { ref: "parsedBad" }, value: 0 },
           { type: "bindingValue", actual: { ref: "total" }, value: 6 },
           { type: "namespaceValue", path: "pack.inventory", value: { water: 5, rope: 1 } },
           { type: "bindingValue", actual: { ref: "inventory" }, value: { water: 5, rope: 1 } },
@@ -162,6 +264,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["1"], bind: "parsedOne" },
+          { op: "callFunction", function: "parse_quantity", args: ["12"], bind: "parsedTwelve" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callMethod", target: { ref: "pack" }, method: "add", args: ["water", 2], bind: "firstAdd" },
           { op: "callMethod", target: { ref: "pack" }, method: "add", args: ["water", 3], bind: "secondAdd" },
@@ -169,6 +273,8 @@ export const validations = [
         ],
         assertions: [
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedOne" }, value: 1 },
+          { type: "bindingValue", actual: { ref: "parsedTwelve" }, value: 12 },
           { type: "bindingValue", actual: { ref: "total" }, value: 5 },
           { type: "namespaceValue", path: "pack.inventory", value: { water: 5 } },
         ],
@@ -179,6 +285,9 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["0"], bind: "parsedZero" },
+          { op: "callFunction", function: "parse_quantity", args: ["-4"], bind: "parsedNegative" },
+          { op: "callFunction", function: "parse_quantity", args: ["two"], bind: "parsedTwo" },
           { op: "construct", className: "QuestPack", args: [], bind: "firstPack" },
           { op: "construct", className: "QuestPack", args: [], bind: "secondPack" },
           { op: "callMethod", target: { ref: "firstPack" }, method: "add", args: ["water", 2], bind: "firstAdd" },
@@ -191,6 +300,9 @@ export const validations = [
         ],
         assertions: [
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedZero" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedNegative" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedTwo" }, value: 0 },
           { type: "bindingValue", actual: { ref: "firstTotal" }, value: 3 },
           { type: "bindingValue", actual: { ref: "secondTotal" }, value: 3 },
           { type: "bindingValue", actual: { ref: "firstInventory" }, value: { water: 2, rope: 1 } },
@@ -207,18 +319,12 @@ export const validations = [
       fileAccess: false,
     },
     source: {
-      require: [{ kind: "function", name: "load_entries", parameters: ["pack", "entries"], defaults: [] }],
-      forbid: [
-        {
-          kind: "relationship",
-          type: "scopedNode",
-          scope: "function",
-          function: "load_entries",
-          node: "Call",
-          name: "print",
-          min: 1,
-        },
+      require: [
+        ...PARSE_QUANTITY_REQUIREMENTS,
+        ...QUEST_PACK_REQUIREMENTS,
+        ...LOAD_ENTRIES_REQUIREMENTS,
       ],
+      forbid: [...NO_CONSTRUCTOR_PRINT, ...NO_LOAD_ENTRIES_PRINT],
     },
     cases: [
       {
@@ -227,6 +333,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["3"], bind: "parsedThree" },
+          { op: "callFunction", function: "parse_quantity", args: ["bad"], bind: "parsedBad" },
           { op: "bindValue", value: [["water", "2"], ["rope", "1"], ["water", "3"]], bind: "entries" },
           { op: "snapshot", target: { ref: "entries" }, bind: "entriesBefore" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
@@ -238,6 +346,8 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedThree" }, value: 3 },
+          { type: "bindingValue", actual: { ref: "parsedBad" }, value: 0 },
           { type: "sameIdentity", left: { ref: "result" }, right: { ref: "pack" } },
           { type: "bindingValue", actual: { ref: "total" }, value: 6 },
           { type: "namespaceValue", path: "pack.inventory", value: { water: 5, rope: 1 } },
@@ -251,6 +361,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["1"], bind: "parsedOne" },
+          { op: "callFunction", function: "parse_quantity", args: ["12"], bind: "parsedTwelve" },
           { op: "bindValue", value: [["water", "2"], ["berries", "bad"], ["rope", "0"], ["water", "-4"], ["rope", "3"], ["berries", "two"]], bind: "entries" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callFunction", function: "load_entries", args: [{ ref: "pack" }, { ref: "entries" }], bind: "result" },
@@ -259,6 +371,8 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedOne" }, value: 1 },
+          { type: "bindingValue", actual: { ref: "parsedTwelve" }, value: 12 },
           { type: "sameIdentity", left: { ref: "result" }, right: { ref: "pack" } },
           { type: "bindingValue", actual: { ref: "total" }, value: 5 },
           { type: "namespaceValue", path: "pack.inventory", value: { water: 2, rope: 3 } },
@@ -270,6 +384,9 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["0"], bind: "parsedZero" },
+          { op: "callFunction", function: "parse_quantity", args: ["-4"], bind: "parsedNegative" },
+          { op: "callFunction", function: "parse_quantity", args: ["two"], bind: "parsedTwo" },
           { op: "bindValue", value: [["water", "2"], ["water", "1"]], bind: "entries" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callFunction", function: "load_entries", args: [{ ref: "pack" }, { ref: "entries" }], bind: "resultOne" },
@@ -281,6 +398,9 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedZero" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedNegative" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedTwo" }, value: 0 },
           { type: "sameIdentity", left: { ref: "resultOne" }, right: { ref: "pack" } },
           { type: "sameIdentity", left: { ref: "resultTwo" }, right: { ref: "pack" } },
           { type: "bindingValue", actual: { ref: "totalOne" }, value: 3 },
@@ -300,51 +420,15 @@ export const validations = [
     },
     source: {
       require: [
-        { kind: "import", module: "math" },
-        {
-          kind: "function",
-          name: "save_report",
-          parameters: ["pack", "filename"],
-          defaults: ["pack_report.txt"],
-        },
-        {
-          kind: "relationship",
-          type: "scopedNode",
-          scope: "function",
-          function: "save_report",
-          node: "Call",
-          name: "open",
-          min: 1,
-        },
-        {
-          kind: "relationship",
-          type: "dictionaryIteration",
-          dictionary: "pack.inventory",
-          mode: "items",
-          targets: ["item", "quantity"],
-          printTemplate: "{item}: {quantity}",
-        },
-        {
-          kind: "relationship",
-          type: "withOpen",
-          scope: "function",
-          function: "save_report",
-          pathKind: "name",
-          path: "filename",
-          mode: "write",
-          bodyOperation: "write",
-        }
+        ...PARSE_QUANTITY_REQUIREMENTS,
+        ...QUEST_PACK_REQUIREMENTS,
+        ...LOAD_ENTRIES_REQUIREMENTS,
+        ...REPORT_REQUIREMENTS,
       ],
       forbid: [
-        {
-          kind: "relationship",
-          type: "scopedNode",
-          scope: "function",
-          function: "save_report",
-          node: "Call",
-          name: "print",
-          min: 1,
-        },
+        ...NO_CONSTRUCTOR_PRINT,
+        ...NO_LOAD_ENTRIES_PRINT,
+        ...NO_REPORT_PRINT,
       ],
     },
     cases: [
@@ -354,6 +438,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["3"], bind: "parsedThree" },
+          { op: "callFunction", function: "parse_quantity", args: ["bad"], bind: "parsedBad" },
           { op: "bindValue", value: [["water", "2"], ["rope", "1"], ["water", "3"]], bind: "entries" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callFunction", function: "load_entries", args: [{ ref: "pack" }, { ref: "entries" }], bind: "loaded" },
@@ -363,6 +449,8 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedThree" }, value: 3 },
+          { type: "bindingValue", actual: { ref: "parsedBad" }, value: 0 },
           { type: "sameIdentity", left: { ref: "loaded" }, right: { ref: "pack" } },
           { type: "fileExact", path: "pack_report.txt", value: STANDARD_REPORT },
           { type: "notMutated", actual: { ref: "beforeInventory" }, before: { ref: "beforeInventory" } },
@@ -374,12 +462,16 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["1"], bind: "parsedOne" },
+          { op: "callFunction", function: "parse_quantity", args: ["12"], bind: "parsedTwelve" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callFunction", function: "save_report", args: [{ ref: "pack" }, "empty-report.txt"], bind: "saved" },
         ],
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedOne" }, value: 1 },
+          { type: "bindingValue", actual: { ref: "parsedTwelve" }, value: 12 },
           { type: "fileExact", path: "empty-report.txt", value: "Quest Pack\nTotal: 0\nDays: 0\n" },
         ],
       },
@@ -389,6 +481,9 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["0"], bind: "parsedZero" },
+          { op: "callFunction", function: "parse_quantity", args: ["-4"], bind: "parsedNegative" },
+          { op: "callFunction", function: "parse_quantity", args: ["two"], bind: "parsedTwo" },
           { op: "bindValue", value: [["water", "2"], ["water", "3"]], bind: "entries" },
           { op: "construct", className: "QuestPack", args: [], bind: "pack" },
           { op: "callFunction", function: "load_entries", args: [{ ref: "pack" }, { ref: "entries" }], bind: "loaded" },
@@ -397,6 +492,9 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedZero" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedNegative" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedTwo" }, value: 0 },
           { type: "fileExact", path: "custom-report.txt", value: "Quest Pack\nwater: 5\nTotal: 5\nDays: 2\n" },
           { type: "sameIdentity", left: { ref: "loaded" }, right: { ref: "pack" } },
         ],
@@ -429,6 +527,10 @@ export const validations = [
     },
     source: {
       require: [
+        ...PARSE_QUANTITY_REQUIREMENTS,
+        ...QUEST_PACK_REQUIREMENTS,
+        ...LOAD_ENTRIES_REQUIREMENTS,
+        ...REPORT_REQUIREMENTS,
         {
           kind: "function",
           name: "main",
@@ -443,6 +545,34 @@ export const validations = [
         },
         {
           kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "main",
+          node: "Call",
+          name: "QuestPack",
+          min: 1,
+          max: 1,
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "main",
+          node: "Call",
+          name: "load_entries",
+          min: 1,
+        },
+        {
+          kind: "relationship",
+          type: "scopedNode",
+          scope: "function",
+          function: "main",
+          node: "Call",
+          name: "save_report",
+          min: 1,
+        },
+        {
+          kind: "relationship",
           type: "withOpenReadReturn",
           scope: "function",
           function: "main",
@@ -453,6 +583,9 @@ export const validations = [
         },
       ],
       forbid: [
+        ...NO_CONSTRUCTOR_PRINT,
+        ...NO_LOAD_ENTRIES_PRINT,
+        ...NO_REPORT_PRINT,
         {
           kind: "relationship",
           type: "scopedNode",
@@ -471,6 +604,8 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["3"], bind: "parsedThree" },
+          { op: "callFunction", function: "parse_quantity", args: ["bad"], bind: "parsedBad" },
           { op: "bindValue", value: [["water", "2"], ["berries", "bad"], ["rope", "1"], ["water", "3"]], bind: "entries" },
           { op: "instrumentFunctions", names: ["load_entries", "save_report"], bind: "trace" },
           { op: "callFunction", function: "main", args: [{ ref: "entries" }, "pack_report.txt"], bind: "report" },
@@ -478,6 +613,8 @@ export const validations = [
         assertions: [
           { type: "stdoutExact", value: STANDARD_REPORT.replace(/\n$/, "") },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedThree" }, value: 3 },
+          { type: "bindingValue", actual: { ref: "parsedBad" }, value: 0 },
           { type: "bindingValue", actual: { ref: "report" }, value: STANDARD_REPORT.replace(/\n$/, "") },
           { type: "fileExact", path: "pack_report.txt", value: STANDARD_REPORT },
           { type: "callOrder", trace: { ref: "trace" }, names: ["load_entries", "save_report"] },
@@ -489,12 +626,16 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["1"], bind: "parsedOne" },
+          { op: "callFunction", function: "parse_quantity", args: ["12"], bind: "parsedTwelve" },
           { op: "bindValue", value: [["water", "2"], ["rope", "1"]], bind: "entries" },
           { op: "callFunction", function: "main", args: [{ ref: "entries" }, "custom.txt"], bind: "report" },
         ],
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedOne" }, value: 1 },
+          { type: "bindingValue", actual: { ref: "parsedTwelve" }, value: 12 },
           { type: "bindingValue", actual: { ref: "report" }, value: "Quest Pack\nwater: 2\nrope: 1\nTotal: 3\nDays: 1" },
           { type: "fileExact", path: "custom.txt", value: "Quest Pack\nwater: 2\nrope: 1\nTotal: 3\nDays: 1\n" },
         ],
@@ -505,12 +646,18 @@ export const validations = [
         inputs: [],
         seedFiles: {},
         setup: [
+          { op: "callFunction", function: "parse_quantity", args: ["0"], bind: "parsedZero" },
+          { op: "callFunction", function: "parse_quantity", args: ["-4"], bind: "parsedNegative" },
+          { op: "callFunction", function: "parse_quantity", args: ["two"], bind: "parsedTwo" },
           { op: "bindValue", value: [], bind: "entries" },
           { op: "callFunction", function: "main", args: [{ ref: "entries" }, "empty.txt"], bind: "report" },
         ],
         assertions: [
           { type: "stdoutExact", value: "" },
           { type: "inputsConsumed", count: 0 },
+          { type: "bindingValue", actual: { ref: "parsedZero" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedNegative" }, value: 0 },
+          { type: "bindingValue", actual: { ref: "parsedTwo" }, value: 0 },
           { type: "bindingValue", actual: { ref: "report" }, value: "Quest Pack\nTotal: 0\nDays: 0" },
           { type: "fileExact", path: "empty.txt", value: "Quest Pack\nTotal: 0\nDays: 0\n" },
         ],

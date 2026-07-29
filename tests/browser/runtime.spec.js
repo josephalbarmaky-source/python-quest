@@ -32,15 +32,11 @@ const referenceSolutions = new Map(
 
 async function startPolicyRuntime(page) {
   await page.evaluate(async () => {
-    const { createRunnerClient } = await import(
-      "/src/runtime/runner-client.js"
-    );
+    const { createRunnerClient } =
+      await import("/src/runtime/runner-client.js");
     globalThis.__pythonQuestProgress = [];
     const client = createRunnerClient({
-      indexURL: new URL(
-        "/assets/pyodide/",
-        globalThis.location.origin,
-      ).href,
+      indexURL: new URL("/assets/pyodide/", globalThis.location.origin).href,
       onProgress: (message) => {
         globalThis.__pythonQuestProgress.push(structuredClone(message));
       },
@@ -58,14 +54,11 @@ async function checkSource(
 ) {
   return page.evaluate(
     async ({ requestedLevelId, requestedCode, useSourceRequirements }) => {
-      const { getLevel, validations } = await import(
-        "/src/curriculum/index.js"
-      );
+      const { getLevel, validations } =
+        await import("/src/curriculum/index.js");
       const level = structuredClone(getLevel(requestedLevelId));
       const validation = structuredClone(
-        validations.find(
-          ({ id }) => id === level.challenge.validationId,
-        ),
+        validations.find(({ id }) => id === level.challenge.validationId),
       );
       if (!useSourceRequirements) {
         validation.source = { require: [], forbid: [] };
@@ -110,17 +103,20 @@ const runtimeCase = ({
   assertions,
 });
 
-async function runValidation(page, {
-  code,
-  cases,
-  policy = {
-    permittedThroughLevel: 50,
-    allowedImports: ["math", "random", "statistics"],
-    fileAccess: true,
-  },
-  source = { require: [], forbid: [] },
-  levelId = 50,
-} = {}) {
+async function runValidation(
+  page,
+  {
+    code,
+    cases,
+    policy = {
+      permittedThroughLevel: 50,
+      allowedImports: ["math", "random", "statistics"],
+      fileAccess: true,
+    },
+    source = { require: [], forbid: [] },
+    levelId = 50,
+  } = {},
+) {
   return page.evaluate(
     async ({
       requestedCode,
@@ -165,9 +161,7 @@ async function runValidation(page, {
 }
 
 async function readProgress(page) {
-  return page.evaluate(() =>
-    structuredClone(globalThis.__pythonQuestProgress),
-  );
+  return page.evaluate(() => structuredClone(globalThis.__pythonQuestProgress));
 }
 
 test("loads self-hosted Pyodide after onboarding", async ({
@@ -185,9 +179,7 @@ test("loads self-hosted Pyodide after onboarding", async ({
     "Python engine starts when your quest begins.",
   );
   expect(
-    requests.some((requestURL) =>
-      requestURL.includes("/assets/pyodide/"),
-    ),
+    requests.some((requestURL) => requestURL.includes("/assets/pyodide/")),
   ).toBe(false);
 
   await app.completeOnboarding();
@@ -211,9 +203,7 @@ test("loads self-hosted Pyodide after onboarding", async ({
   const appOrigin = new URL(baseURL).origin;
   const runtimeRequests = requests
     .map((requestURL) => new URL(requestURL))
-    .filter(({ pathname }) =>
-      RUNTIME_ASSETS.has(pathname.split("/").at(-1)),
-    );
+    .filter(({ pathname }) => RUNTIME_ASSETS.has(pathname.split("/").at(-1)));
   expect(runtimeRequests.length).toBeGreaterThan(0);
   for (const runtimeRequest of runtimeRequests) {
     expect(runtimeRequest.origin).toBe(appOrigin);
@@ -280,16 +270,8 @@ test("source policy enforces exact cumulative concept boundaries", async ({
   ];
 
   for (const boundary of boundaries) {
-    const rejected = await checkSource(
-      page,
-      boundary.before,
-      boundary.code,
-    );
-    const accepted = await checkSource(
-      page,
-      boundary.after,
-      boundary.code,
-    );
+    const rejected = await checkSource(page, boundary.before, boundary.code);
+    const accepted = await checkSource(page, boundary.after, boundary.code);
     expect(
       rejected.grading,
       `${boundary.label} must be rejected before its unlock`,
@@ -333,42 +315,28 @@ test("source policy accepts all references and enforces canonical source matcher
   expect(referenceFailures).toEqual([]);
 
   const structuralNearMisses = [
+    unit06NearMisses.find(({ caseId }) => caseId === "define-without-call"),
     unit06NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "define-without-call",
+      ({ caseId }) => caseId === "hard-coded-parameter-output",
     ),
-    unit06NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "hard-coded-parameter-output",
-    ),
-    unit07NearMisses.find(
-      ({ expectedFailure }) => expectedFailure === "bare-except",
-    ),
-    unit08NearMisses.find(
-      ({ expectedFailure }) => expectedFailure === "missing-average-alias",
-    ),
+    unit07NearMisses.find(({ caseId }) => caseId === "bare-except"),
+    unit08NearMisses.find(({ caseId }) => caseId === "missing-average-alias"),
     unit09NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "assigning-class-not-instance",
+      ({ caseId }) => caseId === "assigning-class-not-instance",
     ),
   ];
   for (const nearMiss of structuralNearMisses) {
-    const result = await checkSource(
-      page,
-      nearMiss.levelId,
-      nearMiss.code,
-      { sourceRequirements: true },
-    );
+    const result = await checkSource(page, nearMiss.levelId, nearMiss.code, {
+      sourceRequirements: true,
+    });
     expect(
       result.grading.sourcePassed,
-      `level ${nearMiss.levelId} ${nearMiss.expectedFailure}`,
+      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
     ).toBe(false);
     expect(
       result.grading.failureCode,
-      `level ${nearMiss.levelId} ${nearMiss.expectedFailure}`,
-    ).toMatch(
-      /^(?:missing_requirement|forbidden_requirement)$/,
-    );
+      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
+    ).toMatch(/^(?:missing_requirement|forbidden_requirement)$/);
   }
 });
 
@@ -422,11 +390,7 @@ test("denies global capabilities without scanning comments or strings", async ({
   );
   expect(prose.grading.sourcePassed).toBe(true);
 
-  const oversized = await checkSource(
-    page,
-    50,
-    `#${"x".repeat(20 * 1024)}\n`,
-  );
+  const oversized = await checkSource(page, 50, `#${"x".repeat(20 * 1024)}\n`);
   expect(oversized.thrown).toMatchObject({
     name: "RuntimeProtocolError",
     code: "INVALID_PROTOCOL",
@@ -543,8 +507,7 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
     visible: {
       error: {
         type: "EOFError",
-        message:
-          "The program asked for more input than this mission provides.",
+        message: "The program asked for more input than this mission provides.",
       },
     },
     grading: {
@@ -590,22 +553,20 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
       failureCode: "output_limit",
     },
   });
-  expect(new TextEncoder().encode(truncated.visible.stdout).byteLength)
-    .toBeLessThanOrEqual(16 * 1024);
+  expect(
+    new TextEncoder().encode(truncated.visible.stdout).byteLength,
+  ).toBeLessThanOrEqual(16 * 1024);
 
-  const repeatedOutput = Array.from(
-    { length: 1_200 },
-    () => "0123456789",
-  ).join("\n");
+  const repeatedOutput = Array.from({ length: 1_200 }, () => "0123456789").join(
+    "\n",
+  );
   const attemptLimited = await runValidation(page, {
     code: 'for number in range(1200):\n    print("0123456789")\n',
     cases: Array.from({ length: 5 }, (_, index) =>
       runtimeCase({
         id: index === 0 ? "visible" : `hidden-${index}`,
         visibility: index === 0 ? "visible" : "hidden",
-        assertions: [
-          { type: "stdoutExact", value: repeatedOutput },
-        ],
+        assertions: [{ type: "stdoutExact", value: repeatedOutput }],
       }),
     ),
   });
@@ -669,9 +630,7 @@ test("filesystem quotas and isolation keep each case and attempt separate", asyn
         id: "hidden-fresh-files",
         visibility: "hidden",
         inputs: ["skip"],
-        assertions: [
-          { type: "fileAbsent", path: "case-only.txt" },
-        ],
+        assertions: [{ type: "fileAbsent", path: "case-only.txt" }],
       }),
     ],
   });
@@ -736,8 +695,7 @@ test("filesystem quotas and isolation keep each case and attempt separate", asyn
   }
 
   const symlinkCapability = await runValidation(page, {
-    code:
-      'import os\nos.symlink("target.txt", "link.txt")\n',
+    code: 'import os\nos.symlink("target.txt", "link.txt")\n',
     cases: [runtimeCase()],
   });
   expect(symlinkCapability.grading).toMatchObject({
@@ -921,12 +879,8 @@ test("setup DSL executes every operation and assertion with trusted references",
                 actual: { ref: "scenarioTotal" },
               },
             ],
-            returns: [
-              { actual: { ref: "scenarioTotal" }, value: 4 },
-            ],
-            attributes: [
-              { actual: { ref: "scenarioCount" }, value: 4 },
-            ],
+            returns: [{ actual: { ref: "scenarioTotal" }, value: 4 }],
+            attributes: [{ actual: { ref: "scenarioCount" }, value: 4 }],
           },
           {
             type: "fileExact",
@@ -1136,50 +1090,36 @@ test("setup DSL preserves Unit 6 and Unit 7 same-node dataflow contracts", async
   await startPolicyRuntime(page);
   const reviewContracts = [
     unit06NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "decoy-number-use-hard-coded-return",
+      ({ caseId }) => caseId === "decoy-number-use-hard-coded-return",
     ),
     unit06NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "decoy-parameters-hard-coded-return",
+      ({ caseId }) => caseId === "decoy-parameters-hard-coded-return",
     ),
-    unit06NearMisses.find(
-      ({ expectedFailure }) => expectedFailure === "return-inside-loop",
+    unit06NearMisses.find(({ caseId }) => caseId === "return-inside-loop"),
+    unit07NearMisses.find(
+      ({ caseId }) => caseId === "risky-operation-outside-try",
     ),
     unit07NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "risky-operation-outside-try",
+      ({ caseId }) => caseId === "decoy-negative-comparison",
     ),
+    unit07NearMisses.find(({ caseId }) => caseId === "ignored-read-result"),
     unit07NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "decoy-negative-comparison",
-    ),
-    unit07NearMisses.find(
-      ({ expectedFailure }) => expectedFailure === "ignored-read-result",
-    ),
-    unit07NearMisses.find(
-      ({ expectedFailure }) =>
-        expectedFailure === "disconnected-file-accumulator",
+      ({ caseId }) => caseId === "disconnected-file-accumulator",
     ),
   ];
 
   for (const nearMiss of reviewContracts) {
-    const result = await checkSource(
-      page,
-      nearMiss.levelId,
-      nearMiss.code,
-      { sourceRequirements: true },
-    );
+    const result = await checkSource(page, nearMiss.levelId, nearMiss.code, {
+      sourceRequirements: true,
+    });
     expect(
       result.grading.sourcePassed,
-      `level ${nearMiss.levelId} ${nearMiss.expectedFailure}`,
+      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
     ).toBe(false);
     expect(
       result.grading.failureCode,
-      `level ${nearMiss.levelId} ${nearMiss.expectedFailure}`,
-    ).toMatch(
-      /^(?:missing_requirement|forbidden_requirement)$/,
-    );
+      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
+    ).toMatch(/^(?:missing_requirement|forbidden_requirement)$/);
   }
 });
 

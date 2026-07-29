@@ -2,16 +2,28 @@ export const nearMisses = [
   {
     levelId: 31,
     code: 'number = int(input())\n\ntry:\n    print(10 / number)\nexcept:\n    print("Cannot divide")',
-    expectedFailure: "bare-except",
+    caseId: "bare-except",
+
+    expectedFailure: "missing_requirement",
     probe: {
       expectedException: "ZeroDivisionError",
       actualException: null,
     },
   },
   {
+    levelId: 32,
+    code: 'def to_number(text):\n    try:\n        return int(text)\n    except:\n        return -1\n\nprint(to_number("12"))',
+    caseId: "bare-except",
+
+    expectedFailure: "missing_requirement",
+    visible: "12",
+  },
+  {
     levelId: 31,
     code: 'number = int(input())\nresult = 10 / number\n\ntry:\n    print(result)\nexcept ZeroDivisionError:\n    print("Cannot divide")',
-    expectedFailure: "risky-operation-outside-try",
+    caseId: "risky-operation-outside-try",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["0"],
       expectedStdout: "Cannot divide",
@@ -21,7 +33,9 @@ export const nearMisses = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "negative-score-accepted",
+    caseId: "negative-score-accepted",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["-1", "negative-score.txt"],
@@ -32,7 +46,9 @@ export const nearMisses = [
   {
     levelId: 33,
     code: 'with open("route.txt", "w") as file:\n    file.write("north\\neast\\ncamp")\n\nprint("saved")',
-    expectedFailure: "missing-final-newline",
+    caseId: "missing-final-newline",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       path: "route.txt",
       expectedFile: "north\neast\ncamp\n",
@@ -42,7 +58,9 @@ export const nearMisses = [
   {
     levelId: 34,
     code: 'total = 0\n\nwith open("scores.txt", "w") as file:\n    file.write("4\\n7\\n")\n\nprint(total)',
-    expectedFailure: "write-instead-of-read",
+    caseId: "write-instead-of-read",
+
+    expectedFailure: "missing_requirement",
     probe: {
       seedFiles: { "scores.txt": "4\n7\n" },
       expectedStdout: "11",
@@ -52,7 +70,9 @@ export const nearMisses = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        with open(filename, "w") as file:\n            file.write("invalid")\n        return "invalid"\n    if score < 0:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "invalid-checkpoint-file-created",
+    caseId: "invalid-checkpoint-file-created",
+
+    expectedFailure: "hidden_mismatch",
     probe: {
       function: "store_score",
       args: ["oops", "invalid-score.txt"],
@@ -63,7 +83,9 @@ export const nearMisses = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if 0 < 1:\n        pass\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        return f"saved: {file.read()}"\n\nprint(store_score("12"))',
-    expectedFailure: "decoy-negative-comparison",
+    caseId: "decoy-negative-comparison",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["-2", "negative-two.txt"],
@@ -74,7 +96,9 @@ export const nearMisses = [
   {
     levelId: 35,
     code: 'def store_score(text, filename="score.txt"):\n    try:\n        score = int(text)\n    except ValueError:\n        return "invalid"\n    if score < 0:\n        return "invalid"\n    with open(filename, "w") as file:\n        file.write(f"{score}")\n    with open(filename) as file:\n        file.read()\n    return f"saved: {score}"\n\nprint(store_score("12"))',
-    expectedFailure: "ignored-read-result",
+    caseId: "ignored-read-result",
+
+    expectedFailure: "missing_requirement",
     probe: {
       function: "store_score",
       args: ["9", "camp-score.txt"],
@@ -86,7 +110,9 @@ export const nearMisses = [
   {
     levelId: 34,
     code: 'total = 0\n\nwith open("scores.txt") as file:\n    for line in file:\n        line.strip()\n\ntotal += int("11")\nprint(total)',
-    expectedFailure: "disconnected-file-accumulator",
+    caseId: "disconnected-file-accumulator",
+
+    expectedFailure: "missing_requirement",
     probe: {
       seedFiles: { "scores.txt": "1\n2\n3\n" },
       expectedStdout: "6",

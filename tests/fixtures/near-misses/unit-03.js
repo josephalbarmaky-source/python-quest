@@ -2,23 +2,23 @@ export const nearMisses = [
   {
     levelId: 11,
     code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n\nprint("Go!")',
-    expectedFailure: "missing-while-update",
+    caseId: "missing-while-update",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 11,
-    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 1\n    count += 1\n\nprint("Go!")',
-    expectedFailure: "timeout",
-    sourceValid: true,
-    timeout: {
-      inputs: ["3"],
-      feedbackKey: "infinite-loop",
-      feedback: "The count must change inside the loop.",
-    },
+    code: 'count = int(input())\n\nwhile count > 0:\n    print(count)\n    count -= 2\n\nprint("Go!")',
+    caseId: "wrong-decrement-step",
+
+    expectedFailure: "missing_requirement",
   },
   {
     levelId: 12,
     code: "stop = int(input())\n\nfor number in range(stop + 1):\n    print(number)",
-    expectedFailure: "stop-inclusive-range",
+    caseId: "stop-inclusive-range",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["3"],
       expectedStdout: "0\n1\n2",
@@ -28,7 +28,9 @@ export const nearMisses = [
   {
     levelId: 13,
     code: "print(2)\nprint(5)\nprint(8)\nprint(11)",
-    expectedFailure: "manual-prints",
+    caseId: "manual-prints",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: [],
       expectedStdout: "2\n5\n8\n11",
@@ -38,7 +40,9 @@ export const nearMisses = [
   {
     levelId: 14,
     code: "stop = int(input())\ntotal = 0\n\nfor number in range(1, stop + 1):\n    total += number\n    print(total)",
-    expectedFailure: "print-inside-accumulator-loop",
+    caseId: "print-inside-accumulator-loop",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["4"],
       expectedStdout: "10",
@@ -47,8 +51,10 @@ export const nearMisses = [
   },
   {
     levelId: 15,
-    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    pass\n\nprint(f"Total: {total}")',
-    expectedFailure: "sum-is-zero",
+    code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number * 0\n\nprint(f"Total: {total}")',
+    caseId: "sum-is-zero",
+
+    expectedFailure: "missing_requirement",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",
@@ -58,7 +64,9 @@ export const nearMisses = [
   {
     levelId: 15,
     code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, count + 1):\n    total += number\n\nprint(f"Total: {total}")',
-    expectedFailure: "sum-uses-changed-count",
+    caseId: "sum-uses-changed-count",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",
@@ -68,7 +76,9 @@ export const nearMisses = [
   {
     levelId: 15,
     code: 'start = int(input())\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start):\n    total += number\n\nprint(f"Total: {total}")',
-    expectedFailure: "checkpoint-range-excludes-start",
+    caseId: "checkpoint-range-excludes-start",
+
+    expectedFailure: "visible_mismatch",
     probe: {
       inputs: ["4"],
       expectedStdout: "4\n3\n2\n1\nTotal: 10",

@@ -618,7 +618,16 @@ class _PQPolicy:
         if (receiver, name) in module_calls:
             unlock, count = module_calls[(receiver, name)]
             return None if self.permitted >= unlock and len(node.args) == count else self._future(node)
-        if receiver is not None and name in self.instance_methods:
+        constructor_call = (
+            isinstance(node.func, _pq_ast.Attribute)
+            and isinstance(node.func.value, _pq_ast.Call)
+            and _pq_call_parts(node.func.value)[0] is None
+            and _pq_call_parts(node.func.value)[1] in self.classes
+        )
+        if (
+            (receiver is not None or constructor_call)
+            and name in self.instance_methods
+        ):
             return None if self.permitted >= 43 else self._future(node)
         return self._unsafe(node)
 
@@ -756,6 +765,15 @@ def _pq_calls(tree, name, function=None):
     ]
 
 
+def _pq_has_disallowed_literal(node, disallowed_values):
+    if not disallowed_values:
+        return False
+    for candidate in _pq_ast.walk(node):
+        if isinstance(candidate, _pq_ast.Constant) and candidate.value in disallowed_values:
+            return True
+    return False
+
+
 def _pq_match_relationship(tree, matcher):
     relation = matcher["type"]
     if relation == "callsHaveArgumentNode":
@@ -802,16 +820,15 @@ def _pq_match_relationship(tree, matcher):
             }
             if (
                 all(operator in operators for operator in matcher["operators"])
-                and not (
-                    isinstance(argument, _pq_ast.Constant)
-                    and argument.value in matcher["disallowedLiteralValues"]
-                )
+                and not _pq_has_disallowed_literal(argument, matcher["disallowedLiteralValues"])
             ):
                 return True, 1
         return False, 0
     if relation == "assignmentValueComputation":
         value, _ = _pq_assignment_value(tree, matcher["target"])
         if value is None:
+            return False, 0
+        if _pq_has_disallowed_literal(value, matcher["disallowedLiteralValues"]):
             return False, 0
         operators = {
             _pq_op_name(node)
