@@ -833,6 +833,35 @@ describe("backward-compatible harness feature gates", () => {
     expect(bodyParameter.failureCode).toBe("unsafe_capability");
   });
 
+  test("activates parameters before the first bare body expression", () => {
+    const [result] = analyzeCases([
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef show(guide):\n    guide.label',
+        levelId: 77,
+      },
+    ]);
+
+    expect(result.failureCode).toBe("unsafe_capability");
+  });
+
+  test("evaluates function definition expressions in their enclosing scope", () => {
+    const [defaultExpression, annotationExpression] = analyzeCases([
+      {
+        code: 'import math\nguide = math\ndef show(value=guide.pi):\n    print(value)\nclass Explorer:\n    label = "guide"\nguide = Explorer()',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'import math\nguide = math\ndef show(value: guide.pi):\n    print(value)\nclass Explorer:\n    label = "guide"\nguide = Explorer()',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+    ]);
+
+    expect(defaultExpression.failureCode).toBe("unsafe_capability");
+    expect(annotationExpression.failureCode).toBe("unsafe_capability");
+  });
+
   test("resolves local self assignments before the declared receiver", () => {
     const [reassignedSelf, validSelf, validSelfAlias] = analyzeCases([
       {

@@ -378,7 +378,8 @@ class _PQPolicy:
                     and positional[0].arg == "self"
                 ):
                     positional = positional[1:]
-                parameter_position = self._source_position(node.body[0])
+                body_line, body_column = self._source_position(node.body[0])
+                parameter_position = (body_line, body_column - 1)
                 for parameter in positional:
                     self.bindings.setdefault(parameter.arg, []).append(
                         (
@@ -500,6 +501,19 @@ class _PQPolicy:
             parent = self.parents.get(parent)
         return self.tree
 
+    def _binding_lookup_scope(self, node):
+        scope = self._binding_scope(node)
+        if not isinstance(scope, _pq_ast.FunctionDef):
+            return scope
+        child = node
+        parent = self.parents.get(child)
+        while parent is not None and parent is not scope:
+            child = parent
+            parent = self.parents.get(parent)
+        if parent is scope and child not in scope.body:
+            return self._binding_scope(self.parents.get(scope))
+        return scope
+
     def _binding_scope_chain(self, scope):
         while scope is not None:
             yield scope
@@ -559,7 +573,7 @@ class _PQPolicy:
         if position is None:
             position = self._source_position(node)
         if scope is None:
-            scope = self._binding_scope(node)
+            scope = self._binding_lookup_scope(node)
         if isinstance(node, _pq_ast.List):
             return "list"
         if isinstance(node, _pq_ast.Dict):
