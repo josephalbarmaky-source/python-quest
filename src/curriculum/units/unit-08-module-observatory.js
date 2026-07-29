@@ -209,7 +209,7 @@ const levels = [
       ],
       starter: {
         kind: "inline",
-        code: "import math\nimport random\nfrom statistics import mean\n\ndef forecast(values, seed):\n    # Seed random.\n    # Round mean(values) upward.\n    # Use randint to choose a valid index, then read that value.\n    # Return (rounded_average, chosen_value).\n    random.seed(seed)\n    rounded_average = math.ceil(mean(values))\n    chosen_index = random.randint(0, len(values) - 1)\n    chosen_value = values[chosen_index]\n    return (0, 0)\n\nresult = forecast([2, 5, 9], 4)\nprint(result[0])\nprint(result[1])",
+        code: "import math\nimport random\nfrom statistics import mean\n\ndef forecast(values, seed):\n    # Seed random.\n    # Round mean(values) upward.\n    # Use randint to choose a valid index, then read that value.\n    # Return (rounded_average, chosen_value).\n    pass\n\nresult = forecast([2, 5, 9], 4)\nprint(result[0])\nprint(result[1])",
         fromLevelId: null,
         append: "",
       },
