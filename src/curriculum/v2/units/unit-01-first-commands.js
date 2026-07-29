@@ -1,3 +1,5 @@
+import { permittedThroughLevelFor } from "../concepts.js";
+
 const lesson = ({
   id,
   title,
@@ -23,7 +25,7 @@ const lesson = ({
   kind: checkpoint ? "checkpoint" : "lesson",
   title,
   objective,
-  permittedThroughLevel: id,
+  permittedThroughLevel: permittedThroughLevelFor(id),
   introducedConcepts,
   lesson: { what, symbols, example, why },
   challenge: {

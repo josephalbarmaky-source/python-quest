@@ -38,6 +38,21 @@ export function renderLesson(
   const what = createSection(document, "What");
   what.append(createElement(document, "p", level.lesson.what));
 
+  if (level.lesson.symbols.length > 0) {
+    const points = createSection(document, "Teaching points");
+    const list = document.createElement("dl");
+    for (const symbol of level.lesson.symbols) {
+      list.append(
+        createElement(document, "dt", symbol.code),
+        createElement(document, "dd", symbol.meaning),
+      );
+    }
+    points.append(list);
+    lesson.append(title, mission, what, points);
+  } else {
+    lesson.append(title, mission, what);
+  }
+
   const why = createSection(document, "Why");
   why.append(createElement(document, "p", level.lesson.why));
 
@@ -61,12 +76,12 @@ export function renderLesson(
   const challenge = createSection(document, "Challenge");
   challenge.append(createElement(document, "p", level.challenge.brief));
 
-  const constraints = createSection(document, "Constraints");
-  const constraintList = document.createElement("ul");
-  for (const constraint of level.challenge.constraints) {
-    constraintList.append(createElement(document, "li", constraint));
+  const successCriteria = createSection(document, "What your code needs to do");
+  const criteriaList = document.createElement("ul");
+  for (const criterion of level.challenge.successCriteria) {
+    criteriaList.append(createElement(document, "li", criterion));
   }
-  constraints.append(constraintList);
+  successCriteria.append(criteriaList);
 
   const reward = createSection(document, "Reward");
   const badge = level.reward.badgeId
@@ -95,17 +110,7 @@ export function renderLesson(
   hintButton.onclick = onRevealHint;
   hints.append(hintList, hintButton);
 
-  lesson.append(
-    title,
-    mission,
-    what,
-    why,
-    example,
-    challenge,
-    constraints,
-    reward,
-    hints,
-  );
+  lesson.append(why, example, challenge, successCriteria, reward, hints);
   host.replaceChildren(lesson);
   return lesson;
 }

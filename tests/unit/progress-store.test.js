@@ -20,7 +20,7 @@ function completion(levelId, overrides = {}) {
     hintsUsed: 0,
     xpAwarded: level.reward.xp,
     passingCode: `# level ${levelId}\n`,
-    projectRevision: levelId >= 46 ? 1 : null,
+    projectRevision: levelId >= 85 ? 1 : null,
     ...overrides,
   };
 }
@@ -137,38 +137,38 @@ describe("Task 15 progress repair", () => {
     const project = repairProgress(
       rawProgress({
         completed: {
-          ...completedThrough(45),
-          46: completion(46, { projectRevision: null }),
+          ...completedThrough(84),
+          85: completion(85, { projectRevision: null }),
         },
       }),
       levels,
     );
 
     expect(tooLarge.completed).toEqual({});
-    expect(project.highestUnlockedLevelId).toBe(46);
-    expect(project.completed[46]).toBeUndefined();
+    expect(project.highestUnlockedLevelId).toBe(85);
+    expect(project.completed[85]).toBeUndefined();
   });
 
   test("rebuilds project snapshots from authoritative completion code and revision", () => {
     const repaired = repairProgress(
       rawProgress({
-        currentLevelId: 47,
-        highestUnlockedLevelId: 47,
+        currentLevelId: 86,
+        highestUnlockedLevelId: 86,
         completed: {
-          ...completedThrough(46),
-          46: completion(46, {
+          ...completedThrough(85),
+          85: completion(85, {
             passingCode: "project source\n",
             projectRevision: 3,
           }),
         },
         projectSnapshots: {
-          46: { code: "wrong\n", revision: 1, savedAt: "not-a-date" },
+          85: { code: "wrong\n", revision: 1, savedAt: "not-a-date" },
         },
       }),
       levels,
     );
 
-    expect(repaired.projectSnapshots[46]).toEqual({
+    expect(repaired.projectSnapshots[85]).toEqual({
       code: "project source\n",
       revision: 3,
       savedAt: TIME,
@@ -178,24 +178,24 @@ describe("Task 15 progress repair", () => {
   test("keeps a project draft but repairs impossible upstream lineage to revision zero", () => {
     const repaired = repairProgress(
       rawProgress({
-        currentLevelId: 47,
-        highestUnlockedLevelId: 47,
-        completed: completedThrough(46),
+        currentLevelId: 86,
+        highestUnlockedLevelId: 86,
+        completed: completedThrough(85),
         drafts: {
-          47: {
+          86: {
             code: "learner project work\n",
             updatedAt: TIME,
-            baseSnapshot: { levelId: 49, revision: 9 },
+            baseSnapshot: { levelId: 88, revision: 9 },
           },
         },
       }),
       levels,
     );
 
-    expect(repaired.drafts[47]).toEqual({
+    expect(repaired.drafts[86]).toEqual({
       code: "learner project work\n",
       updatedAt: TIME,
-      baseSnapshot: { levelId: 46, revision: 0 },
+      baseSnapshot: { levelId: 85, revision: 0 },
     });
   });
 
@@ -232,10 +232,10 @@ describe("Task 15 progress repair", () => {
 
   test("computes rewards only from completed level records", () => {
     const rewards = recomputeRewards(
-      { 1: completion(1), 5: completion(5) },
+      { 1: completion(1), 6: completion(6) },
       levels,
     );
 
-    expect(rewards).toEqual({ xp: 40, badges: ["Signal Starter"] });
+    expect(rewards).toEqual({ xp: 40, badges: ["First Signal"] });
   });
 });

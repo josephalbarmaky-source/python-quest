@@ -26,7 +26,7 @@ import { renderLesson } from "../ui/lesson-view.js";
 import { openMobileTrailMap, renderTrailMap } from "../ui/trail-map.js";
 
 const ONBOARDING_COPY =
-  "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
+  "Learn Python by writing it. Eighty-nine short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
 const STORAGE_WARNING = "Progress cannot be saved in this browser session";
 function normalizeEditorCode(code) {
   return code.replace(/^[ \t\u00a0]+/gm, (indentation) =>
@@ -321,7 +321,7 @@ export function createController({
 
     elements.unitStatus.textContent = `Unit ${level.unitId} · Level ${level.id}`;
     elements.xpStatus.textContent = `${progress.xp} XP`;
-    elements.progressStatus.textContent = `${progress.completed}/50 complete`;
+    elements.progressStatus.textContent = `${progress.completed}/${levels.length} complete`;
     elements.runtimeStatus.textContent = runtimeMessage(
       state,
       restartingAfterInterruption,
@@ -388,7 +388,7 @@ export function createController({
         level,
         firstPass: checkpointCelebration.firstPass,
         reducedMotion,
-        nextLevelId: level.id < 50 ? level.id + 1 : null,
+        nextLevelId: level.id < levels.length ? level.id + 1 : null,
         onRest: () => {
           checkpointCelebration = null;
           render();

@@ -1,4 +1,5 @@
 import { getLevelKind, getLevelReward, getUnitForLevel } from "../structure.js";
+import { permittedThroughLevelFor } from "./concepts.js";
 
 export function authoredLevel({
   id,
@@ -17,6 +18,7 @@ export function authoredLevel({
   allowedTools = [],
 }) {
   const kind = getLevelKind(id);
+  const carryForward = id >= 86;
   return {
     id,
     slug: title
@@ -27,15 +29,27 @@ export function authoredLevel({
     kind,
     title,
     objective,
-    permittedThroughLevel: id,
+    permittedThroughLevel: permittedThroughLevelFor(id),
     introducedConcepts,
     lesson: { what, symbols, example, why },
     challenge: {
       brief,
-      allowedTools,
+      allowedTools:
+        kind === "checkpoint" || kind === "final"
+          ? allowedTools.length > 0
+            ? allowedTools
+            : ["Earlier tools from this trail"]
+          : allowedTools,
       successCriteria: criteria,
       constraints: ["Use the code idea this mission is teaching."],
-      starter: { kind: "inline", code: starter, fromLevelId: null, append: "" },
+      starter: carryForward
+        ? {
+            kind: "carry-forward",
+            code: "# Keep the earlier project code.",
+            fromLevelId: id - 1,
+            append: `\n# Add the ${title} stage here.`,
+          }
+        : { kind: "inline", code: starter, fromLevelId: null, append: "" },
       visibleCaseId: "visible",
       validationId: `level-${String(id).padStart(2, "0")}`,
       hints,
@@ -56,7 +70,7 @@ export function authoredValidation(id, stdout, require = []) {
   return {
     id: `level-${String(id).padStart(2, "0")}`,
     policy: {
-      permittedThroughLevel: id,
+      permittedThroughLevel: permittedThroughLevelFor(id),
       allowedImports: [],
       fileAccess: false,
     },

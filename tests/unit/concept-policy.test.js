@@ -695,9 +695,11 @@ describe("concept policy profiles", () => {
 describe("curriculum index concept policy accessor", () => {
   test("getConceptProfile delegates exactly to canonical concept profile", async () => {
     const { getConceptProfile } = await import("../../src/curriculum/index.js");
+    const { profileFor: v2ProfileFor } =
+      await import("../../src/curriculum/v2/concepts.js");
 
-    for (const levelId of [1, 11, 12, 26, 43, 50]) {
-      expect(getConceptProfile(levelId)).toEqual(profileFor(levelId));
+    for (const levelId of [1, 11, 12, 26, 43, 89]) {
+      expect(getConceptProfile(levelId)).toEqual(v2ProfileFor(levelId));
     }
   });
 
@@ -705,7 +707,7 @@ describe("curriculum index concept policy accessor", () => {
     const { getConceptProfile } = await import("../../src/curriculum/index.js");
 
     expect(() => getConceptProfile(0)).toThrow();
-    expect(() => getConceptProfile(51)).toThrow();
+    expect(() => getConceptProfile(90)).toThrow();
     expect(() => getConceptProfile(2.5)).toThrow();
   });
 });

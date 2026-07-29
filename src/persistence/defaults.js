@@ -1,5 +1,5 @@
 export const SCHEMA_VERSION = 1;
-export const TOTAL_LEVELS = 50;
+export const TOTAL_LEVELS = 89;
 export const MAX_CODE_BYTES = 20 * 1024;
 
 export const DEFAULT_SETTINGS = Object.freeze({

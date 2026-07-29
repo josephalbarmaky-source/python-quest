@@ -1,4 +1,5 @@
 import { getLevel } from "../curriculum/index.js";
+import { TOTAL_LEVELS } from "../persistence/defaults.js";
 import { GENERIC_ERROR_FEEDBACK, resolveFeedback } from "./feedback.js";
 
 export const RESULT_CATEGORIES = Object.freeze([
@@ -145,7 +146,7 @@ export function normalizeResult({
   const levelId = suppliedLevelId;
   const level =
     suppliedLevel ??
-    (Number.isInteger(levelId) && levelId >= 1 && levelId <= 50
+    (Number.isInteger(levelId) && levelId >= 1 && levelId <= TOTAL_LEVELS
       ? getLevel(levelId)
       : null);
   const failureCode =

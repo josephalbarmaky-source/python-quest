@@ -30,8 +30,10 @@ describe("version two curriculum registry", () => {
   });
 
   test("Unit 2 Names and Messages contract", () => {
-    expect(levels.slice(6).map(({ id }) => id)).toEqual([7, 8, 9, 10, 11, 12]);
-    expect(levels.slice(6).map(({ title }) => title)).toEqual([
+    expect(levels.slice(6, 12).map(({ id }) => id)).toEqual([
+      7, 8, 9, 10, 11, 12,
+    ]);
+    expect(levels.slice(6, 12).map(({ title }) => title)).toEqual([
       "Give a Value a Name",
       "Reuse and Change a Variable",
       "Place One Value in Text",
@@ -39,6 +41,14 @@ describe("version two curriculum registry", () => {
       "Ask for Text",
       "Checkpoint: Welcome Card",
     ]);
+  });
+
+  test("has one ordered record and validation for all 89 planned levels", () => {
+    expect(levels).toHaveLength(89);
+    expect(validations).toHaveLength(89);
+    expect(levels.map(({ id }) => id)).toEqual(
+      Array.from({ length: 89 }, (_, index) => index + 1),
+    );
   });
 
   test("accepts the authored Unit 1 records with the strict v2 contract", () => {
