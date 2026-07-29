@@ -800,6 +800,39 @@ describe("backward-compatible harness feature gates", () => {
     expect(result.failureCode).toBe("unsafe_capability");
   });
 
+  test("uses deferred outer bindings inside function bodies", () => {
+    const [recursiveShadow, validConstruction] = analyzeCases([
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\ndef Explorer():\n    print(Explorer().pi)\n    return math',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\ndef build():\n    explorer = Explorer()\n    print(explorer.label)',
+        levelId: 77,
+      },
+    ]);
+
+    expect(recursiveShadow.failureCode).toBe("unsafe_capability");
+    expect(validConstruction.ok).toBe(true);
+  });
+
+  test("activates parameters after evaluating default expressions", () => {
+    const [defaultExpression, bodyParameter] = analyzeCases([
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef show(guide=guide.label):\n    print(guide)',
+        levelId: 77,
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef show(guide):\n    print(guide.label)',
+        levelId: 77,
+      },
+    ]);
+
+    expect(defaultExpression.ok).toBe(true);
+    expect(bodyParameter.failureCode).toBe("unsafe_capability");
+  });
+
   test("resolves local self assignments before the declared receiver", () => {
     const [reassignedSelf, validSelf, validSelfAlias] = analyzeCases([
       {
