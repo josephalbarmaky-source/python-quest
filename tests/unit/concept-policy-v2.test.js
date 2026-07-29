@@ -692,6 +692,59 @@ describe("backward-compatible harness feature gates", () => {
     expect(methodParameter.failureCode).toBe("unsafe_capability");
   });
 
+  test("skips class-body bindings when resolving method names", () => {
+    const [classShadow, nestedFunctionBinding] = analyzeCases([
+      {
+        code: 'import math\nclass Token:\n    label = "token"\nvalue = math\nclass Explorer:\n    value = Token()\n    def __init__(self):\n        print(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Token:\n    label = "token"\nclass Explorer:\n    def __init__(self):\n        value = Token()\n        def nested():\n            print(value.label)',
+        levelId: 77,
+      },
+    ]);
+
+    expect(classShadow.failureCode).toBe("unsafe_capability");
+    expect(nestedFunctionBinding.ok).toBe(true);
+  });
+
+  test("treats loop and unpack targets as unknown shadows", () => {
+    const [loopBody, afterLoop, afterUnpack] = analyzeCases([
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\nvalue = Explorer()\nfor value in [math]:\n    print(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\nvalue = Explorer()\nfor value in [math]:\n    print("ready")\nprint(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\nvalue = Explorer()\nvalue, other = (math, 1)\nprint(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+    ]);
+
+    for (const result of [loopBody, afterLoop, afterUnpack]) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+  });
+
+  test("requires an active learner-class binding for instance inference", () => {
+    const [shadowedClass] = analyzeCases([
+      {
+        code: 'class mean:\n    label = "guide"\nfrom statistics import mean\nvalue = mean()\nprint(value.pi)',
+        levelId: 77,
+        policy: { allowedImports: ["statistics"] },
+      },
+    ]);
+
+    expect(shadowedClass.failureCode).toBe("unsafe_capability");
+  });
+
   test("resolves local self assignments before the declared receiver", () => {
     const [reassignedSelf, validSelf, validSelfAlias] = analyzeCases([
       {
