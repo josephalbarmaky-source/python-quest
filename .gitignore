@@ -4,6 +4,9 @@
 node_modules/
 dist/
 build/
+playwright-report/
+test-results/
+coverage/
 .venv/
 __pycache__/
 
