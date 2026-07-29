@@ -43,6 +43,7 @@ export function collectLearnerFields(level) {
     },
   );
   addField(fields, "challenge.success", level.challenge.success);
+  addField(fields, "reward.xp", String(level.reward.xp));
   addField(fields, "reward.badgeId", level.reward.badgeId);
 
   return fields;

@@ -109,6 +109,7 @@ describe("collectLearnerFields", () => {
         text: "Use open with the supplied filename.",
       },
       { path: "challenge.success", text: "The file is ready." },
+      { path: "reward.xp", text: "30" },
       { path: "reward.badgeId", text: "File Keeper" },
     ]);
   });
