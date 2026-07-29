@@ -1,0 +1,578 @@
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { describe, expect, test } from "vitest";
+import { profileFor as legacyProfileFor } from "../../src/curriculum/concepts.js";
+import {
+  conceptMilestones,
+  concepts,
+  introducedConceptsForLevel,
+  knownConceptIds,
+  permittedThroughLevelFor,
+  profileFor,
+  resetConceptProfilesForTests,
+} from "../../src/curriculum/v2/concepts.js";
+import { normalizeLevelV2 } from "../../src/curriculum/v2/schema.js";
+import { PYTHON_HARNESS_SOURCE } from "../../src/runtime/harness.py.js";
+
+const EXPECTED_UNLOCKS = [
+  [1, ["C_PRINT", "C_STRING_LITERAL"]],
+  [2, ["C_COMMENT"]],
+  [3, ["C_INTEGER_LITERAL"]],
+  [4, ["C_ADD_SUB"]],
+  [5, ["C_MULT_DIV_GROUP"]],
+  [7, ["C_NAME", "C_ASSIGNMENT"]],
+  [9, ["C_F_STRING"]],
+  [11, ["C_INPUT"]],
+  [13, ["C_INT_CONVERSION"]],
+  [14, ["C_EQUALITY"]],
+  [15, ["C_ORDERING"]],
+  [16, ["C_IF_ELSE"]],
+  [17, ["C_ELIF"]],
+  [19, ["C_NAME_AUG_ASSIGN"]],
+  [20, ["C_WHILE_LOOP"]],
+  [21, ["C_FOR_LOOP", "C_RANGE_ONE_ARGUMENT"]],
+  [22, ["C_RANGE_MULTI_ARGUMENT"]],
+  [25, ["C_LIST_LITERAL"]],
+  [26, ["C_LEN"]],
+  [27, ["C_LIST_INDEX"]],
+  [28, ["C_LIST_APPEND"]],
+  [31, ["C_DICT_LITERAL"]],
+  [32, ["C_DICT_LOOKUP"]],
+  [33, ["C_DICT_UPDATE"]],
+  [34, ["C_DICT_ITERATION"]],
+  [35, ["C_TUPLE_UNPACK", "C_DICT_ITEMS"]],
+  [37, ["C_TUPLE_LITERAL"]],
+  [38, ["C_SET_LITERAL"]],
+  [39, ["C_MEMBERSHIP"]],
+  [43, ["C_FUNCTION", "C_NO_ARGUMENT_CALL"]],
+  [44, ["C_FUNCTION_PARAMETERS"]],
+  [45, ["C_POSITIONAL_ARGUMENTS"]],
+  [46, ["C_RETURN"]],
+  [47, ["C_DEFAULT_PARAMETERS"]],
+  [50, ["C_TRY_EXCEPT", "C_ZERO_DIVISION_ERROR"]],
+  [51, ["C_VALUE_ERROR"]],
+  [55, ["C_WITH_OPEN"]],
+  [56, ["C_FILE_WRITE"]],
+  [57, ["C_NEWLINE_ESCAPE"]],
+  [58, ["C_FILE_READ"]],
+  [59, ["C_FILE_ITERATION"]],
+  [60, ["C_STRIP"]],
+  [62, ["C_IMPORT_MODULE"]],
+  [63, ["C_MATH_SQRT"]],
+  [64, ["C_MATH_CEIL"]],
+  [65, ["C_RANDOM_SEED"]],
+  [66, ["C_RANDOM_RANDINT"]],
+  [68, ["C_IMPORT_FROM_MEAN"]],
+  [69, ["C_IMPORT_ALIAS"]],
+  [73, ["C_CLASS_DEF"]],
+  [74, ["C_CLASS_INSTANTIATION"]],
+  [75, ["C_INIT", "C_SELF"]],
+  [76, ["C_PUBLIC_ATTRIBUTE"]],
+  [79, ["C_INSTANCE_METHOD"]],
+  [82, ["C_ATTRIBUTE_AUG_ASSIGN"]],
+];
+
+const EXPECTED_CONCEPTS = EXPECTED_UNLOCKS.flatMap(([unlockLevel, ids]) =>
+  ids.map((id) => [id, unlockLevel]),
+);
+
+const DENIED_NAMES = [
+  "js",
+  "pyodide",
+  "micropip",
+  "os",
+  "sys",
+  "pathlib",
+  "subprocess",
+  "socket",
+  "urllib",
+  "requests",
+  "webbrowser",
+  "__import__",
+  "eval",
+  "exec",
+  "compile",
+  "globals",
+  "locals",
+  "vars",
+  "getattr",
+  "setattr",
+  "delattr",
+  "breakpoint",
+  "help",
+];
+
+function makeLevelOne() {
+  return {
+    id: 1,
+    slug: "show-your-first-text",
+    unitId: 1,
+    kind: "lesson",
+    title: "Show Your First Text",
+    objective: "Show one line of text.",
+    permittedThroughLevel: 1,
+    introducedConcepts: ["C_PRINT", "C_STRING_LITERAL"],
+    lesson: {
+      what: "Use one instruction to show text.",
+      symbols: [{ code: "print", meaning: "Shows a value." }],
+      example: {
+        code: 'print("Hello")',
+        stdout: "Hello",
+        explanation: "The instruction shows the quoted text.",
+      },
+      why: "Visible results make programs useful.",
+    },
+    challenge: {
+      brief: "Show the requested text.",
+      allowedTools: [],
+      successCriteria: ["Show one exact line."],
+      constraints: ["Require one print call."],
+      starter: {
+        kind: "inline",
+        code: 'print("Trail ready")',
+        fromLevelId: null,
+        append: "",
+      },
+      visibleCaseId: "visible",
+      validationId: "level-1",
+      hints: ["Use print.", "Use quotes.", "Check the text."],
+      feedback: { "Check the text": "Match the requested line." },
+      success: "First command complete.",
+    },
+    reward: { xp: 10, badgeId: null },
+    estimatedMinutes: 6,
+  };
+}
+
+function isDeeplyFrozen(value, seen = new Set()) {
+  if (!value || typeof value !== "object" || seen.has(value)) {
+    return true;
+  }
+  seen.add(value);
+  return (
+    Object.isFrozen(value) &&
+    Object.values(value).every((nested) => isDeeplyFrozen(nested, seen))
+  );
+}
+
+function analyzeCases(cases) {
+  const payload = JSON.stringify(
+    cases.map(({ code, levelId, legacy = false, policy = {} }) => ({
+      code,
+      level: { id: levelId },
+      validation: {
+        policy: {
+          permittedThroughLevel: legacy
+            ? levelId
+            : permittedThroughLevelFor(levelId),
+          allowedImports: policy.allowedImports ?? [],
+          fileAccess: policy.fileAccess ?? false,
+          ...(legacy
+            ? {}
+            : { sourceFeatures: profileFor(levelId).sourceFeatures }),
+        },
+        source: { require: [], forbid: [] },
+      },
+    })),
+  );
+  const script = `${PYTHON_HARNESS_SOURCE}
+import json
+import sys
+print(json.dumps([_pq_analyze_source(item) for item in json.loads(sys.argv[1])]))
+`;
+  const result = spawnSync("python3", ["-c", script, payload], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
+function expectBoundary(results, offset) {
+  expect(results[offset].failureCode).toBe("future_concept");
+  expect(results[offset + 1]).toMatchObject({
+    ok: true,
+    failureCode: null,
+  });
+}
+
+describe("version-two atomic concept definitions", () => {
+  test("matches the exact 62-concept design unlock map", () => {
+    expect(concepts).toHaveLength(62);
+    expect(concepts.map(({ id, unlockLevel }) => [id, unlockLevel])).toEqual(
+      EXPECTED_CONCEPTS,
+    );
+    expect(conceptMilestones.map(({ unlockLevel }) => unlockLevel)).toEqual(
+      EXPECTED_UNLOCKS.map(([level]) => level),
+    );
+    expect([...knownConceptIds]).toEqual(EXPECTED_CONCEPTS.map(([id]) => id));
+    expect(knownConceptIds.has("C_PASS")).toBe(false);
+  });
+
+  test("publishes complete, unique, JSON-safe, deeply frozen definitions", () => {
+    expect(new Set(concepts.map(({ id }) => id)).size).toBe(concepts.length);
+    for (const concept of concepts) {
+      expect(Object.keys(concept)).toEqual([
+        "id",
+        "unlockLevel",
+        "label",
+        "astMatchers",
+        "coachingMessage",
+      ]);
+      expect(concept.label).not.toBe("");
+      expect(concept.astMatchers.length).toBeGreaterThan(0);
+      expect(JSON.parse(JSON.stringify(concept.astMatchers))).toEqual(
+        concept.astMatchers,
+      );
+      expect(isDeeplyFrozen(concept)).toBe(true);
+    }
+    expect(isDeeplyFrozen(concepts)).toBe(true);
+    expect(isDeeplyFrozen(conceptMilestones)).toBe(true);
+  });
+
+  test("provides the exact schema-hook lookups for every one of 89 levels", () => {
+    for (let levelId = 1; levelId <= 89; levelId += 1) {
+      const expectedIntroduced =
+        EXPECTED_UNLOCKS.find(([level]) => level === levelId)?.[1] ?? [];
+      const expectedBoundary = EXPECTED_UNLOCKS.filter(
+        ([level]) => level <= levelId,
+      ).at(-1)[0];
+      expect(introducedConceptsForLevel(levelId)).toEqual(expectedIntroduced);
+      expect(permittedThroughLevelFor(levelId)).toBe(expectedBoundary);
+    }
+
+    expect(
+      normalizeLevelV2(makeLevelOne(), {
+        conceptPolicy: {
+          introducedConceptsForLevel,
+          knownConceptIds,
+          permittedThroughLevelFor,
+        },
+      }).introducedConcepts,
+    ).toEqual(["C_PRINT", "C_STRING_LITERAL"]);
+  });
+
+  test.each([
+    ["introducedConceptsForLevel", introducedConceptsForLevel],
+    ["permittedThroughLevelFor", permittedThroughLevelFor],
+    ["profileFor", profileFor],
+  ])("%s rejects invalid level IDs", (_name, lookup) => {
+    for (const invalid of [0, 90, 1.5, "1", null]) {
+      expect(() => lookup(invalid)).toThrow("levelId must be between 1 and 89");
+    }
+  });
+});
+
+describe("version-two cumulative profiles", () => {
+  test("are cached, resettable, deeply frozen, and closed through level 89", () => {
+    resetConceptProfilesForTests();
+    const profile = profileFor(89);
+    expect(profileFor(89)).toBe(profile);
+    expect(profile.deniedNames).toEqual(DENIED_NAMES);
+    expect(profile.statements).not.toContain("Pass");
+    expect(profile.sourceFeatures).not.toContain("C_PASS");
+    expect(profile.rangeArgCounts).toEqual([1, 2, 3]);
+    expect(isDeeplyFrozen(profile)).toBe(true);
+
+    resetConceptProfilesForTests();
+    expect(profileFor(89)).not.toBe(profile);
+    expect(profileFor(89)).toEqual(profile);
+  });
+
+  test("changes syntax only at concept unlocks and explicit bounded applications", () => {
+    const applicationFeatureLevels = [29, 77, 80, 81];
+    const changeLevels = new Set([
+      ...EXPECTED_UNLOCKS.map(([level]) => level),
+      ...applicationFeatureLevels,
+    ]);
+
+    for (let levelId = 2; levelId <= 89; levelId += 1) {
+      const previous = profileFor(levelId - 1);
+      const current = profileFor(levelId);
+      if (!changeLevels.has(levelId)) {
+        expect({ ...current, levelId: previous.levelId }).toEqual(previous);
+      }
+    }
+
+    expect(profileFor(28).sourceFeatures).not.toContain("F_LIST_ITERATION");
+    expect(profileFor(29).sourceFeatures).toContain("F_LIST_ITERATION");
+    expect(profileFor(76).sourceFeatures).not.toContain("F_ATTRIBUTE_READ");
+    expect(profileFor(77).sourceFeatures).toContain("F_ATTRIBUTE_READ");
+    expect(profileFor(79).sourceFeatures).not.toContain(
+      "F_INSTANCE_METHOD_PARAMETERS",
+    );
+    expect(profileFor(80).sourceFeatures).toContain(
+      "F_INSTANCE_METHOD_PARAMETERS",
+    );
+    expect(profileFor(80).sourceFeatures).not.toContain(
+      "F_INSTANCE_METHOD_RETURN",
+    );
+    expect(profileFor(81).sourceFeatures).toContain("F_INSTANCE_METHOD_RETURN");
+  });
+
+  test("keeps sibling descriptors separate at their first-use levels", () => {
+    expect(profileFor(4).operators).toEqual(["UAdd", "USub", "Add", "Sub"]);
+    expect(profileFor(4).operators).not.toContain("Mult");
+    expect(profileFor(5).operators).toEqual([
+      "UAdd",
+      "USub",
+      "Add",
+      "Sub",
+      "Mult",
+      "Div",
+      "Parenthesized",
+    ]);
+    expect(profileFor(14).operators.slice(-2)).toEqual(["Eq", "NotEq"]);
+    expect(profileFor(14).operators).not.toContain("Lt");
+    expect(profileFor(15).operators.slice(-6)).toEqual([
+      "Eq",
+      "NotEq",
+      "Lt",
+      "LtE",
+      "Gt",
+      "GtE",
+    ]);
+    expect(profileFor(16).sourceFeatures).not.toContain("C_ELIF");
+    expect(profileFor(17).sourceFeatures).toContain("C_ELIF");
+    expect(profileFor(35).sourceFeatures).toContain("C_TUPLE_UNPACK");
+    expect(profileFor(35).sourceFeatures).not.toContain("C_TUPLE_LITERAL");
+    expect(profileFor(37).sourceFeatures).toContain("C_TUPLE_LITERAL");
+  });
+
+  test("keeps file, import, random, and object capabilities atomic", () => {
+    const expectedFirstUses = [
+      [55, "C_WITH_OPEN"],
+      [56, "C_FILE_WRITE"],
+      [57, "C_NEWLINE_ESCAPE"],
+      [58, "C_FILE_READ"],
+      [59, "C_FILE_ITERATION"],
+      [60, "C_STRIP"],
+      [62, "C_IMPORT_MODULE"],
+      [63, "C_MATH_SQRT"],
+      [64, "C_MATH_CEIL"],
+      [65, "C_RANDOM_SEED"],
+      [66, "C_RANDOM_RANDINT"],
+      [68, "C_IMPORT_FROM_MEAN"],
+      [69, "C_IMPORT_ALIAS"],
+      [73, "C_CLASS_DEF"],
+      [74, "C_CLASS_INSTANTIATION"],
+      [75, "C_INIT"],
+      [75, "C_SELF"],
+      [76, "C_PUBLIC_ATTRIBUTE"],
+      [77, "F_ATTRIBUTE_READ"],
+      [79, "C_INSTANCE_METHOD"],
+      [80, "F_INSTANCE_METHOD_PARAMETERS"],
+      [81, "F_INSTANCE_METHOD_RETURN"],
+      [82, "C_ATTRIBUTE_AUG_ASSIGN"],
+    ];
+    for (const [levelId, feature] of expectedFirstUses) {
+      expect(profileFor(levelId - 1).sourceFeatures).not.toContain(feature);
+      expect(profileFor(levelId).sourceFeatures).toContain(feature);
+    }
+  });
+});
+
+describe("backward-compatible harness feature gates", () => {
+  test("rejects each future sibling and accepts it at first use", () => {
+    const boundaryCases = [
+      ["print(2 * 3)", 4, 5],
+      ["print((2 + 3))", 4, 5],
+      ["print(2 < 3)", 14, 15],
+      [
+        'if 1 == 0:\n    print("a")\nelif 1 == 1:\n    print("b")\nelse:\n    print("c")',
+        16,
+        17,
+      ],
+      ['def greet(name="Mira"):\n    print(name)', 46, 47],
+      ['pair = {"a": 1}.items()\nkey, value = pair', 34, 35],
+      ["pair = (1, 2)", 36, 37],
+      [
+        'with open("scores.txt", "w") as file:\n    print("ready")',
+        54,
+        55,
+        {
+          fileAccess: true,
+        },
+      ],
+      [
+        'with open("scores.txt", "w") as file:\n    file.write("4")',
+        55,
+        56,
+        { fileAccess: true },
+      ],
+      [
+        'with open("scores.txt", "w") as file:\n    file.write("4\\n")',
+        56,
+        57,
+        { fileAccess: true },
+      ],
+      [
+        'with open("scores.txt", "r") as file:\n    text = file.read()',
+        57,
+        58,
+        { fileAccess: true },
+      ],
+      [
+        'with open("scores.txt", "r") as file:\n    for line in file:\n        print(line)',
+        58,
+        59,
+        { fileAccess: true },
+      ],
+      ['line = "4\\n"\nprint(line.strip())', 59, 60],
+      ["import math", 61, 62, { allowedImports: ["math"] }],
+      [
+        "import math\nprint(math.sqrt(16))",
+        62,
+        63,
+        { allowedImports: ["math"] },
+      ],
+      ["import random\nrandom.seed(4)", 64, 65, { allowedImports: ["random"] }],
+      [
+        "import random\nprint(random.randint(1, 6))",
+        65,
+        66,
+        { allowedImports: ["random"] },
+      ],
+      [
+        "from statistics import mean",
+        67,
+        68,
+        { allowedImports: ["statistics"] },
+      ],
+      [
+        "from statistics import mean as average",
+        68,
+        69,
+        { allowedImports: ["statistics"] },
+      ],
+      ['class Explorer:\n    label = "guide"', 72, 73],
+      ['class Explorer:\n    label = "guide"\nexplorer = Explorer()', 73, 74],
+      [
+        'class Explorer:\n    def __init__(self):\n        print("ready")\nexplorer = Explorer()',
+        74,
+        75,
+      ],
+      [
+        "class Explorer:\n    def __init__(self, name):\n        self.name = name",
+        75,
+        76,
+      ],
+      [
+        'class Explorer:\n    def __init__(self, name):\n        self.name = name\nexplorer = Explorer("Mira")\nprint(explorer.name)',
+        76,
+        77,
+      ],
+      [
+        'class Explorer:\n    def greet(self):\n        print("hello")\nexplorer = Explorer()\nexplorer.greet()',
+        78,
+        79,
+      ],
+      [
+        "class Explorer:\n    def greet(self, name):\n        print(name)",
+        79,
+        80,
+      ],
+      [
+        "class Explorer:\n    def score(self):\n        return self.points",
+        80,
+        81,
+      ],
+      ["class Explorer:\n    def add(self):\n        self.points += 1", 81, 82],
+    ];
+    const cases = boundaryCases.flatMap(
+      ([code, previousLevel, ownLevel, policy = {}]) => [
+        { code, levelId: previousLevel, policy },
+        { code, levelId: ownLevel, policy },
+      ],
+    );
+    const results = analyzeCases(cases);
+    for (let index = 0; index < results.length; index += 2) {
+      expectBoundary(results, index);
+    }
+  });
+
+  test("gates comments and list iteration and removes pass", () => {
+    const [commentBefore, commentAt, listBefore, listAt, passAtEnd] =
+      analyzeCases([
+        { code: '# note\nprint("ready")', levelId: 1 },
+        { code: '# note\nprint("ready")', levelId: 2 },
+        {
+          code: 'items = ["rope"]\nfor item in items:\n    print(item)',
+          levelId: 28,
+        },
+        {
+          code: 'items = ["rope"]\nfor item in items:\n    print(item)',
+          levelId: 29,
+        },
+        { code: "pass", levelId: 89 },
+      ]);
+
+    expect(commentBefore.failureCode).toBe("future_concept");
+    expect(commentAt.ok).toBe(true);
+    expect(listBefore.failureCode).toBe("future_concept");
+    expect(listAt.ok).toBe(true);
+    expect(passAtEnd.failureCode).toBe("unsafe_capability");
+  });
+
+  test("preserves global denials, call/import/file rules, and harness limits", () => {
+    const [deniedCall, deniedImport, unsafePath, badCallArity] = analyzeCases([
+      { code: 'eval("1 + 1")', levelId: 89 },
+      {
+        code: "import requests",
+        levelId: 89,
+        policy: { allowedImports: ["requests"] },
+      },
+      {
+        code: 'with open("../secret.txt", "w") as file:\n    print("x")',
+        levelId: 89,
+        policy: { fileAccess: true },
+      },
+      { code: 'print("a", "b")', levelId: 89 },
+    ]);
+    for (const result of [deniedCall, deniedImport, unsafePath, badCallArity]) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+
+    expect(PYTHON_HARNESS_SOURCE).toContain(
+      "_PQ_CASE_STDOUT_BYTES = 16 * 1024",
+    );
+    expect(PYTHON_HARNESS_SOURCE).toContain(
+      "_PQ_ATTEMPT_STDOUT_BYTES = 64 * 1024",
+    );
+    expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_INPUT_CALLS = 8");
+    expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_FILES = 8");
+    expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_FILE_BYTES = 32 * 1024");
+  });
+
+  test("leaves legacy profile serialization and numeric harness behavior unchanged", () => {
+    const serialized = JSON.stringify(
+      Array.from({ length: 50 }, (_, index) => legacyProfileFor(index + 1)),
+    );
+    expect(createHash("sha256").update(serialized).digest("hex")).toBe(
+      "52ca2c3a752d54439f2d41e98ed362c0366a74ad09d190e81b87244c5117f4b5",
+    );
+
+    const legacyResults = analyzeCases([
+      { code: "print(2 * 3)", levelId: 2, legacy: true },
+      {
+        code: 'if 1 == 1:\n    print("yes")\nelse:\n    print("no")',
+        levelId: 9,
+        legacy: true,
+      },
+      { code: "def ready():\n    pass\nready()", levelId: 26, legacy: true },
+      { code: "pair = (1, 2)", levelId: 23, legacy: true },
+      {
+        code: "import random\nrandom.seed(4)\nprint(random.randint(1, 6))",
+        levelId: 38,
+        legacy: true,
+        policy: { allowedImports: ["random"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nexplorer = Explorer()',
+        levelId: 41,
+        legacy: true,
+      },
+    ]);
+    expect(legacyResults.every(({ ok }) => ok)).toBe(true);
+  });
+});
