@@ -514,6 +514,177 @@ describe("backward-compatible harness feature gates", () => {
     expect(passAtEnd.failureCode).toBe("unsafe_capability");
   });
 
+  test("gates inferred list, dictionary, and text-file iteration aliases", () => {
+    const listVariants = [
+      'for item in ["rope"]:\n    print(item)',
+      'items = ["rope"]\nfor item in items:\n    print(item)',
+      'items = ["rope"]\ncopy = items\nfor item in copy:\n    print(item)',
+      'items = ["rope"]\ncopy = items\nagain = copy\nfor item in again:\n    print(item)',
+    ];
+    const dictionaryVariants = [
+      'for key in {"rope": 1}:\n    print(key)',
+      'items = {"rope": 1}\nfor key in items:\n    print(key)',
+      'items = {"rope": 1}\ncopy = items\nfor key in copy:\n    print(key)',
+      'items = {"rope": 1}\ncopy = items\nagain = copy\nfor key in again:\n    print(key)',
+    ];
+    const fileVariants = [
+      'with open("notes.txt", "r") as file:\n    for line in file:\n        print(line)',
+      'with open("notes.txt", "r") as file:\n    copy = file\n    for line in copy:\n        print(line)',
+      'with open("notes.txt", "r") as file:\n    copy = file\n    again = copy\n    for line in again:\n        print(line)',
+    ];
+    const cases = [
+      ...listVariants.flatMap((code) => [
+        { code, levelId: 28 },
+        { code, levelId: 29 },
+      ]),
+      ...dictionaryVariants.flatMap((code) => [
+        { code, levelId: 33 },
+        { code, levelId: 34 },
+      ]),
+      ...fileVariants.flatMap((code) => [
+        { code, levelId: 58, policy: { fileAccess: true } },
+        { code, levelId: 59, policy: { fileAccess: true } },
+      ]),
+    ];
+
+    const results = analyzeCases(cases);
+    for (let index = 0; index < results.length; index += 2) {
+      expectBoundary(results, index);
+    }
+  });
+
+  test("gates inferred dictionary literal and alias subscripts", () => {
+    const variants = [
+      'print({"rope": 1}["rope"])',
+      'items = {"rope": 1}\nprint(items["rope"])',
+      'items = {"rope": 1}\ncopy = items\nprint(copy["rope"])',
+      'items = {"rope": 1}\ncopy = items\nagain = copy\nprint(again["rope"])',
+    ];
+    const results = analyzeCases(
+      variants.flatMap((code) => [
+        { code, levelId: 31 },
+        { code, levelId: 32 },
+      ]),
+    );
+
+    for (let index = 0; index < results.length; index += 2) {
+      expectBoundary(results, index);
+    }
+  });
+
+  test("permits open only as one named with item", () => {
+    const [
+      standaloneAtWith,
+      standaloneAtRead,
+      standaloneAtEnd,
+      unnamedWith,
+      multipleWithItems,
+      exactWith,
+    ] = analyzeCases([
+      {
+        code: 'file = open("notes.txt", "w")',
+        levelId: 55,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'file = open("notes.txt", "r")',
+        levelId: 58,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'file = open("notes.txt", "r")',
+        levelId: 89,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'with open("notes.txt", "w"):\n    print("ready")',
+        levelId: 89,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'with open("notes.txt", "w") as file, open("other.txt", "w") as other:\n    print("ready")',
+        levelId: 89,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'with open("notes.txt", "w") as file:\n    print("ready")',
+        levelId: 55,
+        policy: { fileAccess: true },
+      },
+    ]);
+
+    for (const result of [
+      standaloneAtWith,
+      standaloneAtRead,
+      standaloneAtEnd,
+      unnamedWith,
+      multipleWithItems,
+    ]) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+    expect(exactWith.ok).toBe(true);
+  });
+
+  test("allows only learner-instance attribute reads and exact module calls", () => {
+    const [
+      instanceRead,
+      instanceAliasRead,
+      selfRead,
+      mathAtImport,
+      mathAtAttributes,
+      mathAtEnd,
+      sqrt,
+      ceil,
+    ] = analyzeCases([
+      {
+        code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\n        print(self.name)\nexplorer = Explorer()\nprint(explorer.name)',
+        levelId: 77,
+      },
+      {
+        code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\nexplorer = Explorer()\ncopy = explorer\nprint(copy.name)',
+        levelId: 77,
+      },
+      {
+        code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\n        print(self.name)',
+        levelId: 77,
+      },
+      {
+        code: "import math\nprint(math.pi)",
+        levelId: 63,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: "import math\nprint(math.pi)",
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: "import math\nprint(math.pi)",
+        levelId: 89,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: "import math\nprint(math.sqrt(16))",
+        levelId: 63,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: "import math\nprint(math.ceil(1))",
+        levelId: 64,
+        policy: { allowedImports: ["math"] },
+      },
+    ]);
+
+    expect(instanceRead.ok).toBe(true);
+    expect(instanceAliasRead.ok).toBe(true);
+    expect(selfRead.ok).toBe(true);
+    for (const result of [mathAtImport, mathAtAttributes, mathAtEnd]) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+    expect(sqrt.ok).toBe(true);
+    expect(ceil.ok).toBe(true);
+  });
+
   test("preserves global denials, call/import/file rules, and harness limits", () => {
     const [deniedCall, deniedImport, unsafePath, badCallArity] = analyzeCases([
       { code: 'eval("1 + 1")', levelId: 89 },

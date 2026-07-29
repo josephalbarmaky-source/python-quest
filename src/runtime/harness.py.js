@@ -282,6 +282,7 @@ class _PQPolicy:
         self.imported_modules = set()
         self.imported_names = set()
         self.types = {}
+        self.bindings = {}
         self.file_handles = set()
         self._collect()
 
@@ -376,6 +377,11 @@ class _PQPolicy:
                         text = _pq_target_text(target)
                         if text:
                             self.types[text] = inferred
+                if (
+                    len(node.targets) == 1
+                    and isinstance(node.targets[0], _pq_ast.Name)
+                ):
+                    self.bindings[node.targets[0].id] = node.value
             elif isinstance(node, _pq_ast.With):
                 for item in node.items:
                     if (
@@ -385,6 +391,43 @@ class _PQPolicy:
                     ):
                         self.file_handles.add(item.optional_vars.id)
                         self.types[item.optional_vars.id] = "textFile"
+                        self.bindings[item.optional_vars.id] = item.context_expr
+
+    def _is_learner_self(self, node):
+        parent = self.parents.get(node)
+        while parent is not None:
+            if isinstance(parent, _pq_ast.ClassDef):
+                return True
+            if isinstance(parent, _pq_ast.FunctionDef):
+                parent = self.parents.get(parent)
+                continue
+            parent = self.parents.get(parent)
+        return False
+
+    def _atomic_type(self, node, seen=None):
+        if seen is None:
+            seen = set()
+        if isinstance(node, _pq_ast.List):
+            return "list"
+        if isinstance(node, _pq_ast.Dict):
+            return "dict"
+        if isinstance(node, _pq_ast.Call):
+            receiver, name = _pq_call_parts(node)
+            if receiver is None and name == "open":
+                return "textFile"
+            if receiver is None and name in self.classes:
+                return "learnerInstance"
+            return None
+        if not isinstance(node, _pq_ast.Name):
+            return None
+        if node.id == "self" and self._is_learner_self(node):
+            return "learnerInstance"
+        if node.id in seen:
+            return None
+        binding = self.bindings.get(node.id)
+        if binding is None:
+            return None
+        return self._atomic_type(binding, seen | {node.id})
 
     def _infer_type(self, node):
         if isinstance(node, _pq_ast.List):
@@ -550,15 +593,14 @@ class _PQPolicy:
                 return self._unsafe(node.target)
             if failure:
                 return failure
-            if isinstance(node.iter, _pq_ast.Name):
-                iterable_features = {
-                    "list": "F_LIST_ITERATION",
-                    "dict": "C_DICT_ITERATION",
-                    "textFile": "C_FILE_ITERATION",
-                }
-                feature = iterable_features.get(self.types.get(node.iter.id))
-                if feature:
-                    return self._atomic_future(node.iter, feature)
+            iterable_features = {
+                "list": "F_LIST_ITERATION",
+                "dict": "C_DICT_ITERATION",
+                "textFile": "C_FILE_ITERATION",
+            }
+            feature = iterable_features.get(self._atomic_type(node.iter))
+            if feature:
+                return self._atomic_future(node.iter, feature)
             return None
         if isinstance(node, _pq_ast.List):
             return (
@@ -580,10 +622,9 @@ class _PQPolicy:
         if isinstance(node, _pq_ast.Subscript):
             if isinstance(node.ctx, _pq_ast.Store):
                 return self._atomic_future(node, "C_DICT_UPDATE")
-            receiver = _pq_target_text(node.value)
             feature = (
                 "C_DICT_LOOKUP"
-                if self.types.get(receiver) == "dict"
+                if self._atomic_type(node.value) == "dict"
                 else "C_LIST_INDEX"
             )
             return self._atomic_future(node, feature)
@@ -664,11 +705,12 @@ class _PQPolicy:
             parent = self.parents.get(node)
             if isinstance(parent, _pq_ast.Call) and parent.func is node:
                 return None
-            feature = (
-                "C_PUBLIC_ATTRIBUTE"
-                if isinstance(node.ctx, _pq_ast.Store)
-                else "F_ATTRIBUTE_READ"
-            )
+            if isinstance(node.ctx, _pq_ast.Store):
+                feature = "C_PUBLIC_ATTRIBUTE"
+            elif self._atomic_type(node.value) == "learnerInstance":
+                feature = "F_ATTRIBUTE_READ"
+            else:
+                return self._unsafe(node)
             return self._atomic_future(node, feature)
         if isinstance(node, _pq_ast.Call):
             return self._check_atomic_call(node)
@@ -692,6 +734,16 @@ class _PQPolicy:
             )
             return self._atomic_future(node, feature)
         if receiver is None and name == "open":
+            item = self.parents.get(node)
+            parent = self.parents.get(item)
+            if not (
+                isinstance(parent, _pq_ast.With)
+                and len(parent.items) == 1
+                and parent.items[0] is item
+                and item.context_expr is node
+                and isinstance(item.optional_vars, _pq_ast.Name)
+            ):
+                return self._unsafe(node)
             failure = self._atomic_future(node, "C_WITH_OPEN")
             if failure:
                 return failure
