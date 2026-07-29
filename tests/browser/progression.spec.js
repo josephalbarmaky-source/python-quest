@@ -252,6 +252,22 @@ test("public level 6 run announces hidden checking once and ignores stale progre
     .poll(() => page.evaluate(() => window.__pythonQuestActiveRequestId))
     .not.toBeUndefined();
 
+  const previous = page.getByRole("button", { name: "Previous" });
+  const next = page.getByRole("button", { name: "Next" });
+  const allLevels = page.locator(".all-levels-button");
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeDisabled();
+  await expect(allLevels).toBeDisabled();
+  for (let levelId = 1; levelId <= 6; levelId += 1) {
+    await expect(page.locator(`[data-level-id='${levelId}']`)).toBeDisabled();
+  }
+
+  await page.evaluate(() => {
+    window.location.hash = "#level=1";
+  });
+  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
+  await expect(page).toHaveURL(/#level=6$/);
+
   const beforeStale = await page.locator("#console-region").textContent();
   await page.evaluate(() => {
     window.__pythonQuestInjectWorkerMessage({
@@ -271,6 +287,12 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   await expect(page.locator(".success-feedback")).toBeVisible({
     timeout: 10_000,
   });
+  await expect(previous).toBeEnabled();
+  await expect(next).toBeEnabled();
+  await expect(allLevels).toBeEnabled();
+  for (let levelId = 1; levelId <= 7; levelId += 1) {
+    await expect(page.locator(`[data-level-id='${levelId}']`)).toBeEnabled();
+  }
   const announcements = await page.evaluate(
     () => window.__pythonQuestProgressAnnouncements,
   );
@@ -282,6 +304,178 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   expect(saved.completed["6"].passingCode).toBe(referenceCode.get(6));
   expect(saved.highestUnlockedLevelId).toBe(7);
   expect(saved.xp).toBe(80);
+});
+
+test("changing levels clears previous run presentation and preserves destination progress", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const snapshot = await page.evaluate(async (fixedTime) => {
+    const [{ createAppShell }, { createController }, { createInitialState }] =
+      await Promise.all([
+        import("/src/ui/app-shell.js"),
+        import("/src/app/controller.js"),
+        import("/src/state/reducer.js"),
+      ]);
+    const root = document.createElement("div");
+    root.id = "level-transition-test-app";
+    document.body.replaceChildren(root);
+    const elements = createAppShell(root);
+    const destinationDraft = {
+      code: "print('saved level 2 draft')\n",
+      updatedAt: fixedTime,
+      baseSnapshot: null,
+    };
+    const initialState = {
+      ...createInitialState(),
+      onboardingComplete: true,
+      currentLevelId: 1,
+      highestUnlockedLevelId: 2,
+      completed: {
+        1: {
+          passedAt: fixedTime,
+          attemptsAtPass: 2,
+          hintsUsed: 1,
+          xpAwarded: 10,
+          passingCode: "print('complete')\n",
+          projectRevision: null,
+        },
+      },
+      drafts: { 2: destinationDraft },
+      attempts: { 1: 2, 2: 4 },
+      revealedHints: { 1: 1, 2: 2 },
+      projectSnapshots: {
+        46: {
+          code: "def parse_quantity(text):\n    return 1\n",
+          revision: 1,
+          savedAt: fixedTime,
+        },
+      },
+      xp: 10,
+      badges: ["Signal Starter"],
+      runtime: {
+        status: "ready",
+        progress: {
+          requestId: "run-level-1",
+          stage: "hidden-checking",
+          completedCases: 1,
+          totalCases: 3,
+        },
+        result: {
+          status: "failed",
+          message: "Old feedback",
+          expected: "expected",
+          actual: "actual",
+          visible: {
+            stdout: "old stdout\n",
+            stderr: "old stderr\n",
+            inputs: [{ prompt: "Name? ", answer: "Ada" }],
+            error: {
+              type: "ValueError",
+              message: "old error",
+              traceback: "old traceback",
+            },
+          },
+        },
+      },
+    };
+    const controller = createController({
+      elements,
+      initialState,
+      storage: null,
+    });
+    controller.start();
+
+    const before = {
+      stdout: elements.stdout.textContent,
+      stderr: elements.stderr.textContent,
+      inputRows: elements.inputTranscript.querySelectorAll(".input-row").length,
+      progressRows:
+        elements.consoleHost.querySelectorAll(".console-progress").length,
+      errorRows: elements.consoleHost.querySelectorAll(".console-error").length,
+      feedbackCards:
+        elements.feedbackHost.querySelectorAll(".feedback-card").length,
+      technicalDetails: elements.consoleHost.querySelectorAll(
+        ".console-error details",
+      ).length,
+      feedbackText: elements.feedbackHost.textContent,
+    };
+
+    controller.dispatch({ type: "SELECT_LEVEL", levelId: 2 });
+    const state = controller.getState();
+    const after = {
+      stdout: elements.stdout.textContent,
+      stderr: elements.stderr.textContent,
+      inputRows: elements.inputTranscript.querySelectorAll(".input-row").length,
+      progressRows:
+        elements.consoleHost.querySelectorAll(".console-progress").length,
+      errorRows: elements.consoleHost.querySelectorAll(".console-error").length,
+      feedbackCards:
+        elements.feedbackHost.querySelectorAll(".feedback-card").length,
+      technicalDetails: elements.consoleHost.querySelectorAll(
+        ".console-error details",
+      ).length,
+      heading: elements.lessonHost.querySelector("h2")?.textContent,
+      editorCode: elements.editorHost.querySelector(".cm-content")?.textContent,
+      state: {
+        currentLevelId: state.currentLevelId,
+        draft: state.drafts[2],
+        hintCount: state.revealedHints[2],
+        attempts: state.attempts,
+        completed: state.completed,
+        xp: state.xp,
+        badges: state.badges,
+        projectSnapshots: state.projectSnapshots,
+      },
+    };
+    controller.destroy();
+    return { before, after };
+  }, FIXED_TIME);
+
+  expect(snapshot.before).toMatchObject({
+    stdout: "old stdout\n",
+    stderr: "old stderr\n",
+    inputRows: 1,
+    progressRows: 1,
+    errorRows: 1,
+    feedbackCards: 1,
+    technicalDetails: 1,
+  });
+  expect(snapshot.before.feedbackText).toContain("Old feedback");
+  expect(snapshot.before.feedbackText).toContain("Expected: expected");
+  expect(snapshot.before.feedbackText).toContain("Actual: actual");
+  expect(snapshot.after.stdout).toBe("(no output)");
+  expect(snapshot.after.stderr).toBe("");
+  expect(snapshot.after.inputRows).toBe(0);
+  expect(snapshot.after.progressRows).toBe(0);
+  expect(snapshot.after.errorRows).toBe(0);
+  expect(snapshot.after.feedbackCards).toBe(0);
+  expect(snapshot.after.technicalDetails).toBe(0);
+  expect(snapshot.after.heading).toMatch(/^Level 2:/);
+  expect(snapshot.after.editorCode).toContain("saved level 2 draft");
+  expect(snapshot.after.state).toMatchObject({
+    currentLevelId: 2,
+    draft: {
+      code: "print('saved level 2 draft')\n",
+      updatedAt: FIXED_TIME,
+      baseSnapshot: null,
+    },
+    hintCount: 2,
+    attempts: { 1: 2, 2: 4 },
+    completed: {
+      1: {
+        passingCode: "print('complete')\n",
+      },
+    },
+    xp: 10,
+    badges: ["Signal Starter"],
+    projectSnapshots: {
+      46: {
+        revision: 1,
+      },
+    },
+  });
 });
 
 test("checkpoint completion awards once and waits for Rest or Continue", async ({

@@ -45,7 +45,15 @@ export function createHashRouter({ window, getState, dispatch }) {
       pendingHash = canonicalHash;
       window.location.hash = canonicalHash;
     }
-    dispatch({ type: ACTIONS.SELECT_LEVEL, levelId });
+    const selected = dispatch({ type: ACTIONS.SELECT_LEVEL, levelId });
+    const selectedLevelId = Number.isInteger(selected?.currentLevelId)
+      ? selected.currentLevelId
+      : levelId;
+    const selectedHash = serializeLevelHash(selectedLevelId);
+    if (window.location.hash !== selectedHash) {
+      pendingHash = selectedHash;
+      window.location.hash = selectedHash;
+    }
   }
 
   function onHashChange() {
@@ -76,7 +84,18 @@ export function createHashRouter({ window, getState, dispatch }) {
         pendingHash = hash;
         window.location.hash = hash;
       }
-      dispatch({ type: ACTIONS.SELECT_LEVEL, levelId: canonicalLevel });
+      const selected = dispatch({
+        type: ACTIONS.SELECT_LEVEL,
+        levelId: canonicalLevel,
+      });
+      const selectedLevelId = Number.isInteger(selected?.currentLevelId)
+        ? selected.currentLevelId
+        : canonicalLevel;
+      const selectedHash = serializeLevelHash(selectedLevelId);
+      if (window.location.hash !== selectedHash) {
+        pendingHash = selectedHash;
+        window.location.hash = selectedHash;
+      }
     },
   };
 }

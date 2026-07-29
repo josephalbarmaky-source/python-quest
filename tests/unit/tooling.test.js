@@ -213,6 +213,43 @@ test("renders fifty gated trail nodes with visible state text and hides locked d
   expect(checkpoint.textContent).toContain("Checkpoint");
 });
 
+test("temporarily disables every navigable trail node without changing visible state", () => {
+  const mapHost = document.createElement("div");
+  const unitSelector = document.createElement("div");
+  const state = {
+    ...createInitialState(),
+    currentLevelId: 2,
+    highestUnlockedLevelId: 5,
+    completed: { 1: { passingCode: "print('done')" } },
+  };
+
+  renderTrailMap({
+    mapHost,
+    unitSelector,
+    levels,
+    state,
+    navigationDisabled: true,
+  });
+
+  for (const levelId of [1, 2, 3, 4, 5]) {
+    expect(mapHost.querySelector(`[data-level-id='${levelId}']`).disabled).toBe(
+      true,
+    );
+  }
+  expect(mapHost.querySelector("[data-level-id='1']").dataset.state).toBe(
+    "completed",
+  );
+  expect(mapHost.querySelector("[data-level-id='2']").dataset.state).toBe(
+    "current",
+  );
+  expect(mapHost.querySelector("[data-level-id='3']").dataset.state).toBe(
+    "available",
+  );
+  expect(mapHost.querySelector("[data-level-id='6']").dataset.state).toBe(
+    "locked",
+  );
+});
+
 test("opens destructive dialogs with Cancel focused and restores focus on Escape", () => {
   const host = document.createElement("div");
   document.body.append(host);

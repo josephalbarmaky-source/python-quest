@@ -93,6 +93,36 @@ describe("Task 15 hash routing", () => {
     router.destroy();
   });
 
+  test("restores the current hash when a running controller rejects selection", () => {
+    const window = fakeWindow("#level=2");
+    let state = {
+      ...stateWithUnlock(3),
+      currentLevelId: 2,
+      runtime: { status: "running", progress: null, result: null },
+    };
+    const router = createHashRouter({
+      window,
+      getState: () => state,
+      dispatch: (action) => {
+        if (
+          state.runtime.status !== "running" ||
+          action.levelId === state.currentLevelId
+        ) {
+          state = { ...state, currentLevelId: action.levelId };
+        }
+        return state;
+      },
+    });
+    router.start();
+
+    window.location.hash = "#level=3";
+    window.emit("hashchange");
+
+    expect(state.currentLevelId).toBe(2);
+    expect(window.location.hash).toBe("#level=2");
+    router.destroy();
+  });
+
   test("updates hashes without reload and never mutates supplied state", () => {
     const window = fakeWindow("#level=1");
     const actions = [];
