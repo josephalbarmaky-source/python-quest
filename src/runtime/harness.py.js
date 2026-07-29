@@ -378,10 +378,11 @@ class _PQPolicy:
                     and positional[0].arg == "self"
                 ):
                     positional = positional[1:]
+                parameter_position = self._source_position(node.body[0])
                 for parameter in positional:
                     self.bindings.setdefault(parameter.arg, []).append(
                         (
-                            self._source_position(node),
+                            parameter_position,
                             node,
                             None,
                         )
@@ -516,11 +517,16 @@ class _PQPolicy:
 
     def _latest_binding(self, name, position, scope):
         entries = self.bindings.get(name, [])
+        deferred_outer_scope = isinstance(scope, _pq_ast.FunctionDef)
         for candidate_scope in self._binding_scope_chain(scope):
             candidates = [
                 entry
                 for entry in entries
-                if entry[1] is candidate_scope and entry[0] < position
+                if entry[1] is candidate_scope
+                and (
+                    deferred_outer_scope and candidate_scope is not scope
+                    or entry[0] < position
+                )
             ]
             if candidates:
                 return max(candidates, key=lambda entry: entry[0])
