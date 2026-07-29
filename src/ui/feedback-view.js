@@ -20,6 +20,7 @@ export function renderFeedback(
     revealedHints = 0,
     storageWarning = null,
     firstPassXp = null,
+    canRunAgain = true,
     onRunAgain = null,
     onShowHint = null,
   } = {},
@@ -67,6 +68,7 @@ export function renderFeedback(
     again.type = "button";
     again.className = "secondary-button";
     again.textContent = "Run again";
+    again.disabled = !canRunAgain;
     again.onclick = onRunAgain;
     const hint = document.createElement("button");
     hint.type = "button";

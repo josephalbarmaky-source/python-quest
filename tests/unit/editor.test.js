@@ -77,15 +77,20 @@ test("creates a Python editor with code API, read-only state, debounced draft ca
   vi.useRealTimers();
 });
 
-test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M announcement", () => {
+test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M announcement", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const runs = [];
   const modes = [];
+  const focusExits = [];
   const editor = createEditor(host, {
     code: "line\n",
     onRun: () => runs.push("run"),
     onTabFocusModeChange: (enabled) => modes.push(enabled),
+    onTabFocusExit: () => {
+      focusExits.push("forward");
+      return true;
+    },
   });
   editor.view.focus();
 
@@ -107,9 +112,15 @@ test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M anno
   editor.view.contentDOM.dispatchEvent(
     new KeyboardEvent("keydown", { key: "m", ctrlKey: true, bubbles: true }),
   );
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 0));
 
   expect(runs).toEqual(["run"]);
   expect(modes).toEqual([true]);
+  expect(focusExits).toEqual(["forward"]);
+  expect(editor.getCode()).toBe("line\n");
   editor.destroy();
   host.remove();
 });

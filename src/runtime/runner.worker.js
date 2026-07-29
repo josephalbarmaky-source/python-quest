@@ -53,9 +53,7 @@ export function createWorkerBootstrap({
     const payloadName = "__pq_runtime_payload_json";
     runtime.globals.set(payloadName, JSON.stringify(payload));
     try {
-      return JSON.parse(
-        runtime.runPython(`${functionName}(${payloadName})`),
-      );
+      return JSON.parse(runtime.runPython(`${functionName}(${payloadName})`));
     } finally {
       runtime.globals.delete(payloadName);
     }
@@ -190,10 +188,7 @@ export function createWorkerBootstrap({
       sendResult(message.requestId, {
         requestId: message.requestId,
         status: "error",
-        visible: harnessErrorVisible(
-          caseError,
-          performance.now() - startedAt,
-        ),
+        visible: harnessErrorVisible(caseError, performance.now() - startedAt),
         grading: {
           sourcePassed: true,
           visiblePassed: false,
@@ -262,10 +257,7 @@ export function createWorkerBootstrap({
           level: message.level,
           validation: message.validation,
           case: hiddenCase,
-          stdoutLimit: Math.min(
-            16 * 1024,
-            remainingOutputBytes,
-          ),
+          stdoutLimit: Math.min(16 * 1024, remainingOutputBytes),
         });
       } catch (error) {
         state = "failed";
@@ -280,6 +272,29 @@ export function createWorkerBootstrap({
         0,
         remainingOutputBytes - hiddenResult.stdoutBytes,
       );
+      if (hiddenResult.outcome === "output_limit") {
+        sendResult(message.requestId, {
+          requestId: message.requestId,
+          status: "error",
+          visible: {
+            ...visibleResult.visible,
+            error: {
+              type: "ResourceLimitError",
+              message: "Captured output exceeded the allowed limit.",
+              traceback: "",
+            },
+            truncated: true,
+          },
+          grading: {
+            sourcePassed: true,
+            visiblePassed: true,
+            hiddenPassed: false,
+            failureCode: "output_limit",
+            feedbackKey: null,
+          },
+        });
+        return;
+      }
       if (hiddenResult.outcome === "harness_error") {
         sendResult(message.requestId, {
           requestId: message.requestId,
@@ -347,9 +362,7 @@ export function createWorkerBootstrap({
         stderr,
       });
       if (message.interruptBuffer) {
-        runtime.setInterruptBuffer(
-          new Uint8Array(message.interruptBuffer),
-        );
+        runtime.setInterruptBuffer(new Uint8Array(message.interruptBuffer));
       }
       runtime.runPython(PYTHON_HARNESS_SOURCE);
       for (const capability of REMOVED_CAPABILITIES) {

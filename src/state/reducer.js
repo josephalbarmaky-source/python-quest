@@ -25,6 +25,8 @@ export const ACTIONS = Object.freeze({
   RESET_ALL: "RESET_ALL",
 });
 
+const textEncoder = new TextEncoder();
+
 function isRecord(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
@@ -34,7 +36,10 @@ function isLevelId(value) {
 }
 
 function isCode(value) {
-  return typeof value === "string" && value.length <= MAX_CODE_BYTES;
+  return (
+    typeof value === "string" &&
+    textEncoder.encode(value).byteLength <= MAX_CODE_BYTES
+  );
 }
 
 function isTimestamp(value) {
@@ -57,7 +62,11 @@ function nextProjectDraft(state, level, updatedAt) {
   }
 
   const snapshot = state.projectSnapshots[starter.fromLevelId];
-  if (!isRecord(snapshot) || !isCode(snapshot.code) || !Number.isInteger(snapshot.revision)) {
+  if (
+    !isRecord(snapshot) ||
+    !isCode(snapshot.code) ||
+    !Number.isInteger(snapshot.revision)
+  ) {
     return null;
   }
 
@@ -93,8 +102,8 @@ function createCompletion(state, level, result) {
   return {
     ...prior,
     passedAt: result.passedAt,
-    attemptsAtPass: prior?.attemptsAtPass ?? (state.attempts[level.id] ?? 0),
-    hintsUsed: prior?.hintsUsed ?? (state.revealedHints[level.id] ?? 0),
+    attemptsAtPass: prior?.attemptsAtPass ?? state.attempts[level.id] ?? 0,
+    hintsUsed: prior?.hintsUsed ?? state.revealedHints[level.id] ?? 0,
     xpAwarded,
     passingCode: result.passingCode,
     projectRevision,
@@ -127,7 +136,11 @@ export function createInitialState() {
 }
 
 export function reduce(state, action) {
-  if (!isRecord(state) || !isRecord(action) || typeof action.type !== "string") {
+  if (
+    !isRecord(state) ||
+    !isRecord(action) ||
+    typeof action.type !== "string"
+  ) {
     return state;
   }
 
@@ -139,14 +152,23 @@ export function reduce(state, action) {
   }
 
   if (action.type === ACTIONS.ONBOARDING_COMPLETED) {
-    return state.onboardingComplete ? state : { ...state, onboardingComplete: true };
+    return state.onboardingComplete
+      ? state
+      : { ...state, onboardingComplete: true };
   }
 
   if (action.type === ACTIONS.SELECT_LEVEL) {
-    if (!isLevelId(action.levelId) || action.levelId > state.highestUnlockedLevelId) {
+    if (
+      !isLevelId(action.levelId) ||
+      action.levelId > state.highestUnlockedLevelId
+    ) {
       return state;
     }
-    const selected = materializeProjectDraft(state, action.levelId, action.updatedAt);
+    const selected = materializeProjectDraft(
+      state,
+      action.levelId,
+      action.updatedAt,
+    );
     return selected.currentLevelId === action.levelId
       ? selected
       : { ...selected, currentLevelId: action.levelId };
@@ -182,7 +204,10 @@ export function reduce(state, action) {
     ) {
       return state;
     }
-    const revealed = Math.max(state.revealedHints[levelId] ?? 0, action.hintIndex + 1);
+    const revealed = Math.max(
+      state.revealedHints[levelId] ?? 0,
+      action.hintIndex + 1,
+    );
     if (revealed === state.revealedHints[levelId]) {
       return state;
     }
@@ -197,13 +222,16 @@ export function reduce(state, action) {
     if (
       levelId === null ||
       levelId !== state.currentLevelId ||
-      state.runtime.status !== "ready" && state.runtime.status !== "idle"
+      (state.runtime.status !== "ready" && state.runtime.status !== "idle")
     ) {
       return state;
     }
     return {
       ...state,
-      attempts: { ...state.attempts, [levelId]: (state.attempts[levelId] ?? 0) + 1 },
+      attempts: {
+        ...state.attempts,
+        [levelId]: (state.attempts[levelId] ?? 0) + 1,
+      },
       runtime: { status: "running", progress: null, result: null },
     };
   }
@@ -212,15 +240,29 @@ export function reduce(state, action) {
     if (state.runtime.status !== "running" || !isRecord(action.progress)) {
       return state;
     }
-    return { ...state, runtime: { ...state.runtime, progress: action.progress } };
+    return {
+      ...state,
+      runtime: { ...state.runtime, progress: action.progress },
+    };
   }
 
   if (action.type === ACTIONS.RUN_FINISHED) {
     const levelId = getActionLevelId(state, action);
-    if (levelId === null || levelId !== state.currentLevelId || state.runtime.status !== "running") {
+    if (
+      levelId === null ||
+      levelId !== state.currentLevelId ||
+      state.runtime.status !== "running"
+    ) {
       return state;
     }
-    return { ...state, runtime: { status: "ready", progress: null, result: action.result ?? null } };
+    return {
+      ...state,
+      runtime: {
+        status: "ready",
+        progress: null,
+        result: action.result ?? null,
+      },
+    };
   }
 
   if (action.type === ACTIONS.LEVEL_PASSED) {
@@ -241,12 +283,14 @@ export function reduce(state, action) {
     const level = getLevel(levelId);
     const completion = createCompletion(state, level, result);
     const firstPass = !state.completed[levelId];
-    const nextHighest = levelId === state.highestUnlockedLevelId
-      ? Math.min(TOTAL_LEVELS, levelId + 1)
-      : state.highestUnlockedLevelId;
-    const badges = firstPass && level.reward.badgeId
-      ? [...state.badges, level.reward.badgeId]
-      : state.badges;
+    const nextHighest =
+      levelId === state.highestUnlockedLevelId
+        ? Math.min(TOTAL_LEVELS, levelId + 1)
+        : state.highestUnlockedLevelId;
+    const badges =
+      firstPass && level.reward.badgeId
+        ? [...state.badges, level.reward.badgeId]
+        : state.badges;
     const next = {
       ...state,
       highestUnlockedLevelId: nextHighest,
@@ -274,7 +318,11 @@ export function reduce(state, action) {
 
   if (action.type === ACTIONS.RESET_DRAFT) {
     const levelId = getActionLevelId(state, action);
-    if (levelId === null || action.confirmed !== true || !isTimestamp(action.updatedAt)) {
+    if (
+      levelId === null ||
+      action.confirmed !== true ||
+      !isTimestamp(action.updatedAt)
+    ) {
       return state;
     }
     return resetDraft(state, levelId, action.updatedAt);
@@ -282,12 +330,17 @@ export function reduce(state, action) {
 
   if (action.type === ACTIONS.PROJECT_USE_LATEST) {
     const levelId = getActionLevelId(state, action);
-    if (levelId === null || action.confirmed !== true || !isTimestamp(action.updatedAt)) {
+    if (
+      levelId === null ||
+      action.confirmed !== true ||
+      !isTimestamp(action.updatedAt)
+    ) {
       return state;
     }
     const level = getLevel(levelId);
     const draft = state.drafts[levelId];
-    const snapshot = state.projectSnapshots[level.challenge.starter.fromLevelId];
+    const snapshot =
+      state.projectSnapshots[level.challenge.starter.fromLevelId];
     if (
       !isProjectLevel(level) ||
       level.challenge.starter.kind !== "carry-forward" ||
@@ -308,10 +361,16 @@ export function reduce(state, action) {
     }
     const motion = settings.motion ?? state.settings.motion;
     const fontScale = settings.fontScale ?? state.settings.fontScale;
-    if (!MOTION_VALUES.includes(motion) || !FONT_SCALE_VALUES.includes(fontScale)) {
+    if (
+      !MOTION_VALUES.includes(motion) ||
+      !FONT_SCALE_VALUES.includes(fontScale)
+    ) {
       return state;
     }
-    if (motion === state.settings.motion && fontScale === state.settings.fontScale) {
+    if (
+      motion === state.settings.motion &&
+      fontScale === state.settings.fontScale
+    ) {
       return state;
     }
     return { ...state, settings: { motion, fontScale } };
@@ -323,7 +382,11 @@ export function reduce(state, action) {
     }
     return {
       ...state,
-      runtime: { status: action.status, progress: action.progress ?? null, result: action.result ?? null },
+      runtime: {
+        status: action.status,
+        progress: action.progress ?? null,
+        result: action.result ?? null,
+      },
     };
   }
 
