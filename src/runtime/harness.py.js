@@ -362,14 +362,47 @@ class _PQPolicy:
                     self.instance_methods.add(node.name)
                 else:
                     self.functions.add(node.name)
+                positional = list(node.args.posonlyargs) + list(
+                    node.args.args
+                )
+                if (
+                    isinstance(parent, _pq_ast.ClassDef)
+                    and positional
+                    and positional[0].arg == "self"
+                ):
+                    positional = positional[1:]
+                for parameter in positional:
+                    self.bindings.setdefault(parameter.arg, []).append(
+                        (
+                            self._source_position(node),
+                            node,
+                            None,
+                        )
+                    )
             elif isinstance(node, _pq_ast.ClassDef):
                 self.classes.add(node.name)
             elif isinstance(node, _pq_ast.Import):
                 for alias in node.names:
-                    self.imported_modules.add(alias.asname or alias.name)
+                    bound_name = alias.asname or alias.name
+                    self.imported_modules.add(bound_name)
+                    self.bindings.setdefault(bound_name, []).append(
+                        (
+                            self._source_position(node),
+                            self._binding_scope(node),
+                            None,
+                        )
+                    )
             elif isinstance(node, _pq_ast.ImportFrom):
                 for alias in node.names:
-                    self.imported_names.add(alias.asname or alias.name)
+                    bound_name = alias.asname or alias.name
+                    self.imported_names.add(bound_name)
+                    self.bindings.setdefault(bound_name, []).append(
+                        (
+                            self._source_position(node),
+                            self._binding_scope(node),
+                            None,
+                        )
+                    )
             elif isinstance(node, _pq_ast.Assign):
                 inferred = self._infer_type(node.value)
                 if inferred:
@@ -445,6 +478,14 @@ class _PQPolicy:
                 return max(candidates, key=lambda entry: entry[0])
         return None
 
+    def _latest_local_binding(self, name, position, scope):
+        candidates = [
+            entry
+            for entry in self.bindings.get(name, [])
+            if entry[1] is scope and entry[0] < position
+        ]
+        return max(candidates, key=lambda entry: entry[0]) if candidates else None
+
     def _is_learner_self(self, node):
         parent = self.parents.get(node)
         while parent is not None and not isinstance(
@@ -478,23 +519,26 @@ class _PQPolicy:
             return None
         if not isinstance(node, _pq_ast.Name):
             return None
-        if node.id == "self":
-            return (
-                "learnerInstance" if self._is_learner_self(node) else None
-            )
         key = (node.id, position, scope)
         if key in seen:
             return None
-        binding = self._latest_binding(node.id, position, scope)
-        if binding is None:
-            return None
-        binding_position, binding_scope, value = binding
-        return self._atomic_type(
-            value,
-            binding_position,
-            binding_scope,
-            seen | {key},
-        )
+        if node.id == "self":
+            if not self._is_learner_self(node):
+                return None
+            binding = self._latest_local_binding(node.id, position, scope)
+        else:
+            binding = self._latest_binding(node.id, position, scope)
+        if binding is not None:
+            binding_position, binding_scope, value = binding
+            return self._atomic_type(
+                value,
+                binding_position,
+                binding_scope,
+                seen | {key},
+            )
+        if node.id == "self":
+            return "learnerInstance"
+        return None
 
     def _infer_type(self, node):
         if isinstance(node, _pq_ast.List):

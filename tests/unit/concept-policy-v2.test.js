@@ -645,6 +645,75 @@ describe("backward-compatible harness feature gates", () => {
     expect(result.failureCode).toBe("unsafe_capability");
   });
 
+  test("treats import-bound names as unknown shadowing bindings", () => {
+    const variants = [
+      {
+        code: 'class Explorer:\n    label = "guide"\nmath = Explorer()\nimport math\nprint(math.pi)',
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nmodule = Explorer()\nimport math as module\nprint(module.pi)',
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nmean = Explorer()\nfrom statistics import mean\nprint(mean.pi)',
+        policy: { allowedImports: ["statistics"] },
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\naverage = Explorer()\nfrom statistics import mean as average\nprint(average.pi)',
+        policy: { allowedImports: ["statistics"] },
+      },
+    ];
+    const results = analyzeCases(
+      variants.flatMap(({ code, policy }) => [
+        { code, levelId: 77, policy },
+        { code, levelId: 89, policy },
+      ]),
+    );
+
+    for (const result of results) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+  });
+
+  test("treats non-self positional parameters as unknown shadows", () => {
+    const [functionParameter, methodParameter] = analyzeCases([
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\ndef show(guide):\n    print(guide.name)',
+        levelId: 77,
+      },
+      {
+        code: 'class Explorer:\n    label = "guide"\nguide = Explorer()\nclass Viewer:\n    def reveal(self, guide):\n        print(guide.name)',
+        levelId: 80,
+      },
+    ]);
+
+    expect(functionParameter.failureCode).toBe("unsafe_capability");
+    expect(methodParameter.failureCode).toBe("unsafe_capability");
+  });
+
+  test("resolves local self assignments before the declared receiver", () => {
+    const [reassignedSelf, validSelf, validSelfAlias] = analyzeCases([
+      {
+        code: "import math\nclass Explorer:\n    def __init__(self):\n        self = math\n        print(self.pi)",
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+      {
+        code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\n        print(self.name)',
+        levelId: 77,
+      },
+      {
+        code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\n        explorer = self\n        print(explorer.name)',
+        levelId: 77,
+      },
+    ]);
+
+    expect(reassignedSelf.failureCode).toBe("unsafe_capability");
+    expect(validSelf.ok).toBe(true);
+    expect(validSelfAlias.ok).toBe(true);
+  });
+
   test("recognizes self only as the declared receiver of a direct method", () => {
     const [validMethod, classBody, globalName, nestedFunction, wrongReceiver] =
       analyzeCases([
