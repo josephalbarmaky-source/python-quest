@@ -1,4 +1,5 @@
-export const SCHEMA_VERSION = 1;
+// Version 2 records the 89-level course. Version 1 saves are upgraded locally.
+export const SCHEMA_VERSION = 2;
 export const TOTAL_LEVELS = 89;
 export const MAX_CODE_BYTES = 20 * 1024;
 

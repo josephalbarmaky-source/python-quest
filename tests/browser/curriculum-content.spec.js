@@ -15,11 +15,11 @@ import { AppDriver } from "./helpers/app-driver.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 50 }, async (_, index) => {
+    Array.from({ length: 89 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
-          `../fixtures/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
           import.meta.url,
         ),
         "utf8",
@@ -47,7 +47,7 @@ test("all declared examples execute in real Pyodide and produce exact output", a
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(50, referenceSolutions),
+    seedState: buildProgressThrough(89, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -93,7 +93,7 @@ test("resolved starters fail with authored challenge feedback and do not unlock 
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(50, referenceSolutions),
+    seedState: buildProgressThrough(89, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
