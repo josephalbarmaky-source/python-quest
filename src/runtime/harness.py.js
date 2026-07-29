@@ -381,7 +381,13 @@ class _PQPolicy:
                     len(node.targets) == 1
                     and isinstance(node.targets[0], _pq_ast.Name)
                 ):
-                    self.bindings[node.targets[0].id] = node.value
+                    self.bindings.setdefault(node.targets[0].id, []).append(
+                        (
+                            self._source_position(node),
+                            self._binding_scope(node),
+                            node.value,
+                        )
+                    )
             elif isinstance(node, _pq_ast.With):
                 for item in node.items:
                     if (
@@ -391,22 +397,74 @@ class _PQPolicy:
                     ):
                         self.file_handles.add(item.optional_vars.id)
                         self.types[item.optional_vars.id] = "textFile"
-                        self.bindings[item.optional_vars.id] = item.context_expr
+                        self.bindings.setdefault(
+                            item.optional_vars.id, []
+                        ).append(
+                            (
+                                self._source_position(item.context_expr),
+                                self._binding_scope(node),
+                                item.context_expr,
+                            )
+                        )
+
+    def _source_position(self, node):
+        return (
+            getattr(node, "lineno", 0),
+            getattr(node, "col_offset", -1),
+        )
+
+    def _binding_scope(self, node):
+        parent = node
+        while parent is not None:
+            if isinstance(parent, (_pq_ast.FunctionDef, _pq_ast.ClassDef)):
+                return parent
+            parent = self.parents.get(parent)
+        return self.tree
+
+    def _binding_scope_chain(self, scope):
+        while scope is not None:
+            yield scope
+            if scope is self.tree:
+                return
+            parent = self.parents.get(scope)
+            while parent is not None and not isinstance(
+                parent, (_pq_ast.FunctionDef, _pq_ast.ClassDef)
+            ):
+                parent = self.parents.get(parent)
+            scope = parent if parent is not None else self.tree
+
+    def _latest_binding(self, name, position, scope):
+        entries = self.bindings.get(name, [])
+        for candidate_scope in self._binding_scope_chain(scope):
+            candidates = [
+                entry
+                for entry in entries
+                if entry[1] is candidate_scope and entry[0] < position
+            ]
+            if candidates:
+                return max(candidates, key=lambda entry: entry[0])
+        return None
 
     def _is_learner_self(self, node):
         parent = self.parents.get(node)
-        while parent is not None:
-            if isinstance(parent, _pq_ast.ClassDef):
-                return True
-            if isinstance(parent, _pq_ast.FunctionDef):
-                parent = self.parents.get(parent)
-                continue
+        while parent is not None and not isinstance(
+            parent, (_pq_ast.FunctionDef, _pq_ast.ClassDef)
+        ):
             parent = self.parents.get(parent)
-        return False
+        if not isinstance(parent, _pq_ast.FunctionDef):
+            return False
+        if not isinstance(self.parents.get(parent), _pq_ast.ClassDef):
+            return False
+        positional = list(parent.args.posonlyargs) + list(parent.args.args)
+        return bool(positional and positional[0].arg == "self")
 
-    def _atomic_type(self, node, seen=None):
+    def _atomic_type(self, node, position=None, scope=None, seen=None):
         if seen is None:
             seen = set()
+        if position is None:
+            position = self._source_position(node)
+        if scope is None:
+            scope = self._binding_scope(node)
         if isinstance(node, _pq_ast.List):
             return "list"
         if isinstance(node, _pq_ast.Dict):
@@ -420,14 +478,23 @@ class _PQPolicy:
             return None
         if not isinstance(node, _pq_ast.Name):
             return None
-        if node.id == "self" and self._is_learner_self(node):
-            return "learnerInstance"
-        if node.id in seen:
+        if node.id == "self":
+            return (
+                "learnerInstance" if self._is_learner_self(node) else None
+            )
+        key = (node.id, position, scope)
+        if key in seen:
             return None
-        binding = self.bindings.get(node.id)
+        binding = self._latest_binding(node.id, position, scope)
         if binding is None:
             return None
-        return self._atomic_type(binding, seen | {node.id})
+        binding_position, binding_scope, value = binding
+        return self._atomic_type(
+            value,
+            binding_position,
+            binding_scope,
+            seen | {key},
+        )
 
     def _infer_type(self, node):
         if isinstance(node, _pq_ast.List):
