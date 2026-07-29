@@ -830,6 +830,11 @@ function normalizeSymbols(rawSymbols, kind) {
   assert(Array.isArray(rawSymbols), "lesson.symbols must be an array");
   if (kind === "lesson") {
     assert(rawSymbols.length > 0, "lesson.symbols must not be empty");
+  } else {
+    assert(
+      rawSymbols.length === 0,
+      "lesson.symbols must be empty unless kind is lesson",
+    );
   }
 
   return rawSymbols.map((symbol, index) => {
@@ -1934,8 +1939,8 @@ function validateCase(testCase) {
     "validation case.setup must be an array",
   );
   assert(
-    Array.isArray(testCase.assertions),
-    "validation case.assertions must be an array",
+    Array.isArray(testCase.assertions) && testCase.assertions.length > 0,
+    "validation case.assertions must not be empty",
   );
 
   const bindings = new Set();
@@ -2013,14 +2018,101 @@ export function normalizeValidationV2(rawValidation) {
   return freezeDeep(validation);
 }
 
+function collectDataArrayEntries(values, label) {
+  const entries = [];
+  const errors = [];
+  const descriptors = Object.getOwnPropertyDescriptors(values);
+
+  if (values.length > TOTAL_LEVELS) {
+    errors.push(`${label}s must contain at most ${TOTAL_LEVELS} entries`);
+    return { entries, errors };
+  }
+
+  for (let index = 0; index < values.length; index += 1) {
+    const descriptor = descriptors[String(index)];
+    const entryLabel = `${label} index ${index}`;
+    if (
+      descriptor === undefined ||
+      descriptor.enumerable !== true ||
+      !Object.hasOwn(descriptor, "value")
+    ) {
+      errors.push(`${entryLabel}: entry must be an enumerable data property`);
+    } else {
+      entries.push({
+        label: entryLabel,
+        mapKey: null,
+        value: descriptor.value,
+      });
+    }
+  }
+
+  const expectedKeys = new Set([
+    "length",
+    ...Array.from({ length: values.length }, (_, index) => String(index)),
+  ]);
+  Reflect.ownKeys(values).forEach((key) => {
+    if (typeof key !== "string" || !expectedKeys.has(key)) {
+      errors.push(`${label}s must not have extra properties`);
+    }
+  });
+
+  return { entries, errors };
+}
+
 function normalizeValidationCollection(validations) {
   if (Array.isArray(validations)) {
-    return validations.map((validation) => [null, validation]);
+    return collectDataArrayEntries(validations, "validation");
   }
   if (isPlainObject(validations)) {
-    return Object.entries(validations);
+    const entries = [];
+    const errors = [];
+    const descriptors = Object.getOwnPropertyDescriptors(validations);
+    const keys = Reflect.ownKeys(validations);
+    if (keys.length > TOTAL_LEVELS) {
+      errors.push(`validations must contain at most ${TOTAL_LEVELS} entries`);
+      return { entries, errors };
+    }
+    keys.forEach((key) => {
+      const descriptor = descriptors[key];
+      const entryLabel = `validation ${String(key)}`;
+      if (
+        typeof key !== "string" ||
+        descriptor.enumerable !== true ||
+        !Object.hasOwn(descriptor, "value")
+      ) {
+        errors.push(`${entryLabel}: entry must be an enumerable data property`);
+      } else {
+        entries.push({
+          label: entryLabel,
+          mapKey: key,
+          value: descriptor.value,
+        });
+      }
+    });
+    return { entries, errors };
   }
-  throw new Error("validations must be an array or object map");
+  return {
+    entries: [],
+    errors: ["validations must be an array or object map"],
+  };
+}
+
+function allowOrphanValidations(options, errors) {
+  if (options.allowOrphanValidations === undefined) {
+    return false;
+  }
+  if (options.requireAllLevels !== false) {
+    errors.push("allowOrphanValidations requires requireAllLevels: false");
+    return false;
+  }
+  if (
+    typeof options.allowOrphanValidations !== "string" ||
+    options.allowOrphanValidations.trim().length === 0
+  ) {
+    errors.push("allowOrphanValidations must be a non-empty justification");
+    return false;
+  }
+  return true;
 }
 
 export function validateCurriculumV2(levels, validations, options = {}) {
@@ -2028,42 +2120,42 @@ export function validateCurriculumV2(levels, validations, options = {}) {
   if (!Array.isArray(levels)) {
     return { ok: false, errors: ["levels must be an array"] };
   }
+  const orphanValidationsAllowed = allowOrphanValidations(options, errors);
 
   const validationMap = new Map();
-  try {
-    normalizeValidationCollection(validations).forEach(
-      ([mapKey, rawValidation], index) => {
-        try {
-          const validation = normalizeValidationV2(rawValidation);
-          if (mapKey !== null && mapKey !== validation.id) {
-            errors.push(
-              `validation map key ${mapKey} does not match id ${validation.id}`,
-            );
-          }
-          if (validationMap.has(validation.id)) {
-            errors.push(`duplicate validation id ${validation.id}`);
-          } else {
-            validationMap.set(validation.id, validation);
-          }
-        } catch (error) {
-          errors.push(`validation ${mapKey ?? index}: ${error.message}`);
-        }
-      },
-    );
-  } catch (error) {
-    errors.push(error.message);
-  }
+  const validationCollection = normalizeValidationCollection(validations);
+  errors.push(...validationCollection.errors);
+  validationCollection.entries.forEach(({ label, mapKey, value }) => {
+    try {
+      const validation = normalizeValidationV2(value);
+      if (mapKey !== null && mapKey !== validation.id) {
+        errors.push(
+          `validation map key ${mapKey} does not match id ${validation.id}`,
+        );
+      }
+      if (validationMap.has(validation.id)) {
+        errors.push(`duplicate validation id ${validation.id}`);
+      } else {
+        validationMap.set(validation.id, validation);
+      }
+    } catch (error) {
+      errors.push(`${label}: ${error.message}`);
+    }
+  });
 
+  const levelCollection = collectDataArrayEntries(levels, "level");
+  errors.push(...levelCollection.errors);
   const ids = [];
   const seenIds = new Set();
   const seenSlugs = new Set();
   const introducedByLevel = new Map();
-  levels.forEach((rawLevel) => {
+  const validationReferences = new Map();
+  levelCollection.entries.forEach(({ label, value }) => {
     let level;
     try {
-      level = normalizeLevelV2(rawLevel, options);
+      level = normalizeLevelV2(value, options);
     } catch (error) {
-      errors.push(`level-${rawLevel?.id}: ${error.message}`);
+      errors.push(`${label}: ${error.message}`);
       return;
     }
 
@@ -2086,6 +2178,16 @@ export function validateCurriculumV2(levels, validations, options = {}) {
         introducedByLevel.set(conceptId, level.id);
       }
     });
+
+    const referencedBy =
+      validationReferences.get(level.challenge.validationId) ?? new Set();
+    referencedBy.add(level.id);
+    validationReferences.set(level.challenge.validationId, referencedBy);
+    if (referencedBy.size === 2) {
+      errors.push(
+        `validation ${level.challenge.validationId} is referenced by multiple levels: ${[...referencedBy].join(", ")}`,
+      );
+    }
 
     const validation = validationMap.get(level.challenge.validationId);
     if (!validation) {
@@ -2110,6 +2212,14 @@ export function validateCurriculumV2(levels, validations, options = {}) {
       );
     }
   });
+
+  if (!orphanValidationsAllowed) {
+    validationMap.forEach((_validation, validationId) => {
+      if (!validationReferences.has(validationId)) {
+        errors.push(`unreferenced validation ${validationId}`);
+      }
+    });
+  }
 
   ids.sort((left, right) => left - right);
   if (options.requireContiguous) {

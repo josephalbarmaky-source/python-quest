@@ -129,7 +129,7 @@ function makeValidation(id = 1, overrides = {}) {
         inputs: [],
         seedFiles: {},
         setup: [],
-        assertions: [],
+        assertions: [{ type: "stdoutExact", value: "" }],
       },
     ],
   };
@@ -426,7 +426,7 @@ describe("normalizeLevelV2", () => {
     }
   });
 
-  test("requires exact symbol entries and symbols for lessons only", () => {
+  test("requires symbols for lessons and exactly empty symbols for every other kind", () => {
     expect(() =>
       normalizeLevelV2(
         makeLevel(1, {
@@ -448,6 +448,19 @@ describe("normalizeLevelV2", () => {
     expect(() => normalizeLevelV2(makeLevel(6))).not.toThrow();
     expect(() => normalizeLevelV2(makeLevel(85))).not.toThrow();
     expect(() => normalizeLevelV2(makeLevel(89))).not.toThrow();
+
+    for (const id of [6, 85, 89]) {
+      expect(() =>
+        normalizeLevelV2(
+          makeLevel(id, {
+            lesson: {
+              ...makeLevel(id).lesson,
+              symbols: [{ code: "extra", meaning: "Must not be introduced." }],
+            },
+          }),
+        ),
+      ).toThrow("lesson.symbols must be empty unless kind is lesson");
+    }
   });
 
   test("requires learner success criteria, hidden constraints, and exactly three hints", () => {
@@ -645,6 +658,45 @@ describe("normalizeValidationV2", () => {
     ).toThrow("validation requires exactly one visible case");
   });
 
+  test("requires at least one behavioral assertion in every validation case", () => {
+    const noOpCase = {
+      ...makeValidation().cases[0],
+      assertions: [],
+    };
+
+    expect(() =>
+      normalizeValidationV2(
+        makeValidation(1, {
+          source: { require: [], forbid: [] },
+          cases: [noOpCase],
+        }),
+      ),
+    ).toThrow("validation case.assertions must not be empty");
+
+    expect(() =>
+      normalizeValidationV2(
+        makeValidation(1, {
+          cases: [
+            makeValidation().cases[0],
+            {
+              ...noOpCase,
+              id: "hidden",
+              visibility: "hidden",
+            },
+          ],
+        }),
+      ),
+    ).toThrow("validation case.assertions must not be empty");
+
+    expect(() =>
+      normalizeValidationV2(
+        makeValidation(1, {
+          source: { require: [], forbid: [] },
+        }),
+      ),
+    ).not.toThrow();
+  });
+
   test("matches live required-field and payload-type rejection for every supported discriminator", () => {
     const payloads = collectSupportedPayloads();
 
@@ -743,5 +795,151 @@ describe("validateCurriculumV2", () => {
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("duplicate level id 1");
     expect(result.errors).toContain("duplicate level slug level-1");
+  });
+
+  test("does not invoke level entry accessors and labels rejected levels by index", () => {
+    let arrayGetterInvoked = false;
+    const accessorLevels = [];
+    Object.defineProperty(accessorLevels, "0", {
+      enumerable: true,
+      get() {
+        arrayGetterInvoked = true;
+        return makeLevel();
+      },
+    });
+    accessorLevels.length = 1;
+
+    const accessorResult = validateCurriculumV2(accessorLevels, [], {
+      requireAllLevels: false,
+    });
+    expect(arrayGetterInvoked).toBe(false);
+    expect(accessorResult.errors).toContain(
+      "level index 0: entry must be an enumerable data property",
+    );
+
+    let idGetterInvoked = false;
+    const unsafeLevel = makeLevel();
+    Object.defineProperty(unsafeLevel, "id", {
+      enumerable: true,
+      get() {
+        idGetterInvoked = true;
+        return 1;
+      },
+    });
+
+    const nestedResult = validateCurriculumV2([unsafeLevel], [], {
+      requireAllLevels: false,
+    });
+    expect(idGetterInvoked).toBe(false);
+    expect(nestedResult.errors).toContain(
+      "level index 0: level must be JSON-safe",
+    );
+  });
+
+  test("does not invoke validation array or map accessors", () => {
+    let arrayGetterInvoked = false;
+    const accessorValidations = [];
+    Object.defineProperty(accessorValidations, "0", {
+      enumerable: true,
+      get() {
+        arrayGetterInvoked = true;
+        return makeValidation();
+      },
+    });
+    accessorValidations.length = 1;
+
+    const arrayResult = validateCurriculumV2([], accessorValidations, {
+      requireAllLevels: false,
+    });
+    expect(arrayGetterInvoked).toBe(false);
+    expect(arrayResult.errors).toContain(
+      "validation index 0: entry must be an enumerable data property",
+    );
+
+    let mapGetterInvoked = false;
+    const accessorMap = {};
+    Object.defineProperty(accessorMap, "level-1", {
+      enumerable: true,
+      get() {
+        mapGetterInvoked = true;
+        return makeValidation();
+      },
+    });
+
+    const mapResult = validateCurriculumV2([], accessorMap, {
+      requireAllLevels: false,
+    });
+    expect(mapGetterInvoked).toBe(false);
+    expect(mapResult.errors).toContain(
+      "validation level-1: entry must be an enumerable data property",
+    );
+  });
+
+  test("requires one unique referenced validation per level", () => {
+    const levelTwoSharingValidation = makeLevel(2, {
+      challenge: {
+        ...makeLevel(2).challenge,
+        validationId: "level-1",
+      },
+    });
+    const shared = validateCurriculumV2(
+      [makeLevel(1), levelTwoSharingValidation],
+      [makeValidation(1)],
+      { requireAllLevels: false },
+    );
+    expect(shared.errors).toContain(
+      "validation level-1 is referenced by multiple levels: 1, 2",
+    );
+
+    const orphan = validateCurriculumV2(
+      [makeLevel(1)],
+      [makeValidation(1), makeValidation(2)],
+      { requireAllLevels: false },
+    );
+    expect(orphan.errors).toContain("unreferenced validation level-2");
+
+    const unique = validateCurriculumV2(
+      [makeLevel(1), makeLevel(2)],
+      [makeValidation(1), makeValidation(2)],
+      { requireAllLevels: false },
+    );
+    expect(unique).toEqual({ ok: true, errors: [] });
+  });
+
+  test("allows orphan validations only for an explicitly justified isolated check", () => {
+    const isolated = validateCurriculumV2(
+      [makeLevel(1)],
+      [makeValidation(1), makeValidation(2)],
+      {
+        requireAllLevels: false,
+        allowOrphanValidations: "isolated validation contract probe",
+      },
+    );
+    expect(isolated).toEqual({ ok: true, errors: [] });
+
+    const unjustified = validateCurriculumV2(
+      [makeLevel(1)],
+      [makeValidation(1), makeValidation(2)],
+      {
+        requireAllLevels: false,
+        allowOrphanValidations: true,
+      },
+    );
+    expect(unjustified.errors).toContain(
+      "allowOrphanValidations must be a non-empty justification",
+    );
+    expect(unjustified.errors).toContain("unreferenced validation level-2");
+
+    const fullCatalogMode = validateCurriculumV2(
+      [makeLevel(1)],
+      [makeValidation(1), makeValidation(2)],
+      {
+        allowOrphanValidations: "must not weaken a full catalog check",
+      },
+    );
+    expect(fullCatalogMode.errors).toContain(
+      "allowOrphanValidations requires requireAllLevels: false",
+    );
+    expect(fullCatalogMode.errors).toContain("unreferenced validation level-2");
   });
 });
