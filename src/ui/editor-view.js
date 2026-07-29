@@ -32,16 +32,17 @@ export function renderEditorControls(
   } = {},
 ) {
   const running = runtimeStatus === "running";
+  const navigationDisabled = running || runtimeStatus === "stopping";
   const ready = runtimeStatus === "ready";
   const failed = runtimeStatus === "failed";
   elements.runButton.textContent = running ? "Stop" : "Run";
   elements.runButton.disabled = !running && !ready;
   elements.runButton.onclick = running ? onStop : onRun;
-  elements.resetButton.disabled = !canReset || running;
+  elements.resetButton.disabled = !canReset || navigationDisabled;
   elements.resetButton.onclick = onReset;
-  elements.previousButton.disabled = !canPrevious || running;
+  elements.previousButton.disabled = !canPrevious || navigationDisabled;
   elements.previousButton.onclick = onPrevious;
-  elements.nextButton.disabled = !canNext || running;
+  elements.nextButton.disabled = !canNext || navigationDisabled;
   elements.nextButton.onclick = onNext;
 
   const retryButton = ensureRetryButton(elements);

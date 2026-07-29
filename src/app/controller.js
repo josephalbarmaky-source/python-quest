@@ -305,6 +305,8 @@ export function createController({
     const level = selectCurrentLevel(state);
     const progress = selectProgress(state);
     const navigation = selectNavigation(state);
+    const navigationDisabled =
+      state.runtime.status === "running" || state.runtime.status === "stopping";
     const attributes = {
       "data-motion": state.settings.motion,
       "data-font-scale": state.settings.fontScale,
@@ -345,7 +347,9 @@ export function createController({
       levels,
       state,
       onSelect: goToLevel,
+      navigationDisabled,
     });
+    elements.allLevelsButton.disabled = navigationDisabled;
     renderConsole(elements, {
       inputs: visible.inputs,
       stdout: visible.stdout,
@@ -420,6 +424,14 @@ export function createController({
 
   function dispatch(action) {
     const priorLevelId = state.currentLevelId;
+    if (
+      action.type === ACTIONS.SELECT_LEVEL &&
+      action.levelId !== priorLevelId &&
+      (state.runtime.status === "running" ||
+        state.runtime.status === "stopping")
+    ) {
+      return state;
+    }
     if (
       action.type === ACTIONS.SELECT_LEVEL &&
       action.levelId !== priorLevelId
@@ -542,7 +554,8 @@ export function createController({
       const result = await running;
       if (
         activeRequestId !== result.requestId ||
-        activeRunLevelId !== level.id
+        activeRunLevelId !== level.id ||
+        activeRunLevelId !== state.currentLevelId
       ) {
         return;
       }
@@ -581,6 +594,12 @@ export function createController({
       }
       focusFeedback();
     } catch (error) {
+      if (
+        activeRunLevelId !== level.id ||
+        activeRunLevelId !== state.currentLevelId
+      ) {
+        return;
+      }
       const normalized = normalizeResult({
         level,
         validation,
@@ -617,7 +636,11 @@ export function createController({
     if (!snapshot || typeof snapshot.status !== "string") {
       return;
     }
-    if (snapshot.status === "ready" && activeRequestId !== null) {
+    if (
+      snapshot.status === "ready" &&
+      activeRequestId !== null &&
+      activeRunLevelId === state.currentLevelId
+    ) {
       return;
     }
     if (snapshot.status === "restarting") {
@@ -642,6 +665,7 @@ export function createController({
     if (
       state.runtime.status !== "running" ||
       activeRequestId === null ||
+      activeRunLevelId !== state.currentLevelId ||
       progress?.requestId !== activeRequestId ||
       progress.stage !== "hidden-checking"
     ) {
@@ -649,6 +673,7 @@ export function createController({
     }
     dispatch({
       type: ACTIONS.RUN_PROGRESS,
+      levelId: activeRunLevelId,
       progress: {
         requestId: progress.requestId,
         stage: progress.stage,

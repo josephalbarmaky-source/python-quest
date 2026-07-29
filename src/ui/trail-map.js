@@ -10,7 +10,13 @@ function levelState(level, state) {
   return level.id <= state.highestUnlockedLevelId ? "available" : "locked";
 }
 
-function buildMap(document, levels, state, onSelect) {
+function buildMap(
+  document,
+  levels,
+  state,
+  onSelect,
+  navigationDisabled = false,
+) {
   const map = document.createElement("div");
   map.className = "trail-map";
   for (let unitId = 1; unitId <= 10; unitId += 1) {
@@ -30,7 +36,7 @@ function buildMap(document, levels, state, onSelect) {
       node.className = `trail-node is-${stateName}`;
       node.dataset.levelId = String(level.id);
       node.dataset.state = stateName;
-      node.disabled = stateName === "locked";
+      node.disabled = stateName === "locked" || navigationDisabled;
       const label = stateName[0].toUpperCase() + stateName.slice(1);
       node.textContent = `Level ${level.id} ${label}${level.kind === "checkpoint" || level.kind === "final" ? " Checkpoint" : ""}`;
       node.setAttribute("aria-label", node.textContent);
@@ -53,9 +59,10 @@ export function renderTrailMap({
   levels,
   state,
   onSelect = null,
+  navigationDisabled = false,
 }) {
   const { document } = mapHost.ownerDocument.defaultView;
-  const map = buildMap(document, levels, state, onSelect);
+  const map = buildMap(document, levels, state, onSelect, navigationDisabled);
   const unitButtons = document.createDocumentFragment();
   for (let unitId = 1; unitId <= 10; unitId += 1) {
     const button = document.createElement("button");

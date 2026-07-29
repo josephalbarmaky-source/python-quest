@@ -169,9 +169,18 @@ export function reduce(state, action) {
       action.levelId,
       action.updatedAt,
     );
-    return selected.currentLevelId === action.levelId
-      ? selected
-      : { ...selected, currentLevelId: action.levelId };
+    if (selected.currentLevelId === action.levelId) {
+      return selected;
+    }
+    return {
+      ...selected,
+      currentLevelId: action.levelId,
+      runtime: {
+        ...selected.runtime,
+        progress: null,
+        result: null,
+      },
+    };
   }
 
   if (action.type === ACTIONS.DRAFT_CHANGED) {
@@ -237,7 +246,12 @@ export function reduce(state, action) {
   }
 
   if (action.type === ACTIONS.RUN_PROGRESS) {
-    if (state.runtime.status !== "running" || !isRecord(action.progress)) {
+    if (
+      !isLevelId(action.levelId) ||
+      action.levelId !== state.currentLevelId ||
+      state.runtime.status !== "running" ||
+      !isRecord(action.progress)
+    ) {
       return state;
     }
     return {
@@ -247,10 +261,9 @@ export function reduce(state, action) {
   }
 
   if (action.type === ACTIONS.RUN_FINISHED) {
-    const levelId = getActionLevelId(state, action);
     if (
-      levelId === null ||
-      levelId !== state.currentLevelId ||
+      !isLevelId(action.levelId) ||
+      action.levelId !== state.currentLevelId ||
       state.runtime.status !== "running"
     ) {
       return state;

@@ -268,6 +268,175 @@ describe("Task 14 reducer", () => {
   });
 });
 
+describe("level-transition runtime presentation", () => {
+  test("clears only transient run presentation when selecting a different unlocked level", () => {
+    const destinationDraft = {
+      code: "print('destination draft')\n",
+      updatedAt: TIME,
+      baseSnapshot: null,
+    };
+    const state = {
+      ...createInitialState(),
+      onboardingComplete: true,
+      currentLevelId: 1,
+      highestUnlockedLevelId: 2,
+      completed: {
+        1: {
+          passedAt: TIME,
+          attemptsAtPass: 2,
+          hintsUsed: 1,
+          xpAwarded: 10,
+          passingCode: "print('complete')\n",
+          projectRevision: null,
+        },
+      },
+      drafts: { 2: destinationDraft },
+      attempts: { 1: 2, 2: 4 },
+      revealedHints: { 1: 1, 2: 2 },
+      projectSnapshots: {
+        46: {
+          code: "def parse_quantity(text):\n    return 1\n",
+          revision: 1,
+          savedAt: TIME,
+        },
+      },
+      xp: 10,
+      badges: ["Signal Starter"],
+      runtime: {
+        status: "ready",
+        progress: {
+          requestId: "run-level-1",
+          stage: "hidden-checking",
+          completedCases: 1,
+          totalCases: 3,
+        },
+        result: {
+          status: "failed",
+          message: "Old feedback",
+          expected: "expected",
+          actual: "actual",
+          visible: {
+            stdout: "old stdout\n",
+            stderr: "old stderr\n",
+            inputs: [{ prompt: "Name? ", answer: "Ada" }],
+            error: {
+              type: "ValueError",
+              message: "old error",
+              traceback: "old traceback",
+            },
+          },
+        },
+      },
+    };
+    const persistentBefore = Object.fromEntries(
+      [
+        "schemaVersion",
+        "onboardingComplete",
+        "highestUnlockedLevelId",
+        "completed",
+        "drafts",
+        "attempts",
+        "revealedHints",
+        "projectSnapshots",
+        "xp",
+        "badges",
+        "settings",
+      ].map((key) => [key, state[key]]),
+    );
+
+    const next = reduce(state, { type: ACTIONS.SELECT_LEVEL, levelId: 2 });
+
+    expect(next.currentLevelId).toBe(2);
+    expect(next.runtime).toEqual({
+      status: "ready",
+      progress: null,
+      result: null,
+    });
+    expect(next.drafts[2]).toBe(destinationDraft);
+    for (const [key, value] of Object.entries(persistentBefore)) {
+      expect(next[key]).toBe(value);
+    }
+  });
+
+  test("materializes a carry-forward draft without clearing a same-level result", () => {
+    const runtime = {
+      status: "ready",
+      progress: null,
+      result: {
+        status: "failed",
+        message: "Keep this replay result",
+        visible: { stdout: "visible\n" },
+      },
+    };
+    const state = {
+      ...createInitialState(),
+      currentLevelId: 47,
+      highestUnlockedLevelId: 47,
+      projectSnapshots: {
+        46: {
+          code: "def parse_quantity(text):\n    return 1\n",
+          revision: 3,
+          savedAt: TIME,
+        },
+      },
+      runtime,
+    };
+
+    const next = reduce(state, {
+      type: ACTIONS.SELECT_LEVEL,
+      levelId: 47,
+      updatedAt: TIME,
+    });
+
+    expect(next.drafts[47]).toEqual({
+      code: `${state.projectSnapshots[46].code}${getLevel(47).challenge.starter.append}`,
+      updatedAt: TIME,
+      baseSnapshot: { levelId: 46, revision: 3 },
+    });
+    expect(next.runtime).toBe(runtime);
+    expect(next.runtime.result).toBe(runtime.result);
+  });
+
+  test("rejects missing, invalid, and stale correlated run events", () => {
+    const state = {
+      ...createInitialState(),
+      currentLevelId: 2,
+      highestUnlockedLevelId: 2,
+      runtime: { status: "running", progress: null, result: null },
+    };
+    const progress = {
+      requestId: "run-level-2",
+      stage: "hidden-checking",
+      completedCases: 1,
+      totalCases: 3,
+    };
+    const result = { status: "failed", message: "Not yet" };
+
+    for (const levelId of [undefined, 0, 1]) {
+      const progressAction = {
+        type: ACTIONS.RUN_PROGRESS,
+        progress,
+        ...(levelId === undefined ? {} : { levelId }),
+      };
+      const finishedAction = {
+        type: ACTIONS.RUN_FINISHED,
+        result,
+        ...(levelId === undefined ? {} : { levelId }),
+      };
+      expect(reduce(state, progressAction)).toBe(state);
+      expect(reduce(state, finishedAction)).toBe(state);
+    }
+
+    const accepted = reduce(state, {
+      type: ACTIONS.RUN_PROGRESS,
+      levelId: 2,
+      progress,
+    });
+    expect(accepted).not.toBe(state);
+    expect(accepted.runtime.progress).toBe(progress);
+  });
+});
+
 describe("Task 14 selectors", () => {
   test("derives level, navigation, progress, starter, and root presentation without mutation", () => {
     const drafted = reduce(createInitialState(), {

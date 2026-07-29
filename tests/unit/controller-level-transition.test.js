@@ -1,0 +1,156 @@
+/* @vitest-environment jsdom */
+
+import { expect, test, vi } from "vitest";
+
+import { createController } from "../../src/app/controller.js";
+import { createInitialState } from "../../src/state/reducer.js";
+import { createAppShell } from "../../src/ui/app-shell.js";
+
+const REQUEST_ID = "run-level-1";
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((resolvePromise, rejectPromise) => {
+    resolve = resolvePromise;
+    reject = rejectPromise;
+  });
+  return { promise, resolve, reject };
+}
+
+function successfulResult() {
+  return {
+    requestId: REQUEST_ID,
+    status: "passed",
+    visible: {
+      stdout: "stale stdout\n",
+      stderr: "",
+      inputs: [],
+      error: null,
+      durationMs: 5,
+      truncated: false,
+    },
+    grading: {
+      sourcePassed: true,
+      visiblePassed: true,
+      hiddenPassed: true,
+      failureCode: null,
+      feedbackKey: null,
+    },
+  };
+}
+
+function createDeferredController() {
+  document.body.innerHTML = '<div id="app"></div>';
+  const elements = createAppShell(document.querySelector("#app"));
+  const running = deferred();
+  const runtime = {
+    status: "ready",
+    start: vi.fn(() => Promise.resolve()),
+    run: vi.fn(() => running.promise),
+    check: vi.fn(() => ({ activeRequestId: REQUEST_ID })),
+    destroy: vi.fn(),
+  };
+  const controller = createController({
+    elements,
+    initialState: {
+      ...createInitialState(),
+      onboardingComplete: true,
+      runtime: { status: "ready", progress: null, result: null },
+    },
+    storage: null,
+    runtime,
+  });
+  controller.start();
+  elements.runButton.click();
+  controller.dispatch({
+    type: "HYDRATE",
+    state: {
+      ...controller.getState(),
+      currentLevelId: 2,
+      highestUnlockedLevelId: 2,
+      drafts: {
+        ...controller.getState().drafts,
+        2: {
+          code: "print('level 2')\n",
+          updatedAt: "2026-07-28T10:00:00.000Z",
+          baseSnapshot: null,
+        },
+      },
+      runtime: { status: "running", progress: null, result: null },
+    },
+  });
+  expect(document.activeElement).toBe(elements.main);
+  return { controller, elements, runtime, running };
+}
+
+function expectEmptyDestinationPresentation(elements) {
+  expect(elements.stdout.textContent).toBe("(no output)");
+  expect(elements.stderr.textContent).toBe("");
+  expect(elements.inputTranscript.querySelectorAll(".input-row")).toHaveLength(
+    0,
+  );
+  expect(
+    elements.consoleHost.querySelectorAll(".console-progress"),
+  ).toHaveLength(0);
+  expect(elements.consoleHost.querySelectorAll(".console-error")).toHaveLength(
+    0,
+  );
+  expect(elements.feedbackHost.querySelectorAll(".feedback-card")).toHaveLength(
+    0,
+  );
+}
+
+async function settleCallbacks() {
+  await Promise.resolve();
+  await Promise.resolve();
+}
+
+test("ignores delayed progress from a run belonging to the departed level", () => {
+  const { controller, elements } = createDeferredController();
+
+  controller.handleRuntimeProgress({
+    requestId: REQUEST_ID,
+    stage: "hidden-checking",
+    completedCases: 1,
+    totalCases: 3,
+  });
+
+  expectEmptyDestinationPresentation(elements);
+  expect(controller.getState().runtime.progress).toBeNull();
+  expect(document.activeElement).toBe(elements.main);
+  controller.destroy();
+});
+
+test("discards a stale successful resolution after accepting final ready state", async () => {
+  const { controller, elements, runtime, running } = createDeferredController();
+  runtime.status = "ready";
+  controller.handleRuntimeState({ status: "ready" });
+  running.resolve(successfulResult());
+  await settleCallbacks();
+
+  expect(controller.getState().runtime.status).toBe("ready");
+  expectEmptyDestinationPresentation(elements);
+  expect(document.activeElement).toBe(elements.main);
+  expect(elements.allLevelsButton.disabled).toBe(false);
+  expect(elements.previousButton.disabled).toBe(false);
+  controller.destroy();
+});
+
+test("discards a stale rejection after accepting final failed state", async () => {
+  const { controller, elements, runtime, running } = createDeferredController();
+  runtime.status = "failed";
+  controller.handleRuntimeState({
+    status: "failed",
+    error: { message: "worker failed after departure" },
+  });
+  running.reject(new Error("stale runtime rejection"));
+  await settleCallbacks();
+
+  expect(controller.getState().runtime.status).toBe("failed");
+  expectEmptyDestinationPresentation(elements);
+  expect(document.activeElement).toBe(elements.main);
+  expect(elements.allLevelsButton.disabled).toBe(false);
+  expect(elements.previousButton.disabled).toBe(false);
+  controller.destroy();
+});
