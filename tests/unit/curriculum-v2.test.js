@@ -10,8 +10,8 @@ describe("version two curriculum registry", () => {
   });
 
   test("Unit 1 First Commands contract", () => {
-    expect(levels.map(({ id }) => id)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(levels.map(({ title }) => title)).toEqual([
+    expect(levels.slice(0, 6).map(({ id }) => id)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(levels.slice(0, 6).map(({ title }) => title)).toEqual([
       "Show Your First Text",
       "Read a Small Script",
       "Print a Number",
@@ -19,13 +19,25 @@ describe("version two curriculum registry", () => {
       "Multiply and Group",
       "Checkpoint: Camp Supply Sign",
     ]);
-    expect(validations.map(({ id }) => id)).toEqual([
+    expect(validations.slice(0, 6).map(({ id }) => id)).toEqual([
       "level-01",
       "level-02",
       "level-03",
       "level-04",
       "level-05",
       "level-06",
+    ]);
+  });
+
+  test("Unit 2 Names and Messages contract", () => {
+    expect(levels.slice(6).map(({ id }) => id)).toEqual([7, 8, 9, 10, 11, 12]);
+    expect(levels.slice(6).map(({ title }) => title)).toEqual([
+      "Give a Value a Name",
+      "Reuse and Change a Variable",
+      "Place One Value in Text",
+      "Build a Message from Two Values",
+      "Ask for Text",
+      "Checkpoint: Welcome Card",
     ]);
   });
 
