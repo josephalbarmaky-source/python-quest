@@ -212,8 +212,9 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
     page.getByRole("button", { name: "Run", exact: true }),
   ).toBeFocused();
 
-  await editor.fill('print("Wrong answer")\n');
   await editor.focus();
+  await editor.press("ControlOrMeta+A");
+  await editor.pressSequentially('print("Wrong answer")');
   await page.keyboard.press(
     process.platform === "darwin" ? "Meta+Enter" : "Control+Enter",
   );
@@ -231,7 +232,9 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
       .getByText(getLevel(1).challenge.hints[0], { exact: true }),
   ).toBeVisible();
 
-  await editor.fill('print("modified")\n');
+  await editor.focus();
+  await editor.press("ControlOrMeta+A");
+  await editor.pressSequentially('print("modified")');
   const reset = page.getByRole("button", { name: "Reset starter" });
   await reset.focus();
   await page.keyboard.press("Enter");

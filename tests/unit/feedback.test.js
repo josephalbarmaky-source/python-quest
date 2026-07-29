@@ -28,16 +28,13 @@ const EXACT_GENERIC_ERRORS = {
   KeyError:
     "That dictionary does not contain the requested key. Check its exact spelling.",
   ZeroDivisionError: "A number cannot be divided by zero.",
-  EOFError:
-    "The program asked for more input than this mission provides.",
+  EOFError: "The program asked for more input than this mission provides.",
 };
 
 describe("Task 21 feedback catalog", () => {
   test("maps generic Python errors to the exact locked learner copy", () => {
     expect(GENERIC_ERROR_FEEDBACK).toEqual(EXACT_GENERIC_ERRORS);
-    for (const [errorType, message] of Object.entries(
-      EXACT_GENERIC_ERRORS,
-    )) {
+    for (const [errorType, message] of Object.entries(EXACT_GENERIC_ERRORS)) {
       expect(resolveFeedback({ errorType })).toBe(message);
     }
   });
@@ -125,6 +122,26 @@ function runnerResult({
 }
 
 describe("Task 23 result normalization", () => {
+  test("maps an oversized UTF-8 source protocol rejection to stable learner feedback", () => {
+    const normalized = normalizeResult({
+      levelId: 1,
+      runtimeStatus: "ready",
+      error: {
+        name: "RuntimeProtocolError",
+        code: "INVALID_PROTOCOL",
+        path: "message.code",
+        message: "message.code: source exceeds the 20 KiB limit",
+      },
+    });
+
+    expect(normalized).toMatchObject({
+      status: "failed",
+      category: "unsafe",
+      failureCode: "source_too_large",
+      message: VALIDATOR_FEEDBACK.source_too_large,
+    });
+  });
+
   test("applies the locked feedback priority before selecting learner copy", () => {
     const syntaxError = {
       type: "SyntaxError",
@@ -230,10 +247,9 @@ describe("Task 23 result normalization", () => {
 
     expect(RESULT_CATEGORIES).toEqual(cases.map(({ expected }) => expected));
     for (const { expected, input } of cases) {
-      expect(
-        normalizeResult({ levelId: 1, ...input }).category,
+      expect(normalizeResult({ levelId: 1, ...input }).category, expected).toBe(
         expected,
-      ).toBe(expected);
+      );
     }
   });
 

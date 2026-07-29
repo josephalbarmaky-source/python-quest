@@ -11,7 +11,10 @@ import { renderCelebration } from "../../src/ui/celebration.js";
 import { openDestructiveDialog } from "../../src/ui/dialog.js";
 import { renderLesson } from "../../src/ui/lesson-view.js";
 import { renderTrailMap } from "../../src/ui/trail-map.js";
-import { PYODIDE_ASSETS, PYODIDE_VERSION } from "../../vite.config.js";
+import viteConfig, {
+  PYODIDE_ASSETS,
+  PYODIDE_VERSION,
+} from "../../vite.config.js";
 
 const expectedAssets = [
   "pyodide.mjs",
@@ -27,11 +30,16 @@ test("exposes pinned pyodide runtime constants", () => {
   expect(PYODIDE_ASSETS).toEqual(expectedAssets);
 });
 
+test("emits the production manifest required by the build budget gate", () => {
+  expect(viteConfig.build.manifest).toBe(true);
+});
+
 test("creates the locked semantic application shell without authored inline assets", () => {
   document.body.innerHTML = '<div id="app"></div>';
   const root = document.querySelector("#app");
   const elements = createAppShell(root);
-  const indexDocument = document.implementation.createHTMLDocument("Python Quest");
+  const indexDocument =
+    document.implementation.createHTMLDocument("Python Quest");
   indexDocument.documentElement.innerHTML = readFileSync("index.html", "utf8");
 
   expect(root.querySelector("header")).not.toBeNull();
@@ -45,7 +53,9 @@ test("creates the locked semantic application shell without authored inline asse
   expect(root.querySelectorAll("h1")).toHaveLength(1);
   expect(root.querySelector("a[href='#main-content']")).not.toBeNull();
   expect(indexDocument.querySelectorAll("style, [style]")).toHaveLength(0);
-  expect([...indexDocument.querySelectorAll("script")].every((script) => script.src)).toBe(true);
+  expect(
+    [...indexDocument.querySelectorAll("script")].every((script) => script.src),
+  ).toBe(true);
 });
 
 test("renders the exact onboarding and transitions through the permanent controller", () => {
@@ -63,11 +73,19 @@ test("renders the exact onboarding and transitions through the permanent control
   expect(elements.onboardingHost.textContent).toContain(
     "Learn Python by writing it. Fifty short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.",
   );
-  expect(elements.onboardingHost.textContent).toContain("Read one tiny lesson.");
-  expect(elements.onboardingHost.textContent).toContain("Change the starter code and press Run.");
-  expect(elements.onboardingHost.textContent).toContain("Pass the checks to unlock the next mission.");
+  expect(elements.onboardingHost.textContent).toContain(
+    "Read one tiny lesson.",
+  );
+  expect(elements.onboardingHost.textContent).toContain(
+    "Change the starter code and press Run.",
+  );
+  expect(elements.onboardingHost.textContent).toContain(
+    "Pass the checks to unlock the next mission.",
+  );
   expect(elements.startButton.textContent).toBe("Start level 1");
-  expect(elements.runtimeStatus.textContent).toBe("Python engine starts when your quest begins.");
+  expect(elements.runtimeStatus.textContent).toBe(
+    "Python engine starts when your quest begins.",
+  );
 
   elements.startButton.click();
 
@@ -85,7 +103,11 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
 
   renderLesson(host, level, { revealedHints: 2 });
 
-  expect([...host.querySelectorAll(".lesson-section > h3")].map((heading) => heading.textContent)).toEqual([
+  expect(
+    [...host.querySelectorAll(".lesson-section > h3")].map(
+      (heading) => heading.textContent,
+    ),
+  ).toEqual([
     "Mission",
     "What",
     "Why",
@@ -96,7 +118,9 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
     "Hints",
   ]);
   expect(host.querySelector("img")).toBeNull();
-  expect(host.textContent).toContain('<img src=x onerror="alert(1)">Teaching text');
+  expect(host.textContent).toContain(
+    '<img src=x onerror="alert(1)">Teaching text',
+  );
   expect(host.textContent).toContain("Checkpoint");
   expect(host.textContent).toContain("Signal Starter");
   expect(host.textContent).toContain(level.challenge.hints[0]);
@@ -145,11 +169,15 @@ test("opens destructive dialogs with Cancel focused and restores focus on Escape
 
   const dialog = openDestructiveDialog(host, {
     trigger,
-    onCancel: () => { cancelled = true; },
+    onCancel: () => {
+      cancelled = true;
+    },
   });
 
   expect(dialog.cancelButton).toBe(document.activeElement);
-  dialog.element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  dialog.element.dispatchEvent(
+    new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+  );
 
   expect(cancelled).toBe(true);
   expect(host.children).toHaveLength(0);
@@ -161,7 +189,11 @@ test("opens destructive dialogs with Cancel focused and restores focus on Escape
 test("renders checkpoint rewards and suppresses celebration sparks under reduced motion", () => {
   const host = document.createElement("div");
 
-  renderCelebration(host, { level: getLevel(5), firstPass: true, reducedMotion: false });
+  renderCelebration(host, {
+    level: getLevel(5),
+    firstPass: true,
+    reducedMotion: false,
+  });
 
   expect(host.textContent).toContain("30 XP");
   expect(host.textContent).toContain("Signal Starter");

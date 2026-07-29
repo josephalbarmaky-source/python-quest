@@ -115,7 +115,9 @@ export class AppDriver {
 
   async setEditorCode(code) {
     await expect(this.editor).toBeVisible();
-    await this.editor.fill(code);
+    await this.editor.click();
+    await this.editor.press("ControlOrMeta+A");
+    await this.page.keyboard.insertText(code);
   }
 
   async lastConsoleText() {

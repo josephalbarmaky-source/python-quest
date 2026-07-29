@@ -13,6 +13,7 @@ const RUNTIME_ASSETS = new Set([
   "python_stdlib.zip",
   "pyodide-lock.json",
 ]);
+const INFINITE_LEVEL_ELEVEN = "while 1 > 0:\n    1 + 1";
 
 const referenceSolutions = new Map(
   await Promise.all(
@@ -164,6 +165,206 @@ async function readProgress(page) {
   return page.evaluate(() => structuredClone(globalThis.__pythonQuestProgress));
 }
 
+async function exerciseInfiniteRecovery(page, { isolated, passingCode }) {
+  await page.goto("/");
+  return page.evaluate(
+    async ({ useIsolated, normalCode, infiniteCode }) => {
+      const { createRunnerClient } =
+        await import("/src/runtime/runner-client.js");
+      const { getLevel, getValidation } =
+        await import("/src/curriculum/index.js");
+      const states = [];
+      const workers = [];
+      const interruptBuffers = [];
+      let terminateCalls = 0;
+
+      function trackedWorkerFactory() {
+        const nativeWorker = new Worker(
+          new URL("/src/runtime/runner.worker.js", globalThis.location.origin),
+          { type: "module" },
+        );
+        const wrapper = {
+          onmessage: null,
+          onerror: null,
+          onmessageerror: null,
+          bridgeTimer: null,
+          postMessage(message) {
+            if (message.type === "init" && message.interruptBuffer) {
+              const workerInterruptBuffer = new SharedArrayBuffer(
+                Int32Array.BYTES_PER_ELEMENT,
+              );
+              const clientView = new Int32Array(message.interruptBuffer);
+              const workerView = new Int32Array(workerInterruptBuffer);
+              wrapper.bridgeTimer = globalThis.setInterval(() => {
+                const signal = Atomics.load(clientView, 0);
+                if (signal !== 0) {
+                  Atomics.store(workerView, 0, signal);
+                }
+              }, 1);
+              nativeWorker.postMessage({
+                ...message,
+                interruptBuffer: workerInterruptBuffer,
+              });
+              return;
+            }
+            nativeWorker.postMessage(message);
+          },
+          terminate() {
+            terminateCalls += 1;
+            globalThis.clearInterval(wrapper.bridgeTimer);
+            nativeWorker.terminate();
+          },
+        };
+        nativeWorker.onmessage = (event) => wrapper.onmessage?.(event);
+        nativeWorker.onerror = (event) => wrapper.onerror?.(event);
+        nativeWorker.onmessageerror = (event) =>
+          wrapper.onmessageerror?.(event);
+        workers.push(wrapper);
+        return wrapper;
+      }
+
+      if (
+        useIsolated &&
+        (globalThis.crossOriginIsolated !== true ||
+          typeof SharedArrayBuffer !== "function")
+      ) {
+        return {
+          supported: false,
+          crossOriginIsolated: globalThis.crossOriginIsolated,
+          hasSharedArrayBuffer: typeof SharedArrayBuffer === "function",
+        };
+      }
+
+      const client = createRunnerClient({
+        indexURL: new URL("/assets/pyodide/", globalThis.location.origin).href,
+        workerFactory: trackedWorkerFactory,
+        crossOriginIsolated: useIsolated,
+        interruptBufferFactory: useIsolated
+          ? () => {
+              const buffer = new SharedArrayBuffer(
+                Int32Array.BYTES_PER_ELEMENT,
+              );
+              interruptBuffers.push(buffer);
+              return buffer;
+            }
+          : null,
+        onStateChange(snapshot) {
+          states.push(snapshot.status);
+        },
+      });
+
+      await client.start();
+      const infiniteLevel = structuredClone(getLevel(11));
+      const infiniteValidation = structuredClone(
+        getValidation(infiniteLevel.challenge.validationId),
+      );
+      infiniteValidation.source = { require: [], forbid: [] };
+      infiniteValidation.cases = [
+        {
+          id: "visible",
+          visibility: "visible",
+          inputs: [],
+          seedFiles: {},
+          setup: [],
+          assertions: [],
+        },
+      ];
+      const running = client.run({
+        level: infiniteLevel,
+        validation: infiniteValidation,
+        code: infiniteCode,
+      });
+      running.catch(() => {});
+      await new Promise((resolve) => globalThis.setTimeout(resolve, 100));
+      const stopAccepted = client.stop();
+      const interruptSignal = useIsolated
+        ? Atomics.load(new Int32Array(interruptBuffers[0]), 0)
+        : null;
+      let interruption;
+      try {
+        await running;
+      } catch (error) {
+        interruption = {
+          code: error.code,
+          status: error.status,
+          requestId: error.requestId,
+        };
+      }
+      const terminationsAfterStop = terminateCalls;
+      await client.start();
+      const normalLevel = structuredClone(getLevel(1));
+      const normalValidation = structuredClone(
+        getValidation(normalLevel.challenge.validationId),
+      );
+      const normalResult = await client.run({
+        level: normalLevel,
+        validation: normalValidation,
+        code: normalCode,
+      });
+      const workerCountAfterRecovery = workers.length;
+      client.destroy();
+
+      const root = document.createElement("div");
+      document.body.append(root);
+      const [{ createAppShell }, { createController }, { createInitialState }] =
+        await Promise.all([
+          import("/src/ui/app-shell.js"),
+          import("/src/app/controller.js"),
+          import("/src/state/reducer.js"),
+        ]);
+      const elements = createAppShell(root);
+      const controller = createController({
+        elements,
+        initialState: {
+          ...createInitialState(),
+          onboardingComplete: true,
+        },
+        storage: null,
+      });
+      controller.start();
+      controller.handleRuntimeState({ status: "running" });
+      controller.handleRuntimeState({ status: "stopping" });
+      controller.handleRuntimeState({ status: "restarting" });
+      controller.handleRuntimeState({ status: "loading" });
+      controller.dispatch({
+        type: "RUNTIME_STATUS_CHANGED",
+        status: "loading",
+        result: {
+          status: "unavailable",
+          message: "Python execution was stopped",
+          visible: {},
+        },
+      });
+      const ui = {
+        copy: elements.runtimeStatus.textContent,
+        runDisabled: elements.runButton.disabled,
+        runAgainDisabled: [
+          ...elements.feedbackHost.querySelectorAll("button"),
+        ].find((button) => button.textContent === "Run again")?.disabled,
+      };
+      controller.destroy();
+      root.remove();
+
+      return {
+        supported: true,
+        stopAccepted,
+        interruptSignal,
+        interruption,
+        states,
+        terminationsAfterStop,
+        workerCountAfterRecovery,
+        normalStatus: normalResult.status,
+        ui,
+      };
+    },
+    {
+      useIsolated: isolated,
+      normalCode: passingCode,
+      infiniteCode: INFINITE_LEVEL_ELEVEN,
+    },
+  );
+}
+
 test("loads self-hosted Pyodide after onboarding", async ({
   page,
   baseURL,
@@ -216,6 +417,618 @@ test("loads self-hosted Pyodide after onboarding", async ({
       .map((requestURL) => new URL(requestURL))
       .filter(({ origin }) => origin !== appOrigin),
   ).toEqual([]);
+});
+
+test("SAB Stop signals the exact infinite fixture, rebuilds, and passes a normal run", async ({
+  page,
+}) => {
+  const recovery = await exerciseInfiniteRecovery(page, {
+    isolated: true,
+    passingCode: referenceSolutions.get(1),
+  });
+
+  test.skip(
+    recovery.supported === false,
+    `SharedArrayBuffer unavailable (crossOriginIsolated=${String(recovery.crossOriginIsolated)}, SharedArrayBuffer=${String(recovery.hasSharedArrayBuffer)})`,
+  );
+  expect(recovery.supported).toBe(true);
+  expect(recovery.stopAccepted).toBe(true);
+  expect(recovery.interruptSignal).toBe(2);
+  expect(recovery.interruption).toMatchObject({
+    code: "STOPPED",
+    status: "stopped",
+  });
+  expect(recovery.states).toEqual(
+    expect.arrayContaining([
+      "running",
+      "stopping",
+      "restarting",
+      "loading",
+      "ready",
+    ]),
+  );
+  expect(recovery.terminationsAfterStop).toBe(1);
+  expect(recovery.workerCountAfterRecovery).toBe(2);
+  expect(recovery.normalStatus).toBe("passed");
+  expect(recovery.ui).toEqual({
+    copy: "That run was stopped. Rebuilding the Python workspace...",
+    runDisabled: true,
+    runAgainDisabled: true,
+  });
+});
+
+test("forced no-SAB Stop hard-terminates the exact infinite fixture and recovers", async ({
+  page,
+}) => {
+  const recovery = await exerciseInfiniteRecovery(page, {
+    isolated: false,
+    passingCode: referenceSolutions.get(1),
+  });
+
+  expect(recovery).toMatchObject({
+    supported: true,
+    stopAccepted: true,
+    interruptSignal: null,
+    interruption: {
+      code: "STOPPED",
+      status: "stopped",
+    },
+    terminationsAfterStop: 1,
+    workerCountAfterRecovery: 2,
+    normalStatus: "passed",
+  });
+});
+
+test("hard timeout terminates an unresponsive Worker and ignores its stale callback", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const observed = await page.evaluate(async () => {
+    const { createRunnerClient } =
+      await import("/src/runtime/runner-client.js");
+
+    class FakeClock {
+      constructor() {
+        this.now = 0;
+        this.nextId = 1;
+        this.tasks = new Map();
+      }
+
+      setTimeout = (callback, delay) => {
+        const id = this.nextId;
+        this.nextId += 1;
+        this.tasks.set(id, {
+          callback,
+          at: this.now + delay,
+        });
+        return id;
+      };
+
+      clearTimeout = (id) => {
+        this.tasks.delete(id);
+      };
+
+      advance(milliseconds) {
+        const target = this.now + milliseconds;
+        while (true) {
+          const due = [...this.tasks.entries()]
+            .filter(([, task]) => task.at <= target)
+            .sort(
+              (left, right) => left[1].at - right[1].at || left[0] - right[0],
+            )[0];
+          if (!due) {
+            break;
+          }
+          const [id, task] = due;
+          this.tasks.delete(id);
+          this.now = task.at;
+          task.callback();
+        }
+        this.now = target;
+      }
+    }
+
+    class FakeWorker {
+      constructor() {
+        this.messages = [];
+        this.terminateCalls = 0;
+        this.onmessage = null;
+        this.onerror = null;
+        this.onmessageerror = null;
+      }
+
+      postMessage(message) {
+        this.messages.push(message);
+      }
+
+      emit(message) {
+        this.onmessage?.({ data: message });
+      }
+
+      terminate() {
+        this.terminateCalls += 1;
+      }
+    }
+
+    function passedResult(requestId, stdout) {
+      return {
+        requestId,
+        status: "passed",
+        visible: {
+          stdout,
+          stderr: "",
+          inputs: [],
+          error: null,
+          durationMs: 1,
+          truncated: false,
+        },
+        grading: {
+          sourcePassed: true,
+          visiblePassed: true,
+          hiddenPassed: true,
+          failureCode: null,
+          feedbackKey: null,
+        },
+      };
+    }
+
+    const clock = new FakeClock();
+    const workers = [];
+    const states = [];
+    const ids = ["init-1", "run-1", "init-2", "run-2"];
+    let idIndex = 0;
+    const client = createRunnerClient({
+      indexURL: "https://example.test/assets/pyodide/",
+      workerFactory() {
+        const worker = new FakeWorker();
+        workers.push(worker);
+        return worker;
+      },
+      timers: {
+        setTimeout: clock.setTimeout,
+        clearTimeout: clock.clearTimeout,
+      },
+      requestIdFactory: () => ids[idIndex++],
+      crossOriginIsolated: true,
+      interruptBufferFactory: () =>
+        new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT),
+      onStateChange: ({ status }) => states.push(status),
+    });
+
+    const startup = client.start();
+    workers[0].emit({
+      type: "status",
+      requestId: "init-1",
+      status: "ready",
+    });
+    await startup;
+    const running = client.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('ok')",
+    });
+    running.catch(() => {});
+    const staleHandler = workers[0].onmessage;
+    clock.advance(3_000);
+    const statusAtSoftDeadline = client.status;
+    clock.advance(1_000);
+    let timeoutError;
+    try {
+      await running;
+    } catch (error) {
+      timeoutError = {
+        code: error.code,
+        status: error.status,
+      };
+    }
+
+    const restarted = client.start();
+    workers[1].emit({
+      type: "status",
+      requestId: "init-2",
+      status: "ready",
+    });
+    await restarted;
+    const nextRun = client.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('ok')",
+    });
+    staleHandler({
+      data: {
+        type: "result",
+        requestId: "run-1",
+        result: passedResult("run-1", "stale\n"),
+      },
+    });
+    const statusAfterStale = client.status;
+    workers[1].emit({
+      type: "result",
+      requestId: "run-2",
+      result: passedResult("run-2", "fresh\n"),
+    });
+    const result = await nextRun;
+
+    const stopClock = new FakeClock();
+    const stopWorkers = [];
+    const stopStates = [];
+    const stopIds = ["stop-init-1", "stop-run-1", "stop-init-2", "stop-run-2"];
+    let stopIdIndex = 0;
+    const stopClient = createRunnerClient({
+      indexURL: "https://example.test/assets/pyodide/",
+      workerFactory() {
+        const worker = new FakeWorker();
+        stopWorkers.push(worker);
+        return worker;
+      },
+      timers: {
+        setTimeout: stopClock.setTimeout,
+        clearTimeout: stopClock.clearTimeout,
+      },
+      requestIdFactory: () => stopIds[stopIdIndex++],
+      crossOriginIsolated: true,
+      interruptBufferFactory: () =>
+        new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT),
+      onStateChange: ({ status }) => stopStates.push(status),
+    });
+    const stopStartup = stopClient.start();
+    stopWorkers[0].emit({
+      type: "status",
+      requestId: "stop-init-1",
+      status: "ready",
+    });
+    await stopStartup;
+    const stoppedRun = stopClient.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "while True:\n    pass",
+    });
+    stoppedRun.catch(() => {});
+    const stopAccepted = stopClient.stop();
+    stopClock.advance(999);
+    const stopTerminationsAt999Ms = stopWorkers[0].terminateCalls;
+    stopClock.advance(1);
+    let stoppedError;
+    try {
+      await stoppedRun;
+    } catch (error) {
+      stoppedError = { code: error.code, status: error.status };
+    }
+    const stopRecovery = stopClient.start();
+    stopWorkers[1].emit({
+      type: "status",
+      requestId: "stop-init-2",
+      status: "ready",
+    });
+    await stopRecovery;
+    const runAfterStop = stopClient.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('recovered')",
+    });
+    stopWorkers[1].emit({
+      type: "result",
+      requestId: "stop-run-2",
+      result: passedResult("stop-run-2", "recovered\n"),
+    });
+    const resultAfterStop = await runAfterStop;
+    return {
+      statusAtSoftDeadline,
+      timeoutError,
+      firstWorkerTerminations: workers[0].terminateCalls,
+      workerCount: workers.length,
+      statusAfterStale,
+      freshStdout: result.visible.stdout,
+      states,
+      manualStop: {
+        stopAccepted,
+        stopTerminationsAt999Ms,
+        stopTerminationsAt1000Ms: stopWorkers[0].terminateCalls,
+        stoppedError,
+        workerCount: stopWorkers.length,
+        recoveredStdout: resultAfterStop.visible.stdout,
+        states: stopStates,
+      },
+    };
+  });
+
+  expect(observed).toMatchObject({
+    statusAtSoftDeadline: "stopping",
+    timeoutError: { code: "TIMEOUT", status: "timeout" },
+    firstWorkerTerminations: 1,
+    workerCount: 2,
+    statusAfterStale: "running",
+    freshStdout: "fresh\n",
+    manualStop: {
+      stopAccepted: true,
+      stopTerminationsAt999Ms: 0,
+      stopTerminationsAt1000Ms: 1,
+      stoppedError: { code: "STOPPED", status: "stopped" },
+      workerCount: 2,
+      recoveredStdout: "recovered\n",
+      states: [
+        "loading",
+        "ready",
+        "running",
+        "stopping",
+        "restarting",
+        "loading",
+        "ready",
+        "running",
+        "ready",
+      ],
+    },
+  });
+  expect(observed.states.slice(0, 7)).toEqual([
+    "loading",
+    "ready",
+    "running",
+    "stopping",
+    "restarting",
+    "loading",
+    "ready",
+  ]);
+});
+
+test("startup deadline and fatal Worker crash settle exact requests before retry", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const observed = await page.evaluate(async () => {
+    const { createRunnerClient } =
+      await import("/src/runtime/runner-client.js");
+
+    class FakeWorker {
+      constructor() {
+        this.terminateCalls = 0;
+        this.onmessage = null;
+        this.onerror = null;
+        this.onmessageerror = null;
+      }
+
+      postMessage() {}
+
+      emit(message) {
+        this.onmessage?.({ data: message });
+      }
+
+      crash(message = "Worker crashed") {
+        this.onerror?.({
+          message,
+          error: new Error(message),
+        });
+      }
+
+      terminate() {
+        this.terminateCalls += 1;
+      }
+    }
+
+    class CapturedTimers {
+      constructor() {
+        this.callbacks = new Map();
+        this.nextId = 1;
+      }
+
+      setTimeout = (callback) => {
+        const id = this.nextId++;
+        this.callbacks.set(id, callback);
+        return id;
+      };
+
+      clearTimeout = (id) => {
+        this.callbacks.delete(id);
+      };
+
+      fireAll() {
+        for (const [id, callback] of [...this.callbacks.entries()]) {
+          this.callbacks.delete(id);
+          callback();
+        }
+      }
+    }
+
+    const startupTimers = new CapturedTimers();
+    const startupWorkers = [];
+    const startupClient = createRunnerClient({
+      indexURL: "https://example.test/assets/pyodide/",
+      workerFactory() {
+        const worker = new FakeWorker();
+        startupWorkers.push(worker);
+        return worker;
+      },
+      timers: startupTimers,
+      requestIdFactory: () => "startup-timeout",
+      crossOriginIsolated: false,
+    });
+    const startup = startupClient.start();
+    startup.catch(() => {});
+    startupTimers.fireAll();
+    let startupError;
+    try {
+      await startup;
+    } catch (error) {
+      startupError = {
+        code: error.code,
+        status: error.status,
+        requestId: error.requestId,
+      };
+    }
+
+    const crashWorkers = [];
+    const ids = ["init-1", "run-1", "init-2", "run-2", "init-3", "run-3"];
+    let idIndex = 0;
+    const crashStates = [];
+    const crashClient = createRunnerClient({
+      indexURL: "https://example.test/assets/pyodide/",
+      workerFactory() {
+        const worker = new FakeWorker();
+        crashWorkers.push(worker);
+        return worker;
+      },
+      requestIdFactory: () => ids[idIndex++],
+      crossOriginIsolated: false,
+      onStateChange: ({ status }) => crashStates.push(status),
+    });
+    const started = crashClient.start();
+    crashWorkers[0].emit({
+      type: "status",
+      requestId: "init-1",
+      status: "ready",
+    });
+    await started;
+    const running = crashClient.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('ok')",
+    });
+    running.catch(() => {});
+    crashWorkers[0].emit({
+      type: "fatal",
+      requestId: "run-1",
+      error: {
+        name: "PythonFatalError",
+        message: "runtime crashed",
+      },
+    });
+    let crashError;
+    try {
+      await running;
+    } catch (error) {
+      crashError = {
+        code: error.code,
+        status: error.status,
+        requestId: error.requestId,
+      };
+    }
+    const retry = crashClient.start();
+    crashWorkers[1].emit({
+      type: "status",
+      requestId: "init-2",
+      status: "ready",
+    });
+    await retry;
+    const nextRun = crashClient.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('ok')",
+    });
+    crashWorkers[1].emit({
+      type: "result",
+      requestId: "run-2",
+      result: {
+        requestId: "run-2",
+        status: "passed",
+        visible: {
+          stdout: "ok\n",
+          stderr: "",
+          inputs: [],
+          error: null,
+          durationMs: 1,
+          truncated: false,
+        },
+        grading: {
+          sourcePassed: true,
+          visiblePassed: true,
+          hiddenPassed: true,
+          failureCode: null,
+          feedbackKey: null,
+        },
+      },
+    });
+    const recovered = await nextRun;
+    crashWorkers[1].crash("ready Worker crashed");
+    const readyCrashStatusAfterError = crashClient.status;
+    const readyCrashWorkerCount = crashWorkers.length;
+    const readyCrashTerminations = crashWorkers[1].terminateCalls;
+    const readyRecovery = crashClient.start();
+    crashWorkers[2].emit({
+      type: "status",
+      requestId: "init-3",
+      status: "ready",
+    });
+    await readyRecovery;
+    const runAfterReadyCrash = crashClient.run({
+      level: { id: 1, kind: "lesson" },
+      validation: { cases: [] },
+      code: "print('ok')",
+    });
+    crashWorkers[2].emit({
+      type: "result",
+      requestId: "run-3",
+      result: {
+        requestId: "run-3",
+        status: "passed",
+        visible: {
+          stdout: "ok again\n",
+          stderr: "",
+          inputs: [],
+          error: null,
+          durationMs: 1,
+          truncated: false,
+        },
+        grading: {
+          sourcePassed: true,
+          visiblePassed: true,
+          hiddenPassed: true,
+          failureCode: null,
+          feedbackKey: null,
+        },
+      },
+    });
+    const recoveredAfterReadyCrash = await runAfterReadyCrash;
+    return {
+      startupError,
+      startupStatus: startupClient.status,
+      startupWorkerTerminations: startupWorkers[0].terminateCalls,
+      crashError,
+      crashedWorkerTerminations: crashWorkers[0].terminateCalls,
+      crashWorkerCount: crashWorkers.length,
+      recoveredStatus: recovered.status,
+      readyCrashStatusAfterError,
+      readyCrashWorkerCount,
+      readyCrashTerminations,
+      recoveredAfterReadyCrash: recoveredAfterReadyCrash.visible.stdout,
+      crashStates,
+    };
+  });
+
+  expect(observed).toEqual({
+    startupError: {
+      code: "STARTUP_TIMEOUT",
+      status: "failed",
+      requestId: "startup-timeout",
+    },
+    startupStatus: "failed",
+    startupWorkerTerminations: 1,
+    crashError: {
+      code: "WORKER_FATAL",
+      status: "error",
+      requestId: "run-1",
+    },
+    crashedWorkerTerminations: 1,
+    crashWorkerCount: 3,
+    recoveredStatus: "passed",
+    readyCrashStatusAfterError: "loading",
+    readyCrashWorkerCount: 3,
+    readyCrashTerminations: 1,
+    recoveredAfterReadyCrash: "ok again\n",
+    crashStates: [
+      "loading",
+      "ready",
+      "running",
+      "restarting",
+      "loading",
+      "ready",
+      "running",
+      "ready",
+      "restarting",
+      "loading",
+      "ready",
+      "running",
+      "ready",
+    ],
+  });
 });
 
 test("source policy enforces exact cumulative concept boundaries", async ({
@@ -540,6 +1353,34 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
   expect(separateError.visible.stderr).toContain("ZeroDivisionError");
   expect(separateError.visible.error.traceback).toContain("<level-50>");
 
+  const deepTracebackCode = [
+    "def step_0():\n    return 1 / 0",
+    ...Array.from(
+      { length: 399 },
+      (_, index) => `def step_${index + 1}():\n    return step_${index}()`,
+    ),
+    "step_399()",
+  ].join("\n");
+  const truncatedStderr = await runValidation(page, {
+    code: deepTracebackCode,
+    cases: [runtimeCase()],
+  });
+  expect(truncatedStderr).toMatchObject({
+    status: "error",
+    visible: {
+      truncated: true,
+      error: { type: "ZeroDivisionError" },
+    },
+    grading: {
+      sourcePassed: true,
+      visiblePassed: false,
+      failureCode: "runtime_exception",
+    },
+  });
+  expect(
+    new TextEncoder().encode(truncatedStderr.visible.stderr).byteLength,
+  ).toBeLessThanOrEqual(16 * 1024);
+
   const truncated = await runValidation(page, {
     code: 'for number in range(2000):\n    print("0123456789")\n',
     cases: [runtimeCase()],
@@ -557,6 +1398,17 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
     new TextEncoder().encode(truncated.visible.stdout).byteLength,
   ).toBeLessThanOrEqual(16 * 1024);
 
+  const sixCases = await runValidation(page, {
+    code: 'print("ok")\n',
+    cases: Array.from({ length: 6 }, (_, index) =>
+      runtimeCase({
+        id: index === 0 ? "visible" : `hidden-${index}`,
+        visibility: index === 0 ? "visible" : "hidden",
+      }),
+    ),
+  });
+  expect(sixCases.status).toBe("passed");
+
   const repeatedOutput = Array.from({ length: 1_200 }, () => "0123456789").join(
     "\n",
   );
@@ -571,12 +1423,19 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
     ),
   });
   expect(attemptLimited).toMatchObject({
-    status: "failed",
+    status: "error",
+    visible: {
+      truncated: true,
+      error: {
+        type: "ResourceLimitError",
+        message: "Captured output exceeded the allowed limit.",
+      },
+    },
     grading: {
       sourcePassed: true,
       visiblePassed: true,
       hiddenPassed: false,
-      failureCode: "hidden_mismatch",
+      failureCode: "output_limit",
     },
   });
 });
@@ -673,6 +1532,17 @@ test("filesystem quotas and isolation keep each case and attempt separate", asyn
     ],
   });
   expect(cleanAfterError.status).toBe("passed");
+
+  for (const code of [
+    'with open("exact.txt", "w") as file:\n    file.write("x" * 32768)\n',
+    'for index in range(8):\n    with open(f"exact-{index}.txt", "w") as file:\n        file.write("x" * 8192)\n',
+  ]) {
+    const acceptedBoundary = await runValidation(page, {
+      code,
+      cases: [runtimeCase()],
+    });
+    expect(acceptedBoundary.status).toBe("passed");
+  }
 
   for (const code of [
     'with open("large.txt", "w") as file:\n    file.write("x" * 33000)\n',

@@ -62,11 +62,9 @@ function renderOnboarding(elements) {
   );
 }
 
-function runtimeMessage(state, diagnostic) {
+function runtimeMessage(state, restartingAfterInterruption = false) {
   if (state.runtime.status === "failed") {
-    return diagnostic
-      ? `Python engine is unavailable. Retry Python. ${diagnostic}`
-      : "Python engine is unavailable. Retry Python.";
+    return "Python engine is unavailable. Retry Python.";
   }
   if (state.runtime.status === "running") {
     return "Python is running your code...";
@@ -74,8 +72,15 @@ function runtimeMessage(state, diagnostic) {
   if (state.runtime.status === "stopping") {
     return "Stopping this run...";
   }
-  if (state.runtime.status === "restarting") {
+  if (
+    restartingAfterInterruption &&
+    (state.runtime.status === "restarting" ||
+      state.runtime.status === "loading")
+  ) {
     return "That run was stopped. Rebuilding the Python workspace...";
+  }
+  if (state.runtime.status === "restarting") {
+    return "Rebuilding the Python workspace...";
   }
   if (state.runtime.status === "ready") {
     return "Python ready";
@@ -97,6 +102,7 @@ export function createController({
   let started = false;
   let runtimeOperation = null;
   let runtimeDiagnostic = null;
+  let restartingAfterInterruption = false;
   let storageWarning = null;
   let editor = null;
   let currentCode = "";
@@ -304,8 +310,14 @@ export function createController({
     elements.progressStatus.textContent = `${progress.completed}/50 complete`;
     elements.runtimeStatus.textContent = runtimeMessage(
       state,
-      runtimeDiagnostic,
+      restartingAfterInterruption,
     );
+    elements.runtimeDiagnostic.hidden =
+      state.runtime.status !== "failed" || runtimeDiagnostic === null;
+    elements.runtimeDiagnosticText.textContent = runtimeDiagnostic ?? "";
+    if (elements.runtimeDiagnostic.hidden) {
+      elements.runtimeDiagnostic.open = false;
+    }
     elements.onboardingHost.hidden = state.onboardingComplete;
     elements.levelShell.hidden = !state.onboardingComplete;
 
@@ -343,6 +355,7 @@ export function createController({
       revealedHints: state.revealedHints[level.id] ?? 0,
       storageWarning,
       firstPassXp: runResult?.firstPassXp ?? null,
+      canRunAgain: state.runtime.status === "ready",
       onRunAgain: runCurrentLevel,
       onShowHint: revealHint,
     });
@@ -431,14 +444,19 @@ export function createController({
   }
 
   function diagnosticFor(error) {
-    const wasm = typeof WebAssembly === "object" ? "available" : "missing";
+    const view = elements.root.ownerDocument.defaultView;
+    const browser = (view?.navigator?.userAgent || "unknown")
+      .replace(/\s+/g, " ")
+      .slice(0, 160);
+    const wasm =
+      typeof view?.WebAssembly === "object" ? "available" : "missing";
     const workerFeature =
-      typeof Worker === "function" ? "available" : "missing";
+      typeof view?.Worker === "function" ? "available" : "missing";
     const detail =
       typeof error?.message === "string"
         ? error.message.replace(/\s+/g, " ").slice(0, 240)
         : "Runtime initialization failed";
-    return `Diagnostic: WebAssembly ${wasm}; Worker ${workerFeature}; ${detail}`;
+    return `Browser: ${browser}; WebAssembly: ${wasm}; Worker: ${workerFeature}; Asset error: ${detail}`;
   }
 
   function startRuntime(retry = false) {
@@ -589,6 +607,15 @@ export function createController({
     if (snapshot.status === "ready" && activeRequestId !== null) {
       return;
     }
+    if (snapshot.status === "restarting") {
+      restartingAfterInterruption = state.runtime.status === "stopping";
+    } else if (
+      snapshot.status === "ready" ||
+      snapshot.status === "failed" ||
+      snapshot.status === "idle"
+    ) {
+      restartingAfterInterruption = false;
+    }
     runtimeDiagnostic = snapshot.error?.message
       ? diagnosticFor(snapshot.error)
       : null;
@@ -642,6 +669,19 @@ export function createController({
         elements.editorTabModeStatus.textContent = enabled
           ? "Tab focus mode is on. Press Tab to move focus out of the editor."
           : "Tab focus mode is off. Tab inserts four spaces in the editor.";
+      },
+      onTabFocusExit: () => {
+        const retryButton = elements.controlsHost.querySelector(
+          "[data-action='retry-runtime']",
+        );
+        const destination =
+          retryButton && !retryButton.hidden && !retryButton.disabled
+            ? retryButton
+            : !elements.runButton.disabled
+              ? elements.runButton
+              : null;
+        destination?.focus();
+        return destination !== null;
       },
     });
     elements.startButton.addEventListener("click", completeOnboarding);

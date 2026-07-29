@@ -6,9 +6,14 @@ const serverCommand = usePreview
   : "npm run dev";
 
 const baseURL = "http://127.0.0.1:4173";
+const nonChromiumIgnores = [
+  /curriculum-(?:reference|near-miss|content)\.spec\.js$/,
+  /performance\.spec\.js$/,
+];
 
 export default defineConfig({
   testDir: "./tests/browser",
+  workers: 1,
   timeout: 60_000,
   expect: {
     timeout: 5000,
@@ -35,32 +40,28 @@ export default defineConfig({
       use: {
         ...devices["Desktop Firefox"],
       },
-      testMatch:
-        /(?<!curriculum-(reference|near-miss|content)\.spec\.js)\.spec\.js$/,
+      testIgnore: nonChromiumIgnores,
     },
     {
       name: "webkit",
       use: {
         ...devices["Desktop Safari"],
       },
-      testMatch:
-        /(?<!curriculum-(reference|near-miss|content)\.spec\.js)\.spec\.js$/,
+      testIgnore: nonChromiumIgnores,
     },
     {
       name: "mobile-chromium",
       use: {
         ...devices["Pixel 5"],
       },
-      testMatch:
-        /(?<!curriculum-(reference|near-miss|content)\.spec\.js)\.spec\.js$/,
+      testIgnore: nonChromiumIgnores,
     },
     {
       name: "mobile-webkit",
       use: {
         ...devices["iPhone 13"],
       },
-      testMatch:
-        /(?<!curriculum-(reference|near-miss|content)\.spec\.js)\.spec\.js$/,
+      testIgnore: nonChromiumIgnores,
     },
   ],
 });

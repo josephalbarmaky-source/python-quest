@@ -1,9 +1,18 @@
 import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
-import { bracketMatching, defaultHighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import {
+  bracketMatching,
+  defaultHighlightStyle,
+  syntaxHighlighting,
+} from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
-import { EditorView, lineNumbers, highlightActiveLine, keymap } from "@codemirror/view";
+import {
+  EditorView,
+  lineNumbers,
+  highlightActiveLine,
+  keymap,
+} from "@codemirror/view";
 import { CSP_NONCE } from "../app/security.js";
 import { createEditorKeymap } from "./keymap.js";
 
@@ -14,26 +23,40 @@ const editorTheme = EditorView.theme({
     backgroundColor: "#fffdf7",
     color: "#14213d",
   },
-  ".cm-content": { fontFamily: '"IBM Plex Mono", monospace', padding: "12px 0" },
-  ".cm-gutters": { borderRight: "1px solid #516079", backgroundColor: "#f4e7c8", color: "#516079" },
+  ".cm-content": {
+    fontFamily: '"IBM Plex Mono", monospace',
+    padding: "12px 0",
+  },
+  ".cm-gutters": {
+    borderRight: "1px solid #516079",
+    backgroundColor: "#f4e7c8",
+    color: "#516079",
+  },
   ".cm-activeLine": { backgroundColor: "#fff3d8" },
   ".cm-cursor": { borderLeftColor: "#2867b2" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": { backgroundColor: "#d8e7f8" },
+  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
+    backgroundColor: "#d8e7f8",
+  },
 });
 
-export function createEditor(parent, {
-  code = "",
-  onChange = null,
-  onDraftChange = null,
-  onRun = null,
-  onTabFocusModeChange = null,
-  debounceMs = 400,
-} = {}) {
+export function createEditor(
+  parent,
+  {
+    code = "",
+    onChange = null,
+    onDraftChange = null,
+    onRun = null,
+    onTabFocusModeChange = null,
+    onTabFocusExit = null,
+    debounceMs = 400,
+  } = {},
+) {
   const readOnly = new Compartment();
   const editable = new Compartment();
   let suppressChanges = false;
   let pendingCode = null;
   let timer = null;
+  let tabFocusMode = false;
 
   function clearTimer() {
     if (timer !== null) {
@@ -77,7 +100,13 @@ export function createEditor(parent, {
       }),
       readOnly.of(EditorState.readOnly.of(false)),
       editable.of(EditorView.editable.of(true)),
-      createEditorKeymap({ onRun, onTabFocusModeChange }),
+      createEditorKeymap({
+        onRun,
+        onTabFocusModeChange: (enabled) => {
+          tabFocusMode = enabled;
+          onTabFocusModeChange?.(enabled);
+        },
+      }),
       keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !suppressChanges) {
@@ -88,6 +117,27 @@ export function createEditor(parent, {
   });
   const view = new EditorView({ state, parent });
   const redirectScrollFocus = () => view.contentDOM.focus();
+  const handleCrossBrowserKeys = (event) => {
+    if (
+      event.key === "Enter" &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey
+    ) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      view.observer.forceFlush();
+      onRun?.();
+      return;
+    }
+    if (tabFocusMode && event.key === "Tab" && !event.shiftKey) {
+      if (onTabFocusExit?.() === true) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }
+  };
+  view.contentDOM.addEventListener("keydown", handleCrossBrowserKeys, true);
   view.scrollDOM.tabIndex = 0;
   view.scrollDOM.addEventListener("focus", redirectScrollFocus);
 
@@ -97,11 +147,16 @@ export function createEditor(parent, {
       return view.state.doc.toString();
     },
     setCode(nextCode) {
-      if (typeof nextCode !== "string" || nextCode === view.state.doc.toString()) {
+      if (
+        typeof nextCode !== "string" ||
+        nextCode === view.state.doc.toString()
+      ) {
         return;
       }
       suppressChanges = true;
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: nextCode } });
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: nextCode },
+      });
       suppressChanges = false;
     },
     setReadOnly(value) {
@@ -119,6 +174,11 @@ export function createEditor(parent, {
     },
     destroy() {
       clearTimer();
+      view.contentDOM.removeEventListener(
+        "keydown",
+        handleCrossBrowserKeys,
+        true,
+      );
       view.scrollDOM.removeEventListener("focus", redirectScrollFocus);
       view.destroy();
     },

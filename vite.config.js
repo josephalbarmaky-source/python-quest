@@ -10,6 +10,29 @@ const shouldCopyPyodide =
   process.env.NODE_ENV !== "test" &&
   process.env.PYQUEST_SKIP_STATIC_COPY !== "1";
 
+function normalizedModuleId(id) {
+  return id.replaceAll("\\", "/");
+}
+
+function appChunkName(id) {
+  const moduleId = normalizedModuleId(id);
+  if (
+    moduleId.includes("/node_modules/@codemirror/") ||
+    moduleId.includes("/node_modules/@lezer/") ||
+    moduleId.includes("/node_modules/codemirror/") ||
+    moduleId.includes("/node_modules/style-mod/")
+  ) {
+    return "codemirror";
+  }
+  return undefined;
+}
+
+function workerChunkName(id) {
+  return normalizedModuleId(id).includes("/node_modules/pyodide/")
+    ? "pyodide"
+    : undefined;
+}
+
 export const PYODIDE_VERSION = "314.0.3";
 export const PYODIDE_ASSETS = [
   "pyodide.mjs",
@@ -20,14 +43,29 @@ export const PYODIDE_ASSETS = [
 ];
 
 const csp = `default-src 'self';\n  script-src 'self' 'wasm-unsafe-eval';\n  worker-src 'self';\n  connect-src 'self';\n  style-src 'self' 'nonce-${CSP_NONCE}'`;
-const defaultCsp = `${csp};\n  font-src 'self';\n  img-src 'self' data:;\n  object-src 'none';\n  base-uri 'none';\n  frame-ancestors 'none';\n  form-action 'none'`.replaceAll(
-  "\n",
-  " ",
-);
+const defaultCsp =
+  `${csp};\n  font-src 'self';\n  img-src 'self' data:;\n  object-src 'none';\n  base-uri 'none';\n  frame-ancestors 'none';\n  form-action 'none'`.replaceAll(
+    "\n",
+    " ",
+  );
 
 export default defineConfig({
   build: {
     assetsDir: "assets",
+    manifest: true,
+    rolldownOptions: {
+      output: {
+        manualChunks: appChunkName,
+      },
+    },
+  },
+  worker: {
+    format: "es",
+    rolldownOptions: {
+      output: {
+        manualChunks: workerChunkName,
+      },
+    },
   },
   plugins: [
     ...(shouldCopyPyodide
@@ -51,6 +89,7 @@ export default defineConfig({
       "Cross-Origin-Embedder-Policy": "require-corp",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
+      "Cache-Control": "no-store",
     },
   },
   preview: {
@@ -62,6 +101,7 @@ export default defineConfig({
       "Cross-Origin-Embedder-Policy": "require-corp",
       "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer",
+      "Cache-Control": "no-store",
     },
   },
 });

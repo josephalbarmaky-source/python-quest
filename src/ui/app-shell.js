@@ -33,9 +33,28 @@ export function createAppShell(root) {
     className: "runtime-status",
     ariaLive: "polite",
   });
+  const runtimeDiagnosticText = element(document, "p", {
+    className: "runtime-diagnostic-text",
+  });
+  const runtimeDiagnostic = element(
+    document,
+    "details",
+    {
+      className: "runtime-diagnostic",
+      hidden: true,
+    },
+    [
+      element(document, "summary", {
+        textContent: "Technical diagnostic",
+      }),
+      runtimeDiagnosticText,
+    ],
+  );
   const unitStatus = element(document, "p", { className: "unit-status" });
   const xpStatus = element(document, "p", { className: "xp-status" });
-  const progressStatus = element(document, "p", { className: "progress-status" });
+  const progressStatus = element(document, "p", {
+    className: "progress-status",
+  });
   const settingsButton = element(document, "button", {
     type: "button",
     className: "settings-button",
@@ -43,10 +62,14 @@ export function createAppShell(root) {
   });
   const header = element(document, "header", { className: "app-header" }, [
     element(document, "div", { className: "product-mark" }, [
-      element(document, "span", { className: "compass-mark", ariaHidden: "true" }),
+      element(document, "span", {
+        className: "compass-mark",
+        ariaHidden: "true",
+      }),
       element(document, "div", {}, [
         element(document, "h1", { textContent: "Python Quest" }),
         runtimeStatus,
+        runtimeDiagnostic,
       ]),
     ]),
     element(document, "div", { className: "top-status" }, [
@@ -78,34 +101,57 @@ export function createAppShell(root) {
     className: "secondary-button all-levels-button",
     textContent: "All levels",
   });
-  const trailNav = element(document, "nav", {
-    className: "trail-nav field-card",
-    ariaLabel: "Quest trail",
-  }, [
-    element(document, "h2", { textContent: "Trail map" }),
-    unitSelector,
-    allLevelsButton,
-    mapHost,
-  ]);
+  const trailNav = element(
+    document,
+    "nav",
+    {
+      className: "trail-nav field-card",
+      ariaLabel: "Quest trail",
+    },
+    [
+      element(document, "h2", { textContent: "Trail map" }),
+      unitSelector,
+      allLevelsButton,
+      mapHost,
+    ],
+  );
 
   const lessonHost = element(document, "div", { className: "lesson-host" });
-  const main = element(document, "main", {
-    id: "main-content",
-    className: "mission-main",
-    tabIndex: -1,
-  }, [
-    element(document, "section", {
-      className: "mission-card field-card",
-      ariaLabel: "Current mission",
-    }, [
-      element(document, "header", { className: "mission-heading" }, [
-        element(document, "p", { className: "mission-kicker", textContent: "Current mission" }),
-      ]),
-      lessonHost,
-    ]),
-  ]);
+  const main = element(
+    document,
+    "main",
+    {
+      id: "main-content",
+      className: "mission-main",
+      tabIndex: -1,
+    },
+    [
+      element(
+        document,
+        "section",
+        {
+          className: "mission-card field-card",
+          ariaLabel: "Current mission",
+        },
+        [
+          element(document, "header", { className: "mission-heading" }, [
+            element(document, "p", {
+              className: "mission-kicker",
+              textContent: "Current mission",
+            }),
+          ]),
+          lessonHost,
+        ],
+      ),
+    ],
+  );
 
-  const editorHost = region(document, "editor-region", "Python code editor", "Your code");
+  const editorHost = region(
+    document,
+    "editor-region",
+    "Python code editor",
+    "Your code",
+  );
   const editorTabModeStatus = element(document, "p", {
     className: "editor-tab-mode-status",
     ariaLive: "polite",
@@ -124,10 +170,15 @@ export function createAppShell(root) {
     className: "secondary-button",
     textContent: "Reset starter",
   });
-  const controlsHost = element(document, "div", {
-    className: "run-controls",
-    ariaLabel: "Run controls",
-  }, [runButton, resetButton]);
+  const controlsHost = element(
+    document,
+    "div",
+    {
+      className: "run-controls",
+      ariaLabel: "Run controls",
+    },
+    [runButton, resetButton],
+  );
   const stdout = element(document, "pre", {
     className: "console-output stdout",
     role: "region",
@@ -144,11 +195,22 @@ export function createAppShell(root) {
     role: "region",
     ariaLabel: "Input transcript",
   });
-  const consoleHost = region(document, "console-region", "Program console", "Console");
+  const consoleHost = region(
+    document,
+    "console-region",
+    "Program console",
+    "Console",
+  );
   consoleHost.append(
-    element(document, "p", { className: "console-label", textContent: "Stdout" }),
+    element(document, "p", {
+      className: "console-label",
+      textContent: "Stdout",
+    }),
     stdout,
-    element(document, "p", { className: "console-label", textContent: "Stderr" }),
+    element(document, "p", {
+      className: "console-label",
+      textContent: "Stderr",
+    }),
     stderr,
     inputTranscript,
   );
@@ -175,32 +237,63 @@ export function createAppShell(root) {
     textContent: "Next",
     disabled: true,
   });
-  const navigationHost = element(document, "nav", {
-    className: "level-navigation",
-    ariaLabel: "Level navigation",
-  }, [previousButton, nextButton]);
-  const workspace = element(document, "aside", {
-    className: "workspace",
-    ariaLabel: "Code and results",
-  }, [editorHost, controlsHost, consoleHost, feedbackHost, hintsHost, navigationHost]);
+  const navigationHost = element(
+    document,
+    "nav",
+    {
+      className: "level-navigation",
+      ariaLabel: "Level navigation",
+    },
+    [previousButton, nextButton],
+  );
+  const workspace = element(
+    document,
+    "aside",
+    {
+      className: "workspace",
+      ariaLabel: "Code and results",
+    },
+    [
+      editorHost,
+      controlsHost,
+      consoleHost,
+      feedbackHost,
+      hintsHost,
+      navigationHost,
+    ],
+  );
 
-  const levelShell = element(document, "div", {
-    className: "app-layout",
-    hidden: true,
-  }, [trailNav, main, workspace]);
+  const levelShell = element(
+    document,
+    "div",
+    {
+      className: "app-layout",
+      hidden: true,
+    },
+    [trailNav, main, workspace],
+  );
   const dialogHost = element(document, "div", { id: "dialog-host" });
   const footer = element(document, "footer", {
     className: "app-footer",
     textContent: "Python Quest runs locally in your browser.",
   });
 
-  root.replaceChildren(skipLink, header, onboardingHost, levelShell, dialogHost, footer);
+  root.replaceChildren(
+    skipLink,
+    header,
+    onboardingHost,
+    levelShell,
+    dialogHost,
+    footer,
+  );
 
   return {
     root,
     skipLink,
     header,
     runtimeStatus,
+    runtimeDiagnostic,
+    runtimeDiagnosticText,
     unitStatus,
     xpStatus,
     progressStatus,

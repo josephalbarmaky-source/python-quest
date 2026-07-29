@@ -10,12 +10,11 @@ import {
 const NOOP = () => {};
 
 export class RuntimeClientError extends Error {
-  constructor(code, message, {
-    status,
-    requestId = null,
-    cause,
-    remoteError = null,
-  } = {}) {
+  constructor(
+    code,
+    message,
+    { status, requestId = null, cause, remoteError = null } = {},
+  ) {
     super(message);
     this.name = "RuntimeClientError";
     this.code = code;
@@ -110,8 +109,7 @@ export function createRunnerClient({
     return {
       status,
       canRun: status === "ready",
-      activeRequestId:
-        activeRun?.requestId ?? startup?.requestId ?? null,
+      activeRequestId: activeRun?.requestId ?? startup?.requestId ?? null,
       error: stateError ? stateError.toJSON() : null,
     };
   }
@@ -547,8 +545,7 @@ export function createRunnerClient({
       beginRestart();
       return;
     }
-    detachAndTerminateWorker();
-    transition("failed", error);
+    void beginRestart();
   }
 
   function destroy() {

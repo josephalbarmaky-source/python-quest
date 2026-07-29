@@ -29,7 +29,15 @@ const UNAVAILABLE_MESSAGE = "Python engine is unavailable. Retry Python.";
 const VISIBLE_MISMATCH_MESSAGE =
   "Your output does not match the visible example yet.";
 
-function categoryFor({ runtimeStatus, result }) {
+function protocolFailureCode(error) {
+  return error?.code === "INVALID_PROTOCOL" &&
+    error?.path === "message.code" &&
+    /20 KiB limit/i.test(error?.message ?? "")
+    ? "source_too_large"
+    : null;
+}
+
+function categoryFor({ runtimeStatus, result, error }) {
   if (
     !AVAILABLE_RUNTIME_STATES.has(runtimeStatus) ||
     result?.status === "timeout" ||
@@ -38,7 +46,8 @@ function categoryFor({ runtimeStatus, result }) {
     return "unavailable";
   }
 
-  const failureCode = result?.grading?.failureCode;
+  const failureCode =
+    result?.grading?.failureCode ?? protocolFailureCode(error);
   const errorType = result?.visible?.error?.type;
   if (UNSAFE_FAILURES.has(failureCode)) {
     return "unsafe";
@@ -92,8 +101,7 @@ function visibleExpected(validation) {
   return typeof assertion?.value === "string" ? assertion.value : null;
 }
 
-function messageFor({ category, level, levelId, result, error }) {
-  const failureCode = result?.grading?.failureCode;
+function messageFor({ category, level, levelId, result, error, failureCode }) {
   const errorType = result?.visible?.error?.type;
   if (category === "unavailable") {
     return typeof error?.message === "string" && error.message
@@ -140,13 +148,16 @@ export function normalizeResult({
     (Number.isInteger(levelId) && levelId >= 1 && levelId <= 50
       ? getLevel(levelId)
       : null);
-  const category = categoryFor({ runtimeStatus, result });
+  const failureCode =
+    result?.grading?.failureCode ?? protocolFailureCode(error);
+  const category = categoryFor({ runtimeStatus, result, error });
   const message = messageFor({
     category,
     level,
     levelId,
     result,
     error,
+    failureCode,
   });
   const visibleMismatch = category === "visible-mismatch";
 
@@ -162,7 +173,7 @@ export function normalizeResult({
     diagnostic: authoredDiagnostic(levelId, result, message),
     expected: visibleMismatch ? visibleExpected(validation) : null,
     actual: visibleMismatch ? (result?.visible?.stdout ?? "") : null,
-    failureCode: result?.grading?.failureCode ?? null,
+    failureCode,
     visible: {
       stdout: result?.visible?.stdout ?? "",
       stderr: result?.visible?.stderr ?? "",
