@@ -572,6 +572,115 @@ describe("backward-compatible harness feature gates", () => {
     }
   });
 
+  test("snapshots alias types before later source rebindings", () => {
+    const variants = [
+      {
+        code: 'items = ["rope"]\ncopy = items\nitems = 0\nfor item in copy:\n    print(item)',
+        previousLevel: 28,
+        ownLevel: 29,
+        policy: {},
+      },
+      {
+        code: 'items = {"rope": 1}\ncopy = items\nitems = 0\nfor key in copy:\n    print(key)',
+        previousLevel: 33,
+        ownLevel: 34,
+        policy: {},
+      },
+      {
+        code: 'with open("notes.txt", "r") as file:\n    copy = file\n    file = "closed"\n    for line in copy:\n        print(line)',
+        previousLevel: 58,
+        ownLevel: 59,
+        policy: { fileAccess: true },
+      },
+      {
+        code: 'items = {"rope": 1}\ncopy = items\nitems = 0\nprint(copy["rope"])',
+        previousLevel: 31,
+        ownLevel: 32,
+        policy: {},
+      },
+    ];
+    const results = analyzeCases(
+      variants.flatMap(({ code, previousLevel, ownLevel, policy }) => [
+        { code, levelId: previousLevel, policy },
+        { code, levelId: ownLevel, policy },
+      ]),
+    );
+
+    for (let index = 0; index < results.length; index += 2) {
+      expectBoundary(results, index);
+    }
+  });
+
+  test("resolves use-site types before later assignments", () => {
+    const code =
+      'items = ["rope"]\nfor item in items:\n    print(item)\nitems = 0';
+    const results = analyzeCases([
+      { code, levelId: 28 },
+      { code, levelId: 29 },
+    ]);
+
+    expectBoundary(results, 0);
+  });
+
+  test("resolves assignment cycles through their earlier snapshots", () => {
+    const code =
+      'items = ["rope"]\ncopy = items\nitems = copy\nfor item in items:\n    print(item)';
+    const results = analyzeCases([
+      { code, levelId: 28 },
+      { code, levelId: 29 },
+    ]);
+
+    expectBoundary(results, 0);
+  });
+
+  test("does not authorize module attributes from later instance bindings", () => {
+    const [result] = analyzeCases([
+      {
+        code: 'import math\nclass Explorer:\n    label = "guide"\nvalue = math\nprint(value.pi)\nvalue = Explorer()',
+        levelId: 77,
+        policy: { allowedImports: ["math"] },
+      },
+    ]);
+
+    expect(result.failureCode).toBe("unsafe_capability");
+  });
+
+  test("recognizes self only as the declared receiver of a direct method", () => {
+    const [validMethod, classBody, globalName, nestedFunction, wrongReceiver] =
+      analyzeCases([
+        {
+          code: 'class Explorer:\n    def __init__(self):\n        self.name = "Mira"\n        print(self.name)',
+          levelId: 77,
+        },
+        {
+          code: "class Explorer:\n    print(self.name)",
+          levelId: 77,
+        },
+        {
+          code: 'class Explorer:\n    label = "guide"\nself = Explorer()\nprint(self.name)',
+          levelId: 77,
+        },
+        {
+          code: "class Explorer:\n    def __init__(self):\n        def nested(self):\n            print(self.name)",
+          levelId: 77,
+        },
+        {
+          code: "class Explorer:\n    def __init__(guide):\n        print(self.name)",
+          levelId: 77,
+        },
+      ]);
+
+    expect(validMethod.ok).toBe(true);
+    for (const result of [
+      classBody,
+      globalName,
+      nestedFunction,
+      wrongReceiver,
+    ]) {
+      expect(result.failureCode).toBe("unsafe_capability");
+    }
+  });
+
   test("permits open only as one named with item", () => {
     const [
       standaloneAtWith,
