@@ -143,9 +143,13 @@
     padding: var(--space-2);
   }
 
-  .workspace .console-error,
-  .workspace .feedback-host {
+  .workspace .console-error {
     max-height: min(12rem, 30vh);
+    overflow: auto;
+  }
+
+  .workspace .feedback-host {
+    max-height: min(15rem, 30vh);
     overflow: auto;
   }
 
@@ -155,11 +159,8 @@
   }
 
   .workspace .feedback-host {
+    align-items: start;
     min-height: 0;
-  }
-
-  .workspace .feedback-host .celebration-card {
-    overflow: visible;
   }
 
   .workspace .level-navigation {

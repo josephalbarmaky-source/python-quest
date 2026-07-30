@@ -38,6 +38,82 @@ function internalLevelContract(level) {
 }
 
 describe("revised learner content", () => {
+  test("requires every curriculum symbol to explain what it does", () => {
+    const markdown = `## Level 1: Explain a symbol
+
+### Objective
+
+Learn what input does.
+
+### Teaching
+
+input asks the learner for text.
+
+### Symbols
+
+- \`input()\`
+`;
+
+    expect(() => parseCurriculumMarkdown(markdown)).toThrow(
+      "Level 1 symbol `input()` needs a beginner-friendly explanation.",
+    );
+  });
+
+  test("rejects a blank curriculum symbol explanation", () => {
+    const blankDefinition = "- `input()` —";
+    const markdown = `## Level 1: Explain a symbol
+
+### Objective
+
+Learn what input does.
+
+### Teaching
+
+input asks the learner for text.
+
+### Symbols
+
+${blankDefinition}
+`;
+
+    expect(() => parseCurriculumMarkdown(markdown)).toThrow(
+      "Level 1 symbol `input()` needs a beginner-friendly explanation.",
+    );
+  });
+
+  test("keeps every part of a symbol explanation after its first dash", () => {
+    const markdown = `## Level 1: Explain a symbol
+
+### Objective
+
+Learn what input does.
+
+### Teaching
+
+input asks the learner for text.
+
+### Symbols
+
+- \`input()\` — Pauses for a reply — then gives that reply back as text.
+`;
+
+    expect(parseCurriculumMarkdown(markdown)[0].lesson.symbols).toEqual([
+      {
+        code: "input()",
+        meaning: "Pauses for a reply — then gives that reply back as text.",
+      },
+    ]);
+  });
+
+  test("contains no generic symbol placeholder copy", () => {
+    const genericMeaning = "A code shape to use in this mission.";
+    const genericSymbols = revisedLearnerContent.flatMap((level) =>
+      level.lesson.symbols.filter(({ meaning }) => meaning === genericMeaning),
+    );
+
+    expect(genericSymbols).toEqual([]);
+  });
+
   test("matches every ordered level in the vendored curriculum source", async () => {
     const markdown = await readFile(
       new URL(
