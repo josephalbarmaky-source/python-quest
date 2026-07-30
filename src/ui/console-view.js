@@ -18,6 +18,7 @@ export function renderConsole(
   elements.stdout.textContent = stdout || "(no output)";
   elements.stderr.textContent = stderr;
   elements.inputTranscript.replaceChildren();
+  elements.inputTranscript.hidden = inputs.length === 0;
   for (const input of inputs) {
     const row = document.createElement("div");
     row.className = "input-row";

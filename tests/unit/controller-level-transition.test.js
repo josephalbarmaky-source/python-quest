@@ -229,6 +229,16 @@ test("resets only content-pane scroll positions when changing levels", () => {
       ...createInitialState(),
       onboardingComplete: true,
       highestUnlockedLevelId: 2,
+      completed: {
+        1: {
+          passedAt: "2026-07-30T10:00:00.000Z",
+          attemptsAtPass: 1,
+          hintsUsed: 0,
+          xpAwarded: 10,
+          passingCode: 'print("Hello")',
+          projectRevision: null,
+        },
+      },
       runtime: { status: "ready", progress: null, result: null },
     },
     storage: null,

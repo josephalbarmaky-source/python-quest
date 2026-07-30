@@ -34,7 +34,7 @@ test("emits the production manifest required by the build budget gate", () => {
   expect(viteConfig.build.manifest).toBe(true);
 });
 
-test("creates the locked semantic application shell without authored inline assets", () => {
+test("creates the locked semantic shell without a static footer or inline assets", () => {
   document.body.innerHTML = '<div id="app"></div>';
   const root = document.querySelector("#app");
   const elements = createAppShell(root);
@@ -45,6 +45,10 @@ test("creates the locked semantic application shell without authored inline asse
   expect(root.querySelector("header")).not.toBeNull();
   expect(root.querySelector("nav[aria-label='Quest trail']")).not.toBeNull();
   expect(root.querySelector("main#main-content")).not.toBeNull();
+  expect(root.querySelector("footer")).toBeNull();
+  expect(root.textContent).not.toContain(
+    "Python Quest runs locally in your browser.",
+  );
   expect(elements.onboardingHost).not.toBeNull();
   expect(elements.editorHost.getAttribute("role")).toBe("region");
   expect(elements.editorHeader.textContent).toContain("Your code");
@@ -71,6 +75,9 @@ test("creates the locked semantic application shell without authored inline asse
   expect(
     [...indexDocument.querySelectorAll("script")].every((script) => script.src),
   ).toBe(true);
+  expect(readFileSync("src/styles/layout.css", "utf8")).toContain(
+    "grid-template-rows: auto minmax(0, 1fr);",
+  );
 });
 
 test("renders the exact onboarding and transitions through the permanent controller", () => {
@@ -165,7 +172,9 @@ test("renders teaching points as a scoped definition-list grid", () => {
   const points = [...host.querySelectorAll(".lesson-section")].find(
     (section) => section.querySelector("h3")?.textContent === "Teaching points",
   );
-  expect(points?.querySelector("dl")).toHaveClass("teaching-points-list");
+  expect(
+    points?.querySelector("dl")?.classList.contains("teaching-points-list"),
+  ).toBe(true);
 
   const styles = readFileSync("src/styles/components.css", "utf8");
   expect(styles).toContain(".teaching-points-list {");
