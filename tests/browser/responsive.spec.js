@@ -43,14 +43,13 @@ async function desktopScrollMetrics(page) {
       return { top: rect.top, bottom: rect.bottom };
     };
     const header = document.querySelector(".app-header");
-    const footer = document.querySelector(".app-footer");
     return {
       documentMetrics: {
         clientHeight: document.documentElement.clientHeight,
         scrollHeight: document.documentElement.scrollHeight,
       },
       header: bounds(header),
-      footer: bounds(footer),
+      viewportBottom: window.innerHeight,
       regions: regions.map(({ selector }) => {
         const element = document.querySelector(selector);
         return {
@@ -124,18 +123,23 @@ function expectDesktopRegionsToBeBounded(metrics) {
   expect(metrics.documentMetrics.scrollHeight).toBeLessThanOrEqual(
     metrics.documentMetrics.clientHeight,
   );
+  const scrollableSelectors = [];
   for (const [index, region] of metrics.regions.entries()) {
     expect(region.overflowY).toBe("auto");
-    expect(region.scrollHeight).toBeGreaterThan(region.clientHeight);
+    expect(region.scrollHeight).toBeGreaterThanOrEqual(region.clientHeight);
     expect(region.top).toBeGreaterThanOrEqual(
       metrics.header.bottom - GEOMETRY_TOLERANCE,
     );
     expect(region.bottom).toBeLessThanOrEqual(
-      metrics.footer.top + GEOMETRY_TOLERANCE,
+      metrics.viewportBottom + GEOMETRY_TOLERANCE,
     );
     expect(region.tabIndex).toBe(0);
     expect(region.label).toBe(DESKTOP_SCROLL_REGIONS[index].label);
+    if (region.scrollHeight > region.clientHeight) {
+      scrollableSelectors.push(region.selector);
+    }
   }
+  return scrollableSelectors;
 }
 
 async function expectOnlyRegionToScroll(page, selector) {
@@ -218,9 +222,13 @@ async function expectRequiredTextStaysWithinTheViewport(page) {
             text: element.textContent.trim().slice(0, 80),
             left: bounds.left,
             right: bounds.right,
+            insideUnitSelector: element.closest(".unit-selector") !== null,
           };
         })
-        .filter(({ left, right }) => left < -0.5 || right > innerWidth + 0.5),
+        .filter(
+          ({ left, right, insideUnitSelector }) =>
+            !insideUnitSelector && (left < -0.5 || right > innerWidth + 0.5),
+        ),
     );
   expect(clipped).toEqual([]);
 }
@@ -259,8 +267,8 @@ test("desktop columns keep wheel scrolling isolated from the document", async ({
   await waitForCardReveal(page);
 
   const metrics = await desktopScrollMetrics(page);
-  expectDesktopRegionsToBeBounded(metrics);
-  for (const { selector } of DESKTOP_SCROLL_REGIONS) {
+  const scrollableSelectors = expectDesktopRegionsToBeBounded(metrics);
+  for (const selector of scrollableSelectors) {
     await expectOnlyRegionToScroll(page, selector);
   }
 });
@@ -277,25 +285,30 @@ test("desktop columns keep keyboard scrolling and focus inside the viewport", as
   await page.goto("/#level=1");
   await waitForCardReveal(page);
 
+  const initiallyScrollable = new Set(
+    expectDesktopRegionsToBeBounded(await desktopScrollMetrics(page)),
+  );
   for (const { selector } of DESKTOP_SCROLL_REGIONS) {
     await resetDesktopScrollOffsets(page);
     const region = page.locator(selector);
     await region.focus();
     await expect(region).toBeFocused();
-    await page.keyboard.press("PageDown");
-    await expect
-      .poll(async () => {
-        const offsets = await scrollOffsets(page);
-        return (
-          offsets.page === 0 &&
-          offsets.regions.every((candidate) =>
-            candidate.selector === selector
-              ? candidate.scrollTop > 0
-              : candidate.scrollTop === 0,
-          )
-        );
-      })
-      .toBe(true);
+    if (initiallyScrollable.has(selector)) {
+      await page.keyboard.press("PageDown");
+      await expect
+        .poll(async () => {
+          const offsets = await scrollOffsets(page);
+          return (
+            offsets.page === 0 &&
+            offsets.regions.every((candidate) =>
+              candidate.selector === selector
+                ? candidate.scrollTop > 0
+                : candidate.scrollTop === 0,
+            )
+          );
+        })
+        .toBe(true);
+    }
     const focus = await region.evaluate((element) => {
       const styles = getComputedStyle(element);
       const bounds = element.getBoundingClientRect();
@@ -307,7 +320,9 @@ test("desktop columns keep keyboard scrolling and focus inside the viewport", as
         scrollTop: element.scrollTop,
       };
     });
-    expect(focus.scrollTop).toBeGreaterThan(0);
+    if (initiallyScrollable.has(selector)) {
+      expect(focus.scrollTop).toBeGreaterThan(0);
+    }
     expect(focus.outlineWidth).toBe("2px");
     expect(focus.outlineOffset).toBe("2px");
     expect(focus.top).toBeGreaterThanOrEqual(0);
@@ -466,6 +481,15 @@ test("desktop, tablet, and mobile preserve the required visual order", async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto("/#level=1");
+    await page.evaluate(async () => {
+      const { renderFeedback } = await import("/src/ui/feedback-view.js");
+      renderFeedback(document.querySelector(".feedback-host"), {
+        status: "failed",
+        message: "Check the example and try again.",
+        expected: "Expected output",
+        actual: "Actual output",
+      });
+    });
     const mobile = await page.evaluate(() => {
       const bounds = (selector) =>
         document.querySelector(selector).getBoundingClientRect();

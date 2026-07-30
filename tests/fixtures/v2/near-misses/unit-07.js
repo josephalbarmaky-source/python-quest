@@ -1,4 +1,6 @@
 export default {
   39: ["tags = {'river'}\nprint('river' == tags)"],
-  42: ["print('4, 9')\nprint(True)\nprint(2)"],
+  42: [
+    'coordinates = (4, 9)\ntags = {"river", "river", "forest"}\nx, y = coordinates\nprint(f"{x}, {y}")\nprint("river" in tags)\nprint(len(tags) + 1)',
+  ],
 };

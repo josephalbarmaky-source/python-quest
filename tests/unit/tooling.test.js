@@ -156,12 +156,29 @@ test("renders Level 1 teaching points in beginner-friendly language", () => {
 
   renderLesson(host, getLevel(1));
 
-  expect(host.textContent).toContain("print() asks Python to show something");
+  expect(host.textContent).toContain(
+    "The instruction that tells Python to show a result.",
+  );
   expect(host.textContent).toContain("Matching quotes");
   expect(host.textContent).toContain("result");
   expect(host.textContent).not.toMatch(
     /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
   );
+});
+
+test("renders an example's authored error output in the existing Example region", () => {
+  const host = document.createElement("div");
+
+  renderLesson(host, getLevel(49));
+
+  const example = [...host.querySelectorAll(".lesson-section")].find(
+    (section) => section.querySelector("h3")?.textContent === "Example",
+  );
+  expect(example?.textContent).toContain("Error output");
+  expect(example?.textContent).toContain(
+    'TypeError: can only concatenate str (not "int") to str',
+  );
+  expect(example?.querySelectorAll(".lesson-output")).toHaveLength(1);
 });
 
 test("renders teaching points as a scoped definition-list grid", () => {

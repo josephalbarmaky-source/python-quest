@@ -1,14 +1,14 @@
 export default {
-  13: ["tokens = input()\nprint(tokens + 1)"],
-  14: ['word = input()\nprint(word = "map")'],
-  15: ["age = int(input())\nprint(age > 18)"],
+  13: ['tokens = int(input("How many trail tokens? "))\nprint(tokens)'],
+  14: ['word = input("Which trail word? ")\nprint(word == "rope")'],
+  15: ['age = int(input("How old are you? "))\nprint(age >= 19)'],
   16: [
-    'answer = input()\nif answer == "yes":\n    print("Open")\nprint("Closed")',
+    'answer = input("Are you ready? ")\nif answer == "yes":\n    print("Open")\nprint("Closed")',
   ],
   17: [
-    'score = int(input())\nif score < 10:\n    print("middle")\nelse:\n    print("high")',
+    'score = int(input("What is your score? "))\nif score < 10:\n    print("low")\nelif score < 20:\n    print("middle")\nelse:\n    print("high")',
   ],
   18: [
-    'name = input()\nage = int(input())\nif age < 13:\n    print(f"{name}: apprentice")\nelse:\n    print(f"{name}: explorer")',
+    'name = input("What is your name? ")\nage = int(input("How old are you? "))\nif age < 9:\n    print(f"{name}: apprentice")\nelif age < 18:\n    print(f"{name}: scout")\nelse:\n    print(f"{name}: explorer")',
   ],
 };

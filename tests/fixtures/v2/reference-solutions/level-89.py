@@ -3,7 +3,9 @@ def parse_quantity(text):
         value = int(text)
     except ValueError:
         return "invalid"
-    return value if value > 0 else "invalid"
+    if value <= 0:
+        return "invalid"
+    return value
 
 class QuestPack:
     def __init__(self):

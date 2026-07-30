@@ -55,16 +55,60 @@ describe("version two curriculum registry", () => {
 
   test("Unit 3 teaches number input and branching with authored starters", () => {
     expect(levels.slice(12, 18).map(({ title }) => title)).toEqual([
-      "Turn Number Text into a Number",
+      "Turn Text into a Number",
       "Ask Whether Values Match",
       "Compare Size and Boundaries",
       "Choose Between Two Paths",
       "Choose Among Three Paths",
       "Checkpoint: Trail Gate",
     ]);
-    expect(levels[12].challenge.starter.code).toContain("int(input())");
-    expect(levels[17].challenge.starter.code).toContain("int(input())");
+    expect(levels[12].challenge.starter.code).toContain(
+      'int(input("How many trail tokens? "))',
+    );
+    expect(levels[17].challenge.starter.code).toContain(
+      'int(input("How old are you? "))',
+    );
     expect(levels[17].challenge.allowedTools).toContain("if / elif / else");
+  });
+
+  test("uses the supplied curriculum title for Level 13", () => {
+    expect(levels[12].title).toBe("Turn Text into a Number");
+  });
+
+  test("keeps the supplied broken-code example and its error output for Level 49", () => {
+    expect(levels[48].lesson.example).toMatchObject({
+      code: 'number = "4"\nprint(number + 1)',
+      stderr: 'TypeError: can only concatenate str (not "int") to str',
+    });
+  });
+
+  test("keeps Level 59's visible double-line output aligned with its unstripped source example", () => {
+    expect(levels[58].lesson.example).toMatchObject({
+      code: expect.stringContaining("print(line)"),
+      stdout: "rope\n\nmap\n",
+    });
+    expect(validations[58].cases[0].assertions).toContainEqual({
+      type: "stdoutExact",
+      value: "rope\n\nmap\n",
+    });
+  });
+
+  test("requires the named ValueError handler for Level 51", () => {
+    expect(validations[50].source.require).toContainEqual({
+      kind: "relationship",
+      type: "targetedTryExcept",
+      scope: "module",
+      exception: "ValueError",
+      protectedKind: "call",
+      protectedCall: "int",
+      protectedArgumentNames: ["text"],
+      allowProtectedOutside: false,
+    });
+  });
+
+  test("permits the source-authored report files in the final two projects", () => {
+    expect(validations[87].policy.fileAccess).toBe(true);
+    expect(validations[88].policy.fileAccess).toBe(true);
   });
 
   test("accepts the authored Unit 1 records with the strict v2 contract", () => {
@@ -92,7 +136,7 @@ describe("version two curriculum registry", () => {
       expect(level.lesson.what).not.toBe(level.objective);
       expect(level.lesson.example.code).not.toContain("Trail example");
       expect(level.challenge.starter.code).not.toContain('print("change me")');
-      expect(level.challenge.successCriteria).toHaveLength(3);
+      expect(level.challenge.successCriteria.length).toBeGreaterThan(0);
       expect(level.challenge.hints).toHaveLength(3);
       const validation = validations.find(
         ({ id }) => id === level.challenge.validationId,

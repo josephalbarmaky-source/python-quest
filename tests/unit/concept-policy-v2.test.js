@@ -359,7 +359,7 @@ describe("authored input fixtures", () => {
         `tests/fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
         "utf8",
       );
-      const noInput = reference.replaceAll("input()", '"fixed"');
+      const noInput = reference.replaceAll(/input\([^)]*\)/g, '"fixed"');
       const result = runAuthoredCase(levelId, noInput);
 
       expect(result.analysis).toMatchObject({
@@ -372,12 +372,12 @@ describe("authored input fixtures", () => {
   test("runs Level 11 with its authored sample input", () => {
     const valid = runAuthoredCase(
       11,
-      'name = input()\nprint(f"Hello, {name}")',
+      'name = input("What is your name? ")\nprint(f"Hello, {name}")',
     );
     const missingInput = runAuthoredCase(11, 'print("Hello, Mira")');
     const wrongGreeting = runAuthoredCase(
       11,
-      'name = input()\nprint(f"Hi, {name}")',
+      'name = input("What is your name? ")\nprint(f"Hi, {name}")',
     );
 
     expect(valid.analysis).toMatchObject({ ok: true, failureCode: null });

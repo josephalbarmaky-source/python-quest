@@ -15,6 +15,7 @@ describe("collectLearnerFields", () => {
         example: {
           code: 'with open("notes.txt", "w") as file:\n    print(file)',
           stdout: "<file>",
+          stderr: "Example error.",
           explanation:
             "The first line opens the file; the indented line uses it.",
         },
@@ -67,6 +68,7 @@ describe("collectLearnerFields", () => {
         text: 'with open("notes.txt", "w") as file:\n    print(file)',
       },
       { path: "lesson.example.stdout", text: "<file>" },
+      { path: "lesson.example.stderr", text: "Example error." },
       {
         path: "lesson.example.explanation",
         text: "The first line opens the file; the indented line uses it.",

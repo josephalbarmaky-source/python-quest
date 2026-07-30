@@ -20,6 +20,7 @@ export function collectLearnerFields(level) {
   });
   addField(fields, "lesson.example.code", level.lesson.example.code);
   addField(fields, "lesson.example.stdout", level.lesson.example.stdout);
+  addField(fields, "lesson.example.stderr", level.lesson.example.stderr);
   addField(
     fields,
     "lesson.example.explanation",

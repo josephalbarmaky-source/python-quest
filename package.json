@@ -19,6 +19,7 @@
     "test:curriculum": "playwright test tests/browser/curriculum-reference.spec.js tests/browser/curriculum-near-miss.spec.js tests/browser/curriculum-content.spec.js --project=chromium",
     "test:offline": "PYQUEST_SERVER=preview playwright test tests/browser/degraded-runtime.spec.js --project=chromium -g \"offline preview\"",
     "check:budgets": "node scripts/check-build-budgets.mjs",
+    "generate:curriculum": "node scripts/generate-revised-learner-content.mjs",
     "verify": "npm run lint && npm run format:check && npm run test:unit && npm run build && npm run check:budgets && npm run test:browser && npm run test:offline"
   },
   "dependencies": {

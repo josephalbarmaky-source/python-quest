@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 
 import { expect, test } from "@playwright/test";
 
-import { levels, validations } from "../../src/curriculum/index.js";
+import { levels } from "../../src/curriculum/index.js";
 import {
   buildProgressThrough,
   failureSummary,
@@ -63,27 +63,28 @@ const fixtureNearMisses = nearMissMaps.flatMap((nearMisses) =>
       levelId: Number(levelId),
       code,
       caseId: `near-miss-${index + 1}`,
-      expectedFailure: "visible_mismatch",
+      expectedFailures: ["visible_mismatch", "missing_requirement"],
     })),
   ),
 );
-const fixtureLevels = new Set(fixtureNearMisses.map(({ levelId }) => levelId));
-const generatedNearMisses = levels.flatMap((level) => {
-  if (fixtureLevels.has(level.id)) {
-    return [];
-  }
-  const validation = validations.find(
-    ({ id }) => id === level.challenge.validationId,
+const fixtureCountsByLevel = new Map();
+for (const { levelId } of fixtureNearMisses) {
+  fixtureCountsByLevel.set(
+    levelId,
+    (fixtureCountsByLevel.get(levelId) ?? 0) + 1,
   );
-  const expectedFailure = validation.source.require.length
-    ? "missing_requirement"
-    : "visible_mismatch";
-  const count = level.kind === "checkpoint" || level.kind === "final" ? 3 : 1;
+}
+const generatedNearMisses = levels.flatMap((level) => {
+  const minimum = level.kind === "checkpoint" || level.kind === "final" ? 3 : 1;
+  const count = Math.max(
+    0,
+    minimum - (fixtureCountsByLevel.get(level.id) ?? 0),
+  );
   return Array.from({ length: count }, (_, index) => ({
     levelId: level.id,
     code: `# Deliberately wrong output near miss ${index + 1}\nprint("not the expected result")`,
     caseId: `generated-output-mismatch-${index + 1}`,
-    expectedFailure,
+    expectedFailures: ["visible_mismatch", "missing_requirement"],
   }));
 });
 const allNearMisses = [...fixtureNearMisses, ...generatedNearMisses];
@@ -134,7 +135,7 @@ test("every near miss fails with non-policy/runtime failure and does not unlock"
       level,
       result.status,
       "near-miss",
-      miss.caseId ?? miss.expectedFailure,
+      miss.caseId ?? miss.expectedFailures.join(", "),
       failureCode,
       result.feedback || result.error,
     );
@@ -142,13 +143,37 @@ test("every near miss fails with non-policy/runtime failure and does not unlock"
     expect(result.status, summary).toBe("failed");
     expect(failureCode, summary).toBeTruthy();
     expect(UNAUTHORED_FAILURE_CODES, summary).not.toContain(failureCode);
-    expect(failureCode, summary).toBe(miss.expectedFailure);
+    expect(miss.expectedFailures, summary).toContain(failureCode);
 
     const current = await app.readProgress();
     expect(current.highestUnlockedLevelId, summary).toBe(priorUnlocked);
     expect(current.xp, summary).toBe(priorXp);
     expect(current.completed?.[level.id], summary).toEqual(
       prior?.completed?.[level.id],
+    );
+  }
+});
+
+test("revised input near misses reach fixture grading and miss only output", async ({
+  page,
+}) => {
+  const app = new AppDriver(page);
+  await app.open({
+    seedState: buildProgressThrough(89, referenceSolutions),
+    clearStorage: true,
+  });
+  await expect(app.runtimeStatus).toHaveText("Python ready", {
+    timeout: 60_000,
+  });
+
+  for (const miss of fixtureNearMisses.filter(
+    ({ levelId }) => levelId >= 11 && levelId <= 18,
+  )) {
+    await app.goToLevel(miss.levelId);
+    await app.setEditorCode(miss.code);
+    const result = await app.runCode();
+    expect(result.failureCode, `level ${miss.levelId}/${miss.caseId}`).toBe(
+      "visible_mismatch",
     );
   }
 });

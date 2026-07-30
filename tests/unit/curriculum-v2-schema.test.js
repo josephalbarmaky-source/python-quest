@@ -426,14 +426,14 @@ describe("normalizeLevelV2", () => {
     }
   });
 
-  test("requires symbols for lessons and exactly empty symbols for every other kind", () => {
+  test("accepts optional source teaching points for every level kind", () => {
     expect(() =>
       normalizeLevelV2(
         makeLevel(1, {
           lesson: { ...makeLevel(1).lesson, symbols: [] },
         }),
       ),
-    ).toThrow("lesson.symbols must not be empty");
+    ).not.toThrow();
     expect(() =>
       normalizeLevelV2(
         makeLevel(1, {
@@ -459,7 +459,7 @@ describe("normalizeLevelV2", () => {
             },
           }),
         ),
-      ).toThrow("lesson.symbols must be empty unless kind is lesson");
+      ).not.toThrow();
     }
   });
 

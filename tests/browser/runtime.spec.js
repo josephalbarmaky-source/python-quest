@@ -2,10 +2,6 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 import { AppDriver } from "./helpers/app-driver.js";
-import { nearMisses as unit06NearMisses } from "../fixtures/near-misses/unit-06.js";
-import { nearMisses as unit07NearMisses } from "../fixtures/near-misses/unit-07.js";
-import { nearMisses as unit08NearMisses } from "../fixtures/near-misses/unit-08.js";
-import { nearMisses as unit09NearMisses } from "../fixtures/near-misses/unit-09.js";
 
 const RUNTIME_ASSETS = new Set([
   "pyodide.asm.mjs",
@@ -1040,8 +1036,8 @@ test("source policy enforces exact cumulative concept boundaries", async ({
   const boundaries = [
     {
       label: "dict.items",
-      before: 22,
-      after: 23,
+      before: 24,
+      after: 25,
       code: 'hero = {"name": "Mira"}\nprint(hero.items())\n',
     },
     {
@@ -1051,33 +1047,27 @@ test("source policy enforces exact cumulative concept boundaries", async ({
       code: "for number in range(1, 4):\n    print(number)\n",
     },
     {
-      label: "pass",
-      before: 25,
-      after: 26,
-      code: "pass\n",
-    },
-    {
       label: "math import",
-      before: 35,
-      after: 36,
+      before: 61,
+      after: 62,
       code: "import math\nprint(math.sqrt(81))\n",
     },
     {
       label: "random import",
-      before: 37,
-      after: 38,
+      before: 61,
+      after: 62,
       code: "import random\nprint(random.randint(1, 6))\n",
     },
     {
       label: "statistics import",
-      before: 38,
-      after: 39,
+      before: 61,
+      after: 62,
       code: "from statistics import mean\nprint(mean([1, 2]))\n",
     },
     {
       label: "class",
-      before: 40,
-      after: 41,
+      before: 42,
+      after: 43,
       code: "class Beacon:\n    pass\n\nbeacon = Beacon()\n",
     },
   ];
@@ -1128,15 +1118,23 @@ test("source policy accepts all references and enforces canonical source matcher
   expect(referenceFailures).toEqual([]);
 
   const structuralNearMisses = [
-    unit06NearMisses.find(({ caseId }) => caseId === "define-without-call"),
-    unit06NearMisses.find(
-      ({ caseId }) => caseId === "hard-coded-parameter-output",
-    ),
-    unit07NearMisses.find(({ caseId }) => caseId === "bare-except"),
-    unit08NearMisses.find(({ caseId }) => caseId === "missing-average-alias"),
-    unit09NearMisses.find(
-      ({ caseId }) => caseId === "assigning-class-not-instance",
-    ),
+    { levelId: 11, caseId: "missing-prompt", code: 'print("Mira")\n' },
+    {
+      levelId: 17,
+      caseId: "missing-elif",
+      code: 'score = int(input("What is your score? "))\nif score < 5:\n    print("low")\nelse:\n    print("high")\n',
+    },
+    { levelId: 46, caseId: "missing-function", code: "print(8)\n" },
+    {
+      levelId: 51,
+      caseId: "wrong-exception",
+      code: 'text = "map"\ntry:\n    print(int(text))\nexcept ZeroDivisionError:\n    print("not a number")\n',
+    },
+    {
+      levelId: 59,
+      caseId: "missing-file-loop",
+      code: 'with open("note.txt", "w") as file:\n    file.write("rope")\nprint("saved")\n',
+    },
   ];
   for (const nearMiss of structuralNearMisses) {
     const result = await checkSource(page, nearMiss.levelId, nearMiss.code, {
@@ -1952,30 +1950,31 @@ test("isolation emits progress only before hidden checking", async ({
   expect(await readProgress(page)).toEqual([]);
 });
 
-test("setup DSL preserves Unit 6 and Unit 7 same-node dataflow contracts", async ({
-  page,
-}) => {
+test("current source contracts reject structural decoys", async ({ page }) => {
   const app = new AppDriver(page);
   await app.open();
   await startPolicyRuntime(page);
   const reviewContracts = [
-    unit06NearMisses.find(
-      ({ caseId }) => caseId === "decoy-number-use-hard-coded-return",
-    ),
-    unit06NearMisses.find(
-      ({ caseId }) => caseId === "decoy-parameters-hard-coded-return",
-    ),
-    unit06NearMisses.find(({ caseId }) => caseId === "return-inside-loop"),
-    unit07NearMisses.find(
-      ({ caseId }) => caseId === "risky-operation-outside-try",
-    ),
-    unit07NearMisses.find(
-      ({ caseId }) => caseId === "decoy-negative-comparison",
-    ),
-    unit07NearMisses.find(({ caseId }) => caseId === "ignored-read-result"),
-    unit07NearMisses.find(
-      ({ caseId }) => caseId === "disconnected-file-accumulator",
-    ),
+    {
+      levelId: 12,
+      caseId: "missing-f-string",
+      code: 'name = input("What is your name? ")\nprint(name)\n',
+    },
+    {
+      levelId: 51,
+      caseId: "conversion-outside-try",
+      code: 'text = "map"\nprint(int(text))\n',
+    },
+    {
+      levelId: 85,
+      caseId: "missing-parser-function",
+      code: "print(3)\n",
+    },
+    {
+      levelId: 86,
+      caseId: "missing-quest-pack-class",
+      code: "print(1)\n",
+    },
   ];
 
   for (const nearMiss of reviewContracts) {

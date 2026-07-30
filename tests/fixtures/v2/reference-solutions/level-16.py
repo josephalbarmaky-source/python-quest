@@ -1,4 +1,4 @@
-answer = input()
+answer = input("Are you ready? ")
 if answer == "yes":
     print("Open")
 else:
