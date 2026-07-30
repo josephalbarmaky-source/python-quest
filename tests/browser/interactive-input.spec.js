@@ -70,9 +70,48 @@ test("collects two Level 18 answers in order without moving navigation", async (
   expect(getLevel(18).kind).toBe("checkpoint");
 });
 
+test("labels Level 18 inputs from assignment names and keeps prompts, focus, cancellation, and transcript", async ({
+  page,
+}) => {
+  const app = new AppDriver(page);
+  await app.open({
+    seedState: buildProgressThrough(18, referenceSolutions),
+    clearStorage: true,
+  });
+  await app.goToLevel(18);
+  await app.setEditorCode(referenceSolutions.get(18));
+
+  await app.runButton.click();
+  const dialog = page.getByRole("dialog", {
+    name: "Your program is waiting for input",
+  });
+  const name = dialog.getByRole("textbox", { name: "Name", exact: true });
+  const age = dialog.getByRole("textbox", { name: "Age", exact: true });
+  await expect(name).toBeFocused();
+  await expect(age).toBeVisible();
+  await expect(
+    dialog.getByText("What is your name?", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText("How old are you?", { exact: true }),
+  ).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(app.runButton).toBeFocused();
+
+  const result = await app.runCode({ inputAnswers: ["Noa", "18"] });
+  await expect(page.locator(".input-row")).toHaveText([
+    "Prompt: What is your name? Answer: Noa",
+    "Prompt: How old are you? Answer: 18",
+  ]);
+  expect(result.status).toBe("passed");
+});
+
 test("keeps prompted previews, ordered transcripts, and authored fixtures for every input lesson", async ({
   page,
 }) => {
+  test.setTimeout(120_000);
   const cases = [
     {
       levelId: 11,

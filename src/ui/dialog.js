@@ -117,6 +117,7 @@ export function openInputDialog(
   host,
   {
     count,
+    requests = [],
     trigger = host.ownerDocument.activeElement,
     onSubmit = null,
     onCancel = null,
@@ -129,14 +130,28 @@ export function openInputDialog(
   const content = document.createElement("div");
   content.className = "input-dialog-fields";
   const fields = Array.from({ length: count }, (_, index) => {
+    const request = requests[index] ?? {};
+    const group = document.createElement("div");
+    group.className = "input-dialog-field";
     const label = document.createElement("label");
-    label.textContent = `Answer ${index + 1}`;
+    label.textContent = request.label || `Answer ${index + 1}`;
     const field = document.createElement("input");
     field.type = "text";
     field.name = `input-answer-${index + 1}`;
+    field.id = `input-answer-${index + 1}`;
     field.autocomplete = "off";
-    label.append(field);
-    content.append(label);
+    label.htmlFor = field.id;
+    group.append(label);
+    if (request.prompt) {
+      const prompt = document.createElement("p");
+      prompt.className = "input-dialog-prompt";
+      prompt.id = `input-prompt-${index + 1}`;
+      prompt.textContent = request.prompt;
+      field.setAttribute("aria-describedby", prompt.id);
+      group.append(prompt);
+    }
+    group.append(field);
+    content.append(group);
     return field;
   });
   const dialog = openDialog(host, {

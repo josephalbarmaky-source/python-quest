@@ -110,8 +110,8 @@ const CONCEPT_DEFINITIONS = [
   [
     "C_RANGE_MULTI_ARGUMENT",
     22,
-    "range(start, stop, step)",
-    [{ node: "Call", callee: "range", argCounts: [2, 3] }],
+    "range(start, stop)",
+    [{ node: "Call", callee: "range", argCounts: [2] }],
   ],
   ["C_LIST_LITERAL", 25, "List literals", [{ node: "List", role: "literal" }]],
   ["C_LEN", 26, "len(value)", [{ node: "Call", callee: "len" }]],
@@ -413,16 +413,16 @@ const CONCEPT_ADDITIONS = new Map([
   [
     22,
     {
-      callArgCounts: { range: [1, 2, 3] },
+      callArgCounts: { range: [1, 2] },
       callRules: [
         {
           id: "builtin:range",
           targetKind: "builtin",
           name: "range",
-          argCounts: [1, 2, 3],
+          argCounts: [1, 2],
         },
       ],
-      rangeArgCounts: [1, 2, 3],
+      rangeArgCounts: [1, 2],
     },
   ],
   [25, { literals: ["List"] }],

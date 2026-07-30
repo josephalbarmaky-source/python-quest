@@ -314,10 +314,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "camp = \"Pine\"\nprint(camp)\ncamp = \"River\"\nprint(camp)",
-        "stdout": "Pine\nRiver",
+        "code": "weather = \"clear\"\nprint(weather)\nweather = \"rain\"\nprint(weather)",
+        "stdout": "clear\nrain",
         "stderr": "",
-        "explanation": "The second assignment replaces `\"Pine\"` with `\"River\"`."
+        "explanation": "The later assignment replaces \"clear\" with \"rain\" before the second print."
       },
       "why": "Programs often need to update a value as a situation changes, like a player's score going up."
     },
@@ -447,10 +447,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "# Imagine the user types \"Ari\"\nname = input()\nprint(f\"Hello, {name}\")",
-        "stdout": "Hello, Ari",
+        "code": "trail = input(\"Which trail should we take? \")\nprint(f\"Route: {trail}\")",
+        "stdout": "Route: east",
         "stderr": "",
-        "explanation": "The typed reply becomes the value stored in the `name` variable."
+        "explanation": "With the sample answer \"east\", input() stores that text in trail and the f-string places it after \"Route:\"."
       },
       "why": "Input lets one program respond differently depending on who is using it."
     },
@@ -491,10 +491,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "name = input()\nrole = \"navigator\"\ncamp = \"Pine\"\nprint(f\"{name} is the {role} at {camp}\")",
-        "stdout": "Mira is the navigator at Pine",
+        "code": "visitor = input(\"Who is visiting? \")\njob = \"guide\"\ncamp = \"River\"\nprint(f\"{visitor} is the {job} at {camp}\")",
+        "stdout": "Ari is the guide at River",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The reply and two stored labels are placed into a different welcome message."
       },
       "why": "A program feels personal and useful when it takes user input and formats it nicely."
     },
@@ -579,10 +579,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "code = \"map\"\nprint(code == \"map\")\nprint(code == \"rope\")",
-        "stdout": "True\nFalse",
+        "code": "color = input(\"Which flag color? \")\nprint(color == \"blue\")",
+        "stdout": "False",
         "stderr": "",
-        "explanation": "The stored text `\"map\"` matches the text `\"map\"`, but not `\"rope\"`."
+        "explanation": "With the sample answer \"green\", the stored text does not equal \"blue\", so Python answers False."
       },
       "why": "Programs need to ask simple yes-or-no questions before they can make decisions."
     },
@@ -623,10 +623,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "height = 5\nprint(height >= 4)",
-        "stdout": "True",
+        "code": "visitor_age = int(input(\"How old is the visitor? \"))\nprint(visitor_age >= 16)",
+        "stdout": "False",
         "stderr": "",
-        "explanation": "Five is greater than four, so it answers `True`."
+        "explanation": "With the sample answer `15`, `visitor_age` is below the eligibility boundary `16`, so the comparison is `False`."
       },
       "why": "Boundaries let a program check limits, such as whether a user is old enough or a score is high enough."
     },
@@ -716,10 +716,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "score = int(input())\nif score < 5:\n    print(\"low\")\nelif score < 10:\n    print(\"middle\")\nelse:\n    print(\"high\")",
-        "stdout": "middle",
+        "code": "temperature = int(input(\"What is the temperature? \"))\nif temperature < 10:\n    print(\"cold\")\nelif temperature < 20:\n    print(\"mild\")\nelse:\n    print(\"warm\")",
+        "stdout": "mild",
         "stderr": "",
-        "explanation": "A score of 7 is not `< 5`, so Python skips \"low\". It is `< 10`, so Python prints \"middle\" and skips the rest."
+        "explanation": "With the sample answer 15, the first question is False and the middle question is True."
       },
       "why": "Several clear branches are easier to read than a messy web of separate decisions."
     },
@@ -761,10 +761,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "name = input()\nage = int(input())\nif age < 13:\n    print(f\"{name}: apprentice\")\nelif age < 18:\n    print(f\"{name}: scout\")\nelse:\n    print(f\"{name}: explorer\")",
-        "stdout": "Mia: apprentice",
+        "code": "visitor = input(\"Who is visiting? \")\nsupplies = int(input(\"How many supplies? \"))\nif supplies < 2:\n    print(f\"{visitor}: light pack\")\nelif supplies < 5:\n    print(f\"{visitor}: day pack\")\nelse:\n    print(f\"{visitor}: expedition pack\")",
+        "stdout": "Noa: day pack",
         "stderr": "",
-        "explanation": "The first matching age boundary chooses the visitor's trail role."
+        "explanation": "With sample answers Noa and 3, the middle boundary selects the day-pack message."
       },
       "why": "A complete decision program turns simple data into a useful result."
     },
@@ -797,10 +797,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "energy = 3\nenergy += 2\nprint(energy)",
-        "stdout": "5",
+        "code": "distance = 4\ndistance += 3\nprint(distance)",
+        "stdout": "7",
         "stderr": "",
-        "explanation": "The program starts with 3, adds 2 to that 3, making it 5."
+        "explanation": "The shortcut adds 3 to the stored distance of 4 and saves the new value 7."
       },
       "why": "Updating scores, counters, and totals is so common in programming that `+=` saves you time and keeps code clean."
     },
@@ -836,10 +836,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "count = 3\nwhile count > 0:\n    print(count)\n    count -= 1",
-        "stdout": "3\n2\n1",
+        "code": "count = 2\nwhile count > 0:\n    print(count)\n    count -= 1",
+        "stdout": "2\n1",
         "stderr": "",
-        "explanation": "The loop checks if count is `> 0`. It prints `3`, subtracts `1`, checks again (2 > 0), prints `2`, subtracts `1`, checks again (1 > 0), prints `1`, subtracts `1`. Finally, (0 > 0) is `False`, so the loop stops."
+        "explanation": "Each loop prints the current value and subtracts 1, so the question eventually becomes False."
       },
       "why": "Loops let a computer do a repetitive task hundreds or thousands of times without you typing hundreds of lines of code."
     },
@@ -864,7 +864,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Visit a Number Sequence",
     "objective": "Use a `for` loop and `range()` to print a sequence of numbers.",
     "lesson": {
-      "what": "A `for` loop is another way to repeat code. Instead of asking a condition, it runs once *for* every item in a sequence. \n\n`range(stop)` creates a sequence of numbers starting at `0` and going up to, *but not including*, the `stop` number.",
+      "what": "A `for` loop is another way to repeat code. Instead of asking a condition, it\nruns once for every value in a sequence.\n\n`range(stop)` creates that sequence. It always starts at `0` and stops before\nthe boundary you give it. For example, `range(3)` produces `0`, `1`, and `2`.\nThe value `3` is the stopping boundary, so it is not included.\n\nOn each loop visit, Python stores the current sequence value in the loop\nvariable after `for`. The indented line can use that current value.",
       "symbols": [
         {
           "code": "for number in",
@@ -876,10 +876,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "for number in range(3):\n    print(number)",
-        "stdout": "0\n1\n2",
+        "code": "for step in range(2):\n    print(f\"Step {step}\")",
+        "stdout": "Step 0\nStep 1",
         "stderr": "",
-        "explanation": "The loop runs 3 times. The variable `number` is 0, then 1, then 2. It never reaches 3."
+        "explanation": "`range(2)` supplies `0` and then `1`. On each visit, the current number is\nstored in `step`, so the f-string can show which visit is running."
       },
       "why": "`for` loops are the safest and most common way to run code a specific number of times."
     },
@@ -890,7 +890,7 @@ export const revisedLearnerContent = Object.freeze([
         "Indent `print(number)`.",
         "Produce exactly `0`, `1`, `2` on separate lines."
       ],
-      "starter": "# Write a for loop using range(3).",
+      "starter": "for number in range(3):\n    print(number + 1)",
       "hints": [
         "Write `for number in range(3):`.",
         "Don't forget the colon at the end.",
@@ -901,38 +901,47 @@ export const revisedLearnerContent = Object.freeze([
   },
   {
     "id": 22,
-    "title": "Choose Where a Range Starts and Steps",
-    "objective": "Print `2`, `5`, `8`, and `11` by giving `range()` a start, stop, and step size.",
+    "title": "Choose Where a Range Starts and Stops",
+    "objective": "Choose both the first number and the stopping boundary for a `range()`.",
     "lesson": {
-      "what": "You can give `range` three numbers inside the parentheses: `range(start, stop, step)`.\n- `start`: The first number (inclusive).\n- `stop`: The boundary number (exclusive, it stops *before* this).\n- `step`: How much to jump forward each time.",
+      "what": "The previous lesson used one value: `range(3)`. With one value, Python starts\nat `0`, so `range(3)` produces `0`, `1`, and `2`.\n\nYou can also give `range()` two values: `range(start, stop)`. The first value is where counting starts. The second value is the stopping boundary, and that boundary is not included.\n\nFor example, `range(1, 5)` produces `1`, `2`, `3`, and `4`. Counting starts at\n`1` and stops before `5`.",
       "symbols": [
         {
-          "code": "range(2, 14, 3)",
-          "meaning": "Starts at 2, stops before 14, jumping by 3."
+          "code": "range(start, stop)",
+          "meaning": "Counts from `start` up to, but not including, `stop`."
+        },
+        {
+          "code": "start",
+          "meaning": "The first number the loop receives."
+        },
+        {
+          "code": "stop",
+          "meaning": "The boundary where the sequence ends; this number is excluded."
         }
       ],
       "example": {
-        "code": "for number in range(2, 14, 3):\n    print(number)",
-        "stdout": "2\n5\n8\n11",
+        "code": "for campsite in range(4, 7):\n    print(f\"Camp {campsite}\")",
+        "stdout": "Camp 4\nCamp 5\nCamp 6",
         "stderr": "",
-        "explanation": "Starting at 2, jumping by 3 gives 5, 8, 11. The next jump would be 14, but the range stops *before* 14."
+        "explanation": "The first campsite is `4`. The loop also receives `5` and `6`, then stops\nbefore the boundary `7`."
       },
-      "why": "This gives you total control over the exact number sequence your loop visits."
+      "why": "Choosing a start lets a loop count meaningful labels such\nas mile markers instead of always beginning at zero."
     },
     "challenge": {
-      "brief": "Use a `for` loop and `range(2, 14, 3)` to print `2`, `5`, `8`, and `11`.",
+      "brief": "Use a `for` loop and `range(2, 6)` to print the trail markers `2`, `3`, `4`,\nand `5`, one per line.",
       "successCriteria": [
-        "Use `range(2, 14, 3)`.",
-        "Produce exactly `2`, `5`, `8`, `11` on separate lines.",
-        "Make sure the stop number `14` is not printed."
+        "Use `range(2, 6)` with exactly two values.",
+        "Print the loop variable on each visit.",
+        "Produce exactly `2`, `3`, `4`, and `5` on separate lines.",
+        "Do not print the stopping boundary `6`."
       ],
-      "starter": "# Use range(2, 14, 3) in a for loop.",
+      "starter": "for marker in range(2, 6):\n    print(marker + 1)",
       "hints": [
-        "Copy the format from the previous lesson: `for number in range(2, 14, 3):`.",
-        "Indent `print(number)` on the next line.",
-        "Compare your code with the worked example one line at a time."
+        "The first value, `2`, is the first marker. The second value, `6`, is not",
+        "Keep `for marker in range(2, 6):` and indent `print(marker)` below it.",
+        "Your output should end at `5`, one before the stop boundary."
       ],
-      "success": "You can now step through numbers with precision."
+      "success": "You can now choose where a number sequence begins and ends."
     }
   },
   {
@@ -952,10 +961,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "total = 0\nfor number in range(1, 5):\n    total += number\nprint(total)",
-        "stdout": "10",
+        "code": "distance = 0\nfor leg in range(2, 5):\n    distance += leg\nprint(distance)",
+        "stdout": "9",
         "stderr": "",
-        "explanation": "The loop visits 1, 2, 3, 4. The `total` adds them up. Notice `print(total)` is *not* indented, so it only prints once after the loop finishes."
+        "explanation": "The loop visits `2`, `3`, and `4`, and `distance` gathers them into `9`.\nNotice that `print(distance)` is not indented, so it runs once after the loop\nhas finished."
       },
       "why": "This pattern is how computers sum up scores, prices, or distances from a long list of data."
     },
@@ -992,10 +1001,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "start = 4\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number\n\nprint(f\"Total: {total}\")",
-        "stdout": "4\n3\n2\n1\nTotal: 10",
+        "code": "start = 3\ncount = start\ntotal = 0\n\nwhile count > 0:\n    print(count)\n    count -= 1\n\nfor number in range(1, start + 1):\n    total += number\n\nprint(f\"Total: {total}\")",
+        "stdout": "3\n2\n1\nTotal: 6",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The countdown and total use 3, so this model has a different result from the checkpoint mission."
       },
       "why": "Real programs often do multiple loop tasks in sequence to process data."
     },
@@ -1033,10 +1042,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "supplies = [\"rope\", \"water\", \"map\"]\nprint(supplies)",
-        "stdout": "['rope', 'water', 'map']",
+        "code": "landmarks = [\"bridge\", \"cave\"]\nprint(landmarks)",
+        "stdout": "['bridge', 'cave']",
         "stderr": "",
-        "explanation": "Python prints the whole list structure, including the brackets and quotes."
+        "explanation": "The brackets hold two ordered text items in one list."
       },
       "why": "Lists allow you to group related data together, like a backpack holding many supplies, rather than making 100 separate variables."
     },
@@ -1069,10 +1078,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "tools = [\"map\", \"lamp\", \"rope\"]\nprint(len(tools))",
-        "stdout": "3",
+        "code": "camps = [\"Pine\", \"River\"]\nprint(len(camps))",
+        "stdout": "2",
         "stderr": "",
-        "explanation": "Because there are 3 items inside the brackets, `len()` answers 3."
+        "explanation": "There are two items between the brackets, so len() returns 2."
       },
       "why": "You often don't know exactly how long a list is (especially if a user adds things to it), so `len()` lets the program adapt dynamically."
     },
@@ -1105,10 +1114,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "route = [\"north\", \"east\", \"south\"]\nprint(route[1])",
-        "stdout": "east",
+        "code": "signals = [\"red\", \"amber\", \"green\"]\nprint(signals[2])",
+        "stdout": "green",
         "stderr": "",
-        "explanation": "`\"north\"` is at position 0. `\"east\"` is at position 1."
+        "explanation": "Index 2 selects the third item because list positions begin at 0."
       },
       "why": "You often need to extract a specific piece of data from a list without looking at the whole thing."
     },
@@ -1140,10 +1149,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "supplies = [\"rope\", \"water\"]\nsupplies.append(\"map\")\nprint(supplies)",
-        "stdout": "['rope', 'water', 'map']",
+        "code": "tools = [\"lamp\"]\ntools.append(\"compass\")\nprint(tools)",
+        "stdout": "['lamp', 'compass']",
         "stderr": "",
-        "explanation": "`\"map\"` is placed at the end of the existing list."
+        "explanation": "append() places \"compass\" after the item already in the list."
       },
       "why": "Lists can grow as your program runs, like adding a new high score to a leaderboard."
     },
@@ -1175,10 +1184,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "supplies = [\"rope\", \"water\", \"map\"]\nfor item in supplies:\n    print(item)",
-        "stdout": "rope\nwater\nmap",
+        "code": "camps = [\"Pine\", \"River\"]\nfor camp in camps:\n    print(camp)",
+        "stdout": "Pine\nRiver",
         "stderr": "",
-        "explanation": "The loop pulls out `\"rope\"`, prints it, pulls out `\"water\"`, prints it, and so on."
+        "explanation": "The loop stores one camp in camp on each visit and prints it."
       },
       "why": "This is the most common way to process large amounts of data in Python."
     },
@@ -1219,10 +1228,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "supplies = [\"rope\", \"water\"]\nsupplies.append(\"map\")\nprint(len(supplies))\n\nfor item in supplies:\n    print(item)",
-        "stdout": "3\nrope\nwater\nmap",
+        "code": "tools = [\"lamp\"]\ntools.append(\"compass\")\nprint(len(tools))\nfor tool in tools:\n    print(tool)",
+        "stdout": "2\nlamp\ncompass",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This model appends, counts, and visits a different two-item manifest."
       },
       "why": "This combines all list operations into a single useful program."
     },
@@ -1258,10 +1267,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "explorer = {\"name\": \"Mia\", \"role\": \"scout\"}\nprint(explorer)",
-        "stdout": "{'name': 'Mia', 'role': 'scout'}",
+        "code": "camp = {\"name\": \"River\", \"spaces\": 4}\nprint(camp)",
+        "stdout": "{'name': 'River', 'spaces': 4}",
         "stderr": "",
-        "explanation": "The key `\"name\"` holds `\"Mia\"`. The key `\"role\"` holds `\"scout\"`."
+        "explanation": "The keys \"name\" and \"spaces\" label two different kinds of values."
       },
       "why": "Dictionaries are perfect for storing real-world profiles (like a user's name, age, and role) where a label makes more sense than a number."
     },
@@ -1294,10 +1303,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "record = {\"name\": \"Mia\", \"role\": \"scout\"}\nprint(record[\"name\"])",
-        "stdout": "Mia",
+        "code": "camp = {\"name\": \"River\", \"spaces\": 4}\nprint(camp[\"spaces\"])",
+        "stdout": "4",
         "stderr": "",
-        "explanation": "Python sees `record[\"name\"]` and replaces it with `\"Mia\"`."
+        "explanation": "The quoted key \"spaces\" retrieves its matching value 4."
       },
       "why": "You can pull exactly the piece of information you need without looking at the whole dictionary."
     },
@@ -1330,10 +1339,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "record = {\"role\": \"scout\"}\nrecord[\"role\"] = \"explorer\"\nprint(record[\"role\"])",
-        "stdout": "explorer",
+        "code": "camp = {\"status\": \"closed\"}\ncamp[\"status\"] = \"open\"\nprint(camp[\"status\"])",
+        "stdout": "open",
         "stderr": "",
-        "explanation": "The old role `\"scout\"` is replaced by `\"explorer\"`."
+        "explanation": "Assigning through the \"status\" key replaces the earlier value."
       },
       "why": "You can update a user's profile or status easily as the program runs."
     },
@@ -1365,10 +1374,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "record = {\"name\": \"Mia\", \"role\": \"scout\"}\nfor key in record:\n    print(key)",
-        "stdout": "name\nrole",
+        "code": "camp = {\"name\": \"River\", \"spaces\": 4}\nfor key in camp:\n    print(key)",
+        "stdout": "name\nspaces",
         "stderr": "",
-        "explanation": "It prints the keys, skipping over \"Mia\" and \"scout\"."
+        "explanation": "A direct dictionary loop visits the two keys, not their values."
       },
       "why": "This is how you discover what labels exist inside a dictionary."
     },
@@ -1405,10 +1414,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "record = {\"name\": \"Mia\", \"role\": \"scout\"}\nfor key, value in record.items():\n    print(f\"{key}: {value}\")",
-        "stdout": "name: Mia\nrole: scout",
+        "code": "camp = {\"name\": \"River\", \"spaces\": 4}\nfor key, value in camp.items():\n    print(f\"{key}: {value}\")",
+        "stdout": "name: River\nspaces: 4",
         "stderr": "",
-        "explanation": "The first loop gets `\"name\"` and `\"Mia\"`. The second gets `\"role\"` and `\"scout\"`."
+        "explanation": ".items() supplies a key and its matching value on each loop visit."
       },
       "why": "This is the best way to print or process everything inside a dictionary at once."
     },
@@ -1448,10 +1457,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "record = {\"name\": \"Mia\", \"role\": \"scout\"}\nrecord[\"role\"] = \"explorer\"\n\nfor key, value in record.items():\n    print(f\"{key}: {value}\")",
-        "stdout": "name: Mia\nrole: explorer",
+        "code": "camp = {\"name\": \"River\", \"status\": \"closed\"}\ncamp[\"status\"] = \"open\"\nfor key, value in camp.items():\n    print(f\"{key}: {value}\")",
+        "stdout": "name: River\nstatus: open",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This record uses different labels and values while demonstrating update-before-loop."
       },
       "why": "This prepares you for managing complex data."
     },
@@ -1487,10 +1496,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "location = (4, 9)\nx, y = location\nprint(f\"{x}, {y}\")",
-        "stdout": "4, 9",
+        "code": "marker = (2, 7)\nrow, column = marker\nprint(f\"{row}, {column}\")",
+        "stdout": "2, 7",
         "stderr": "",
-        "explanation": "`4` goes directly into `x`, and `9` goes directly into `y`."
+        "explanation": "Unpacking sends the first tuple value to row and the second to column."
       },
       "why": "Tuples are used to group data that should never be separated or changed, like map coordinates (x, y)."
     },
@@ -1522,10 +1531,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "tags = {\"river\", \"river\", \"forest\"}\nprint(len(tags))",
+        "code": "badges = {\"blue\", \"blue\", \"gold\"}\nprint(len(badges))",
         "stdout": "2",
         "stderr": "",
-        "explanation": "Even though you typed 3 items, the second `\"river\"` is destroyed. The set only keeps 2 unique items."
+        "explanation": "The repeated \"blue\" is kept only once, leaving two unique values."
       },
       "why": "Sets are the fastest way to remove repeats from a collection of data."
     },
@@ -1557,10 +1566,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "tags = {\"river\", \"forest\"}\nprint(\"river\" in tags)",
-        "stdout": "True",
+        "code": "badges = {\"blue\", \"gold\"}\nprint(\"silver\" in badges)",
+        "stdout": "False",
         "stderr": "",
-        "explanation": "Python checks the set, finds `\"river\"`, and answers `True`."
+        "explanation": "The set has no \"silver\" item, so the membership question is False."
       },
       "why": "It lets you check for an item instantly without having to write a `for` loop to search through the whole thing."
     },
@@ -1592,10 +1601,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "route = [\"north\", \"east\"]\nrecord = {\"camp\": \"Pine\"}\n\nprint(\"east\" in route)\nprint(\"camp\" in record)",
+        "code": "camps = [\"Pine\", \"River\"]\nrecord = {\"guide\": \"Ari\"}\nprint(\"River\" in camps)\nprint(\"guide\" in record)",
         "stdout": "True\nTrue",
         "stderr": "",
-        "explanation": "`\"east\"` is an item in the list. `\"camp\"` is a key in the dictionary."
+        "explanation": "The list contains \"River\", and the dictionary contains the key \"guide\"."
       },
       "why": "`in` is a universal tool that works across almost all Python data shapes."
     },
@@ -1622,10 +1631,10 @@ export const revisedLearnerContent = Object.freeze([
       "what": "Python has different collections for different jobs:\n- **List `[ ]`**: Ordered, can be changed, allows duplicates. Best for step-by-step sequences.\n- **Tuple `( )`**: Fixed, cannot be changed. Best for locked groupings like coordinates.\n- **Set `{ }`**: Unordered, no duplicates allowed. Best for checking if an item exists quickly.",
       "symbols": [],
       "example": {
-        "code": "route = [\"north\", \"east\"]\ncoordinates = (4, 9)\ntags = {\"river\", \"forest\"}\n\nprint(route[0])\nprint(coordinates[1])\nprint(\"river\" in tags)",
-        "stdout": "north\n9\nTrue",
+        "code": "stops = [\"Pine\", \"River\"]\nmarker = (2, 7)\nbadges = {\"blue\", \"gold\"}\nprint(stops[1])\nprint(marker[0])\nprint(\"gold\" in badges)",
+        "stdout": "River\n2\nTrue",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The list, tuple, and set each serve a different collection job."
       },
       "why": "Choosing the right shape for your data prevents bugs."
     },
@@ -1667,10 +1676,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "coordinates = (4, 9)\ntags = {\"river\", \"river\", \"forest\"}\n\nx, y = coordinates\nprint(f\"{x}, {y}\")\nprint(\"river\" in tags)\nprint(len(tags))",
-        "stdout": "4, 9\nTrue\n2",
+        "code": "marker = (2, 7)\nbadges = {\"blue\", \"blue\", \"gold\"}\nrow, column = marker\nprint(f\"{row}, {column}\")\nprint(\"gold\" in badges)\nprint(len(badges))",
+        "stdout": "2, 7\nTrue\n2",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This checkpoint model uses different coordinates and tags from the learner mission."
       },
       "why": "It proves you can mix and match different collections in a single program."
     },
@@ -1710,10 +1719,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def signal():\n    print(\"Ready\")\n\nsignal()",
-        "stdout": "Ready",
+        "code": "def beacon():\n    print(\"Found\")\n\nbeacon()",
+        "stdout": "Found",
         "stderr": "",
-        "explanation": "Python memorizes `def signal():`. Later, when it sees `signal()`, it runs the memorized `print(\"Ready\")`."
+        "explanation": "Python saves the beacon body, then the unindented call runs it."
       },
       "why": "Functions let you write code once and run it many times without copy-pasting."
     },
@@ -1746,10 +1755,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def greet(name):\n    print(f\"Hello, {name}\")\n\ngreet(\"Mia\")",
-        "stdout": "Hello, Mia",
+        "code": "def announce(place):\n    print(f\"Next: {place}\")\n\nannounce(\"River\")",
+        "stdout": "Next: River",
         "stderr": "",
-        "explanation": "When `greet(\"Mia\")` is called, `\"Mia\"` slides into the `name` parameter slot, and the function uses it."
+        "explanation": "The argument \"River\" fills the place parameter for this call."
       },
       "why": "Parameters let a function do slightly different work each time it runs, rather than doing exactly the same thing."
     },
@@ -1786,10 +1795,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def add(left, right):\n    print(left + right)\n\nadd(3, 4)",
-        "stdout": "7",
+        "code": "def add(left, right):\n    print(left + right)\n\nadd(2, 6)",
+        "stdout": "8",
         "stderr": "",
-        "explanation": "`3` goes into `left`. `4` goes into `right`. The function adds them."
+        "explanation": "The two different arguments fill left and right in order and produce 8."
       },
       "why": "Functions can process multiple pieces of data at once to solve more complex problems."
     },
@@ -1821,10 +1830,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def double(number):\n    return number * 2\n\nprint(double(4))",
-        "stdout": "8",
+        "code": "def square(number):\n    return number * number\n\nprint(square(3))",
+        "stdout": "9",
         "stderr": "",
-        "explanation": "`double(4)` turns into `8`, and then `print()` shows that `8`."
+        "explanation": "square(3) returns 9 to the surrounding print() call."
       },
       "why": "`return` is the backbone of programming. It lets functions act like calculation machines that feed answers back into your code."
     },
@@ -1899,10 +1908,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def analyze(route):\n    return f\"Stops: {len(route)}\"\n\nprint(analyze([\"north\", \"east\", \"south\"]))",
-        "stdout": "Stops: 3",
+        "code": "def analyze(route):\n    return f\"Stops: {len(route)}\"\n\nprint(analyze([\"west\", \"north\"]))",
+        "stdout": "Stops: 2",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The model analyzes a different route with two stops."
       },
       "why": "Writing functions that manipulate data and return strings is a core daily programming task."
     },
@@ -1974,10 +1983,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print(\"cannot divide\")",
-        "stdout": "cannot divide",
+        "code": "try:\n    print(8 / 0)\nexcept ZeroDivisionError:\n    print(\"not possible\")",
+        "stdout": "not possible",
         "stderr": "",
-        "explanation": "Python attempts `10 / 0`, triggers the error, and immediately jumps to the `except` block, avoiding a program crash."
+        "explanation": "The failing division jumps to a different fallback message instead of stopping the program."
       },
       "why": "Good programs anticipate user mistakes and handle them safely rather than exploding."
     },
@@ -2009,10 +2018,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "try:\n    print(int(\"map\"))\nexcept ValueError:\n    print(\"not a number\")",
-        "stdout": "not a number",
+        "code": "text = \"north\"\ntry:\n    print(int(text))\nexcept ValueError:\n    print(\"use digits\")",
+        "stdout": "use digits",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The named value \"north\" cannot become an integer, so the matching handler runs."
       },
       "why": "When taking user input, users often type words when you ask for numbers. Catching this prevents your program from breaking."
     },
@@ -2087,10 +2096,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def positive(text):\n    value = int(text)\n    if value <= 0:\n        return \"invalid\"\n    return value\n\nprint(positive(\"0\"))",
+        "code": "def positive(text):\n    value = int(text)\n    if value <= 0:\n        return \"invalid\"\n    return value\n\nprint(positive(\"-2\"))",
         "stdout": "invalid",
         "stderr": "",
-        "explanation": "Because 0 is not positive, the function returns `\"invalid\"` and skips the final return."
+        "explanation": "The different negative sample reaches the early return before the final return."
       },
       "why": "Guard clauses stop bad data before it ruins the rest of your function's math."
     },
@@ -2130,10 +2139,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def safe_average(total, count):\n    if count == 0:\n        return \"invalid\"\n    return total / count\n\nprint(safe_average(10, 0))",
-        "stdout": "invalid",
+        "code": "def safe_average(total, count):\n    if count == 0:\n        return \"no average\"\n    return total / count\n\nprint(safe_average(12, 0))",
+        "stdout": "no average",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The zero guard returns the model's fallback before division happens."
       },
       "why": "Finding bugs by guarding your math prevents sudden crashes in the real world."
     },
@@ -2173,10 +2182,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"note.txt\", \"w\") as file:\n    file.write(\"ready\")\nprint(\"saved\")",
-        "stdout": "saved",
+        "code": "with open(\"journal.txt\", \"w\") as file:\n    file.write(\"camp\")\nprint(\"stored\")",
+        "stdout": "stored",
         "stderr": "",
-        "explanation": "A file named `note.txt` is created on your hard drive, holding the word \"ready\". Then the program prints \"saved\" to the screen."
+        "explanation": "The with block safely closes a different file before the status is printed."
       },
       "why": "Saving data to files is how programs remember things after they are turned off."
     },
@@ -2209,10 +2218,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"note.txt\", \"w\") as file:\n    file.write(\"trail\")\nprint(\"written\")",
-        "stdout": "written",
+        "code": "with open(\"journal.txt\", \"w\") as file:\n    file.write(\"River\")\nprint(\"entry written\")",
+        "stdout": "entry written",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "write() places different text into the open journal file."
       },
       "why": "Writing strings to a file is the core of creating logs, saved games, or reports."
     },
@@ -2244,10 +2253,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"note.txt\", \"w\") as file:\n    file.write(\"rope\\nmap\")\nprint(\"two lines\")",
-        "stdout": "two lines",
+        "code": "with open(\"route.txt\", \"w\") as file:\n    file.write(\"north\\neast\")\nprint(\"route saved\")",
+        "stdout": "route saved",
         "stderr": "",
-        "explanation": "Inside the text file, it looks like:\n```\nrope\nmap\n```"
+        "explanation": "\\n separates the two route words inside the file."
       },
       "why": "`\\n` lets you format text files neatly so they can be read as a list."
     },
@@ -2283,10 +2292,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"note.txt\", \"w\") as file:\n    file.write(\"trail\")\n\nwith open(\"note.txt\") as file:\n    print(file.read())",
-        "stdout": "trail",
+        "code": "with open(\"journal.txt\", \"w\") as file:\n    file.write(\"camp\")\nwith open(\"journal.txt\") as file:\n    print(file.read())",
+        "stdout": "camp",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "read() returns all the text from the reopened journal."
       },
       "why": "Reading files is how you load data, save games, or config settings back into your program."
     },
@@ -2319,10 +2328,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"note.txt\", \"w\") as file:\n    file.write(\"rope\\nmap\\n\")\n\nwith open(\"note.txt\") as file:\n    for line in file:\n        print(line)",
-        "stdout": "rope\n\nmap",
+        "code": "with open(\"route.txt\", \"w\") as file:\n    file.write(\"north\\neast\\n\")\n\nwith open(\"route.txt\") as file:\n    for line in file:\n        print(line)",
+        "stdout": "north\n\neast\n",
         "stderr": "",
-        "explanation": "Notice the extra blank lines! The `\\n` in the file and `print()` both create a new line, doubling them up. We'll fix this next."
+        "explanation": "Each stored line ending combines with print() to leave a blank display line."
       },
       "why": "If a file has 10,000 lines, reading it line-by-line is much safer and uses less computer memory than grabbing it all at once."
     },
@@ -2354,10 +2363,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "line = \"map\\n\"\nprint(line.strip())",
-        "stdout": "map",
+        "code": "line = \"rope\\n\"\nprint(line.strip())",
+        "stdout": "rope",
         "stderr": "",
-        "explanation": "No extra blank line is printed."
+        "explanation": "strip() removes the hidden line ending from a different line of text."
       },
       "why": "Data from files is always messy. `.strip()` cleans it up so you can actually use it."
     },
@@ -2432,10 +2441,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import math\nprint(math.sqrt(9))",
-        "stdout": "3.0",
+        "code": "import math\nprint(math.sqrt(25))",
+        "stdout": "5.0",
         "stderr": "",
-        "explanation": "`math.sqrt(9)` asks the `math` toolbox for the square root tool."
+        "explanation": "The imported math toolbox calculates the square root of a different number."
       },
       "why": "Modules give you superpowers without having to code complex math or internet connections yourself."
     },
@@ -2468,10 +2477,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import math\nprint(math.sqrt(16))",
-        "stdout": "4.0",
+        "code": "import math\nprint(math.sqrt(36))",
+        "stdout": "6.0",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "math.sqrt() returns the number whose square is 36."
       },
       "why": "The dot system keeps names organized so your program doesn't confuse a tool called `math.sqrt` with one of your own functions."
     },
@@ -2503,10 +2512,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import math\nprint(math.ceil(4.2))",
-        "stdout": "5",
+        "code": "import math\nprint(math.ceil(7 / 3))",
+        "stdout": "3",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "7 divided by 3 is a little more than 2, so ceil() rounds upward to 3."
       },
       "why": "If you need 4.2 cars for a trip, you can't take 0.2 cars. You must take 5 cars. `ceil()` handles this real-world math."
     },
@@ -2542,10 +2551,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import random\nrandom.seed(7)\nprint(random.randint(1, 6))",
-        "stdout": "3",
+        "code": "import random\nrandom.seed(3)\nprint(random.randint(1, 6))",
+        "stdout": "2",
         "stderr": "",
-        "explanation": "Because of the seed `7`, the first roll will *always* be 3."
+        "explanation": "Seed 3 makes this different first die roll repeat as 2."
       },
       "why": "Seeding is vital for testing games and programs so you can fix bugs in predictable conditions."
     },
@@ -2577,10 +2586,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import random\nrandom.seed(2)\nprint(random.randint(1, 6))",
-        "stdout": "1",
+        "code": "import random\nrandom.seed(5)\nprint(random.randint(1, 6))",
+        "stdout": "5",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "randint includes both boundaries, and seed 5 makes this sample repeat as 5."
       },
       "why": "This is how games roll dice, pick enemy damage, or choose loot."
     },
@@ -2620,10 +2629,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "import math\nimport random\n\ndistance = 9\ntrips = math.ceil(distance / 4)\n\nrandom.seed(7)\nroll = random.randint(1, 6)\n\nprint(trips)\nprint(roll)",
-        "stdout": "3\n3",
+        "code": "import math\nimport random\n\ndistance = 10\ntrips = math.ceil(distance / 4)\nrandom.seed(3)\nroll = random.randint(1, 6)\nprint(trips)\nprint(roll)",
+        "stdout": "3\n2",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The model combines a different trip distance and seed from the checkpoint."
       },
       "why": "Real programs often rely on many different toolboxes working together."
     },
@@ -2659,10 +2668,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "from statistics import mean\nprint(mean([2, 4, 6]))",
-        "stdout": "4",
+        "code": "from statistics import mean\nprint(mean([1, 3, 5]))",
+        "stdout": "3",
         "stderr": "",
-        "explanation": "`mean()` calculates the average of a list of numbers."
+        "explanation": "The directly imported mean() returns the average of a different list."
       },
       "why": "This makes your code shorter and easier to read when you use a specific tool heavily."
     },
@@ -2695,10 +2704,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "from statistics import mean as average\nprint(average([3, 5]))",
-        "stdout": "4",
+        "code": "from statistics import mean as average\nprint(average([4, 8]))",
+        "stdout": "6",
         "stderr": "",
-        "explanation": "You can now use `average()` instead of `mean()`."
+        "explanation": "The alias average calls mean() for a different pair of numbers."
       },
       "why": "This lets you customize foreign code to fit the vocabulary of your own program."
     },
@@ -2730,10 +2739,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "from statistics import mean\nimport math\n\ndef planned(items):\n    return math.ceil(mean(items))\n\nprint(planned([2, 3, 4]))",
-        "stdout": "3",
+        "code": "from statistics import mean\nimport math\n\ndef planned(items):\n    return math.ceil(mean(items))\n\nprint(planned([4, 5, 6]))",
+        "stdout": "5",
         "stderr": "",
-        "explanation": "The mean of 2, 3, 4 is 3. The ceiling of 3 is 3."
+        "explanation": "The function nests the same tools around a different list and result."
       },
       "why": "Nesting functions lets you write complex transformations cleanly."
     },
@@ -2843,10 +2852,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    pass\n\nprint(\"Explorer ready\")",
-        "stdout": "Explorer ready",
+        "code": "class Waypoint:\n    pass\n\nprint(\"Waypoint ready\")",
+        "stdout": "Waypoint ready",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "pass keeps this different empty blueprint valid until it gains behavior."
       },
       "why": "Classes allow you to model complex things like Players, Enemies, or Vehicles, keeping their data and behavior bundled neatly together."
     },
@@ -2879,10 +2888,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    pass\n\nscout = Explorer()\nprint(\"Explorer\")",
-        "stdout": "Explorer",
+        "code": "class Waypoint:\n    pass\n\nmarker = Waypoint()\nprint(\"Waypoint\")",
+        "stdout": "Waypoint",
         "stderr": "",
-        "explanation": "`scout` is now a real object built from the `Explorer` blueprint."
+        "explanation": "Calling Waypoint() constructs a marker object from a different blueprint."
       },
       "why": "You can use one blueprint to build hundreds of unique objects (like 100 different enemies in a game)."
     },
@@ -2918,10 +2927,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def __init__(self):\n        print(\"ready\")\n\nExplorer()",
-        "stdout": "ready",
+        "code": "class Beacon:\n    def __init__(self):\n        print(\"active\")\n\nBeacon()",
+        "stdout": "active",
         "stderr": "",
-        "explanation": "Notice we never typed `Explorer.__init__()`. Just typing `Explorer()` triggered the setup function automatically."
+        "explanation": "Constructing a Beacon automatically runs its setup method."
       },
       "why": "`__init__` is where you set up the starting stats and data for a new object (like starting health = 100)."
     },
@@ -2953,10 +2962,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nscout = Explorer(\"Mia\")\nprint(scout.name)",
-        "stdout": "Mia",
+        "code": "class Guide:\n    def __init__(self, name):\n        self.name = name\n\nguide = Guide(\"Ari\")\nprint(guide.name)",
+        "stdout": "Ari",
         "stderr": "",
-        "explanation": "The string `\"Mia\"` is passed into the `name` parameter, and then glued permanently to the object using `self.name = name`."
+        "explanation": "The Guide object keeps a different name on its own self attribute."
       },
       "why": "This is how an object remembers who it is and what stats it has as the program runs."
     },
@@ -2988,10 +2997,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nscout = Explorer(\"Mia\")\nprint(scout.name)",
-        "stdout": "Mia",
+        "code": "class Explorer:\n    def __init__(self, name):\n        self.name = name\n\nscout = Explorer(\"Ari\")\nprint(scout.name)",
+        "stdout": "Ari",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "Dot access reads the different name stored on this Explorer object."
       },
       "why": "This allows the rest of your program to interact with the object's data."
     },
@@ -3031,10 +3040,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def __init__(self, name, role):\n        self.name = name\n        self.role = role\n\nscout = Explorer(\"Mia\", \"scout\")\nprint(f\"{scout.name}: {scout.role}\")",
-        "stdout": "Mia: scout",
+        "code": "class Explorer:\n    def __init__(self, name, role):\n        self.name = name\n        self.role = role\n\nguide = Explorer(\"Kai\", \"guide\")\nprint(f\"{guide.name}: {guide.role}\")",
+        "stdout": "Kai: guide",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This model stores and formats a different explorer card."
       },
       "why": "Setting up objects with multiple stats is how you begin building real applications."
     },
@@ -3071,10 +3080,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def signal(self):\n        return \"ready\"\n\nprint(Explorer().signal())",
-        "stdout": "ready",
+        "code": "class Beacon:\n    def status(self):\n        return \"active\"\n\nprint(Beacon().status())",
+        "stdout": "active",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The status method gives a different object its own reusable action."
       },
       "why": "Objects shouldn't just hold data; they should perform actions related to that data (like a Player object having a `.jump()` method)."
     },
@@ -3110,10 +3119,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def greet(self, name):\n        return f\"Hello, {name}\"\n\nprint(Explorer().greet(\"Mia\"))",
-        "stdout": "Hello, Mia",
+        "code": "class Guide:\n    def greet(self, name):\n        return f\"Welcome, {name}\"\n\nprint(Guide().greet(\"Ari\"))",
+        "stdout": "Welcome, Ari",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "Only the name argument is supplied; Python provides self for this different greeting method."
       },
       "why": "Methods need outside information to do their jobs properly."
     },
@@ -3145,10 +3154,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Explorer:\n    def __init__(self, name):\n        self.name = name\n        \n    def label(self):\n        return self.name\n\nprint(Explorer(\"Mia\").label())",
-        "stdout": "Mia",
+        "code": "class Explorer:\n    def __init__(self, name):\n        self.name = name\n\n    def label(self):\n        return self.name\n\nprint(Explorer(\"Ari\").label())",
+        "stdout": "Ari",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The method returns a different object's stored name."
       },
       "why": "It is better to ask an object for its data using a method rather than digging into its attributes directly from the outside."
     },
@@ -3180,10 +3189,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Pack:\n    def __init__(self):\n        self.count = 0\n        \n    def add(self):\n        self.count += 1\n\npack = Pack()\npack.add()\nprint(pack.count)",
-        "stdout": "1",
+        "code": "class Pack:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count += 1\n\npack = Pack()\npack.add()\npack.add()\nprint(pack.count)",
+        "stdout": "2",
         "stderr": "",
-        "explanation": "The object started at 0, but calling `.add()` changed its internal state to 1."
+        "explanation": "Two method calls change this model object's state from 0 to 2."
       },
       "why": "This is exactly how hit points, inventory limits, and score counters work in games."
     },
@@ -3219,10 +3228,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class Pack:\n    def __init__(self):\n        self.count = 0\n    def add(self):\n        self.count += 1\n\na = Pack()\nb = Pack()\n\na.add()\n\nprint(a.count)\nprint(b.count)",
-        "stdout": "1\n0",
+        "code": "class Pack:\n    def __init__(self):\n        self.count = 0\n\n    def add(self):\n        self.count += 1\n\na = Pack()\nb = Pack()\na.add()\nb.add()\nb.add()\nprint(a.count)\nprint(b.count)",
+        "stdout": "1\n2",
         "stderr": "",
-        "explanation": "Only `a` was changed. `b` remained at 0."
+        "explanation": "Changing both packs a different number of times proves their counts stay independent."
       },
       "why": "If you have 5 enemies, hitting Enemy A should not lower the health of Enemy B."
     },
@@ -3262,10 +3271,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "class QuestPack:\n    def __init__(self):\n        self.items = []\n        \n    def add(self, item):\n        self.items.append(item)\n        \n    def total(self):\n        return len(self.items)\n\npack = QuestPack()\npack.add(\"rope\")\nprint(pack.total())",
-        "stdout": "1",
+        "code": "class QuestPack:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def total(self):\n        return len(self.items)\n\npack = QuestPack()\npack.add(\"map\")\npack.add(\"lamp\")\nprint(pack.total())",
+        "stdout": "2",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The model stores two different items, so total() returns 2."
       },
       "why": "Managing lists inside objects is how real inventories, shopping carts, and databases are built."
     },
@@ -3302,10 +3311,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def parse_quantity(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return \"invalid\"\n        \n    if value <= 0:\n        return \"invalid\"\n        \n    return value\n\nprint(parse_quantity(\"3\"))",
-        "stdout": "3",
+        "code": "def parse_quantity(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return \"invalid\"\n\n    if value <= 0:\n        return \"invalid\"\n\n    return value\n\nprint(parse_quantity(\"4\"))",
+        "stdout": "4",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The different positive sample passes both safety checks and returns 4."
       },
       "why": "Building large programs requires writing solid, safe utility functions first."
     },
@@ -3333,10 +3342,10 @@ export const revisedLearnerContent = Object.freeze([
       "what": "In larger scripts, you define your utility functions at the top, and your classes below them.",
       "symbols": [],
       "example": {
-        "code": "# (parse_quantity function is here)\n\nclass QuestPack:\n    def __init__(self):\n        self.items = []\n    def add(self, item):\n        self.items.append(item)\n    def total(self):\n        return len(self.items)\n\npack = QuestPack()\npack.add(\"rope\")\nprint(pack.total())",
-        "stdout": "1",
+        "code": "class QuestPack:\n    def __init__(self):\n        self.items = []\n\n    def add(self, item):\n        self.items.append(item)\n\n    def total(self):\n        return len(self.items)\n\npack = QuestPack()\npack.add(\"map\")\npack.add(\"lamp\")\nprint(pack.total())",
+        "stdout": "2",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This project model uses two different items instead of the learner's one-item test."
       },
       "why": "Organizing code logically helps you assemble large projects."
     },
@@ -3373,10 +3382,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "def load_entries(lines, pack):\n    for line in lines:\n        value = line.strip()\n        if value:  # Skips empty lines!\n            pack.add(value)\n\nclass QuestPack:\n    def __init__(self):\n        self.items = []\n    def add(self, item):\n        self.items.append(item)\n    def total(self):\n        return len(self.items)\n\npack = QuestPack()\nload_entries([\"rope\\n\", \"\", \"map\\n\"], pack)\nprint(pack.total())",
+        "code": "def load_entries(lines, pack):\n    for line in lines:\n        value = line.strip()\n        if value:\n            pack.append(value)\n\nentries = []\nload_entries([\"north\\n\", \"\", \"east\\n\"], entries)\nprint(len(entries))",
         "stdout": "2",
         "stderr": "",
-        "explanation": "The empty string `\"\"` is skipped, leaving 2 items."
+        "explanation": "A plain list demonstrates cleaning and skipping blank lines without copying the QuestPack project solution."
       },
       "why": "Real data has blank lines. Your logic must filter them out."
     },
@@ -3413,10 +3422,10 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "with open(\"report.txt\", \"w\") as file:\n    file.write(\"Items: 2\\n\")\nprint(\"Items: 2\")",
-        "stdout": "Items: 2",
+        "code": "with open(\"summary.txt\", \"w\") as file:\n    file.write(\"Stops: 3\\n\")\nprint(\"Stops: 3\")",
+        "stdout": "Stops: 3",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The model writes a different report filename, label, and value."
       },
       "why": "Generating output is the final goal of most data processing programs."
     },
@@ -3443,10 +3452,10 @@ export const revisedLearnerContent = Object.freeze([
       "what": "This is called \"orchestration\". You are plugging together the parser, the class, and the file writer into one flowing program.",
       "symbols": [],
       "example": {
-        "code": "def parse_quantity(text):\n    try:\n        value = int(text)\n    except ValueError:\n        return \"invalid\"\n    if value <= 0:\n        return \"invalid\"\n    return value\n\nclass QuestPack:\n    def __init__(self):\n        self.items = []\n    def add(self, item):\n        self.items.append(item)\n    def total(self):\n        return len(self.items)\n\n# Orchestration:\npack = QuestPack()\npack.add(\"rope\")\npack.add(\"map\")\n\nwith open(\"report.txt\", \"w\") as file:\n    file.write(f\"Items: {pack.total()}\\n\")\n    \nprint(f\"Items: {pack.total()}\")",
-        "stdout": "Items: 2",
+        "code": "def label_count(count):\n    return f\"Stops: {count}\"\n\nstops = [\"Pine\"]\nsummary = label_count(len(stops))\nwith open(\"summary.txt\", \"w\") as file:\n    file.write(f\"{summary}\\n\")\nprint(summary)",
+        "stdout": "Stops: 1",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "This smaller orchestration model connects a function, collection, and file without revealing the final tracker solution."
       },
       "why": "You have now built a complete software pipeline from scratch."
     },

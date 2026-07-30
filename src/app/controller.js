@@ -1,5 +1,6 @@
 import { getValidation, levels } from "../curriculum/index.js";
 import { createEditor } from "../editor/create-editor.js";
+import { describeInputRequests } from "../editor/input-requests.js";
 import { normalizeResult } from "../grading/result-normalizer.js";
 import {
   PROGRESS_STORAGE_KEY,
@@ -559,6 +560,10 @@ export function createController({
     if (inputCount > 0) {
       openInputDialog(elements.dialogHost, {
         count: inputCount,
+        requests: describeInputRequests(
+          editor?.getCode() ?? currentCode,
+          inputCount,
+        ),
         trigger: elements.runButton,
         onSubmit: (previewInputs) => {
           void runPreparedLevel({ level, validation, previewInputs });

@@ -52,14 +52,14 @@ export function resolveStarterCode(
 }
 
 const EXAMPLE_INPUTS = Object.freeze({
-  11: ["Ari"],
-  12: ["Mira"],
+  11: ["east"],
+  12: ["Ari"],
   13: ["7"],
-  14: ["map"],
-  15: ["18"],
+  14: ["green"],
+  15: ["15"],
   16: ["yes"],
-  17: ["7"],
-  18: ["Mia", "9"],
+  17: ["15"],
+  18: ["Noa", "3"],
 });
 
 const EXAMPLE_SEED_FILES = Object.freeze({});

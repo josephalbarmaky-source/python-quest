@@ -1,2 +1,2 @@
-for number in range(2, 14, 3):
-    print(number)
+for marker in range(2, 6):
+    print(marker)

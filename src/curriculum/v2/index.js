@@ -115,40 +115,6 @@ const STARTER_COMPATIBILITY_REPLACEMENTS = Object.freeze({
   85: 'def parse_quantity(text):\n    return 0\n\nprint(parse_quantity("3"))',
 });
 
-const EXAMPLE_COMPATIBILITY_REPLACEMENTS = Object.freeze({
-  11: {
-    code: '# Imagine the user types "Ari"\nname = input("What is your name? ")\nprint(f"Hello, {name}")',
-  },
-  12: {
-    code: 'name = input("What is your name? ")\nrole = "navigator"\ncamp = "Pine"\nprint(f"{name} is the {role} at {camp}")',
-  },
-  13: {
-    code: 'steps = int(input("How many trail steps? "))\nprint(steps + 1)',
-  },
-  14: {
-    code: 'word = input("Which trail word? ")\nprint(word == "map")',
-    stdout: "True",
-  },
-  15: {
-    code: 'age = int(input("How old are you? "))\nprint(age >= 18)',
-    stdout: "True",
-  },
-  16: {
-    code: 'ready = input("Are you ready? ")\nif ready == "yes":\n    print("Go")\nelse:\n    print("Wait")',
-  },
-  17: {
-    code: 'score = int(input("What is your score? "))\nif score < 5:\n    print("low")\nelif score < 10:\n    print("middle")\nelse:\n    print("high")',
-  },
-  18: {
-    code: 'name = input("What is your name? ")\nage = int(input("How old are you? "))\nif age < 13:\n    print(f"{name}: apprentice")\nelif age < 18:\n    print(f"{name}: scout")\nelse:\n    print(f"{name}: explorer")',
-  },
-  51: {
-    code: 'text = "map"\ntry:\n    print(int(text))\nexcept ValueError:\n    print("not a number")',
-  },
-  64: { code: "import math\nprint(math.ceil(9 / 2))" },
-  59: { stdout: "rope\n\nmap\n" },
-});
-
 function revisedStarter(level, content) {
   const replacement = STARTER_COMPATIBILITY_REPLACEMENTS[level.id];
   if (level.challenge.starter.kind === "carry-forward") {
@@ -172,13 +138,7 @@ function withRevisedLearnerContent(level) {
     ...level,
     title: content.title,
     objective: content.objective,
-    lesson: {
-      ...content.lesson,
-      example: {
-        ...content.lesson.example,
-        ...EXAMPLE_COMPATIBILITY_REPLACEMENTS[level.id],
-      },
-    },
+    lesson: content.lesson,
     challenge: {
       ...level.challenge,
       brief: content.challenge.brief,
