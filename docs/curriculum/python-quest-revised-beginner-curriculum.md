@@ -330,9 +330,9 @@ This checkpoint combines small tools you already practiced: printing text, print
 **Why it matters:** Combining familiar pieces is how a program becomes useful.
 
 ### Symbols
-- `#` for notes
-- `print()` for showing text
-- `+`, `-`, `*`, `/` for math
+- `#` — Starts a note that Python skips when it runs your program.
+- `print()` — Shows a value or message on the screen.
+- `+`, `-`, `*`, `/` — Add, subtract, multiply, or divide numbers inside a calculation.
 
 ### Example
 
@@ -726,9 +726,9 @@ This checkpoint combines variables, f-strings, and `input()` that you have alrea
 **Why it matters:** A program feels personal and useful when it takes user input and formats it nicely.
 
 ### Symbols
-- `input()`
-- `=`
-- `f"text {variable}"`
+- `input()` — Pauses the program and gives back the text a person types.
+- `=` — Stores the value on the right under the name on the left.
+- `f"text {variable}"` — The `f` lets braces insert a stored value into a message.
 
 ### Example
 
@@ -1134,9 +1134,9 @@ This checkpoint combines `input()`, `int()`, comparisons, and an `if / elif / el
 **Why it matters:** A complete decision program turns simple data into a useful result.
 
 ### Symbols
-- `int(input())`
-- `if`, `elif`, `else`
-- `:` and indentation
+- `int(input())` — Reads typed text and turns it into a whole number.
+- `if`, `elif`, `else` — Check the first choice, a middle choice, then the remaining choice.
+- `:` and indentation — The colon starts a branch; the indented lines belong to that branch.
 
 ### Example
 
@@ -1538,8 +1538,8 @@ This checkpoint combines a countdown `while` loop with an accumulator `for` loop
 **Why it matters:** Real programs often do multiple loop tasks in sequence to process data.
 
 ### Symbols
-- `while`, `-=`
-- `for`, `range()`, `+=`
+- `while`, `-=` — Repeat while the condition is true, then subtract so the countdown can finish.
+- `for`, `range()`, `+=` — Visit each number from `range()` and add it into the running total.
 
 ### Example
 
@@ -1934,9 +1934,9 @@ This checkpoint combines making, extending, counting, and visiting a list.
 **Why it matters:** This combines all list operations into a single useful program.
 
 ### Symbols
-- `.append()`
-- `len()`
-- `for item in list:`
+- `.append()` — Adds one new item to the end of a list.
+- `len()` — Counts how many items are in a list.
+- `for item in list:` — Visits one item at a time and stores that current item in `item`.
 
 ### Example
 
@@ -2319,9 +2319,9 @@ This checkpoint tests building, updating, and visiting a labelled dictionary rec
 **Why it matters:** This prepares you for managing complex data.
 
 ### Symbols
-- `{ }`
-- `dict["key"] = new_value`
-- `dict.items()`
+- `{ }` — Makes a dictionary that stores labelled key-and-value pairs.
+- `dict["key"] = new_value` — Replaces the value stored under one dictionary key.
+- `dict.items()` — Gives a loop each key and its matching value.
 
 ### Example
 
@@ -2702,9 +2702,9 @@ This checkpoint combines tuples, sets, unpacking, `len()`, and `in`.
 **Why it matters:** It proves you can mix and match different collections in a single program.
 
 ### Symbols
-- `x, y = `
-- `in`
-- `len()`
+- `x, y = ` — Unpacks the first tuple value into `x` and the second into `y`.
+- `in` — Asks whether a value is inside a collection, returning `True` or `False`.
+- `len()` — Counts the values in the set after duplicates have been removed.
 
 ### Example
 
@@ -3109,9 +3109,9 @@ This checkpoint tests `def`, parameters, `return`, and combining them with earli
 **Why it matters:** Writing functions that manipulate data and return strings is a core daily programming task.
 
 ### Symbols
-- `def function(param):`
-- `return`
-- `len()`
+- `def function(param):` — Defines a reusable function and names the value it receives.
+- `return` — Sends the function's answer back to the line that called it.
+- `len()` — Counts the number of stops in the route list.
 
 ### Example
 
@@ -3496,9 +3496,9 @@ This checkpoint tests writing a function that checks for a math rule (you can't 
 **Why it matters:** Finding bugs by guarding your math prevents sudden crashes in the real world.
 
 ### Symbols
-- `if count == 0:`
-- `return "invalid"`
-- `return total / count`
+- `if count == 0:` — Checks for zero before Python tries to divide by it.
+- `return "invalid"` — Stops the function early with a safe text result.
+- `return total / count` — Returns the average only after the zero check has passed.
 
 ### Example
 
@@ -3955,9 +3955,9 @@ This checkpoint combines writing files, `\n`, reading line-by-line, `.strip()`, 
 **Why it matters:** This represents a real-world task: reading messy text logs and turning them into real math totals.
 
 ### Symbols
-- `file.write(f"{score}\n")`
-- `for line in file:`
-- `int(line.strip())`
+- `file.write(f"{score}\n")` — Writes one score followed by a new-line character into the file.
+- `for line in file:` — Reads one line from the open file on each loop turn.
+- `int(line.strip())` — Removes the line ending, then turns the remaining number text into an integer.
 
 ### Example
 
@@ -4336,9 +4336,9 @@ This checkpoint combines multiple tools from different modules (`math` and `rand
 **Why it matters:** Real programs often rely on many different toolboxes working together.
 
 ### Symbols
-- `import math`, `import random`
-- `math.ceil()`
-- `random.seed()`, `random.randint()`
+- `import math`, `import random` — Make the `math` and `random` toolboxes available in this program.
+- `math.ceil()` — Rounds a number up to the next whole number.
+- `random.seed()`, `random.randint()` — Set a repeatable random starting point, then choose an integer in a range.
 
 ### Example
 
@@ -5089,9 +5089,9 @@ This checkpoint combines `class`, `__init__`, multiple parameters, `self` attrib
 **Why it matters:** Setting up objects with multiple stats is how you begin building real applications.
 
 ### Symbols
-- `def __init__(self, param1, param2):`
-- `self.attr1 = param1`
-- `object.attr1`
+- `def __init__(self, param1, param2):` — Runs when an object is created and receives the starting values.
+- `self.attr1 = param1` — Saves one starting value as data on this specific object.
+- `object.attr1` — Reads a value that was stored on an object.
 
 ### Example
 
@@ -5441,7 +5441,7 @@ When you build two objects from the same class, they are completely separate. If
 
 ### Symbols
 
-- `a = Pack()`
+- `a = Pack()` — Creates one new `Pack` object and stores it in `a`.
 - `b = Pack()` — Two entirely separate objects.
 
 ### Example
@@ -5518,9 +5518,9 @@ This checkpoint combines `class`, `__init__`, methods, lists, `.append()`, and `
 **Why it matters:** Managing lists inside objects is how real inventories, shopping carts, and databases are built.
 
 ### Symbols
-- `self.items = []`
-- `self.items.append(item)`
-- `len(self.items)`
+- `self.items = []` — Creates an empty item list that belongs to this one pack object.
+- `self.items.append(item)` — Adds the received item to this pack's list.
+- `len(self.items)` — Counts the items currently stored in this pack.
 
 ### Example
 
@@ -5600,8 +5600,8 @@ This starts our final project. We will build it in stages. First, we need a safe
 **Why it matters:** Building large programs requires writing solid, safe utility functions first.
 
 ### Symbols
-- `try / except ValueError`
-- `if value <= 0:`
+- `try / except ValueError` — Attempts the conversion and returns a safe answer if the text is not a number.
+- `if value <= 0:` — Rejects zero and negative numbers after a successful conversion.
 
 ### Example
 
@@ -5745,7 +5745,7 @@ Our loader needs to loop through lines, `.strip()` them, and use an `if` stateme
 **Why it matters:** Real data has blank lines. Your logic must filter them out.
 
 ### Symbols
-- `value = line.strip()`
+- `value = line.strip()` — Removes surrounding spaces and line endings, then stores the cleaned text.
 - `if value:` — In Python, an empty string `""` evaluates to `False`. A string with text is `True`.
 
 ### Example
@@ -5832,8 +5832,8 @@ For the final stage, we will write a specific string to a file using `with open`
 **Why it matters:** Generating output is the final goal of most data processing programs.
 
 ### Symbols
-- `with open("report.txt", "w")`
-- `file.write()`
+- `with open("report.txt", "w")` — Opens `report.txt` for writing and gives the open file the name `file`.
+- `file.write()` — Puts the text you provide into the open file.
 
 ### Example
 

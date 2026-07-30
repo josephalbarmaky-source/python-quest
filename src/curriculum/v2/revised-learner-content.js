@@ -1,6 +1,7 @@
 // Generated from docs/curriculum/python-quest-revised-beginner-curriculum.md.
 // Run npm run generate:curriculum after updating that source.
 
+// prettier-ignore
 export const revisedLearnerContent = Object.freeze([
   {
     "id": 1,
@@ -221,16 +222,16 @@ export const revisedLearnerContent = Object.freeze([
       "what": "This checkpoint combines small tools you already practiced: printing text, printing calculations, and making notes. There are no new ideas here.",
       "symbols": [
         {
-          "code": "#` for notes",
-          "meaning": "A code shape to use in this mission."
+          "code": "#",
+          "meaning": "Starts a note that Python skips when it runs your program."
         },
         {
-          "code": "print()` for showing text",
-          "meaning": "A code shape to use in this mission."
+          "code": "print()",
+          "meaning": "Shows a value or message on the screen."
         },
         {
-          "code": "+`, `-`, `*`, `/` for math",
-          "meaning": "A code shape to use in this mission."
+          "code": "+`, `-`, `*`, `/",
+          "meaning": "Add, subtract, multiply, or divide numbers inside a calculation."
         }
       ],
       "example": {
@@ -478,15 +479,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "input()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Pauses the program and gives back the text a person types."
         },
         {
           "code": "=",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Stores the value on the right under the name on the left."
         },
         {
           "code": "f\"text {variable}\"",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "The `f` lets braces insert a stored value into a message."
         }
       ],
       "example": {
@@ -748,15 +749,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "int(input())",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Reads typed text and turns it into a whole number."
         },
         {
           "code": "if`, `elif`, `else",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Check the first choice, a middle choice, then the remaining choice."
         },
         {
           "code": ":` and indentation",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "The colon starts a branch; the indented lines belong to that branch."
         }
       ],
       "example": {
@@ -983,11 +984,11 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "while`, `-=",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Repeat while the condition is true, then subtract so the countdown can finish."
         },
         {
           "code": "for`, `range()`, `+=",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Visit each number from `range()` and add it into the running total."
         }
       ],
       "example": {
@@ -1206,15 +1207,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": ".append()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Adds one new item to the end of a list."
         },
         {
           "code": "len()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Counts how many items are in a list."
         },
         {
           "code": "for item in list:",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Visits one item at a time and stores that current item in `item`."
         }
       ],
       "example": {
@@ -1435,15 +1436,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "{ }",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Makes a dictionary that stores labelled key-and-value pairs."
         },
         {
           "code": "dict[\"key\"] = new_value",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Replaces the value stored under one dictionary key."
         },
         {
           "code": "dict.items()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Gives a loop each key and its matching value."
         }
       ],
       "example": {
@@ -1654,15 +1655,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "x, y = ",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Unpacks the first tuple value into `x` and the second into `y`."
         },
         {
           "code": "in",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Asks whether a value is inside a collection, returning `True` or `False`."
         },
         {
           "code": "len()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Counts the values in the set after duplicates have been removed."
         }
       ],
       "example": {
@@ -1886,15 +1887,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "def function(param):",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Defines a reusable function and names the value it receives."
         },
         {
           "code": "return",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Sends the function's answer back to the line that called it."
         },
         {
           "code": "len()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Counts the number of stops in the route list."
         }
       ],
       "example": {
@@ -2117,15 +2118,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "if count == 0:",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Checks for zero before Python tries to divide by it."
         },
         {
           "code": "return \"invalid\"",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Stops the function early with a safe text result."
         },
         {
           "code": "return total / count",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Returns the average only after the zero check has passed."
         }
       ],
       "example": {
@@ -2384,15 +2385,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "file.write(f\"{score}\\n\")",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Writes one score followed by a new-line character into the file."
         },
         {
           "code": "for line in file:",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Reads one line from the open file on each loop turn."
         },
         {
           "code": "int(line.strip())",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Removes the line ending, then turns the remaining number text into an integer."
         }
       ],
       "example": {
@@ -2607,15 +2608,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "import math`, `import random",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Make the `math` and `random` toolboxes available in this program."
         },
         {
           "code": "math.ceil()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Rounds a number up to the next whole number."
         },
         {
           "code": "random.seed()`, `random.randint()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Set a repeatable random starting point, then choose an integer in a range."
         }
       ],
       "example": {
@@ -3018,15 +3019,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "def __init__(self, param1, param2):",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Runs when an object is created and receives the starting values."
         },
         {
           "code": "self.attr1 = param1",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Saves one starting value as data on this specific object."
         },
         {
           "code": "object.attr1",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Reads a value that was stored on an object."
         }
       ],
       "example": {
@@ -3210,7 +3211,7 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "a = Pack()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Creates one new `Pack` object and stores it in `a`."
         },
         {
           "code": "b = Pack()",
@@ -3249,15 +3250,15 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "self.items = []",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Creates an empty item list that belongs to this one pack object."
         },
         {
           "code": "self.items.append(item)",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Adds the received item to this pack's list."
         },
         {
           "code": "len(self.items)",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Counts the items currently stored in this pack."
         }
       ],
       "example": {
@@ -3293,11 +3294,11 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "try / except ValueError",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Attempts the conversion and returns a safe answer if the text is not a number."
         },
         {
           "code": "if value <= 0:",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Rejects zero and negative numbers after a successful conversion."
         }
       ],
       "example": {
@@ -3364,7 +3365,7 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "value = line.strip()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Removes surrounding spaces and line endings, then stores the cleaned text."
         },
         {
           "code": "if value:",
@@ -3404,11 +3405,11 @@ export const revisedLearnerContent = Object.freeze([
       "symbols": [
         {
           "code": "with open(\"report.txt\", \"w\")",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Opens `report.txt` for writing and gives the open file the name `file`."
         },
         {
           "code": "file.write()",
-          "meaning": "A code shape to use in this mission."
+          "meaning": "Puts the text you provide into the open file."
         }
       ],
       "example": {

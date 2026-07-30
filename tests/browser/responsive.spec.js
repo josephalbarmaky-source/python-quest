@@ -436,6 +436,123 @@ test("desktop workspace keeps success feedback clear of the enabled Next button"
   expect(workspaceLayout.nextHitIsActionable).toBe(true);
 });
 
+test("desktop checkpoint completion keeps its full card inside the feedback pane", async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+
+  const completionLayout = await page.evaluate(async () => {
+    const [{ getLevel }, { renderCelebration }] = await Promise.all([
+      import("/src/curriculum/index.js"),
+      import("/src/ui/celebration.js"),
+    ]);
+    const feedback = document.querySelector(".feedback-host");
+    const navigation = document.querySelector(".level-navigation");
+    renderCelebration(feedback, {
+      level: getLevel(12),
+      firstPass: true,
+      nextLevelId: 13,
+    });
+    const card = feedback.querySelector(".celebration-card");
+    const nextAction = card.querySelector(".primary-button");
+    const persistentNext = [...navigation.querySelectorAll("button")].find(
+      (button) => button.textContent === "Next",
+    );
+    persistentNext.disabled = false;
+    feedback.scrollTop = feedback.scrollHeight;
+    const actionBounds = nextAction.getBoundingClientRect();
+    const persistentNextBounds = persistentNext.getBoundingClientRect();
+    const hit = document.elementFromPoint(
+      actionBounds.left + actionBounds.width / 2,
+      actionBounds.top + actionBounds.height / 2,
+    );
+    const persistentNextHit = document.elementFromPoint(
+      persistentNextBounds.left + persistentNextBounds.width / 2,
+      persistentNextBounds.top + persistentNextBounds.height / 2,
+    );
+    return {
+      cardOverflow: getComputedStyle(card).overflow,
+      feedback: feedback.getBoundingClientRect().toJSON(),
+      feedbackClientHeight: feedback.clientHeight,
+      feedbackScrollHeight: feedback.scrollHeight,
+      feedbackScrollTop: feedback.scrollTop,
+      navigation: navigation.getBoundingClientRect().toJSON(),
+      action: actionBounds.toJSON(),
+      actionIsActionable: hit === nextAction || nextAction.contains(hit),
+      persistentNextIsActionable:
+        persistentNextHit === persistentNext ||
+        persistentNext.contains(persistentNextHit),
+    };
+  });
+
+  expect(completionLayout.cardOverflow).toBe("hidden");
+  expect(completionLayout.feedbackScrollHeight).toBeGreaterThan(
+    completionLayout.feedbackClientHeight,
+  );
+  expect(completionLayout.feedbackScrollTop).toBeGreaterThan(0);
+  expect(completionLayout.action.top).toBeGreaterThanOrEqual(
+    completionLayout.feedback.top,
+  );
+  expect(completionLayout.action.bottom).toBeLessThanOrEqual(
+    completionLayout.feedback.bottom,
+  );
+  expect(completionLayout.feedback.bottom).toBeLessThanOrEqual(
+    completionLayout.navigation.top,
+  );
+  expect(completionLayout.actionIsActionable).toBe(true);
+  expect(completionLayout.persistentNextIsActionable).toBe(true);
+});
+
+test("normal desktop checkpoint completion shows its actions without scrolling", async ({
+  page,
+}) => {
+  await seedStorage(page);
+  await page.setViewportSize({ width: 1360, height: 848 });
+  await page.goto("/#level=1");
+  await waitForCardReveal(page);
+
+  const completionLayout = await page.evaluate(async () => {
+    const [{ getLevel }, { renderCelebration }] = await Promise.all([
+      import("/src/curriculum/index.js"),
+      import("/src/ui/celebration.js"),
+    ]);
+    const feedback = document.querySelector(".feedback-host");
+    const navigation = document.querySelector(".level-navigation");
+    renderCelebration(feedback, {
+      level: getLevel(12),
+      firstPass: true,
+      nextLevelId: 13,
+    });
+    const nextAction = feedback.querySelector(
+      ".celebration-card .primary-button",
+    );
+    const action = nextAction.getBoundingClientRect();
+    return {
+      feedback: feedback.getBoundingClientRect().toJSON(),
+      feedbackClientHeight: feedback.clientHeight,
+      feedbackScrollHeight: feedback.scrollHeight,
+      navigation: navigation.getBoundingClientRect().toJSON(),
+      action: action.toJSON(),
+    };
+  });
+
+  expect(completionLayout.feedbackScrollHeight).toBeLessThanOrEqual(
+    completionLayout.feedbackClientHeight,
+  );
+  expect(completionLayout.action.top).toBeGreaterThanOrEqual(
+    completionLayout.feedback.top,
+  );
+  expect(completionLayout.action.bottom).toBeLessThanOrEqual(
+    completionLayout.feedback.bottom,
+  );
+  expect(completionLayout.feedback.bottom).toBeLessThanOrEqual(
+    completionLayout.navigation.top,
+  );
+});
+
 test("desktop, tablet, and mobile preserve the required visual order", async ({
   page,
 }) => {

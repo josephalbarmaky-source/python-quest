@@ -370,13 +370,13 @@ test("keeps checkpoint replay feedback concise without repeating unit completion
   expect(host.textContent).not.toContain("Unit 2 complete");
 });
 
-test("keeps desktop celebration feedback scrollable above fixed level navigation", () => {
+test("keeps desktop celebration feedback contained above fixed level navigation", () => {
   const styles = readFileSync("src/styles/layout.css", "utf8");
 
-  expect(styles).toContain(
+  expect(styles).not.toContain(
     ".workspace .feedback-host .celebration-card {\n    overflow: visible;\n  }",
   );
-  expect(styles).toContain("max-height: min(12rem, 30vh);");
+  expect(styles).toContain("max-height: min(15rem, 30vh);");
 });
 
 test("keeps Playwright browser specifications out of the default Vitest scope", async () => {

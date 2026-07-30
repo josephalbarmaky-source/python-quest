@@ -89,12 +89,20 @@ function bullets(value) {
   return [...value.matchAll(/^- (.+)$/gm)].map((match) => match[1]);
 }
 
-function symbols(value) {
+function symbols(value, levelId) {
   return bullets(value).map((entry) => {
-    const [rawCode, rawMeaning] = entry.split(" — ", 2);
+    const separator = entry.match(/^(.*?)\s+—\s*(.*)$/);
+    const rawCode = separator?.[1].trim() ?? entry.trim();
+    const rawMeaning = separator?.[2].trim() ?? "";
+    const code = rawCode.replace(/^`|`$/g, "");
+    if (!rawMeaning) {
+      throw new Error(
+        `Level ${levelId} symbol \`${code}\` needs a beginner-friendly explanation.`,
+      );
+    }
     return {
-      code: rawCode.replace(/^`|`$/g, ""),
-      meaning: rawMeaning ?? "A code shape to use in this mission.",
+      code,
+      meaning: rawMeaning,
     };
   });
 }
@@ -141,7 +149,7 @@ export function parseCurriculumMarkdown(markdown) {
         objective: normalizeMarkdown(sections.get("Objective") ?? ""),
         lesson: {
           what: normalizeMarkdown(what),
-          symbols: symbols(sections.get("Symbols") ?? ""),
+          symbols: symbols(sections.get("Symbols") ?? "", Number(rawId)),
           example: {
             code: normalizeMarkdown(firstPythonCode(exampleSection)),
             stdout: normalizeMarkdown(firstTextCode(exampleSection, "Output")),
@@ -172,7 +180,7 @@ export function parseCurriculumMarkdown(markdown) {
 }
 
 export function renderContentModule(content) {
-  return `// Generated from docs/curriculum/python-quest-revised-beginner-curriculum.md.\n// Run npm run generate:curriculum after updating that source.\n\nexport const revisedLearnerContent = Object.freeze(${JSON.stringify(content, null, 2)});\n`;
+  return `// Generated from docs/curriculum/python-quest-revised-beginner-curriculum.md.\n// Run npm run generate:curriculum after updating that source.\n\n// prettier-ignore\nexport const revisedLearnerContent = Object.freeze(${JSON.stringify(content, null, 2)});\n`;
 }
 
 export function renderSourceMapping(content) {
