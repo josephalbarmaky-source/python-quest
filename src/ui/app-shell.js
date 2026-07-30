@@ -270,10 +270,6 @@ export function createAppShell(root) {
     [trailNav, main, workspace],
   );
   const dialogHost = element(document, "div", { id: "dialog-host" });
-  const footer = element(document, "footer", {
-    className: "app-footer",
-    textContent: "Python Quest runs locally in your browser.",
-  });
 
   root.replaceChildren(
     skipLink,
@@ -281,7 +277,6 @@ export function createAppShell(root) {
     onboardingHost,
     levelShell,
     dialogHost,
-    footer,
   );
 
   return {
@@ -320,6 +315,5 @@ export function createAppShell(root) {
     navigationHost,
     workspace,
     dialogHost,
-    footer,
   };
 }

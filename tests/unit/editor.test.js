@@ -209,3 +209,22 @@ test("renders exact control states plus text-only console and structured feedbac
     "Progress cannot be saved",
   );
 });
+
+test("hides the empty input transcript and shows recorded answers", () => {
+  const elements = createShellElements();
+
+  renderConsole(elements, { inputs: [] });
+  expect(elements.inputTranscript.hidden).toBe(true);
+  expect(elements.inputTranscript.textContent).toBe("");
+
+  renderConsole(elements, {
+    inputs: [{ prompt: "Name?", answer: "Mira" }],
+  });
+  expect(elements.inputTranscript.hidden).toBe(false);
+  expect(elements.inputTranscript.textContent).toContain("Prompt: Name?");
+  expect(elements.inputTranscript.textContent).toContain("Answer: Mira");
+
+  renderConsole(elements, { inputs: [] });
+  expect(elements.inputTranscript.hidden).toBe(true);
+  expect(elements.inputTranscript.textContent).toBe("");
+});
