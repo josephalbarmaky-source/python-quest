@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { describe, expect, test } from "vitest";
+import { getLevel, getValidation } from "../../src/curriculum/index.js";
 import { profileFor as legacyProfileFor } from "../../src/curriculum/concepts.js";
 import {
   conceptMilestones,
@@ -232,6 +233,34 @@ print(json.dumps({"analysis": analysis, "result": result}))
   return JSON.parse(result.stdout);
 }
 
+function runAuthoredCase(levelId, code) {
+  const level = getLevel(levelId);
+  const validation = getValidation(level.challenge.validationId);
+  const payload = {
+    requestId: `level-${levelId}-fixture-regression`,
+    code,
+    level,
+    validation,
+    case: validation.cases.find(
+      ({ id }) => id === level.challenge.visibleCaseId,
+    ),
+  };
+  const script = `${PYTHON_HARNESS_SOURCE}
+import json
+import sys
+payload = json.loads(sys.argv[1])
+analysis = _pq_analyze_source(payload)
+result = _pq_run_case(payload) if analysis["ok"] else None
+print(json.dumps({"analysis": analysis, "result": result}))
+`;
+  const result = spawnSync("python3", ["-c", script, JSON.stringify(payload)], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
 function expectBoundary(results, offset) {
   expect(results[offset].failureCode).toBe("future_concept");
   expect(results[offset + 1]).toMatchObject({
@@ -304,6 +333,36 @@ describe("version-two atomic concept definitions", () => {
     for (const invalid of [0, 90, 1.5, "1", null]) {
       expect(() => lookup(invalid)).toThrow("levelId must be between 1 and 89");
     }
+  });
+});
+
+describe("authored input fixtures", () => {
+  test("runs Level 11 with its authored sample input", () => {
+    const valid = runAuthoredCase(
+      11,
+      'name = input()\nprint(f"Hello, {name}")',
+    );
+    const missingInput = runAuthoredCase(11, 'print("Hello, Mira")');
+    const wrongGreeting = runAuthoredCase(
+      11,
+      'name = input()\nprint(f"Hi, {name}")',
+    );
+
+    expect(valid.analysis).toMatchObject({ ok: true, failureCode: null });
+    expect(valid.result).toMatchObject({
+      outcome: "passed",
+      visible: { stdout: "Hello, Mira" },
+    });
+    expect(missingInput.analysis.failureCode).toBe("missing_requirement");
+    expect(missingInput.result).toBeNull();
+    expect(wrongGreeting.analysis).toMatchObject({
+      ok: true,
+      failureCode: null,
+    });
+    expect(wrongGreeting.result).toMatchObject({
+      outcome: "assertion_failed",
+      visible: { stdout: "Hi, Mira" },
+    });
   });
 });
 

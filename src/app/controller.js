@@ -369,8 +369,6 @@ export function createController({
       expected: runResult?.expected ?? null,
       actual: runResult?.actual ?? null,
       failureCode: runResult?.failureCode ?? null,
-      hints: level.challenge.hints,
-      revealedHints: state.revealedHints[level.id] ?? 0,
       storageWarning,
       firstPassXp: runResult?.firstPassXp ?? null,
       canRunAgain: state.runtime.status === "ready",
@@ -452,6 +450,8 @@ export function createController({
     }
     if (levelChanged) {
       checkpointCelebration = null;
+      elements.main.scrollTop = 0;
+      elements.workspace.scrollTop = 0;
     }
     const draftReset =
       action.type === ACTIONS.RESET_DRAFT ||

@@ -181,6 +181,11 @@ export function createAppShell(root) {
     },
     [runButton, resetButton],
   );
+  const editorHeader = element(document, "header", {
+    className: "editor-header",
+  });
+  editorHeader.append(editorHost.querySelector("h2"), controlsHost);
+  editorHost.prepend(editorHeader);
   const stdout = element(document, "pre", {
     className: "console-output stdout",
     role: "region",
@@ -252,7 +257,7 @@ export function createAppShell(root) {
       ariaLabel: "Code and results",
       tabIndex: 0,
     },
-    [editorHost, controlsHost, consoleHost, feedbackHost, navigationHost],
+    [editorHost, consoleHost, feedbackHost, navigationHost],
   );
 
   const levelShell = element(
@@ -300,6 +305,7 @@ export function createAppShell(root) {
     main,
     lessonHost,
     editorHost,
+    editorHeader,
     editorTabModeStatus,
     controlsHost,
     runButton,
@@ -312,6 +318,7 @@ export function createAppShell(root) {
     previousButton,
     nextButton,
     navigationHost,
+    workspace,
     dialogHost,
     footer,
   };

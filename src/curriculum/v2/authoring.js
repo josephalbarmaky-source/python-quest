@@ -66,7 +66,7 @@ export function authoredLevel({
   };
 }
 
-export function authoredValidation(id, stdout, require = []) {
+export function authoredValidation(id, stdout, require = [], inputs = []) {
   return {
     id: `level-${String(id).padStart(2, "0")}`,
     policy: {
@@ -79,7 +79,7 @@ export function authoredValidation(id, stdout, require = []) {
       {
         id: "visible",
         visibility: "visible",
-        inputs: [],
+        inputs,
         seedFiles: {},
         setup: [],
         assertions: [{ type: "stdoutExact", value: stdout }],

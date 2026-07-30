@@ -219,3 +219,45 @@ test("a stale rejection cannot mutate presentation or focus after Reset all", as
   expect(document.activeElement).toBe(resetFocus);
   controller.destroy();
 });
+
+test("resets only content-pane scroll positions when changing levels", () => {
+  document.body.innerHTML = '<div id="app"></div>';
+  const elements = createAppShell(document.querySelector("#app"));
+  const controller = createController({
+    elements,
+    initialState: {
+      ...createInitialState(),
+      onboardingComplete: true,
+      highestUnlockedLevelId: 2,
+      runtime: { status: "ready", progress: null, result: null },
+    },
+    storage: null,
+    runtime: {
+      status: "ready",
+      start: vi.fn(() => Promise.resolve()),
+      destroy: vi.fn(),
+    },
+  });
+  controller.start();
+
+  elements.main.scrollTop = 120;
+  elements.workspace.scrollTop = 140;
+  elements.trailNav.scrollTop = 160;
+  elements.nextButton.click();
+
+  expect(controller.getState().currentLevelId).toBe(2);
+  expect(elements.main.scrollTop).toBe(0);
+  expect(elements.workspace.scrollTop).toBe(0);
+  expect(elements.trailNav.scrollTop).toBe(160);
+
+  elements.main.scrollTop = 220;
+  elements.workspace.scrollTop = 240;
+  elements.trailNav.scrollTop = 260;
+  elements.previousButton.click();
+
+  expect(controller.getState().currentLevelId).toBe(1);
+  expect(elements.main.scrollTop).toBe(0);
+  expect(elements.workspace.scrollTop).toBe(0);
+  expect(elements.trailNav.scrollTop).toBe(260);
+  controller.destroy();
+});
