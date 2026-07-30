@@ -47,6 +47,11 @@ test("creates the locked semantic application shell without authored inline asse
   expect(root.querySelector("main#main-content")).not.toBeNull();
   expect(elements.onboardingHost).not.toBeNull();
   expect(elements.editorHost.getAttribute("role")).toBe("region");
+  expect(elements.editorHeader.textContent).toContain("Your code");
+  expect(elements.editorHeader).toContain(elements.runButton);
+  expect(elements.editorHeader).toContain(elements.resetButton);
+  expect(elements.workspace).toContain(elements.feedbackHost);
+  expect([...elements.workspace.children]).not.toContain(elements.controlsHost);
   expect(elements.consoleHost.getAttribute("role")).toBe("region");
   expect(elements.consoleHost.textContent).toContain("Your program’s output");
   expect(elements.consoleHost.textContent).toContain(

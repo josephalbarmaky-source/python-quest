@@ -201,9 +201,10 @@ test("renders exact control states plus text-only console and structured feedbac
     elements.feedbackHost.querySelector(".failure-feedback")?.dataset
       .failureCode,
   ).toBe("visible_mismatch");
-  expect(elements.feedbackHost.textContent).toContain("First hint");
-  expect(elements.feedbackHost.textContent).toContain("Second hint");
+  expect(elements.feedbackHost.textContent).not.toContain("First hint");
+  expect(elements.feedbackHost.textContent).not.toContain("Second hint");
   expect(elements.feedbackHost.textContent).not.toContain("Third hint");
+  expect(elements.feedbackHost.textContent).toContain("Show hint");
   expect(elements.feedbackHost.textContent).toContain(
     "Progress cannot be saved",
   );

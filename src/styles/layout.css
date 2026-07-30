@@ -50,6 +50,21 @@
   gap: var(--space-4);
 }
 
+.editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.editor-header h2 {
+  margin: 0;
+}
+
+.editor-header .run-controls {
+  margin-left: auto;
+}
+
 .console-output {
   max-height: 40vh;
 }
@@ -107,7 +122,48 @@
   }
 
   .workspace {
-    grid-auto-rows: max-content;
+    grid-template-rows: minmax(0, 1fr) auto auto auto;
+    gap: var(--space-2);
+  }
+
+  .workspace #editor-region {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .workspace .cm-editor {
+    min-height: 160px;
+    flex: 1 1 auto;
+  }
+
+  .workspace .console-output {
+    min-height: 2.5rem;
+    max-height: 5rem;
+    padding: var(--space-2);
+  }
+
+  .workspace .console-error,
+  .workspace .feedback-host {
+    max-height: 5rem;
+    overflow: auto;
+  }
+
+  .workspace .console-error,
+  .workspace .feedback-host {
+    padding: var(--space-2);
+  }
+
+  .workspace .feedback-host {
+    min-height: 0;
+  }
+
+  .workspace .level-navigation {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding: var(--space-2) 0;
+    background: var(--sand-0);
   }
 }
 
@@ -220,5 +276,14 @@
   .run-controls,
   .level-navigation {
     flex-wrap: wrap;
+  }
+
+  .editor-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .editor-header .run-controls {
+    margin-left: 0;
   }
 }

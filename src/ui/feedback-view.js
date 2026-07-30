@@ -16,8 +16,6 @@ export function renderFeedback(
     expected = null,
     actual = null,
     failureCode = null,
-    hints = [],
-    revealedHints = 0,
     storageWarning = null,
     firstPassXp = null,
     canRunAgain = true,
@@ -78,20 +76,6 @@ export function renderFeedback(
     actions.append(again, hint);
     failure.append(actions);
     fragment.append(failure);
-  }
-  if (hints.length > 0) {
-    const hintSection = document.createElement("section");
-    hintSection.className = "feedback-hints";
-    appendText(document, hintSection, "h3", "Hints");
-    const list = document.createElement("ol");
-    for (const hint of hints.slice(
-      0,
-      Math.min(3, Math.max(0, revealedHints)),
-    )) {
-      appendText(document, list, "li", hint);
-    }
-    hintSection.append(list);
-    fragment.append(hintSection);
   }
   host.replaceChildren(fragment);
 }
