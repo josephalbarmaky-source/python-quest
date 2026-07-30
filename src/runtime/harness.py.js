@@ -1376,6 +1376,17 @@ def _pq_simple_match(tree, matcher):
     return False, 0
 
 
+def _pq_source_feature_match(source, matcher):
+    if matcher["feature"] != "comment":
+        return False, 0
+    try:
+        tokens = _pq_tokenize.generate_tokens(_pq_io.StringIO(source).readline)
+        count = sum(token.type == _pq_tokenize.COMMENT for token in tokens)
+    except (_pq_tokenize.TokenError, IndentationError):
+        count = 0
+    return _pq_count_bounds(count, matcher), count
+
+
 def _pq_assignment_value(tree, target):
     for node in _pq_ast.walk(tree):
         if isinstance(node, _pq_ast.Assign):
@@ -2215,15 +2226,17 @@ def _pq_match_function_loop_nesting(tree, matcher):
     return False, 0
 
 
-def _pq_matcher_satisfied(tree, matcher):
+def _pq_matcher_satisfied(tree, matcher, source=""):
     if matcher["kind"] == "relationship":
         return _pq_match_relationship(tree, matcher)
+    if matcher["kind"] == "sourceFeature":
+        return _pq_source_feature_match(source, matcher)
     return _pq_simple_match(tree, matcher)
 
 
-def _pq_forbidden(tree, matcher):
-    satisfied, count = _pq_matcher_satisfied(tree, matcher)
-    if matcher["kind"] in {"node", "call"} or (
+def _pq_forbidden(tree, matcher, source=""):
+    satisfied, count = _pq_matcher_satisfied(tree, matcher, source)
+    if matcher["kind"] in {"node", "call", "sourceFeature"} or (
         matcher["kind"] == "relationship"
         and matcher.get("type") == "scopedNode"
     ):
@@ -2323,7 +2336,7 @@ def _pq_analyze_source(payload):
     if failure:
         return failure
     for matcher in validation["source"]["require"]:
-        satisfied, _ = _pq_matcher_satisfied(tree, matcher)
+        satisfied, _ = _pq_matcher_satisfied(tree, matcher, code)
         if not satisfied:
             return _pq_failure(
                 "missing_requirement",
@@ -2333,7 +2346,7 @@ def _pq_analyze_source(payload):
                 tree,
             )
     for matcher in validation["source"]["forbid"]:
-        if _pq_forbidden(tree, matcher):
+        if _pq_forbidden(tree, matcher, code):
             return _pq_failure(
                 "forbidden_requirement",
                 "forbidden_requirement",

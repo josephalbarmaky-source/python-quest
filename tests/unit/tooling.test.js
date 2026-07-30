@@ -152,6 +152,25 @@ test("renders Level 1 teaching points in beginner-friendly language", () => {
   );
 });
 
+test("renders teaching points as a scoped definition-list grid", () => {
+  const host = document.createElement("div");
+
+  renderLesson(host, getLevel(2));
+
+  const points = [...host.querySelectorAll(".lesson-section")].find(
+    (section) => section.querySelector("h3")?.textContent === "Teaching points",
+  );
+  expect(points?.querySelector("dl")).toHaveClass("teaching-points-list");
+
+  const styles = readFileSync("src/styles/components.css", "utf8");
+  expect(styles).toContain(".teaching-points-list {");
+  expect(styles).toContain(
+    "grid-template-columns: max-content minmax(0, 1fr);",
+  );
+  expect(styles).toContain(".teaching-points-list dt,");
+  expect(styles).toContain(".teaching-points-list dd {");
+});
+
 test("renders no authored hints initially and invokes the lesson hint callback once", () => {
   const host = document.createElement("div");
   const onRevealHint = vi.fn();

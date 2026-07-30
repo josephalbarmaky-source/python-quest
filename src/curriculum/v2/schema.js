@@ -58,6 +58,7 @@ const CASE_KEYS = [
 
 const MATCHER_KEYS = Object.freeze({
   node: ["kind", "node", "min", "max"],
+  sourceFeature: ["kind", "feature", "min", "max"],
   call: ["kind", "name", "receiver", "min", "max", "argCount"],
   operator: ["kind", "node", "operator", "withinCall"],
   assignment: ["kind", "target", "valueNode"],
@@ -65,6 +66,8 @@ const MATCHER_KEYS = Object.freeze({
   class: ["kind", "name", "methods"],
   import: ["kind", "module", "name", "alias"],
 });
+
+const SOURCE_FEATURE_MATCHERS = new Set(["comment"]);
 
 const RELATIONSHIP_KEYS = Object.freeze({
   callsHaveArgumentNode: [
@@ -1557,6 +1560,13 @@ function validateMatcher(matcher) {
 
   if (matcher.kind === "node") {
     ensureString(matcher.node, "node matcher.node");
+    validateCountBounds(matcher);
+  } else if (matcher.kind === "sourceFeature") {
+    ensureString(matcher.feature, "source feature matcher.feature");
+    assert(
+      SOURCE_FEATURE_MATCHERS.has(matcher.feature),
+      `unknown source feature matcher ${matcher.feature}`,
+    );
     validateCountBounds(matcher);
   } else if (matcher.kind === "call") {
     ensureString(matcher.name, "call matcher.name");
