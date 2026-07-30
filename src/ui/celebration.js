@@ -20,14 +20,14 @@ export function renderCelebration(
     ? `${level.reward.xp} XP awarded.`
     : "Replay complete. XP is awarded only on first completion.";
   card.append(heading, reward);
-  if (level.reward.badgeId) {
+  if (
+    level.reward.badgeId &&
+    !heading.textContent.includes(level.reward.badgeId)
+  ) {
     const badge = document.createElement("p");
-    badge.textContent = `Badge earned: ${level.reward.badgeId}. Unit ${level.unitId} complete.`;
+    badge.textContent = `Badge earned: ${level.reward.badgeId}.`;
     card.append(badge);
   }
-  const recap = document.createElement("p");
-  recap.textContent = `Unit ${level.unitId} complete. Rest here or continue when you are ready.`;
-  card.append(recap);
   if (!reducedMotion) {
     const sparks = document.createElement("div");
     sparks.className = "celebration-sparks";
