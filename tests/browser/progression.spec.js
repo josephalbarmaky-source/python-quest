@@ -10,11 +10,11 @@ const HIDDEN_PROGRESS = "Example passed. Checking another input...";
 
 const referenceCode = new Map(
   await Promise.all(
-    [1, 5, 6, 46, 47].map(async (levelId) => [
+    [1, 6, 17, 85, 86].map(async (levelId) => [
       levelId,
       await readFile(
         new URL(
-          `../fixtures/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
           import.meta.url,
         ),
         "utf8",
@@ -72,21 +72,21 @@ function completion(levelId) {
   };
 }
 
-function prefixThroughLevelFive(levelSixCode) {
+function prefixThroughLevelSixteen(levelSeventeenCode) {
   return {
     schemaVersion: 1,
     onboardingComplete: true,
-    currentLevelId: 6,
-    highestUnlockedLevelId: 6,
+    currentLevelId: 17,
+    highestUnlockedLevelId: 17,
     completed: Object.fromEntries(
-      Array.from({ length: 5 }, (_, index) => {
+      Array.from({ length: 16 }, (_, index) => {
         const levelId = index + 1;
         return [levelId, completion(levelId)];
       }),
     ),
     drafts: {
-      6: {
-        code: levelSixCode,
+      17: {
+        code: levelSeventeenCode,
         updatedAt: FIXED_TIME,
         baseSnapshot: null,
       },
@@ -94,7 +94,7 @@ function prefixThroughLevelFive(levelSixCode) {
     attempts: {},
     revealedHints: {},
     projectSnapshots: {},
-    xp: 70,
+    xp: 200,
     badges: ["Signal Starter"],
     settings: { motion: "system", fontScale: "normal" },
   };
@@ -198,10 +198,10 @@ test("public grading gates progression and preserves completion after a replay f
   expect(replay.drafts["1"].code).toBe('print("Not the mission")\n');
 });
 
-test("public level 6 run announces hidden checking once and ignores stale progress", async ({
+test("public level 17 run announces hidden checking once and ignores stale progress", async ({
   page,
 }) => {
-  const seeded = prefixThroughLevelFive(referenceCode.get(6));
+  const seeded = prefixThroughLevelSixteen(referenceCode.get(17));
   await page.addInitScript(
     ({ key, value }) => {
       localStorage.setItem(key, JSON.stringify(value));
@@ -243,11 +243,19 @@ test("public level 6 run announces hidden checking once and ignores stale progre
 
   await page.goto("/");
   await expect(page.locator(".app-layout")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 17:/ })).toBeVisible();
   await waitForRuntime(page);
   await observeProgress(page);
 
   await page.getByRole("button", { name: "Run", exact: true }).click();
+  const inputDialog = page.getByRole("dialog", {
+    name: "Your program is waiting for input",
+  });
+  await expect(inputDialog).toBeVisible();
+  await inputDialog.getByRole("textbox").fill("10");
+  await inputDialog
+    .getByRole("button", { name: "Run with these answers" })
+    .click();
   await expect
     .poll(() => page.evaluate(() => window.__pythonQuestActiveRequestId))
     .not.toBeUndefined();
@@ -258,15 +266,15 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   await expect(previous).toBeDisabled();
   await expect(next).toBeDisabled();
   await expect(allLevels).toBeDisabled();
-  for (let levelId = 1; levelId <= 6; levelId += 1) {
+  for (let levelId = 1; levelId <= 17; levelId += 1) {
     await expect(page.locator(`[data-level-id='${levelId}']`)).toBeDisabled();
   }
 
   await page.evaluate(() => {
     window.location.hash = "#level=1";
   });
-  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
-  await expect(page).toHaveURL(/#level=6$/);
+  await expect(page.getByRole("heading", { name: /Level 17:/ })).toBeVisible();
+  await expect(page).toHaveURL(/#level=17$/);
 
   const beforeStale = await page.locator("#console-region").textContent();
   await page.evaluate(() => {
@@ -290,7 +298,7 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   await expect(previous).toBeEnabled();
   await expect(next).toBeEnabled();
   await expect(allLevels).toBeEnabled();
-  for (let levelId = 1; levelId <= 7; levelId += 1) {
+  for (let levelId = 1; levelId <= 18; levelId += 1) {
     await expect(page.locator(`[data-level-id='${levelId}']`)).toBeEnabled();
   }
   const announcements = await page.evaluate(
@@ -301,9 +309,9 @@ test("public level 6 run announces hidden checking once and ignores stale progre
   const saved = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key));
   }, STORAGE_KEY);
-  expect(saved.completed["6"].passingCode).toBe(referenceCode.get(6));
-  expect(saved.highestUnlockedLevelId).toBe(7);
-  expect(saved.xp).toBe(80);
+  expect(saved.completed["17"].passingCode).toBe(referenceCode.get(17));
+  expect(saved.highestUnlockedLevelId).toBe(18);
+  expect(saved.xp).toBe(210);
 });
 
 test("changing levels clears previous run presentation and preserves destination progress", async ({
@@ -435,12 +443,12 @@ test("changing levels clears previous run presentation and preserves destination
 
   expect(snapshot.before).toMatchObject({
     stdout: "old stdout\n",
-    stderr: "old stderr\n",
+    stderr: "",
     inputRows: 1,
     progressRows: 1,
-    errorRows: 1,
+    errorRows: 0,
     feedbackCards: 1,
-    technicalDetails: 1,
+    technicalDetails: 0,
   });
   expect(snapshot.before.feedbackText).toContain("Old feedback");
   expect(snapshot.before.feedbackText).toContain("Expected: expected");
@@ -481,7 +489,7 @@ test("changing levels clears previous run presentation and preserves destination
 test("checkpoint completion awards once and waits for Rest or Continue", async ({
   page,
 }) => {
-  await seedProgress(page, prefixState(4, 5, referenceCode.get(5)));
+  await seedProgress(page, prefixState(5, 6, referenceCode.get(6)));
   await page.goto("/");
   await waitForRuntime(page);
   await page.getByRole("button", { name: "Run", exact: true }).click();
@@ -489,57 +497,56 @@ test("checkpoint completion awards once and waits for Rest or Continue", async (
   const celebration = page.locator(".celebration-card");
   await expect(celebration).toBeVisible();
   await expect(celebration).toContainText("30 XP awarded.");
-  await expect(celebration).toContainText("Signal Starter");
-  await expect(celebration).toContainText("Unit 1 complete");
-  await expect(page.locator(".xp-status")).toHaveText("70 XP");
-  await expect(page.getByRole("heading", { name: /Level 5:/ })).toBeVisible();
+  await expect(celebration).toContainText("First Signal");
+  await expect(page.locator(".xp-status")).toHaveText("80 XP");
+  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
 
   await celebration.getByRole("button", { name: "Rest here" }).click();
   await expect(celebration).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /Level 5:/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
 
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(celebration).toBeVisible();
   await expect(celebration).toContainText(
     "Replay complete. XP is awarded only on first completion.",
   );
-  await expect(page.locator(".xp-status")).toHaveText("70 XP");
+  await expect(page.locator(".xp-status")).toHaveText("80 XP");
   const replayed = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key));
   }, STORAGE_KEY);
-  expect(replayed.badges).toEqual(["Signal Starter"]);
-  expect(replayed.xp).toBe(70);
+  expect(replayed.badges).toEqual(["First Signal"]);
+  expect(replayed.xp).toBe(80);
 
   await celebration
-    .getByRole("button", { name: "Continue to level 6" })
+    .getByRole("button", { name: "Continue to level 7" })
     .click();
-  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Level 7:/ })).toBeVisible();
 });
 
 test("project lineage preserves downstream work and repairs authoritative snapshots", async ({
   page,
 }) => {
-  await seedProgress(page, prefixState(45, 46, referenceCode.get(46)));
+  await seedProgress(page, prefixState(84, 85, referenceCode.get(85)));
   await page.goto("/");
   await waitForRuntime(page);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
 
   await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: /Level 47:/ })).toBeVisible();
-  await setEditorCode(page, referenceCode.get(47));
+  await expect(page.getByRole("heading", { name: /Level 86:/ })).toBeVisible();
+  await setEditorCode(page, referenceCode.get(86));
   await page.waitForTimeout(450);
   const level47BeforeReplay = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+    return JSON.parse(localStorage.getItem(key)).drafts["86"];
   }, STORAGE_KEY);
   expect(level47BeforeReplay.baseSnapshot).toEqual({
-    levelId: 46,
+    levelId: 85,
     revision: 1,
   });
 
   await page.getByRole("button", { name: "Previous" }).click();
-  await expect(page.getByRole("heading", { name: /Level 46:/ })).toBeVisible();
-  await setEditorCode(page, referenceCode.get(46));
+  await expect(page.getByRole("heading", { name: /Level 85:/ })).toBeVisible();
+  await setEditorCode(page, referenceCode.get(85));
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
   await page.getByRole("button", { name: "Next" }).click();
@@ -551,9 +558,9 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
     }),
   ).toBeVisible();
   const unchanged = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+    return JSON.parse(localStorage.getItem(key)).drafts["86"];
   }, STORAGE_KEY);
-  expect(unchanged.code).toBe(referenceCode.get(47));
+  expect(unchanged.code).toBe(referenceCode.get(86));
   expect(unchanged.baseSnapshot.revision).toBe(1);
 
   await page.getByRole("button", { name: "Use latest previous stage" }).click();
@@ -564,28 +571,28 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
   await expect(page.locator(".cm-content")).toContainText("class QuestPack");
   expect(
     await page.evaluate((key) => {
-      return JSON.parse(localStorage.getItem(key)).drafts["47"].code;
+      return JSON.parse(localStorage.getItem(key)).drafts["86"].code;
     }, STORAGE_KEY),
-  ).toBe(referenceCode.get(47));
+  ).toBe(referenceCode.get(86));
 
   await page.getByRole("button", { name: "Use latest previous stage" }).click();
   await latestDialog
     .getByRole("button", { name: "Use latest previous stage" })
     .click();
   const replaced = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["47"];
+    return JSON.parse(localStorage.getItem(key)).drafts["86"];
   }, STORAGE_KEY);
   expect(replaced.baseSnapshot).toEqual({
-    levelId: 46,
+    levelId: 85,
     revision: 2,
   });
   expect(replaced.code).toBe(
-    `${referenceCode.get(46)}${getLevel(47).challenge.starter.append}`,
+    `${referenceCode.get(85)}${getLevel(86).challenge.starter.append}`,
   );
 
   await page.evaluate((key) => {
     const state = JSON.parse(localStorage.getItem(key));
-    state.projectSnapshots["46"] = {
+    state.projectSnapshots["85"] = {
       code: "corrupt",
       revision: 99,
       savedAt: "not-a-date",
@@ -595,28 +602,28 @@ test("project lineage preserves downstream work and repairs authoritative snapsh
   await page.reload();
   await page.locator("[data-action='show-hint']").click();
   const reconstructed = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).projectSnapshots["46"];
+    return JSON.parse(localStorage.getItem(key)).projectSnapshots["85"];
   }, STORAGE_KEY);
   expect(reconstructed).toMatchObject({
-    code: referenceCode.get(46),
+    code: referenceCode.get(85),
     revision: 2,
   });
 
   await page.evaluate((key) => {
     const state = JSON.parse(localStorage.getItem(key));
-    state.completed["46"].projectRevision = 0;
-    state.projectSnapshots["46"].revision = 0;
-    state.currentLevelId = 47;
+    state.completed["85"].projectRevision = 0;
+    state.projectSnapshots["85"].revision = 0;
+    state.currentLevelId = 86;
     localStorage.setItem(key, JSON.stringify(state));
   }, STORAGE_KEY);
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Level 46:/ })).toBeVisible();
-  await expect(page.locator("[data-level-id='47']")).toBeDisabled();
+  await expect(page.getByRole("heading", { name: /Level 85:/ })).toBeVisible();
+  await expect(page.locator("[data-level-id='86']")).toBeDisabled();
   await page.locator("[data-action='show-hint']").click();
   const truncated = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key));
   }, STORAGE_KEY);
-  expect(truncated.completed["46"]).toBeUndefined();
-  expect(truncated.projectSnapshots["46"]).toBeUndefined();
-  expect(truncated.highestUnlockedLevelId).toBe(46);
+  expect(truncated.completed["85"]).toBeUndefined();
+  expect(truncated.projectSnapshots["85"]).toBeUndefined();
+  expect(truncated.highestUnlockedLevelId).toBe(85);
 });

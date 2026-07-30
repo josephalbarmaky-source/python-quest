@@ -350,13 +350,13 @@ const CONCEPT_ADDITIONS = new Map([
     11,
     {
       calls: ["input"],
-      callArgCounts: { input: [0] },
+      callArgCounts: { input: [0, 1] },
       callRules: [
         {
           id: "builtin:input",
           targetKind: "builtin",
           name: "input",
-          argCounts: [0],
+          argCounts: [0, 1],
         },
       ],
     },

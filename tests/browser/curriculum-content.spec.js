@@ -75,6 +75,15 @@ test("all declared examples execute in real Pyodide and produce exact output", a
     );
 
     expect(result.thrown, summary).toBeUndefined();
+    if (level.lesson.example.stderr) {
+      expect(status, summary).toBe("error");
+      expect(result.grading?.failureCode, summary).toBe("runtime_exception");
+      expect(result.visible?.error?.type, summary).toBe("TypeError");
+      expect(result.visible?.stderr, summary).toContain(
+        level.lesson.example.stderr,
+      );
+      continue;
+    }
     expect(status, summary).toBe("passed");
     expect(result.grading, summary).toMatchObject({
       sourcePassed: true,

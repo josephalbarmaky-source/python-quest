@@ -1189,7 +1189,7 @@ class _PQPolicy:
             return self._unsafe(node)
         direct = {
             "print": (1, {1}),
-            "input": (6, {0}),
+            "input": (6, {0, 1}),
             "int": (7, {1}),
             "len": (16, {1}),
         }

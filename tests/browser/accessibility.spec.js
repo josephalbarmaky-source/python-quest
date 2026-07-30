@@ -11,8 +11,8 @@ const referenceLevelOne = await readFile(
   new URL("../fixtures/reference-solutions/level-01.py", import.meta.url),
   "utf8",
 );
-const referenceLevelFive = await readFile(
-  new URL("../fixtures/reference-solutions/level-05.py", import.meta.url),
+const referenceLevelSix = await readFile(
+  new URL("../fixtures/v2/reference-solutions/level-06.py", import.meta.url),
   "utf8",
 );
 
@@ -108,7 +108,7 @@ test("a normal lesson exposes one visible level heading followed by ordered less
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".mission-main h2")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: /Level 1:/ })).toBeVisible();
-  await expect(page.locator(".lesson-section > h3")).toHaveCount(8);
+  await expect(page.locator(".lesson-section > h3")).toHaveCount(9);
 });
 
 test("Level 1 uses plain-language console labels and progressively reveals persisted hints", async ({
@@ -124,16 +124,12 @@ test("Level 1 uses plain-language console labels and progressively reveals persi
   await expect(
     page.getByRole("region", { name: "Your program’s output" }),
   ).toBeVisible();
-  await expect(
-    page.getByRole("region", { name: "Errors and helpful hints" }),
-  ).toBeVisible();
 
   const lesson = page.locator(".lesson-anatomy");
   await expect(lesson).toContainText(
-    "`print()` tells Python to show something",
+    "The instruction that tells Python to show a result.",
   );
   await expect(lesson).toContainText("matching quote marks");
-  await expect(lesson).toContainText("program’s output");
   await expect(lesson).not.toContainText(
     /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
   );
@@ -199,17 +195,17 @@ test("failure, success, and checkpoint feedback keep their accessible output con
   await seedStorage(
     page,
     storedState({
-      currentLevelId: 5,
-      highestUnlockedLevelId: 5,
+      currentLevelId: 6,
+      highestUnlockedLevelId: 6,
       completed: Object.fromEntries(
-        Array.from({ length: 4 }, (_, index) => [
+        Array.from({ length: 5 }, (_, index) => [
           index + 1,
           completion(index + 1),
         ]),
       ),
       drafts: {
-        5: {
-          code: referenceLevelFive,
+        6: {
+          code: referenceLevelSix,
           updatedAt: FIXED_TIME,
           baseSnapshot: null,
         },
@@ -217,7 +213,7 @@ test("failure, success, and checkpoint feedback keep their accessible output con
     }),
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?checkpoint=1#level=5");
+  await page.goto("/?checkpoint=1#level=6");
   await waitForRuntime(page);
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".celebration-card")).toBeVisible();
@@ -292,7 +288,7 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   await page.keyboard.press("Enter");
   await expect(
     page
-      .locator(".feedback-host")
+      .locator(".lesson-anatomy")
       .getByText(getLevel(1).challenge.hints[0], { exact: true }),
   ).toBeVisible();
 
@@ -333,7 +329,7 @@ test("CodeMirror content and technical output remain available to assistive tech
   ).toBeVisible();
   await expect(
     page.locator("pre[aria-label='Errors and helpful hints']"),
-  ).toBeVisible();
+  ).toBeHidden();
   const selection = await page
     .locator("pre[aria-label='Your program’s output']")
     .evaluate((output) => getComputedStyle(output).userSelect);

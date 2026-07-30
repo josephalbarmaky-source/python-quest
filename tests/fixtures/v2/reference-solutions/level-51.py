@@ -1,4 +1,5 @@
+text = "map"
 try:
-    print(int("map"))
+    print(int(text))
 except ValueError:
     print("not a number")

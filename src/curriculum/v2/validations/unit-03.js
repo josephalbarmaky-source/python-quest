@@ -23,7 +23,7 @@ export const validations = [
   validation(
     13,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
       { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
     ],
     [exact("visible", ["7"], "8"), exact("hidden-two", ["2"], "3", "hidden")],
@@ -31,7 +31,7 @@ export const validations = [
   validation(
     14,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
       { kind: "operator", node: "Compare", operator: "Eq" },
     ],
     [
@@ -42,7 +42,7 @@ export const validations = [
   validation(
     15,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
       { kind: "operator", node: "Compare", operator: "GtE" },
     ],
     [
@@ -53,7 +53,7 @@ export const validations = [
   validation(
     16,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
       { kind: "node", node: "If", min: 1 },
     ],
     [
@@ -64,7 +64,7 @@ export const validations = [
   validation(
     17,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
       { kind: "node", node: "If", min: 1 },
       { kind: "relationship", type: "ifElifElseChain" },
     ],
@@ -77,7 +77,7 @@ export const validations = [
   validation(
     18,
     [
-      { kind: "call", name: "input", min: 2, max: 2, argCount: 0 },
+      { kind: "call", name: "input", min: 2, max: 2, argCount: 1 },
       { kind: "relationship", type: "ifElifElseChain" },
       { kind: "node", node: "JoinedStr", min: 1 },
     ],

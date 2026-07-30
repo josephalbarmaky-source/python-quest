@@ -52,16 +52,20 @@ export function resolveStarterCode(
 }
 
 const EXAMPLE_INPUTS = Object.freeze({
-  6: ["Lyon"],
-  7: ["9"],
+  11: ["Ari"],
+  12: ["Mira"],
+  13: ["7"],
+  14: ["map"],
+  15: ["18"],
+  16: ["yes"],
+  17: ["7"],
+  18: ["Mia", "9"],
 });
 
-const EXAMPLE_SEED_FILES = Object.freeze({
-  34: { "names.txt": "Mira\nSol\n" },
-});
+const EXAMPLE_SEED_FILES = Object.freeze({});
 
 export function buildProgressThrough(levelId, referenceSolutions = new Map()) {
-  const highestUnlockedLevelId = Math.min(Math.max(levelId, 1), 50);
+  const highestUnlockedLevelId = Math.min(Math.max(levelId, 1), levels.length);
   const completed = {};
   const projectSnapshots = {};
 

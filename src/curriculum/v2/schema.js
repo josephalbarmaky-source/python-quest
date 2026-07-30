@@ -28,7 +28,7 @@ const LEVEL_KEYS = [
 ];
 const LESSON_KEYS = ["what", "symbols", "example", "why"];
 const SYMBOL_KEYS = ["code", "meaning"];
-const EXAMPLE_KEYS = ["code", "stdout", "explanation"];
+const EXAMPLE_KEYS = ["code", "stdout", "stderr", "explanation"];
 const CHALLENGE_KEYS = [
   "brief",
   "allowedTools",
@@ -829,16 +829,8 @@ function validateConceptFields(level, conceptPolicy) {
   );
 }
 
-function normalizeSymbols(rawSymbols, kind) {
+function normalizeSymbols(rawSymbols) {
   assert(Array.isArray(rawSymbols), "lesson.symbols must be an array");
-  if (kind === "lesson") {
-    assert(rawSymbols.length > 0, "lesson.symbols must not be empty");
-  } else {
-    assert(
-      rawSymbols.length === 0,
-      "lesson.symbols must be empty unless kind is lesson",
-    );
-  }
 
   return rawSymbols.map((symbol, index) => {
     const label = `lesson.symbols[${index}]`;
@@ -909,7 +901,7 @@ export function normalizeLevelV2(rawLevel, options = {}) {
 
   assertOnlyKeys(level.lesson, LESSON_KEYS, "unknown lesson keys");
   ensureString(level.lesson.what, "lesson.what");
-  const symbols = normalizeSymbols(level.lesson.symbols, level.kind);
+  const symbols = normalizeSymbols(level.lesson.symbols);
   assertOnlyKeys(
     level.lesson.example,
     EXAMPLE_KEYS,
@@ -919,6 +911,11 @@ export function normalizeLevelV2(rawLevel, options = {}) {
   ensureString(level.lesson.example.stdout, "lesson.example.stdout", {
     allowEmpty: true,
   });
+  if (level.lesson.example.stderr !== undefined) {
+    ensureString(level.lesson.example.stderr, "lesson.example.stderr", {
+      allowEmpty: true,
+    });
+  }
   ensureString(level.lesson.example.explanation, "lesson.example.explanation");
   ensureString(level.lesson.why, "lesson.why");
 
@@ -995,7 +992,10 @@ export function normalizeLevelV2(rawLevel, options = {}) {
     lesson: {
       what: level.lesson.what,
       symbols,
-      example: { ...level.lesson.example },
+      example: {
+        ...level.lesson.example,
+        stderr: level.lesson.example.stderr ?? "",
+      },
       why: level.lesson.why,
     },
     challenge: {

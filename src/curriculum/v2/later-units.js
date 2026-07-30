@@ -66,7 +66,7 @@ const v = (id, output, require = []) => ({
   policy: {
     permittedThroughLevel: permittedThroughLevelFor(id),
     allowedImports: id >= 62 ? ["math", "random", "statistics"] : [],
-    fileAccess: id >= 55 && id <= 61,
+    fileAccess: (id >= 55 && id <= 61) || id >= 88,
   },
   source: { require: supportedRequirements(require), forbid: [] },
   cases: [
@@ -535,7 +535,18 @@ const more = [
     "Catch the failed int conversion and print not a number.",
     'try:\n    print(int("map"))\nexcept ValueError:\n    # Print the fallback.',
     "Use except ValueError: for a failed int conversion.",
-    [{ kind: "node", node: "Try", min: 1 }],
+    [
+      {
+        kind: "relationship",
+        type: "targetedTryExcept",
+        scope: "module",
+        exception: "ValueError",
+        protectedKind: "call",
+        protectedCall: "int",
+        protectedArgumentNames: ["text"],
+        allowProtectedOutside: false,
+      },
+    ],
   ],
   [
     52,
@@ -638,9 +649,9 @@ const finalDefinitions = [
     "Read a File One Line at a Time",
     ["C_FILE_ITERATION"],
     "for line in file",
-    'with open("note.txt", "w") as file:\n    file.write("rope\\nmap")\nwith open("note.txt") as file:\n    for line in file:\n        print(line.strip())',
-    "rope\nmap",
-    "Write two lines, then print each line without its ending.",
+    'with open("note.txt", "w") as file:\n    file.write("rope\\nmap\\n")\n\nwith open("note.txt") as file:\n    for line in file:\n        print(line)',
+    "rope\n\nmap\n",
+    "Write two lines, then print each line with its ending still attached.",
     "# Write rope and map, reopen the file, and loop through its lines.",
     "Loop with for line in file:.",
     [{ kind: "node", node: "For", min: 1 }],

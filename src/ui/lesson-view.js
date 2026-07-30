@@ -60,16 +60,19 @@ export function renderLesson(
   const example = createSection(document, "Example");
   const exampleCode = createElement(document, "pre", level.lesson.example.code);
   exampleCode.className = "lesson-code";
+  const hasErrorOutput = Boolean(level.lesson.example.stderr);
   const exampleOutput = createElement(
     document,
     "pre",
-    level.lesson.example.stdout || "(no output)",
+    hasErrorOutput
+      ? level.lesson.example.stderr
+      : level.lesson.example.stdout || "(no output)",
   );
   exampleOutput.className = "lesson-output";
   example.append(
     createElement(document, "p", "Code"),
     exampleCode,
-    createElement(document, "p", "Output"),
+    createElement(document, "p", hasErrorOutput ? "Error output" : "Output"),
     exampleOutput,
     createElement(document, "p", level.lesson.example.explanation),
   );

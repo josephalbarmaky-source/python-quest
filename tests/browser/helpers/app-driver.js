@@ -65,9 +65,9 @@ export class AppDriver {
         }));
       const fields = await inputDialog.getByRole("textbox").all();
       expect(fields).toHaveLength(answers.length);
-      await Promise.all(
-        fields.map((field, index) => field.fill(answers[index])),
-      );
+      for (const [index, field] of fields.entries()) {
+        await field.fill(answers[index]);
+      }
       await inputDialog
         .getByRole("button", { name: "Run with these answers" })
         .click();
