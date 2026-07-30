@@ -13,7 +13,13 @@ export const validations = [
     [{ kind: "call", name: "input", min: 1, max: 1, argCount: 0 }],
     ["Mira"],
   ),
-  validation(12, "Mira is the navigator at Pine", [
-    { kind: "node", node: "JoinedStr", min: 1 },
-  ]),
+  validation(
+    12,
+    "Mira is the navigator at Pine",
+    [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "node", node: "JoinedStr", min: 1 },
+    ],
+    ["Mira"],
+  ),
 ];

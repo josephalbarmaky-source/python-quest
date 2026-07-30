@@ -220,6 +220,49 @@ test("a stale rejection cannot mutate presentation or focus after Reset all", as
   controller.destroy();
 });
 
+test("asks for a learner answer before running an input lesson", () => {
+  document.body.innerHTML = '<div id="app"></div>';
+  const elements = createAppShell(document.querySelector("#app"));
+  const runtime = {
+    status: "ready",
+    start: vi.fn(() => Promise.resolve()),
+    run: vi.fn(() => new Promise(() => {})),
+    check: vi.fn(() => ({ activeRequestId: REQUEST_ID })),
+    destroy: vi.fn(),
+  };
+  const controller = createController({
+    elements,
+    initialState: {
+      ...createInitialState(),
+      onboardingComplete: true,
+      currentLevelId: 11,
+      highestUnlockedLevelId: 11,
+      runtime: { status: "ready", progress: null, result: null },
+    },
+    storage: null,
+    runtime,
+  });
+  controller.start();
+
+  elements.runButton.click();
+
+  expect(elements.dialogHost.querySelector("[role='dialog']")).not.toBeNull();
+  expect(runtime.run).not.toHaveBeenCalled();
+
+  elements.dialogHost.querySelector(".secondary-button").click();
+  expect(runtime.run).not.toHaveBeenCalled();
+
+  elements.runButton.click();
+  const answer = elements.dialogHost.querySelector("input");
+  answer.value = "Ada";
+  elements.dialogHost.querySelector(".primary-button").click();
+
+  expect(runtime.run).toHaveBeenCalledWith(
+    expect.objectContaining({ previewInputs: ["Ada"] }),
+  );
+  controller.destroy();
+});
+
 test("resets only content-pane scroll positions when changing levels", () => {
   document.body.innerHTML = '<div id="app"></div>';
   const elements = createAppShell(document.querySelector("#app"));

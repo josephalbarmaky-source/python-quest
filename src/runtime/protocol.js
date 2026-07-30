@@ -186,7 +186,7 @@ function assertRunMessage(message) {
   assertExactKeys(
     message,
     ["type", "requestId", "level", "validation", "code"],
-    [],
+    ["previewInputs"],
     "message",
   );
   assertRequestId(message.requestId);
@@ -197,6 +197,18 @@ function assertRunMessage(message) {
   assertString(message.code, "message.code");
   if (textEncoder.encode(message.code).byteLength > MAX_SOURCE_BYTES) {
     fail("source exceeds the 20 KiB limit", "message.code");
+  }
+  if (Object.prototype.hasOwnProperty.call(message, "previewInputs")) {
+    if (
+      !Array.isArray(message.previewInputs) ||
+      message.previewInputs.length > 8 ||
+      message.previewInputs.some((value) => typeof value !== "string")
+    ) {
+      fail(
+        "must be an array of at most eight strings",
+        "message.previewInputs",
+      );
+    }
   }
 }
 
@@ -310,7 +322,7 @@ function assertRunnerResult(result, outerRequestId) {
   assertExactKeys(
     result,
     ["requestId", "status", "visible", "grading"],
-    [],
+    ["previewed"],
     "message.result",
   );
   assertRequestId(result.requestId, "message.result.requestId");
@@ -325,6 +337,9 @@ function assertRunnerResult(result, outerRequestId) {
   }
   assertVisibleResult(result.visible, "message.result.visible");
   assertGradingResult(result.grading, "message.result.grading");
+  if (Object.prototype.hasOwnProperty.call(result, "previewed")) {
+    assertBoolean(result.previewed, "message.result.previewed");
+  }
 }
 
 function assertResultMessage(message) {
@@ -370,13 +385,20 @@ export function createInitMessage({ requestId, indexURL, interruptBuffer }) {
   return assertMainToWorkerMessage(message);
 }
 
-export function createRunMessage({ requestId, level, validation, code }) {
+export function createRunMessage({
+  requestId,
+  level,
+  validation,
+  code,
+  previewInputs,
+}) {
   return assertMainToWorkerMessage({
     type: "run",
     requestId,
     level,
     validation,
     code,
+    ...(previewInputs === undefined ? {} : { previewInputs }),
   });
 }
 

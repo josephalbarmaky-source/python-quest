@@ -177,6 +177,7 @@ describe("Task 19 protocol guards", () => {
       type: "run",
       requestId: "run-1",
       ...runPayload(),
+      previewInputs: ["Mira"],
     };
 
     expect(assertMainToWorkerMessage(init)).toBe(init);
@@ -360,6 +361,29 @@ describe("Task 19 runtime client", () => {
     await expect(running).resolves.toBe(result);
     expect(harness.client.status).toBe("ready");
     expect(harness.workers).toHaveLength(1);
+  });
+
+  test("forwards learner preview answers without changing the run envelope", async () => {
+    const harness = createHarness();
+    await startReady(harness);
+
+    const running = harness.client.run({
+      ...runPayload(),
+      previewInputs: ["Ada"],
+    });
+
+    expect(harness.workers[0].messages[1]).toEqual({
+      type: "run",
+      requestId: "run-1",
+      ...runPayload(),
+      previewInputs: ["Ada"],
+    });
+    harness.workers[0].emit({
+      type: "result",
+      requestId: "run-1",
+      result: resultFor("run-1"),
+    });
+    await expect(running).resolves.toMatchObject({ status: "passed" });
   });
 
   test("rejects a run before ready and accepts normal error results without rebuilding", async () => {

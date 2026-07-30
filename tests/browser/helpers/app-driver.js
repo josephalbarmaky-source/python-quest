@@ -42,8 +42,36 @@ export class AppDriver {
     await expect(this.startButton).toBeVisible();
   }
 
-  async runCode() {
+  async runCode({ inputAnswers = null } = {}) {
     await this.runButton.click();
+    const inputDialog = this.page.getByRole("dialog", {
+      name: "Your program is waiting for input",
+    });
+    if ((await inputDialog.count()) === 1) {
+      const answers =
+        inputAnswers ??
+        (await this.page.evaluate(async () => {
+          const heading = document.querySelector("#main-content h2");
+          const levelId = Number(
+            heading?.textContent?.match(/Level (\d+):/)?.[1],
+          );
+          const { getLevel, getValidation } =
+            await import("/src/curriculum/index.js");
+          const level = getLevel(levelId);
+          const validation = getValidation(level.challenge.validationId);
+          return validation.cases.find(
+            (testCase) => testCase.visibility === "visible",
+          ).inputs;
+        }));
+      const fields = await inputDialog.getByRole("textbox").all();
+      expect(fields).toHaveLength(answers.length);
+      await Promise.all(
+        fields.map((field, index) => field.fill(answers[index])),
+      );
+      await inputDialog
+        .getByRole("button", { name: "Run with these answers" })
+        .click();
+    }
     const feedback = await this.page.waitForFunction(() => {
       if (document.querySelector(".feedback-host .celebration-card")) {
         return { status: "passed" };
@@ -96,7 +124,7 @@ export class AppDriver {
       await this.seedProgress(state);
     }
     await this.page.reload();
-    await expect(this.feedbackHost).toBeVisible();
+    await expect(this.page.locator(".app-layout")).toBeVisible();
   }
 
   async goToLevel(levelId) {

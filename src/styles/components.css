@@ -114,6 +114,10 @@ button:disabled {
   gap: var(--space-3);
 }
 
+.feedback-host:empty {
+  display: none;
+}
+
 .lesson-anatomy {
   display: grid;
   gap: var(--space-4);
@@ -234,6 +238,24 @@ button:disabled {
   justify-content: flex-end;
   gap: var(--space-3);
   margin-top: var(--space-5);
+}
+
+.input-dialog-fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.input-dialog-fields label {
+  display: grid;
+  gap: var(--space-1);
+  font-weight: 700;
+}
+
+.input-dialog-fields input {
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 2px solid var(--ink);
+  font: inherit;
 }
 
 .danger-button {

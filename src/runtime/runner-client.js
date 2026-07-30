@@ -339,7 +339,7 @@ export function createRunnerClient({
     return true;
   }
 
-  function run({ level, validation, code } = {}) {
+  function run({ level, validation, code, previewInputs } = {}) {
     assertAlive();
     if (status !== "ready" || activeRun) {
       throw clientError(
@@ -355,6 +355,7 @@ export function createRunnerClient({
       level,
       validation,
       code,
+      previewInputs,
     });
     if (interruptBuffer) {
       Atomics.store(new Int32Array(interruptBuffer), 0, 0);

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { getLevel, getValidation } from "../../src/curriculum/index.js";
 import { profileFor as legacyProfileFor } from "../../src/curriculum/concepts.js";
@@ -337,6 +338,37 @@ describe("version-two atomic concept definitions", () => {
 });
 
 describe("authored input fixtures", () => {
+  test.each([11, 12, 13, 14, 15, 16, 17, 18])(
+    "runs Level %i reference code with sufficient authored input",
+    (levelId) => {
+      const code = readFileSync(
+        `tests/fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+        "utf8",
+      );
+      const result = runAuthoredCase(levelId, code);
+
+      expect(result.analysis).toMatchObject({ ok: true, failureCode: null });
+      expect(result.result).toMatchObject({ outcome: "passed" });
+    },
+  );
+
+  test.each([11, 12, 13, 14, 15, 16, 17, 18])(
+    "rejects Level %i reference code when its input calls are replaced",
+    (levelId) => {
+      const reference = readFileSync(
+        `tests/fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
+        "utf8",
+      );
+      const noInput = reference.replaceAll("input()", '"fixed"');
+      const result = runAuthoredCase(levelId, noInput);
+
+      expect(result.analysis).toMatchObject({
+        ok: false,
+        failureCode: "missing_requirement",
+      });
+    },
+  );
+
   test("runs Level 11 with its authored sample input", () => {
     const valid = runAuthoredCase(
       11,

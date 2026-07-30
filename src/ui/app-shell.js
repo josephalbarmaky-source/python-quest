@@ -197,6 +197,10 @@ export function createAppShell(root) {
     role: "region",
     ariaLabel: "Errors and helpful hints",
   });
+  const stderrLabel = element(document, "p", {
+    className: "console-label stderr-label",
+    textContent: "Errors and helpful hints",
+  });
   const inputTranscript = element(document, "div", {
     className: "input-transcript",
     role: "region",
@@ -214,10 +218,7 @@ export function createAppShell(root) {
       textContent: "Your program’s output",
     }),
     stdout,
-    element(document, "p", {
-      className: "console-label",
-      textContent: "Errors and helpful hints",
-    }),
+    stderrLabel,
     stderr,
     inputTranscript,
   );
@@ -308,6 +309,7 @@ export function createAppShell(root) {
     consoleHost,
     stdout,
     stderr,
+    stderrLabel,
     inputTranscript,
     feedbackHost,
     previousButton,

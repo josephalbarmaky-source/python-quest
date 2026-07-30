@@ -113,6 +113,49 @@ export function openDestructiveDialog(host, options = {}) {
   });
 }
 
+export function openInputDialog(
+  host,
+  {
+    count,
+    trigger = host.ownerDocument.activeElement,
+    onSubmit = null,
+    onCancel = null,
+  } = {},
+) {
+  if (!Number.isInteger(count) || count < 1 || count > 8) {
+    throw new TypeError("count must be an integer between 1 and 8");
+  }
+  const { document } = host.ownerDocument.defaultView;
+  const content = document.createElement("div");
+  content.className = "input-dialog-fields";
+  const fields = Array.from({ length: count }, (_, index) => {
+    const label = document.createElement("label");
+    label.textContent = `Answer ${index + 1}`;
+    const field = document.createElement("input");
+    field.type = "text";
+    field.name = `input-answer-${index + 1}`;
+    field.autocomplete = "off";
+    label.append(field);
+    content.append(label);
+    return field;
+  });
+  const dialog = openDialog(host, {
+    title: "Your program is waiting for input",
+    description:
+      count === 1
+        ? "Type one answer for this run."
+        : `Type ${count} answers in the order your program asks for them.`,
+    content,
+    confirmLabel: "Run with these answers",
+    trigger,
+    onConfirm: () => onSubmit?.(fields.map((field) => field.value)),
+    onCancel,
+  });
+  dialog.element.classList.add("input-dialog");
+  fields[0].focus();
+  return { ...dialog, fields };
+}
+
 function radioGroup(document, { legend, name, value, choices, onChange }) {
   const fieldset = document.createElement("fieldset");
   fieldset.className = "settings-group";

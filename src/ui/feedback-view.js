@@ -21,6 +21,7 @@ export function renderFeedback(
     canRunAgain = true,
     onRunAgain = null,
     onShowHint = null,
+    technicalError = null,
   } = {},
 ) {
   const { document } = host.ownerDocument.defaultView;
@@ -75,6 +76,21 @@ export function renderFeedback(
     hint.onclick = onShowHint;
     actions.append(again, hint);
     failure.append(actions);
+    if (technicalError) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Technical details";
+      const detailText = [
+        `${technicalError.type}: ${technicalError.message}`,
+        technicalError.traceback,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const detail = document.createElement("pre");
+      detail.textContent = detailText;
+      details.append(summary, detail);
+      failure.append(details);
+    }
     fragment.append(failure);
   }
   host.replaceChildren(fragment);
