@@ -18,6 +18,7 @@ import { renderConsole } from "../ui/console-view.js";
 import {
   openDestructiveDialog,
   openDialog,
+  openInputDialog,
   openSettingsDialog,
 } from "../ui/dialog.js";
 import { renderEditorControls } from "../ui/editor-view.js";
@@ -374,6 +375,7 @@ export function createController({
       canRunAgain: state.runtime.status === "ready",
       onRunAgain: runCurrentLevel,
       onShowHint: revealHint,
+      technicalError: visible.error,
     });
     if (checkpointCelebration?.levelId === level.id) {
       const reducedMotion =
@@ -540,13 +542,38 @@ export function createController({
     }
   }
 
-  async function runCurrentLevel() {
+  function visibleInputCount(validation) {
+    const visibleCase = validation.cases.find(
+      (testCase) => testCase.visibility === "visible",
+    );
+    return visibleCase?.inputs?.length ?? 0;
+  }
+
+  function runCurrentLevel() {
+    if (!runtime || state.runtime.status !== "ready") {
+      return;
+    }
+    const level = selectCurrentLevel(state);
+    const validation = getValidation(level.challenge.validationId);
+    const inputCount = visibleInputCount(validation);
+    if (inputCount > 0) {
+      openInputDialog(elements.dialogHost, {
+        count: inputCount,
+        trigger: elements.runButton,
+        onSubmit: (previewInputs) => {
+          void runPreparedLevel({ level, validation, previewInputs });
+        },
+      });
+      return;
+    }
+    void runPreparedLevel({ level, validation });
+  }
+
+  async function runPreparedLevel({ level, validation, previewInputs }) {
     if (!runtime || state.runtime.status !== "ready") {
       return;
     }
     editor?.flush();
-    const level = selectCurrentLevel(state);
-    const validation = getValidation(level.challenge.validationId);
     const code = normalizeEditorCode(editor?.getCode() ?? currentCode);
     saveDraft(code);
     const firstPass = !state.completed[level.id];
@@ -560,7 +587,7 @@ export function createController({
     });
 
     try {
-      const running = runtime.run({ level, validation, code });
+      const running = runtime.run({ level, validation, code, previewInputs });
       const requestId = runtime.check().activeRequestId;
       if (activeRun?.ownership !== ownership) {
         return;

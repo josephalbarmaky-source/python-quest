@@ -16,9 +16,10 @@ function createShellElements() {
   const consoleHost = document.createElement("section");
   const stdout = document.createElement("pre");
   const stderr = document.createElement("pre");
+  const stderrLabel = document.createElement("p");
   const inputTranscript = document.createElement("div");
   const feedbackHost = document.createElement("section");
-  consoleHost.append(stdout, stderr, inputTranscript);
+  consoleHost.append(stdout, stderrLabel, stderr, inputTranscript);
   document.body.append(
     editorHost,
     runButton,
@@ -37,6 +38,7 @@ function createShellElements() {
     consoleHost,
     stdout,
     stderr,
+    stderrLabel,
     inputTranscript,
     feedbackHost,
   };
@@ -227,4 +229,28 @@ test("hides the empty input transcript and shows recorded answers", () => {
   renderConsole(elements, { inputs: [] });
   expect(elements.inputTranscript.hidden).toBe(true);
   expect(elements.inputTranscript.textContent).toBe("");
+});
+
+test("keeps runtime errors out of the console and reveals technical details once in feedback", () => {
+  const elements = createShellElements();
+  const error = {
+    type: "EOFError",
+    message: "The program asked for more input than this mission provides.",
+    traceback: "Traceback details",
+  };
+
+  renderConsole(elements, { stderr: "Traceback details", error });
+  renderFeedback(elements.feedbackHost, {
+    status: "failed",
+    message: "Your program needs one more answer.",
+    technicalError: error,
+  });
+
+  expect(elements.consoleHost.querySelector(".console-error")).toBeNull();
+  expect(elements.stderr.hidden).toBe(true);
+  expect(elements.feedbackHost.textContent).toContain(
+    "Your program needs one more answer.",
+  );
+  expect(elements.feedbackHost.textContent).toContain("Technical details");
+  expect(elements.feedbackHost.textContent).toContain("Traceback details");
 });

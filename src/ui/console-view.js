@@ -16,7 +16,10 @@ export function renderConsole(
 ) {
   const { document } = elements.consoleHost.ownerDocument.defaultView;
   elements.stdout.textContent = stdout || "(no output)";
-  elements.stderr.textContent = stderr;
+  const hideErrorOutput = error !== null || !stderr;
+  elements.stderr.textContent = hideErrorOutput ? "" : stderr;
+  elements.stderr.hidden = hideErrorOutput;
+  elements.stderrLabel.hidden = hideErrorOutput;
   elements.inputTranscript.replaceChildren();
   elements.inputTranscript.hidden = inputs.length === 0;
   for (const input of inputs) {
@@ -39,22 +42,5 @@ export function renderConsole(
     );
     progress.className = "console-progress";
     elements.consoleHost.append(progress);
-  }
-  if (error) {
-    const errorHost = textElement(
-      document,
-      "section",
-      `${error.type}: ${error.message}`,
-    );
-    errorHost.className = "console-error";
-    errorHost.setAttribute("role", "alert");
-    const details = document.createElement("details");
-    const summary = textElement(document, "summary", "Technical details");
-    details.append(
-      summary,
-      textElement(document, "pre", error.traceback || ""),
-    );
-    errorHost.append(details);
-    elements.consoleHost.append(errorHost);
   }
 }

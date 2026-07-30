@@ -22,12 +22,18 @@ const validation = (level, require, cases) => ({
 export const validations = [
   validation(
     13,
-    [{ kind: "call", name: "int", min: 1, max: 1, argCount: 1 }],
+    [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "call", name: "int", min: 1, max: 1, argCount: 1 },
+    ],
     [exact("visible", ["7"], "8"), exact("hidden-two", ["2"], "3", "hidden")],
   ),
   validation(
     14,
-    [{ kind: "operator", node: "Compare", operator: "Eq" }],
+    [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "operator", node: "Compare", operator: "Eq" },
+    ],
     [
       exact("visible", ["map"], "True"),
       exact("hidden-miss", ["lamp"], "False", "hidden"),
@@ -35,7 +41,10 @@ export const validations = [
   ),
   validation(
     15,
-    [{ kind: "operator", node: "Compare", operator: "GtE" }],
+    [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
+      { kind: "operator", node: "Compare", operator: "GtE" },
+    ],
     [
       exact("visible", ["18"], "True"),
       exact("hidden-below", ["17"], "False", "hidden"),
@@ -44,8 +53,8 @@ export const validations = [
   validation(
     16,
     [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
       { kind: "node", node: "If", min: 1 },
-      { kind: "relationship", type: "ifElifElseChain" },
     ],
     [
       exact("visible", ["yes"], "Open"),
@@ -55,6 +64,7 @@ export const validations = [
   validation(
     17,
     [
+      { kind: "call", name: "input", min: 1, max: 1, argCount: 0 },
       { kind: "node", node: "If", min: 1 },
       { kind: "relationship", type: "ifElifElseChain" },
     ],
@@ -67,6 +77,7 @@ export const validations = [
   validation(
     18,
     [
+      { kind: "call", name: "input", min: 2, max: 2, argCount: 0 },
       { kind: "relationship", type: "ifElifElseChain" },
       { kind: "node", node: "JoinedStr", min: 1 },
     ],

@@ -83,7 +83,12 @@ export function createWorkerBootstrap({
     });
   }
 
-  function resultForVisibleFailure(requestId, caseResult) {
+  function resultForVisibleFailure(
+    requestId,
+    caseResult,
+    visible = caseResult.visible,
+    previewed = false,
+  ) {
     const outcomes = {
       assertion_failed: {
         status: "failed",
@@ -109,7 +114,8 @@ export function createWorkerBootstrap({
     return {
       requestId,
       status: outcome.status,
-      visible: caseResult.visible,
+      visible,
+      ...(previewed ? { previewed: true } : {}),
       grading: {
         sourcePassed: true,
         visiblePassed: false,
@@ -208,6 +214,49 @@ export function createWorkerBootstrap({
       (testCase) => testCase.visibility === "hidden",
     );
     let remainingOutputBytes = 64 * 1024;
+    let previewResult = null;
+    if (Array.isArray(message.previewInputs)) {
+      const previewCase = {
+        ...visibleCase,
+        id: "learner-preview",
+        inputs: message.previewInputs,
+        assertions: [],
+      };
+      try {
+        previewResult = runPythonJson("_pq_run_case_json", {
+          requestId: message.requestId,
+          code: message.code,
+          level: message.level,
+          validation: message.validation,
+          case: previewCase,
+          stdoutLimit: Math.min(16 * 1024, remainingOutputBytes),
+        });
+      } catch (error) {
+        state = "failed";
+        sendMessage({
+          type: "fatal",
+          requestId: message.requestId,
+          error: normalizeError(error),
+        });
+        return;
+      }
+      remainingOutputBytes = Math.max(
+        0,
+        remainingOutputBytes - previewResult.stdoutBytes,
+      );
+      if (previewResult.outcome !== "passed") {
+        sendResult(
+          message.requestId,
+          resultForVisibleFailure(
+            message.requestId,
+            previewResult,
+            previewResult.visible,
+            true,
+          ),
+        );
+        return;
+      }
+    }
     let visibleResult;
     try {
       visibleResult = runPythonJson("_pq_run_case_json", {
@@ -231,10 +280,17 @@ export function createWorkerBootstrap({
       0,
       remainingOutputBytes - visibleResult.stdoutBytes,
     );
+    const presentedVisible = previewResult?.visible ?? visibleResult.visible;
+    const previewed = previewResult !== null;
     if (visibleResult.outcome !== "passed") {
       sendResult(
         message.requestId,
-        resultForVisibleFailure(message.requestId, visibleResult),
+        resultForVisibleFailure(
+          message.requestId,
+          visibleResult,
+          presentedVisible,
+          previewed,
+        ),
       );
       return;
     }
@@ -277,7 +333,7 @@ export function createWorkerBootstrap({
           requestId: message.requestId,
           status: "error",
           visible: {
-            ...visibleResult.visible,
+            ...presentedVisible,
             error: {
               type: "ResourceLimitError",
               message: "Captured output exceeded the allowed limit.",
@@ -285,6 +341,7 @@ export function createWorkerBootstrap({
             },
             truncated: true,
           },
+          ...(previewed ? { previewed: true } : {}),
           grading: {
             sourcePassed: true,
             visiblePassed: true,
@@ -300,13 +357,14 @@ export function createWorkerBootstrap({
           requestId: message.requestId,
           status: "error",
           visible: {
-            ...visibleResult.visible,
+            ...presentedVisible,
             error: {
               type: "HarnessError",
               message: "Validation could not be completed.",
               traceback: "",
             },
           },
+          ...(previewed ? { previewed: true } : {}),
           grading: {
             sourcePassed: true,
             visiblePassed: true,
@@ -321,7 +379,8 @@ export function createWorkerBootstrap({
         sendResult(message.requestId, {
           requestId: message.requestId,
           status: "failed",
-          visible: visibleResult.visible,
+          visible: presentedVisible,
+          ...(previewed ? { previewed: true } : {}),
           grading: {
             sourcePassed: true,
             visiblePassed: true,
@@ -337,7 +396,8 @@ export function createWorkerBootstrap({
     sendResult(message.requestId, {
       requestId: message.requestId,
       status: "passed",
-      visible: visibleResult.visible,
+      visible: presentedVisible,
+      ...(previewed ? { previewed: true } : {}),
       grading: {
         sourcePassed: true,
         visiblePassed: true,

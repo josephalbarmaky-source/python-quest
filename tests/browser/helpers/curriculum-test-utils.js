@@ -191,10 +191,15 @@ export async function runCodeWithPolicy(
         const exampleStdout = normalizeStdout(
           levelArg?.lesson?.example?.stdout ?? "",
         );
-        const explicitInputs = exampleInputsByLevel[levelArg?.id] ?? [];
+        const explicitInputs = exampleInputsByLevel[levelArg?.id];
+        const authoredInputs = validation.cases.find(
+          (testCase) => testCase.visibility === "visible",
+        )?.inputs;
         const inheritedInputs = Array.isArray(explicitInputs)
           ? explicitInputs
-          : [];
+          : Array.isArray(authoredInputs)
+            ? authoredInputs
+            : [];
         const explicitSeedFiles = exampleSeedFilesByLevel[levelArg?.id];
         const inheritedSeedFiles = explicitSeedFiles
           ? structuredClone(explicitSeedFiles)

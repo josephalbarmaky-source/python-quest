@@ -160,7 +160,7 @@ export function normalizeResult({
     error,
     failureCode,
   });
-  const visibleMismatch = category === "visible-mismatch";
+  const visibleMismatch = category === "visible-mismatch" && !result?.previewed;
 
   return {
     status:
