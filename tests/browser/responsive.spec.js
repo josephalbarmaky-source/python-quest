@@ -1,4 +1,8 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, test } from "@playwright/test";
+import { buildProgressThrough } from "./helpers/curriculum-test-utils.js";
+import { AppDriver } from "./helpers/app-driver.js";
 
 const STORAGE_KEY = "teaching-myself:python-quest:v1";
 const DESKTOP_SCROLL_REGIONS = [
@@ -7,6 +11,10 @@ const DESKTOP_SCROLL_REGIONS = [
   { selector: ".workspace", label: "Code and results" },
 ];
 const GEOMETRY_TOLERANCE = 0.5;
+const level18Reference = await readFile(
+  new URL("../fixtures/v2/reference-solutions/level-18.py", import.meta.url),
+  "utf8",
+);
 
 function storedState(settings = { motion: "system", fontScale: "normal" }) {
   return {
@@ -551,6 +559,156 @@ test("normal desktop checkpoint completion shows its actions without scrolling",
   expect(completionLayout.feedback.bottom).toBeLessThanOrEqual(
     completionLayout.navigation.top,
   );
+});
+
+test("completed Level 18 keeps its two-input transcript, feedback actions, and navigation in distinct desktop panels", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const progress = buildProgressThrough(18, new Map([[18, level18Reference]]));
+
+  for (const viewport of [
+    { width: 1360, height: 848, label: "normal" },
+    { width: 1440, height: 600, label: "short" },
+  ]) {
+    await page.setViewportSize(viewport);
+    const app = new AppDriver(page);
+    await app.open({ seedState: progress, clearStorage: true });
+    await app.goToLevel(18);
+    await app.setEditorCode(level18Reference);
+
+    const incomplete = await page.evaluate(() => {
+      const workspace = document.querySelector(".workspace");
+      const navigation = document.querySelector(".level-navigation");
+      return {
+        workspace: workspace.getBoundingClientRect().toJSON(),
+        workspaceClientHeight: workspace.clientHeight,
+        workspaceScrollHeight: workspace.scrollHeight,
+        navigation: navigation.getBoundingClientRect().toJSON(),
+      };
+    });
+    expect(
+      incomplete.workspaceScrollHeight,
+      `${viewport.label} incomplete workspace overflow`,
+    ).toBeLessThanOrEqual(incomplete.workspaceClientHeight);
+    expect(incomplete.navigation.bottom).toBeLessThanOrEqual(
+      incomplete.workspace.bottom + GEOMETRY_TOLERANCE,
+    );
+
+    const result = await app.runCode({ inputAnswers: ["Noa", "18"] });
+    expect(result.status).toBe("passed");
+    await expect(page.locator(".input-row")).toHaveCount(2);
+    const celebration = page.locator(".celebration-card");
+    await expect(celebration).toContainText("Path Chooser");
+    await expect(celebration).toContainText("30 XP awarded.");
+    await expect(
+      celebration.getByRole("button", { name: "Rest here" }),
+    ).toBeVisible();
+    await expect(
+      celebration.getByRole("button", { name: "Continue to level 19" }),
+    ).toBeVisible();
+
+    const layout = await page.evaluate(() => {
+      const workspace = document.querySelector(".workspace");
+      const editor = document.querySelector("#editor-region");
+      const editorSurface = document.querySelector(".cm-editor");
+      const consoleRegion = document.querySelector("#console-region");
+      const feedback = document.querySelector(".feedback-host");
+      const navigation = document.querySelector(".level-navigation");
+      const transcriptRows = [...document.querySelectorAll(".input-row")];
+      const actions = [
+        ...document.querySelectorAll(".celebration-actions button"),
+        ...navigation.querySelectorAll("button"),
+      ];
+
+      editor.scrollTop = editor.scrollHeight;
+      consoleRegion.scrollTop = consoleRegion.scrollHeight;
+      feedback.scrollTop = feedback.scrollHeight;
+      const bounds = (element) => element.getBoundingClientRect().toJSON();
+      const editorBounds = bounds(editor);
+      const editorSurfaceBounds = bounds(editorSurface);
+      const consoleBounds = bounds(consoleRegion);
+      const consoleHit = document.elementFromPoint(
+        consoleBounds.left + consoleBounds.width / 2,
+        consoleBounds.top + consoleBounds.height / 2,
+      );
+      const actionMetrics = actions.map((action) => {
+        const rect = action.getBoundingClientRect();
+        const hit = document.elementFromPoint(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+        );
+        return {
+          name: action.textContent.trim(),
+          bounds: rect.toJSON(),
+          hit: hit === action || action.contains(hit),
+        };
+      });
+
+      return {
+        documentScrollHeight: document.documentElement.scrollHeight,
+        documentClientHeight: document.documentElement.clientHeight,
+        workspaceClientHeight: workspace.clientHeight,
+        workspaceScrollHeight: workspace.scrollHeight,
+        workspaceScrollTop: workspace.scrollTop,
+        editorOverflowY: getComputedStyle(editor).overflowY,
+        editorSurfaceVisibleHeight: Math.max(
+          0,
+          Math.min(editorBounds.bottom, editorSurfaceBounds.bottom) -
+            Math.max(editorBounds.top, editorSurfaceBounds.top),
+        ),
+        consoleOwnsCenterHit:
+          consoleHit === consoleRegion || consoleRegion.contains(consoleHit),
+        consoleOverflowY: getComputedStyle(consoleRegion).overflowY,
+        feedbackOverflowY: getComputedStyle(feedback).overflowY,
+        regions: [
+          ["editor", bounds(editor)],
+          ["console", bounds(consoleRegion)],
+          ["feedback", bounds(feedback)],
+          ["navigation", bounds(navigation)],
+        ],
+        transcriptRows: transcriptRows.map(bounds),
+        feedback: bounds(feedback),
+        actions: actionMetrics,
+      };
+    });
+
+    expect(layout.documentScrollHeight).toBeLessThanOrEqual(
+      layout.documentClientHeight,
+    );
+    expect(
+      layout.workspaceScrollHeight,
+      `${viewport.label} completed workspace overflow`,
+    ).toBeLessThanOrEqual(layout.workspaceClientHeight);
+    expect(layout.workspaceScrollTop).toBe(0);
+    expect(layout.editorOverflowY).toBe("auto");
+    expect(layout.editorSurfaceVisibleHeight).toBeGreaterThan(60);
+    expect(layout.consoleOwnsCenterHit).toBe(true);
+    expect(layout.consoleOverflowY).toBe("auto");
+    expect(layout.feedbackOverflowY).toBe("auto");
+    for (let index = 0; index < layout.regions.length - 1; index += 1) {
+      const [name, current] = layout.regions[index];
+      const [nextName, next] = layout.regions[index + 1];
+      expect(
+        current.bottom,
+        `${viewport.label}: ${name} overlaps ${nextName}`,
+      ).toBeLessThanOrEqual(next.top + GEOMETRY_TOLERANCE);
+    }
+    expect(layout.transcriptRows).toHaveLength(2);
+    for (const action of layout.actions) {
+      expect(
+        action.bounds.width,
+        `${viewport.label}: ${action.name}`,
+      ).toBeGreaterThan(0);
+      expect(
+        action.bounds.height,
+        `${viewport.label}: ${action.name}`,
+      ).toBeGreaterThan(0);
+      expect(action.hit, `${viewport.label}: ${action.name} is covered`).toBe(
+        true,
+      );
+    }
+  }
 });
 
 test("desktop, tablet, and mobile preserve the required visual order", async ({

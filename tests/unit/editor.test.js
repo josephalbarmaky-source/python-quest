@@ -1,8 +1,10 @@
 /* @vitest-environment jsdom */
 
 import { EditorState } from "@codemirror/state";
+import { insertBracket } from "@codemirror/autocomplete";
 import { expect, test, vi } from "vitest";
 import { createEditor } from "../../src/editor/create-editor.js";
+import { openInputDialog } from "../../src/ui/dialog.js";
 import { renderConsole } from "../../src/ui/console-view.js";
 import { renderEditorControls } from "../../src/ui/editor-view.js";
 import { renderFeedback } from "../../src/ui/feedback-view.js";
@@ -42,6 +44,25 @@ function createShellElements() {
     inputTranscript,
     feedbackHost,
   };
+}
+
+function pressKey(editor, key, options = {}) {
+  editor.view.contentDOM.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key,
+      bubbles: true,
+      ...options,
+    }),
+  );
+}
+
+function typeBracket(editor, text) {
+  const transaction = insertBracket(editor.view.state, text);
+  if (transaction) {
+    editor.view.dispatch(transaction);
+    return;
+  }
+  editor.view.dispatch(editor.view.state.replaceSelection(text));
 }
 
 test("creates a Python editor with code API, read-only state, debounced draft callback, and flush", () => {
@@ -122,6 +143,112 @@ test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M anno
   expect(editor.getCode()).toBe("line\n");
   editor.destroy();
   host.remove();
+});
+
+test("indents Python blocks by exactly four spaces and preserves nested dedent controls", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const editor = createEditor(host, { code: "if age >= 18:" });
+  editor.view.focus();
+  editor.view.dispatch({
+    selection: { anchor: editor.view.state.doc.length },
+  });
+
+  pressKey(editor, "Enter");
+  expect(editor.getCode()).toBe("if age >= 18:\n    ");
+
+  editor.setCode("if ready:\n    if age >= 18:");
+  editor.view.dispatch({
+    selection: { anchor: editor.view.state.doc.length },
+  });
+  pressKey(editor, "Enter");
+  expect(editor.getCode()).toBe("if ready:\n    if age >= 18:\n        ");
+
+  pressKey(editor, "Tab", { shiftKey: true });
+  expect(editor.getCode()).toBe("if ready:\n    if age >= 18:\n    ");
+
+  editor.destroy();
+  host.remove();
+});
+
+test.each([
+  ["(", "()"],
+  ['"', '""'],
+  ["'", "''"],
+])("pairs %s and keeps the caret inside", (typed, expected) => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const editor = createEditor(host, { code: "" });
+  editor.view.focus();
+
+  typeBracket(editor, typed);
+
+  expect(editor.getCode()).toBe(expected);
+  expect(editor.view.state.selection.main.head).toBe(1);
+  editor.destroy();
+  host.remove();
+});
+
+test.each([
+  ["(", ")", "()"],
+  ['"', '"', '""'],
+  ["'", "'", "''"],
+])(
+  "typing through an existing %s closer moves the caret without duplicating it",
+  (opening, closing, expected) => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    const editor = createEditor(host, { code: "" });
+    editor.view.focus();
+
+    typeBracket(editor, opening);
+    typeBracket(editor, closing);
+
+    expect(editor.getCode()).toBe(expected);
+    expect(editor.view.state.selection.main.head).toBe(2);
+    editor.destroy();
+    host.remove();
+  },
+);
+
+test("renders meaningful accessible input labels with supporting prompts in order", () => {
+  const host = document.createElement("div");
+  const trigger = document.createElement("button");
+  document.body.append(trigger, host);
+  trigger.focus();
+
+  const dialog = openInputDialog(host, {
+    count: 3,
+    requests: [
+      { label: "First name", prompt: "What is your first name? " },
+      { label: "Age", prompt: "How old are you? " },
+      { label: "Route", prompt: "Which route? " },
+    ],
+    trigger,
+  });
+
+  expect(dialog.fields.map((field) => field.labels[0].textContent)).toEqual([
+    "First name",
+    "Age",
+    "Route",
+  ]);
+  expect(
+    dialog.fields.map(
+      (field) =>
+        document.getElementById(field.getAttribute("aria-describedby"))
+          ?.textContent,
+    ),
+  ).toEqual([
+    "What is your first name? ",
+    "How old are you? ",
+    "Which route? ",
+  ]);
+  expect(document.activeElement).toBe(dialog.fields[0]);
+
+  dialog.cancelButton.click();
+  expect(document.activeElement).toBe(trigger);
+  host.remove();
+  trigger.remove();
 });
 
 test("supplies the fixed CSP nonce to every generated CodeMirror style element", () => {

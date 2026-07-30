@@ -1,9 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { levels, validations } from "../../src/curriculum/v2/index.js";
 import { validateCurriculumV2 } from "../../src/curriculum/v2/schema.js";
+import unit04NearMisses from "../fixtures/v2/near-misses/unit-04.js";
 
 describe("version two curriculum registry", () => {
   test("collects only its explicit unit arrays", () => {
@@ -75,6 +76,46 @@ describe("version two curriculum registry", () => {
     expect(levels[12].title).toBe("Turn Text into a Number");
   });
 
+  test("teaches one-value range before two-value range before accumulation", () => {
+    expect(levels.slice(20, 23).map(({ title }) => title)).toEqual([
+      "Visit a Number Sequence",
+      "Choose Where a Range Starts and Stops",
+      "Keep a Running Total",
+    ]);
+    expect(validations[20].source.require).toContainEqual(
+      expect.objectContaining({ name: "range", argCount: 1 }),
+    );
+    expect(validations[21]).toMatchObject({
+      id: "level-22",
+      source: {
+        require: [expect.objectContaining({ name: "range", argCount: 2 })],
+      },
+      cases: [
+        expect.objectContaining({
+          assertions: [{ type: "stdoutExact", value: "2\n3\n4\n5" }],
+        }),
+      ],
+    });
+    expect(levels[22].challenge.successCriteria).toContain(
+      "Use a `for` loop with `range(1, 5)`.",
+    );
+    expect(
+      readFileSync(
+        fileURLToPath(
+          new URL(
+            "../fixtures/v2/reference-solutions/level-22.py",
+            import.meta.url,
+          ),
+        ),
+        "utf8",
+      ).trim(),
+    ).toBe("for marker in range(2, 6):\n    print(marker)");
+    expect(unit04NearMisses[22]).toEqual([
+      "for marker in range(4):\n    print(marker + 2)",
+      "for marker in range(2, 6, 1):\n    print(marker)",
+    ]);
+  });
+
   test("keeps the supplied broken-code example and its error output for Level 49", () => {
     expect(levels[48].lesson.example).toMatchObject({
       code: 'number = "4"\nprint(number + 1)',
@@ -85,7 +126,7 @@ describe("version two curriculum registry", () => {
   test("keeps Level 59's visible double-line output aligned with its unstripped source example", () => {
     expect(levels[58].lesson.example).toMatchObject({
       code: expect.stringContaining("print(line)"),
-      stdout: "rope\n\nmap\n",
+      stdout: "north\n\neast\n",
     });
     expect(validations[58].cases[0].assertions).toContainEqual({
       type: "stdoutExact",

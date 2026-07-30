@@ -37,6 +37,15 @@ function internalLevelContract(level) {
   };
 }
 
+function normalizedPython(code) {
+  return code
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter((line) => line.trim() && !line.trimStart().startsWith("#"))
+    .join("\n");
+}
+
 describe("revised learner content", () => {
   test("requires every curriculum symbol to explain what it does", () => {
     const markdown = `## Level 1: Explain a symbol
@@ -112,6 +121,65 @@ input asks the learner for text.
     );
 
     expect(genericSymbols).toEqual([]);
+  });
+
+  test("uses worked examples that are not copy-paste challenge solutions", async () => {
+    for (const level of revisedLearnerContent) {
+      const reference = await readFile(
+        new URL(
+          `../fixtures/v2/reference-solutions/level-${String(level.id).padStart(2, "0")}.py`,
+          import.meta.url,
+        ),
+        "utf8",
+      );
+
+      expect(
+        normalizedPython(level.lesson.example.code),
+        `Level ${level.id} repeats its reference solution`,
+      ).not.toBe(normalizedPython(reference));
+    }
+  });
+
+  test("gives Level 15 a contextual eligibility example with an explicit sample value", () => {
+    expect(revisedLearnerContent[14].lesson.example).toEqual({
+      code: [
+        'visitor_age = int(input("How old is the visitor? "))',
+        "print(visitor_age >= 16)",
+      ].join("\n"),
+      stdout: "False",
+      stderr: "",
+      explanation:
+        "With the sample answer `15`, `visitor_age` is below the eligibility boundary `16`, so the comparison is `False`.",
+    });
+  });
+
+  test("bridges range(stop) to range(start, stop) before the accumulator challenge", () => {
+    const [level21, level22, level23] = revisedLearnerContent.slice(20, 23);
+
+    expect(level21.lesson.what).toContain(
+      "`range(3)` produces `0`, `1`, and `2`",
+    );
+    expect(level21.lesson.example.code).toContain("range(2)");
+    expect(level21.challenge.brief).toContain("range(3)");
+
+    expect(level22.title).toBe("Choose Where a Range Starts and Stops");
+    expect(level22.lesson.what).toContain(
+      "`range(1, 5)` produces `1`, `2`, `3`, and `4`",
+    );
+    expect(level22.lesson.what).toContain(
+      "first value is where counting starts",
+    );
+    expect(level22.lesson.what).toContain(
+      "second value is the stopping boundary",
+    );
+    expect(level22.lesson.what).toContain("not included");
+    expect(level22.lesson.example.code).not.toContain("range(1, 5)");
+    expect(level22.challenge.brief).not.toContain("range(1, 5)");
+
+    expect(level23.challenge.successCriteria).toContain(
+      "Use a `for` loop with `range(1, 5)`.",
+    );
+    expect(level23.lesson.example.code).not.toContain("range(1, 5)");
   });
 
   test("matches every ordered level in the vendored curriculum source", async () => {

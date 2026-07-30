@@ -1,9 +1,11 @@
 import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
+import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
   bracketMatching,
   defaultHighlightStyle,
+  indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
@@ -90,6 +92,8 @@ export function createEditor(
       history(),
       search(),
       python(),
+      indentUnit.of("    "),
+      closeBrackets(),
       bracketMatching(),
       syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
       highlightActiveLine(),
@@ -107,7 +111,12 @@ export function createEditor(
           onTabFocusModeChange?.(enabled);
         },
       }),
-      keymap.of([...defaultKeymap, ...historyKeymap, ...searchKeymap]),
+      keymap.of([
+        ...closeBracketsKeymap,
+        ...defaultKeymap,
+        ...historyKeymap,
+        ...searchKeymap,
+      ]),
       EditorView.updateListener.of((update) => {
         if (update.docChanged && !suppressChanges) {
           scheduleDraft(update.state.doc.toString());

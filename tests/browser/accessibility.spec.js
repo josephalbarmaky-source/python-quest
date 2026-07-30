@@ -311,6 +311,61 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   await expect(page.getByRole("heading", { name: /Level 2:/ })).toBeVisible();
 });
 
+test("CodeMirror uses Python indentation and types through paired delimiters", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name.startsWith("mobile"),
+    "This regression exercises physical-keyboard behavior.",
+  );
+  await seedStorage(page, storedState());
+  await page.goto("/#level=1");
+
+  const editor = page.locator(".cm-content");
+  await editor.focus();
+  await editor.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await editor.pressSequentially("if ready:");
+  await page.keyboard.press("Enter");
+  await editor.pressSequentially("if nested:");
+  await page.keyboard.press("Enter");
+
+  await expect
+    .poll(() =>
+      editor
+        .locator(".cm-line")
+        .allTextContents()
+        .then((lines) => lines.map((line) => line.replaceAll("\u00a0", " "))),
+    )
+    .toEqual(["if ready:", "    if nested:", "        "]);
+
+  await page.keyboard.press("Shift+Tab");
+  await expect
+    .poll(() =>
+      editor
+        .locator(".cm-line")
+        .last()
+        .textContent()
+        .then((line) => line.replaceAll("\u00a0", " ")),
+    )
+    .toBe("    ");
+
+  await editor.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await editor.pressSequentially("(");
+  await editor.pressSequentially("value");
+  await editor.pressSequentially(")");
+  await editor.pressSequentially('"');
+  await editor.pressSequentially("double");
+  await editor.pressSequentially('"');
+  await editor.pressSequentially("'");
+  await editor.pressSequentially("single");
+  await editor.pressSequentially("'");
+  await expect(editor.locator(".cm-line")).toHaveText(
+    "(value)\"double\"'single'",
+  );
+});
+
 test("CodeMirror content and technical output remain available to assistive technology and selection", async ({
   page,
 }) => {

@@ -934,17 +934,17 @@ Use `>=` to check whether a number reaches a certain boundary.
 ### Example
 
 ```python
-height = 5
-print(height >= 4)
+visitor_age = int(input("How old is the visitor? "))
+print(visitor_age >= 16)
 ```
 
-**Output:**
+**Output (if the visitor is 15):**
 
 ```text
-True
+False
 ```
 
-Five is greater than four, so it answers `True`.
+With the sample answer `15`, `visitor_age` is below the eligibility boundary `16`, so the comparison is `False`.
 
 ### Learner challenge
 
@@ -1332,9 +1332,15 @@ Use a `for` loop and `range()` to print a sequence of numbers.
 
 ### Teaching
 
-A `for` loop is another way to repeat code. Instead of asking a condition, it runs once *for* every item in a sequence. 
+A `for` loop is another way to repeat code. Instead of asking a condition, it
+runs once for every value in a sequence.
 
-`range(stop)` creates a sequence of numbers starting at `0` and going up to, *but not including*, the `stop` number.
+`range(stop)` creates that sequence. It always starts at `0` and stops before
+the boundary you give it. For example, `range(3)` produces `0`, `1`, and `2`.
+The value `3` is the stopping boundary, so it is not included.
+
+On each loop visit, Python stores the current sequence value in the loop
+variable after `for`. The indented line can use that current value.
 
 **Why it matters:** `for` loops are the safest and most common way to run code a specific number of times.
 
@@ -1346,19 +1352,19 @@ A `for` loop is another way to repeat code. Instead of asking a condition, it ru
 ### Example
 
 ```python
-for number in range(3):
-    print(number)
+for step in range(2):
+    print(f"Step {step}")
 ```
 
 **Output:**
 
 ```text
-0
-1
-2
+Step 0
+Step 1
 ```
 
-The loop runs 3 times. The variable `number` is 0, then 1, then 2. It never reaches 3.
+`range(2)` supplies `0` and then `1`. On each visit, the current number is
+stored in `step`, so the f-string can show which visit is running.
 
 ### Learner challenge
 
@@ -1373,8 +1379,8 @@ Write a `for` loop using `range(3)` to print `0`, `1`, and `2`.
 ### Starter code
 
 ```python
-# Write a for loop using range(3).
-
+for number in range(3):
+    print(number + 1)
 ```
 
 ### Hints
@@ -1389,70 +1395,80 @@ Sequence complete. You can now loop a set number of times.
 
 ---
 
-## Level 22: Choose Where a Range Starts and Steps
+## Level 22: Choose Where a Range Starts and Stops
 
 **Unit 4 · lesson · 6 minutes**
 
 ### Objective
 
-Print `2`, `5`, `8`, and `11` by giving `range()` a start, stop, and step size.
+Choose both the first number and the stopping boundary for a `range()`.
 
 ### Teaching
 
-You can give `range` three numbers inside the parentheses: `range(start, stop, step)`.
-- `start`: The first number (inclusive).
-- `stop`: The boundary number (exclusive, it stops *before* this).
-- `step`: How much to jump forward each time.
+The previous lesson used one value: `range(3)`. With one value, Python starts
+at `0`, so `range(3)` produces `0`, `1`, and `2`.
 
-**Why it matters:** This gives you total control over the exact number sequence your loop visits.
+You can also give `range()` two values: `range(start, stop)`. The first value is where counting starts. The second value is the stopping boundary, and that boundary is not included.
+
+For example, `range(1, 5)` produces `1`, `2`, `3`, and `4`. Counting starts at
+`1` and stops before `5`.
+
+**Why it matters:** Choosing a start lets a loop count meaningful labels such
+as mile markers instead of always beginning at zero.
 
 ### Symbols
 
-- `range(2, 14, 3)` — Starts at 2, stops before 14, jumping by 3.
+- `range(start, stop)` — Counts from `start` up to, but not including, `stop`.
+- `start` — The first number the loop receives.
+- `stop` — The boundary where the sequence ends; this number is excluded.
 
 ### Example
 
 ```python
-for number in range(2, 14, 3):
-    print(number)
+for campsite in range(4, 7):
+    print(f"Camp {campsite}")
 ```
 
 **Output:**
 
 ```text
-2
-5
-8
-11
+Camp 4
+Camp 5
+Camp 6
 ```
 
-Starting at 2, jumping by 3 gives 5, 8, 11. The next jump would be 14, but the range stops *before* 14.
+The first campsite is `4`. The loop also receives `5` and `6`, then stops
+before the boundary `7`.
 
 ### Learner challenge
 
-Use a `for` loop and `range(2, 14, 3)` to print `2`, `5`, `8`, and `11`.
+Use a `for` loop and `range(2, 6)` to print the trail markers `2`, `3`, `4`,
+and `5`, one per line.
 
 ### Success criteria
 
-- Use `range(2, 14, 3)`.
-- Produce exactly `2`, `5`, `8`, `11` on separate lines.
-- Make sure the stop number `14` is not printed.
+- Use `range(2, 6)` with exactly two values.
+- Print the loop variable on each visit.
+- Produce exactly `2`, `3`, `4`, and `5` on separate lines.
+- Do not print the stopping boundary `6`.
 
 ### Starter code
 
 ```python
-# Use range(2, 14, 3) in a for loop.
-
+for marker in range(2, 6):
+    print(marker + 1)
 ```
 
 ### Hints
 
-- Copy the format from the previous lesson: `for number in range(2, 14, 3):`.
-- Indent `print(number)` on the next line.
+- The first value, `2`, is the first marker. The second value, `6`, is not
+  printed.
+- Keep `for marker in range(2, 6):` and indent `print(marker)` below it.
+- Your output should end at `5`, one before the stop boundary.
 
 ### Completion message
 
-You can now step through numbers with precision.
+You can now choose where a number sequence begins and ends.
 
 ---
 
@@ -1478,19 +1494,21 @@ An "accumulator" is a variable that starts before a loop (usually at 0) and gath
 ### Example
 
 ```python
-total = 0
-for number in range(1, 5):
-    total += number
-print(total)
+distance = 0
+for leg in range(2, 5):
+    distance += leg
+print(distance)
 ```
 
 **Output:**
 
 ```text
-10
+9
 ```
 
-The loop visits 1, 2, 3, 4. The `total` adds them up. Notice `print(total)` is *not* indented, so it only prints once after the loop finishes.
+The loop visits `2`, `3`, and `4`, and `distance` gathers them into `9`.
+Notice that `print(distance)` is not indented, so it runs once after the loop
+has finished.
 
 ### Learner challenge
 

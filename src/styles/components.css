@@ -245,9 +245,12 @@ button:disabled {
   gap: var(--space-3);
 }
 
-.input-dialog-fields label {
+.input-dialog-field {
   display: grid;
   gap: var(--space-1);
+}
+
+.input-dialog-field label {
   font-weight: 700;
 }
 
@@ -256,6 +259,12 @@ button:disabled {
   padding: var(--space-2);
   border: 2px solid var(--ink);
   font: inherit;
+}
+
+.input-dialog-prompt {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
 }
 
 .danger-button {

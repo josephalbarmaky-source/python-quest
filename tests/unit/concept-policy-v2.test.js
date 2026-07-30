@@ -406,7 +406,7 @@ describe("version-two cumulative profiles", () => {
     expect(profile.deniedNames).toEqual(DENIED_NAMES);
     expect(profile.statements).not.toContain("Pass");
     expect(profile.sourceFeatures).not.toContain("C_PASS");
-    expect(profile.rangeArgCounts).toEqual([1, 2, 3]);
+    expect(profile.rangeArgCounts).toEqual([1, 2]);
     expect(isDeeplyFrozen(profile)).toBe(true);
 
     resetConceptProfilesForTests();
@@ -472,6 +472,8 @@ describe("version-two cumulative profiles", () => {
     expect(profileFor(35).sourceFeatures).toContain("C_TUPLE_UNPACK");
     expect(profileFor(35).sourceFeatures).not.toContain("C_TUPLE_LITERAL");
     expect(profileFor(37).sourceFeatures).toContain("C_TUPLE_LITERAL");
+    expect(profileFor(21).rangeArgCounts).toEqual([1]);
+    expect(profileFor(22).rangeArgCounts).toEqual([1, 2]);
   });
 
   test("keeps file, import, random, and object capabilities atomic", () => {
