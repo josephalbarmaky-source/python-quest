@@ -41,6 +41,7 @@ export function renderLesson(
   if (level.lesson.symbols.length > 0) {
     const points = createSection(document, "Teaching points");
     const list = document.createElement("dl");
+    list.className = "teaching-points-list";
     for (const symbol of level.lesson.symbols) {
       list.append(
         createElement(document, "dt", symbol.code),

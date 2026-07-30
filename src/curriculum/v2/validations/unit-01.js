@@ -31,7 +31,7 @@ export const validations = [
       fileAccess: false,
     },
     source: {
-      require: [{ kind: "node", node: "Comment", min: 1 }],
+      require: [{ kind: "sourceFeature", feature: "comment", min: 1 }],
       forbid: [],
     },
     cases: [visible("Ready")],

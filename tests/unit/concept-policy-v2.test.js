@@ -157,23 +157,25 @@ function isDeeplyFrozen(value, seen = new Set()) {
 
 function analyzeCases(cases) {
   const payload = JSON.stringify(
-    cases.map(({ code, levelId, legacy = false, policy = {} }) => ({
-      code,
-      level: { id: levelId },
-      validation: {
-        policy: {
-          permittedThroughLevel: legacy
-            ? levelId
-            : permittedThroughLevelFor(levelId),
-          allowedImports: policy.allowedImports ?? [],
-          fileAccess: policy.fileAccess ?? false,
-          ...(legacy
-            ? {}
-            : { sourceFeatures: profileFor(levelId).sourceFeatures }),
+    cases.map(
+      ({ code, levelId, legacy = false, policy = {}, source = null }) => ({
+        code,
+        level: { id: levelId },
+        validation: {
+          policy: {
+            permittedThroughLevel: legacy
+              ? levelId
+              : permittedThroughLevelFor(levelId),
+            allowedImports: policy.allowedImports ?? [],
+            fileAccess: policy.fileAccess ?? false,
+            ...(legacy
+              ? {}
+              : { sourceFeatures: profileFor(levelId).sourceFeatures }),
+          },
+          source: source ?? { require: [], forbid: [] },
         },
-        source: { require: [], forbid: [] },
-      },
-    })),
+      }),
+    ),
   );
   const script = `${PYTHON_HARNESS_SOURCE}
 import json
@@ -181,6 +183,48 @@ import sys
 print(json.dumps([_pq_analyze_source(item) for item in json.loads(sys.argv[1])]))
 `;
   const result = spawnSync("python3", ["-c", script, payload], {
+    encoding: "utf8",
+    maxBuffer: 1024 * 1024,
+  });
+  expect(result.status, result.stderr).toBe(0);
+  return JSON.parse(result.stdout);
+}
+
+function verifyLevelTwoCompletion(code) {
+  const payload = {
+    requestId: "level-two-comment-regression",
+    code,
+    level: { id: 2 },
+    validation: {
+      policy: {
+        permittedThroughLevel: permittedThroughLevelFor(2),
+        allowedImports: [],
+        fileAccess: false,
+        sourceFeatures: profileFor(2).sourceFeatures,
+      },
+      source: {
+        require: [{ kind: "sourceFeature", feature: "comment", min: 1 }],
+        forbid: [],
+      },
+    },
+    case: {
+      id: "visible",
+      visibility: "visible",
+      inputs: [],
+      seedFiles: {},
+      setup: [],
+      assertions: [{ type: "stdoutExact", value: "Ready" }],
+    },
+  };
+  const script = `${PYTHON_HARNESS_SOURCE}
+import json
+import sys
+payload = json.loads(sys.argv[1])
+analysis = _pq_analyze_source(payload)
+result = _pq_run_case(payload) if analysis["ok"] else None
+print(json.dumps({"analysis": analysis, "result": result}))
+`;
+  const result = spawnSync("python3", ["-c", script, JSON.stringify(payload)], {
     encoding: "utf8",
     maxBuffer: 1024 * 1024,
   });
@@ -512,6 +556,67 @@ describe("backward-compatible harness feature gates", () => {
     expect(listBefore.failureCode).toBe("future_concept");
     expect(listAt.ok).toBe(true);
     expect(passAtEnd.failureCode).toBe("unsafe_capability");
+  });
+
+  test("requires a real source comment for the Level 2 completion checker", () => {
+    const withComment = verifyLevelTwoCompletion('# Get ready\nprint("Ready")');
+    const withoutComment = verifyLevelTwoCompletion('print("Ready")');
+
+    expect(withComment.analysis).toMatchObject({ ok: true, failureCode: null });
+    expect(withComment.result).toMatchObject({
+      outcome: "passed",
+      visible: { stdout: "Ready" },
+    });
+    expect(withoutComment.analysis.failureCode).toBe("missing_requirement");
+    expect(withoutComment.result).toBeNull();
+
+    const [commentForbidden, noCommentAllowed] = analyzeCases([
+      {
+        code: '# Get ready\nprint("Ready")',
+        levelId: 2,
+        source: {
+          require: [],
+          forbid: [{ kind: "sourceFeature", feature: "comment", min: 1 }],
+        },
+      },
+      {
+        code: 'print("Ready")',
+        levelId: 2,
+        source: {
+          require: [],
+          forbid: [{ kind: "sourceFeature", feature: "comment", min: 1 }],
+        },
+      },
+    ]);
+    expect(commentForbidden.failureCode).toBe("forbidden_requirement");
+    expect(noCommentAllowed).toMatchObject({ ok: true, failureCode: null });
+
+    const [commentWhenForbiddenByMaximum, noCommentWhenForbiddenByMaximum] =
+      analyzeCases([
+        {
+          code: '# Get ready\nprint("Ready")',
+          levelId: 2,
+          source: {
+            require: [],
+            forbid: [{ kind: "sourceFeature", feature: "comment", max: 0 }],
+          },
+        },
+        {
+          code: 'print("Ready")',
+          levelId: 2,
+          source: {
+            require: [],
+            forbid: [{ kind: "sourceFeature", feature: "comment", max: 0 }],
+          },
+        },
+      ]);
+    expect(commentWhenForbiddenByMaximum.failureCode).toBe(
+      "forbidden_requirement",
+    );
+    expect(noCommentWhenForbiddenByMaximum).toMatchObject({
+      ok: true,
+      failureCode: null,
+    });
   });
 
   test("gates inferred list, dictionary, and text-file iteration aliases", () => {
