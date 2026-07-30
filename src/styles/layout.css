@@ -145,7 +145,7 @@
 
   .workspace .console-error,
   .workspace .feedback-host {
-    max-height: 5rem;
+    max-height: min(12rem, 30vh);
     overflow: auto;
   }
 
@@ -156,6 +156,10 @@
 
   .workspace .feedback-host {
     min-height: 0;
+  }
+
+  .workspace .feedback-host .celebration-card {
+    overflow: visible;
   }
 
   .workspace .level-navigation {

@@ -337,6 +337,31 @@ test("renders checkpoint rewards and suppresses celebration sparks under reduced
   expect(host.querySelector(".celebration-sparks")).toBeNull();
 });
 
+test("keeps checkpoint replay feedback concise without repeating unit completion", () => {
+  const host = document.createElement("div");
+
+  renderCelebration(host, {
+    level: getLevel(12),
+    firstPass: false,
+    nextLevelId: 13,
+  });
+
+  expect(host.textContent).toContain(
+    "Replay complete. XP is awarded only on first completion.",
+  );
+  expect(host.textContent).toContain("Message Maker");
+  expect(host.textContent).not.toContain("Unit 2 complete");
+});
+
+test("keeps desktop celebration feedback scrollable above fixed level navigation", () => {
+  const styles = readFileSync("src/styles/layout.css", "utf8");
+
+  expect(styles).toContain(
+    ".workspace .feedback-host .celebration-card {\n    overflow: visible;\n  }",
+  );
+  expect(styles).toContain("max-height: min(12rem, 30vh);");
+});
+
 test("keeps Playwright browser specifications out of the default Vitest scope", async () => {
   const { default: config } = await import("../../vite.config.js");
   expect(config.test.exclude).toContain("tests/browser/**");
