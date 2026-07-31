@@ -144,6 +144,7 @@ export function openPortfolio(host, { projects, trigger } = {}) {
           }),
           element(document, "pre", {
             className: "portfolio-code",
+            tabIndex: 0,
             textContent: project.code,
           }),
         ]),

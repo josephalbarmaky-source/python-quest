@@ -13,6 +13,13 @@
   --success: #327b61;
   --error: #c33d49;
   --error-text: #ffb8bd;
+  --console-surface: #f2f3f5;
+  --console-text: #15171b;
+  --console-progress: #8f1f30;
+  --console-error: #8f1f30;
+  --disabled-surface: #24272d;
+  --disabled-text: #f2f3f5;
+  --disabled-border: #737985;
   --focus: #ff7a83;
   --shadow: rgba(0, 0, 0, 0.48);
   --dialog-backdrop: rgba(0, 0, 0, 0.72);
@@ -76,6 +83,13 @@ html[data-theme="light"] {
   --success: #176046;
   --error: #a92435;
   --error-text: #a92435;
+  --console-surface: #211c1d;
+  --console-text: #ffffff;
+  --console-progress: #f9d6da;
+  --console-error: #ffb8bd;
+  --disabled-surface: #ede7e2;
+  --disabled-text: #211c1d;
+  --disabled-border: #746a6c;
   --focus: #a20e25;
   --shadow: rgba(57, 39, 43, 0.2);
   --dialog-backdrop: rgba(33, 28, 29, 0.64);

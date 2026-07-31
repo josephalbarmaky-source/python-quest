@@ -11,6 +11,7 @@ import {
 import { python } from "@codemirror/lang-python";
 import {
   EditorView,
+  drawSelection,
   lineNumbers,
   highlightActiveLine,
   keymap,
@@ -39,9 +40,10 @@ const editorTheme = EditorView.theme({
   },
   ".cm-activeLine": { backgroundColor: "var(--editor-active-line)" },
   ".cm-cursor": { borderLeftColor: "var(--editor-cursor)" },
-  ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "var(--editor-selection)",
-  },
+  ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground":
+    {
+      backgroundColor: "var(--editor-selection)",
+    },
 });
 
 export function createEditor(
@@ -102,6 +104,7 @@ export function createEditor(
     doc: code,
     extensions: [
       lineNumbers(),
+      drawSelection(),
       history(),
       search(),
       python(),
