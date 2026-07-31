@@ -7,10 +7,12 @@ export const MAX_NOTE_LENGTH = 5000;
 export const DEFAULT_SETTINGS = Object.freeze({
   motion: "system",
   fontScale: "normal",
+  theme: "dark",
 });
 
 export const MOTION_VALUES = Object.freeze(["system", "full", "reduced"]);
 export const FONT_SCALE_VALUES = Object.freeze(["normal", "large"]);
+export const THEME_VALUES = Object.freeze(["dark", "light"]);
 export const RUNTIME_STATUSES = Object.freeze([
   "idle",
   "loading",

@@ -5,6 +5,7 @@ import {
   MAX_NOTE_LENGTH,
   MOTION_VALUES,
   RUNTIME_STATUSES,
+  THEME_VALUES,
   TOTAL_LEVELS,
   createDefaultState,
 } from "../persistence/defaults.js";
@@ -376,19 +377,22 @@ export function reduce(state, action) {
     }
     const motion = settings.motion ?? state.settings.motion;
     const fontScale = settings.fontScale ?? state.settings.fontScale;
+    const theme = settings.theme ?? state.settings.theme;
     if (
       !MOTION_VALUES.includes(motion) ||
-      !FONT_SCALE_VALUES.includes(fontScale)
+      !FONT_SCALE_VALUES.includes(fontScale) ||
+      !THEME_VALUES.includes(theme)
     ) {
       return state;
     }
     if (
       motion === state.settings.motion &&
-      fontScale === state.settings.fontScale
+      fontScale === state.settings.fontScale &&
+      theme === state.settings.theme
     ) {
       return state;
     }
-    return { ...state, settings: { motion, fontScale } };
+    return { ...state, settings: { motion, fontScale, theme } };
   }
 
   if (action.type === ACTIONS.NOTE_CHANGED) {

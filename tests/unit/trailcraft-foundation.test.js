@@ -92,6 +92,19 @@ describe("Trailcraft Foundation shell", () => {
     });
   });
 
+  test("applies the selected theme to the app root and document root", () => {
+    const initialState = {
+      ...createInitialState(),
+      settings: { ...createInitialState().settings, theme: "light" },
+    };
+    const { controller, elements } = controllerHarness(initialState);
+
+    expect(elements.root.getAttribute("data-theme")).toBe("light");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
+    controller.destroy();
+  });
+
   test("derives mastery and Portfolio from local progress records", () => {
     const project = {
       passedAt: TIME,

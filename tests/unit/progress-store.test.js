@@ -93,6 +93,31 @@ describe("Task 15 progress repair", () => {
     });
   });
 
+  test("adds the dark theme to legacy settings and repairs invalid themes", () => {
+    const legacy = repairProgress(rawProgress(), levels);
+    const invalid = repairProgress(
+      rawProgress({
+        settings: {
+          motion: "reduced",
+          fontScale: "large",
+          theme: "sepia",
+        },
+      }),
+      levels,
+    );
+
+    expect(legacy.settings).toEqual({
+      motion: "system",
+      fontScale: "normal",
+      theme: "dark",
+    });
+    expect(invalid.settings).toEqual({
+      motion: "reduced",
+      fontScale: "large",
+      theme: "dark",
+    });
+  });
+
   test("falls back safely for corrupt JSON, incompatible versions, and unknown fields", () => {
     const storage = { getItem: () => "{not json" };
     const corrupt = loadProgress(storage, levels);
