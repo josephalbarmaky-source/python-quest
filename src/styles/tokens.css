@@ -1,16 +1,46 @@
 :root {
-  --sand-0: #0b0c0f;
-  --sand-1: #24272d;
-  --paper: #15171b;
-  --ink: #f2f3f5;
-  --ink-muted: #a7adb7;
-  --python-blue: #b52b38;
-  --sun: #d2767e;
-  --forest: #327b61;
-  --brick: #c33d49;
-  --coral: #df5964;
+  --page-background: #0b0c0f;
+  --surface: #15171b;
+  --surface-raised: #24272d;
+  --text: #f2f3f5;
+  --text-muted: #a7adb7;
+  --border: #737985;
+  --accent: #b52b38;
+  --accent-text: #df5964;
+  --accent-soft: #943f4b;
+  --on-accent: #ffffff;
+  --on-accent-soft: #ffffff;
+  --success: #327b61;
+  --error: #c33d49;
+  --error-text: #ffb8bd;
   --focus: #ff7a83;
-  --shadow-ink: rgba(0, 0, 0, 0.48);
+  --shadow: rgba(0, 0, 0, 0.48);
+  --dialog-backdrop: rgba(0, 0, 0, 0.72);
+  --celebration-shadow: rgba(36, 118, 90, 0.2);
+  --editor-surface: #0f1114;
+  --editor-content: #f2f3f5;
+  --editor-gutter: #1b1d22;
+  --editor-gutter-text: #a7adb7;
+  --editor-active-line: #1c1f24;
+  --editor-syntax: #f9d6da;
+  --editor-cursor: #ff7a83;
+  --editor-selection: #944b57;
+  --editor-selection-text: var(--editor-content);
+  --editor-error: #ffb8bd;
+  --editor-border: #737985;
+  --portfolio-code-surface: #0d0f12;
+  --portfolio-code-text: #f2f3f5;
+  --sand-0: var(--page-background);
+  --sand-1: var(--surface-raised);
+  --paper: var(--surface);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --python-blue: var(--accent);
+  --sun: var(--accent-soft);
+  --forest: var(--success);
+  --brick: var(--error);
+  --coral: var(--accent-text);
+  --shadow-ink: var(--shadow);
   --font-display: "Atkinson Hyperlegible", sans-serif;
   --font-body: "Atkinson Hyperlegible", sans-serif;
   --font-code: "IBM Plex Mono", monospace;
@@ -29,6 +59,39 @@
   --space-7: 3rem;
   --target-min: 44px;
   --focus-ring: 2px solid var(--focus);
+}
+
+html[data-theme="light"] {
+  --page-background: #f5f1ed;
+  --surface: #ffffff;
+  --surface-raised: #ede7e2;
+  --text: #211c1d;
+  --text-muted: #5d5557;
+  --border: #746a6c;
+  --accent: #9f2332;
+  --accent-text: #8f1f30;
+  --accent-soft: #f2ccd1;
+  --on-accent: #ffffff;
+  --on-accent-soft: #211c1d;
+  --success: #176046;
+  --error: #a92435;
+  --error-text: #a92435;
+  --focus: #a20e25;
+  --shadow: rgba(57, 39, 43, 0.2);
+  --dialog-backdrop: rgba(33, 28, 29, 0.64);
+  --celebration-shadow: rgba(23, 96, 70, 0.24);
+  --editor-surface: #ffffff;
+  --editor-content: #211c1d;
+  --editor-gutter: #ede7e2;
+  --editor-gutter-text: #5d5557;
+  --editor-active-line: #f6eded;
+  --editor-syntax: #411018;
+  --editor-cursor: #a20e25;
+  --editor-selection: #b97680;
+  --editor-error: #a92435;
+  --editor-border: #746a6c;
+  --portfolio-code-surface: #f3eeee;
+  --portfolio-code-text: #211c1d;
 }
 
 html[data-font-scale="large"] {

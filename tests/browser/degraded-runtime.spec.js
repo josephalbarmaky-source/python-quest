@@ -212,7 +212,7 @@ test("blocked runtime stays readable and editable, persists work, and retries cl
     completed: {},
     draft,
     hints: { 1: 1 },
-    settings: { motion: "reduced", fontScale: "normal" },
+    settings: { motion: "reduced", fontScale: "normal", theme: "dark" },
   });
 
   await page.reload();

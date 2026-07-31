@@ -41,7 +41,7 @@ function storedState(overrides = {}) {
     projectSnapshots: {},
     xp: 0,
     badges: [],
-    settings: { motion: "system", fontScale: "normal" },
+    settings: { motion: "system", fontScale: "normal", theme: "dark" },
     ...overrides,
   };
 }
@@ -74,6 +74,145 @@ async function assertNoSeriousOrCriticalAxeViolations(page, selector = null) {
   expect(blocking).toEqual([]);
 }
 
+function relativeLuminance(color) {
+  const channels = color
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .map(Number)
+    .map((channel) => channel / 255)
+    .map((channel) =>
+      channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+    );
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(first, second) {
+  const firstLuminance = relativeLuminance(first);
+  const secondLuminance = relativeLuminance(second);
+  return (
+    (Math.max(firstLuminance, secondLuminance) + 0.05) /
+    (Math.min(firstLuminance, secondLuminance) + 0.05)
+  );
+}
+
+async function readThemeColors(page) {
+  return page.evaluate(() => {
+    const probes = [];
+    const style = (selector, probeClass = null) => {
+      let element = document.querySelector(selector);
+      if (!element && probeClass) {
+        element = document.createElement("div");
+        element.className = probeClass;
+        document.body.append(element);
+        probes.push(element);
+      }
+      return getComputedStyle(element);
+    };
+    const root = getComputedStyle(document.documentElement);
+    const resolveToken = (name) => {
+      const probe = document.createElement("span");
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const value = getComputedStyle(probe).color;
+      probe.remove();
+      return value;
+    };
+    const body = style("body");
+    const primary = style(".primary-button");
+    const secondary = style(".settings-button");
+    const editor = style(".cm-editor");
+    const content = style(".cm-content");
+    const syntax = style(".cm-content span");
+    const gutter = style(".cm-gutters");
+    const status = style(".editor-position-status");
+    const failure = style(
+      ".failure-feedback",
+      "feedback-card failure-feedback",
+    );
+    const portfolio = style(".portfolio-code");
+    const dialog = style(".dialog-card");
+    const backdrop = style(".dialog-backdrop");
+    const colors = {
+      page: [body.color, body.backgroundColor],
+      primary: [primary.color, primary.backgroundColor],
+      secondary: [secondary.color, secondary.backgroundColor],
+      editor: [content.color, editor.backgroundColor],
+      syntax: [syntax.color, editor.backgroundColor],
+      gutter: [gutter.color, gutter.backgroundColor],
+      status: [status.color, status.backgroundColor],
+      error: [resolveToken("--editor-error"), resolveToken("--surface")],
+      portfolio: [portfolio.color, portfolio.backgroundColor],
+      dialog: [dialog.color, dialog.backgroundColor],
+      selection: [
+        resolveToken("--editor-selection-text"),
+        resolveToken("--editor-selection"),
+      ],
+      selectedSyntax: [
+        resolveToken("--editor-syntax"),
+        resolveToken("--editor-selection"),
+      ],
+      selectionSurface: [
+        resolveToken("--editor-selection"),
+        resolveToken("--editor-surface"),
+      ],
+      primaryBorder: [primary.borderTopColor, primary.backgroundColor],
+      secondaryBorder: [secondary.borderTopColor, secondary.backgroundColor],
+      editorBorder: [editor.borderTopColor, editor.backgroundColor],
+      failureBorder: [failure.borderTopColor, failure.backgroundColor],
+      focus: [resolveToken("--focus"), resolveToken("--page-background")],
+      cursor: [
+        resolveToken("--editor-cursor"),
+        resolveToken("--editor-surface"),
+      ],
+      backdrop: backdrop.backgroundColor,
+      backdropToken: root.getPropertyValue("--dialog-backdrop").trim(),
+      celebrationShadow: root.getPropertyValue("--celebration-shadow").trim(),
+    };
+    probes.forEach((probe) => probe.remove());
+    return colors;
+  });
+}
+
+function assertThemeContrast(colors) {
+  for (const [name, pair] of Object.entries(colors).filter(
+    ([name]) =>
+      ![
+        "selectionSurface",
+        "primaryBorder",
+        "secondaryBorder",
+        "editorBorder",
+        "failureBorder",
+        "focus",
+        "cursor",
+        "backdrop",
+        "backdropToken",
+        "celebrationShadow",
+      ].includes(name),
+  )) {
+    expect(
+      contrastRatio(...pair),
+      `${name} text contrast`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+  for (const name of [
+    "selectionSurface",
+    "primaryBorder",
+    "secondaryBorder",
+    "editorBorder",
+    "failureBorder",
+    "focus",
+    "cursor",
+  ]) {
+    expect(
+      contrastRatio(...colors[name]),
+      `${name} UI contrast`,
+    ).toBeGreaterThanOrEqual(3);
+  }
+  expect(colors.backdrop).not.toBe("rgba(0, 0, 0, 0)");
+  expect(colors.backdropToken).not.toBe("");
+  expect(colors.celebrationShadow).not.toBe("");
+}
+
 test("onboarding and the Settings dialog have no serious or critical axe violations", async ({
   page,
 }) => {
@@ -98,6 +237,64 @@ test("normal lessons and the mobile All levels dialog have no serious or critica
   await allLevels.click();
   await expect(page.getByRole("dialog", { name: "All levels" })).toBeVisible();
   await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
+});
+
+test("dark and light themes keep cursor position and semantic colors accessible", async ({
+  page,
+}) => {
+  const completed = Object.fromEntries(
+    Array.from({ length: 85 }, (_, index) => [
+      index + 1,
+      completion(index + 1, index === 84 ? referenceLevelSix : undefined),
+    ]),
+  );
+  completed[85].projectRevision = 1;
+  await seedStorage(
+    page,
+    storedState({
+      highestUnlockedLevelId: 86,
+      completed,
+      projectSnapshots: {
+        85: {
+          code: referenceLevelSix,
+          revision: 1,
+          savedAt: FIXED_TIME,
+        },
+      },
+    }),
+  );
+  await page.goto("/#level=1");
+
+  const editor = page.locator(".cm-editor");
+  const status = page.locator(".editor-position-status");
+  await expect(status).toBeVisible();
+  expect(
+    await status.evaluate(
+      (element) =>
+        element.previousElementSibling?.querySelector(".cm-editor") !== null,
+    ),
+  ).toBe(true);
+  const editorBox = await editor.boundingBox();
+  const statusBox = await status.boundingBox();
+  expect(statusBox.y).toBeGreaterThanOrEqual(
+    editorBox.y + editorBox.height - 1,
+  );
+
+  for (const theme of ["dark", "light"]) {
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page
+      .getByLabel(theme === "dark" ? "Dark" : "Light", { exact: true })
+      .check();
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await assertNoSeriousOrCriticalAxeViolations(page);
+
+    await page.getByRole("button", { name: "Portfolio" }).click();
+    await expect(page.locator(".portfolio-code")).toBeVisible();
+    await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
+    assertThemeContrast(await readThemeColors(page));
+    await page.getByRole("button", { name: "Back to Learn" }).click();
+  }
 });
 
 test("a normal lesson exposes one visible level heading followed by ordered lesson sections", async ({
