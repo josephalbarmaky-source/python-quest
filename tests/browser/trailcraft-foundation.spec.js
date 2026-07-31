@@ -106,7 +106,9 @@ test("CodeMirror fills its allocated desktop editor panel", async ({
 
     return {
       regionContentBottom:
-        regionBounds.bottom - Number.parseFloat(regionStyles.paddingBottom),
+        regionBounds.bottom -
+        Number.parseFloat(regionStyles.paddingBottom) -
+        Number.parseFloat(regionStyles.borderBottomWidth),
       tabModeStatusBottom: tabModeStatus.getBoundingClientRect().bottom,
       editorMountHeight: editorMount.getBoundingClientRect().height,
       editorSurfaceHeight: editorSurface.getBoundingClientRect().height,
