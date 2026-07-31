@@ -23,7 +23,7 @@ export const VALIDATOR_FEEDBACK = Object.freeze({
   source_too_large:
     "Your code is longer than this mission can run. Keep it under 20 KiB.",
   unsafe_capability:
-    "That capability is unavailable in Python Quest. Use only the tools introduced on the trail.",
+    "That capability is unavailable in Trailcraft. Use only the tools introduced on the trail.",
   syntax_error: GENERIC_ERROR_FEEDBACK.SyntaxError,
   future_concept:
     "That tool appears later on the trail. Solve this mission with the ideas unlocked so far.",

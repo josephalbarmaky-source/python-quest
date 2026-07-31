@@ -38,7 +38,7 @@ export function renderFeedback(
         document,
         success,
         "p",
-        `${firstPassXp} XP awarded on this first completion.`,
+        `${firstPassXp} Trail Tokens earned on this first completion.`,
       );
     }
     appendText(document, success, "p", "Choose Next when you are ready.");

@@ -46,10 +46,35 @@ describe("version two curriculum registry", () => {
     ]);
   });
 
-  test("has one ordered record and validation for all 89 planned levels", () => {
-    expect(levels).toHaveLength(89);
-    expect(validations).toHaveLength(89);
+  test("has one ordered record and validation for all 100 Trailcraft levels", () => {
+    expect(levels).toHaveLength(100);
+    expect(validations).toHaveLength(100);
     expect(levels.map(({ id }) => id)).toEqual(
+      Array.from({ length: 100 }, (_, index) => index + 1),
+    );
+  });
+
+  test("adds an applied data and automation bridge without changing Levels 1-89", () => {
+    expect(levels.slice(89).map(({ title }) => title)).toEqual([
+      "Split a Delimited Record",
+      "Clean Fields After Splitting",
+      "Convert a Numeric Field Safely",
+      "Skip Invalid Records",
+      "Collect Clean Values",
+      "Summarize Count and Total",
+      "Calculate a Safe Average",
+      "Build a Summary Record",
+      "Format a Text Report",
+      "Project: Automate a Data Report",
+      "Final Checkpoint: Trail Report Automation",
+    ]);
+    expect(levels[89].introducedConcepts).toContain("C_SPLIT");
+    expect(levels[89].lesson.what).toContain("split(separator)");
+    expect(validations[89].source.require).toContainEqual(
+      expect.objectContaining({ name: "split", argCount: 1 }),
+    );
+    expect(levels[99].kind).toBe("final");
+    expect(levels.slice(0, 89).map(({ id }) => id)).toEqual(
       Array.from({ length: 89 }, (_, index) => index + 1),
     );
   });
@@ -187,7 +212,7 @@ describe("version two curriculum registry", () => {
 
     const units = await Promise.all(
       Array.from(
-        { length: 13 },
+        { length: 14 },
         (_, index) =>
           import(
             `../fixtures/v2/near-misses/unit-${String(index + 3).padStart(2, "0")}.js`

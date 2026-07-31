@@ -13,7 +13,7 @@ const INFINITE_LEVEL_ELEVEN = "while 1 > 0:\n    1 + 1";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 89 }, async (_, index) => {
+    Array.from({ length: 100 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
@@ -1992,7 +1992,7 @@ test("current source contracts reject structural decoys", async ({ page }) => {
   }
 });
 
-test("isolation executes all 89 reference solutions against real cases", async ({
+test("isolation executes all 100 reference solutions against real cases", async ({
   page,
 }) => {
   const app = new AppDriver(page);

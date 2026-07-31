@@ -1,7 +1,8 @@
-// Version 2 records the 89-level course. Version 1 saves are upgraded locally.
-export const SCHEMA_VERSION = 2;
-export const TOTAL_LEVELS = 89;
+// Version 3 adds local notes and the 100-level Trailcraft course.
+export const SCHEMA_VERSION = 3;
+export const TOTAL_LEVELS = 100;
 export const MAX_CODE_BYTES = 20 * 1024;
+export const MAX_NOTE_LENGTH = 5000;
 
 export const DEFAULT_SETTINGS = Object.freeze({
   motion: "system",
@@ -31,6 +32,7 @@ export function createDefaultState() {
     attempts: {},
     revealedHints: {},
     projectSnapshots: {},
+    notes: {},
     xp: 0,
     badges: [],
     settings: { ...DEFAULT_SETTINGS },

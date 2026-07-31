@@ -20,6 +20,7 @@ import unit12Levels from "./units/unit-12-selective-imports.js";
 import unit13Levels from "./units/unit-13-classes-and-objects.js";
 import unit14Levels from "./units/unit-14-methods-and-state.js";
 import unit15Levels from "./units/unit-15-final-expedition.js";
+import unit16Levels from "./units/unit-16-applied-data-automation.js";
 import { revisedLearnerContent } from "./revised-learner-content.js";
 import { validations as unit03Validations } from "./validations/unit-03.js";
 import { validations as unit04Validations } from "./validations/unit-04.js";
@@ -34,6 +35,7 @@ import { validations as unit12Validations } from "./validations/unit-12.js";
 import { validations as unit13Validations } from "./validations/unit-13.js";
 import { validations as unit14Validations } from "./validations/unit-14.js";
 import { validations as unit15Validations } from "./validations/unit-15.js";
+import { validations as unit16Validations } from "./validations/unit-16.js";
 
 const UNIT_LEVELS = Object.freeze([
   unit01Levels,
@@ -51,6 +53,7 @@ const UNIT_LEVELS = Object.freeze([
   unit13Levels,
   unit14Levels,
   unit15Levels,
+  unit16Levels,
 ]);
 const UNIT_VALIDATIONS = Object.freeze([
   unit01Validations,
@@ -68,6 +71,7 @@ const UNIT_VALIDATIONS = Object.freeze([
   unit13Validations,
   unit14Validations,
   unit15Validations,
+  unit16Validations,
 ]);
 
 const contentByLevelId = new Map(

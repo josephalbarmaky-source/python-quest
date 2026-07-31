@@ -707,7 +707,7 @@ describe("curriculum index concept policy accessor", () => {
     const { getConceptProfile } = await import("../../src/curriculum/index.js");
 
     expect(() => getConceptProfile(0)).toThrow();
-    expect(() => getConceptProfile(90)).toThrow();
+    expect(() => getConceptProfile(101)).toThrow();
     expect(() => getConceptProfile(2.5)).toThrow();
   });
 });

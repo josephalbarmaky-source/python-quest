@@ -1,10 +1,15 @@
-# Python Quest
+# Trailcraft
 
-Python Quest is a private, local learning game for complete beginners. It
-teaches Python through 50 sequential browser-based missions, from a first
-`print()` call to a small final project. Lessons, editable code, program output,
-hints, XP, badges, and the next available mission stay together in one
-expedition-style interface.
+Trailcraft is a private, local learning platform for complete beginners. Its
+Foundation Release teaches Python through exactly 100 browser-based missions,
+from a first `print()` call to a local data-automation project. Lessons,
+editable code, output, hints, lifetime Trail Tokens, badges, Notes, Mastery,
+Portfolio, and the next mission stay together around the existing three-column
+Learn workspace.
+
+Levels 1–89 preserve the original Python Quest course. Levels 90–100 form the
+Applied Data & Automation bridge. The selected interface is a practical
+near-black developer-tool theme with restrained red accents and no glow.
 
 ## Requirements
 
@@ -50,7 +55,7 @@ library, fonts, and all application assets are served from the local `dist/`
 build. There is no service worker, so the loopback HTTP server must remain
 running.
 
-Opening `index.html` directly with a `file://` URL is unsupported. Python Quest
+Opening `index.html` directly with a `file://` URL is unsupported. Trailcraft
 must be served over local HTTP so its module Worker, WebAssembly runtime, and
 required security headers work correctly.
 
@@ -64,18 +69,18 @@ teaching-myself:python-quest:v1
 ```
 
 The record includes onboarding, unlocked and completed levels, drafts, attempts,
-revealed hints, project snapshots, XP, badges, and display settings. Using a
+revealed hints, project snapshots, lifetime Trail Tokens, badges, and display settings. Using a
 different browser profile or origin creates separate progress. Clearing site
 data removes it. If browser storage is unavailable, the active in-memory session
 continues and the app shows that progress cannot be saved.
 
 `Reset starter` restores only the current editor draft to that mission's
 starter, after confirmation. It preserves completed work, attempts, revealed
-hints, unlocked levels, XP, and badges.
+hints, unlocked levels, Trail Tokens, and badges.
 
-`Settings` > `Reset all progress` removes the Python Quest storage record after
+`Settings` > `Reset all progress` removes the legacy local progress record after
 confirmation. It returns the app to onboarding and clears its drafts,
-snapshots, hints, attempts, completions, XP, badges, and settings without
+snapshots, hints, attempts, completions, Trail Tokens, badges, and settings without
 clearing unrelated browser data.
 
 ## Local learner threat model
@@ -87,13 +92,13 @@ responsive. Learner files stay inside an in-memory virtual mission workspace;
 they do not provide native access to host files.
 
 These controls are defense in depth for a trusted, local learner. They are not
-an adversarial security sandbox. Do not expose Python Quest as a public or
+an adversarial security sandbox. Do not expose Trailcraft as a public or
 multi-tenant code-execution service, process hostile code with it, or place
 secrets in the learner runtime.
 
 ## Browser support
 
-Python Quest targets the latest two stable desktop releases of Chrome, Edge,
+Trailcraft targets the latest two stable desktop releases of Chrome, Edge,
 Firefox, and Safari, plus the latest stable iOS Safari and Chrome Android for
 the mobile layout. It requires WebAssembly, ES modules and module Workers,
 Promises, `structuredClone`, and `localStorage`.

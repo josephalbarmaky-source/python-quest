@@ -9,7 +9,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
+  flex-wrap: wrap;
   margin-bottom: var(--space-5);
+}
+
+.platform-nav {
+  flex: 1 1 30rem;
+  justify-content: center;
 }
 
 .product-mark,
@@ -255,6 +261,13 @@
   .product-mark {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .platform-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    overflow-x: visible;
   }
 
   .top-status {

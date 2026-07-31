@@ -21,7 +21,8 @@ function completion(levelId, overrides = {}) {
     hintsUsed: 0,
     xpAwarded: level.reward.xp,
     passingCode: `# level ${levelId}\n`,
-    projectRevision: levelId >= 85 ? 1 : null,
+    projectRevision:
+      level.kind === "project" || level.kind === "final" ? 1 : null,
     ...overrides,
   };
 }
@@ -40,6 +41,7 @@ function rawProgress(overrides = {}) {
     attempts: { 1: 1 },
     revealedHints: { 1: 0 },
     projectSnapshots: {},
+    notes: {},
     xp: 999,
     badges: ["forged"],
     settings: { motion: "system", fontScale: "normal" },
@@ -244,6 +246,25 @@ describe("Task 15 progress repair", () => {
     );
     expect(quota.ok).toBe(false);
     expect(quota.error).toBeInstanceOf(Error);
+  });
+
+  test("migrates version-two progress and preserves only bounded unlocked notes", () => {
+    const repaired = repairProgress(
+      rawProgress({
+        schemaVersion: 2,
+        notes: {
+          1: { text: "A useful local note.", updatedAt: TIME },
+          2: { text: "x".repeat(5001), updatedAt: TIME },
+          100: { text: "Still locked.", updatedAt: TIME },
+        },
+      }),
+      levels,
+    );
+
+    expect(repaired.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(repaired.notes).toEqual({
+      1: { text: "A useful local note.", updatedAt: TIME },
+    });
   });
 
   test("computes rewards only from completed level records", () => {

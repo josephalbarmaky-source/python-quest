@@ -193,7 +193,7 @@ input asks the learner for text.
 
     expect(parseCurriculumMarkdown(markdown)).toEqual(revisedLearnerContent);
     expect(revisedLearnerContent.map(({ id }) => id)).toEqual(
-      Array.from({ length: 89 }, (_, index) => index + 1),
+      Array.from({ length: 100 }, (_, index) => index + 1),
     );
   });
 
@@ -204,7 +204,7 @@ input asks the learner for text.
     expect(validations).toEqual(baseValidations);
   });
 
-  test("keeps a generated 89-row source mapping beside the vendored curriculum", async () => {
+  test("keeps a generated 100-row source mapping beside the vendored curriculum", async () => {
     const [markdown, mapping] = await Promise.all([
       readFile(
         new URL(
@@ -225,6 +225,6 @@ input asks the learner for text.
     expect(mapping).toBe(
       renderSourceMapping(parseCurriculumMarkdown(markdown)),
     );
-    expect(mapping.match(/^\| \d+ \|/gm)).toHaveLength(89);
+    expect(mapping.match(/^\| \d+ \|/gm)).toHaveLength(100);
   });
 });

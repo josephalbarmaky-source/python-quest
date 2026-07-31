@@ -24,8 +24,41 @@ export function selectProgress(state) {
     total: TOTAL_LEVELS,
     percent: Math.round((completed / TOTAL_LEVELS) * 100),
     xp: state.xp,
+    trailTokens: state.xp,
     badges: [...state.badges],
   };
+}
+
+export function selectMastery(state) {
+  return {
+    completed: completedCount(state),
+    attempted: Object.values(state.attempts).filter((count) => count > 0)
+      .length,
+    attempts: Object.values(state.attempts).reduce(
+      (total, count) => total + count,
+      0,
+    ),
+    hintsUsed: Object.values(state.revealedHints).reduce(
+      (total, count) => total + count,
+      0,
+    ),
+  };
+}
+
+export function selectPortfolio(state) {
+  return Object.entries(state.projectSnapshots)
+    .map(([key, snapshot]) => {
+      const levelId = Number(key);
+      const level = getLevel(levelId);
+      return {
+        levelId,
+        title: level.title,
+        code: snapshot.code,
+        revision: snapshot.revision,
+        savedAt: snapshot.savedAt,
+      };
+    })
+    .sort((left, right) => left.levelId - right.levelId);
 }
 
 export function selectCurrentUnit(state) {

@@ -2,6 +2,7 @@ import { getLevel } from "../curriculum/index.js";
 import {
   FONT_SCALE_VALUES,
   MAX_CODE_BYTES,
+  MAX_NOTE_LENGTH,
   MOTION_VALUES,
   RUNTIME_STATUSES,
   TOTAL_LEVELS,
@@ -21,6 +22,7 @@ export const ACTIONS = Object.freeze({
   RESET_DRAFT: "RESET_DRAFT",
   PROJECT_USE_LATEST: "PROJECT_USE_LATEST",
   SETTINGS_CHANGED: "SETTINGS_CHANGED",
+  NOTE_CHANGED: "NOTE_CHANGED",
   RUNTIME_STATUS_CHANGED: "RUNTIME_STATUS_CHANGED",
   RESET_ALL: "RESET_ALL",
 });
@@ -387,6 +389,21 @@ export function reduce(state, action) {
       return state;
     }
     return { ...state, settings: { motion, fontScale } };
+  }
+
+  if (action.type === ACTIONS.NOTE_CHANGED) {
+    const levelId = getActionLevelId(state, action);
+    if (
+      levelId === null ||
+      levelId > state.highestUnlockedLevelId ||
+      typeof action.text !== "string" ||
+      action.text.length > MAX_NOTE_LENGTH ||
+      !isTimestamp(action.updatedAt)
+    ) {
+      return state;
+    }
+    const note = { text: action.text, updatedAt: action.updatedAt };
+    return { ...state, notes: { ...state.notes, [levelId]: note } };
   }
 
   if (action.type === ACTIONS.RUNTIME_STATUS_CHANGED) {

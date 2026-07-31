@@ -9,7 +9,7 @@ const levels = [
     permittedThroughLevel: 6,
     introducedConcepts: ["C_INPUT"],
     lesson: {
-      what: "`input()` pauses for one answer and returns that answer as text. In Python Quest, the mission supplies test answers automatically.",
+      what: "`input()` pauses for one answer and returns that answer as text. In Trailcraft, the mission supplies test answers automatically.",
       why: "Input lets the same program respond to different people.",
       example: {
         code: 'city = input()\nprint(f"Next stop: {city}")',

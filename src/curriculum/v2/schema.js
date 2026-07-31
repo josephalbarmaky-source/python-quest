@@ -848,7 +848,7 @@ function normalizeStarter(starter, levelId) {
     allowEmpty: true,
   });
 
-  if (levelId >= 86) {
+  if ((levelId >= 86 && levelId <= 89) || levelId === 100) {
     assert(
       starter.kind === "carry-forward" && starter.fromLevelId === levelId - 1,
       `level ${levelId} starter must carry forward level ${levelId - 1}`,

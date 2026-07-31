@@ -1,6 +1,6 @@
-# Python Quest source curriculum mapping
+# Trailcraft source curriculum mapping
 
-This generated record maps the canonical revised curriculum to the 89-level Python Quest catalog. Every row retains its existing level ID and unit order. Learner-facing fields come from `python-quest-revised-beginner-curriculum.md`; validation IDs, rewards, progression, and deterministic input fixtures remain on their original records unless a compatibility note below says otherwise.
+This generated record maps the canonical revised curriculum to the 100-level Trailcraft catalog. Levels 1–89 retain their existing IDs and unit order; Levels 90–100 form the documented Applied Data & Automation extension. Learner-facing fields come from `python-quest-revised-beginner-curriculum.md`; validation IDs, rewards, progression, and deterministic input fixtures remain on their original records unless a compatibility note below says otherwise.
 
 The Markdown file is the maintained curriculum source. Run `npm run generate:curriculum` after changing it; do not hand-edit the generated learner-content module or this mapping.
 
@@ -95,6 +95,17 @@ The Markdown file is the maintained curriculum source. Run `npm run generate:cur
 | 87 | Project: Load Entries | Source learner content with documented adaptation: Worked example uses an independent game scenario so it teaches transfer without revealing the challenge solution. |
 | 88 | Project: Save a Report | Source learner content with documented adaptation: Worked example uses an independent game scenario so it teaches transfer without revealing the challenge solution. The existing file policy is extended to permit the source's report-writing example and reference solution. |
 | 89 | Final Checkpoint: Quest Pack Tracker | Source learner content with documented adaptation: Worked example uses an independent game scenario so it teaches transfer without revealing the challenge solution. The existing file policy is extended to permit the source's final report-writing example and reference solution. |
+| 90 | Split a Delimited Record | Source learner content with documented adaptation: Trailcraft adds the focused split(separator) concept and checker policy before later data records require it. |
+| 91 | Clean Fields After Splitting | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 92 | Convert a Numeric Field Safely | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 93 | Skip Invalid Records | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 94 | Collect Clean Values | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 95 | Summarize Count and Total | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 96 | Calculate a Safe Average | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 97 | Build a Summary Record | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 98 | Format a Text Report | Direct source learner-content overlay; existing ID, unit, validation, rewards, fixtures, and progression remain unchanged. |
+| 99 | Project: Automate a Data Report | Source learner content with documented adaptation: Trailcraft adds a local deterministic file-pipeline project without changing the Python runtime. |
+| 100 | Final Checkpoint: Trail Report Automation | Source learner content with documented adaptation: Trailcraft adds the final applied automation checkpoint and preserves the completed Level 89 milestone. |
 
 ## Compatibility rules
 
@@ -104,3 +115,4 @@ The Markdown file is the maintained curriculum source. Run `npm run generate:cur
 - Level 51 couples its named `ValueError` requirement to a targeted validator, reference solution, and starter.
 - Level 59 couples its line-ending behavior to the checker, reference solution, and near-miss fixture.
 - Levels 88–89 retain all existing IDs and rewards; only their existing validation policy is widened to permit their source-authored file writes.
+- Levels 90–100 are the additive Trailcraft migration; Level 90 introduces `split(separator)`, and the remaining levels combine prior tools into applied data and automation stages.

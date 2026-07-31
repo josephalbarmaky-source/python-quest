@@ -21,7 +21,7 @@ export function bootstrap({
 } = {}) {
   const appRoot = root ?? window?.document?.querySelector("#app");
   if (!appRoot) {
-    throw new Error("Python Quest requires an #app root");
+    throw new Error("Trailcraft requires an #app root");
   }
 
   const progressStorage = storage ?? browserStorage(window);

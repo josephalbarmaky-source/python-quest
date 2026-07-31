@@ -119,6 +119,14 @@ const UNIT_DEFINITIONS = [
     checkpointLevelId: 89,
     badgeId: "Python Trailblazer",
   },
+  {
+    id: 16,
+    slug: "applied-data-automation",
+    title: "Applied Data & Automation",
+    levelRange: { start: 90, end: 100 },
+    checkpointLevelId: 100,
+    badgeId: "Trail Automator",
+  },
 ];
 
 function freezeDeep(value) {
@@ -166,10 +174,10 @@ export function getUnitForLevel(levelId) {
 
 export function getLevelKind(levelId) {
   assertLevelId(levelId);
-  if (levelId === TOTAL_LEVELS) {
+  if (levelId === 89 || levelId === TOTAL_LEVELS) {
     return "final";
   }
-  if (levelId >= UNITS.at(-1).levelRange.start) {
+  if ((levelId >= 85 && levelId <= 88) || levelId === 99) {
     return "project";
   }
   if (CHECKPOINT_LEVEL_ID_SET.has(levelId)) {
