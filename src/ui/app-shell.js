@@ -196,13 +196,21 @@ export function createAppShell(root) {
     "Python code editor",
     "Your code",
   );
+  const editorMount = element(document, "div", {
+    className: "editor-mount",
+  });
+  const editorPositionStatus = element(document, "p", {
+    className: "editor-position-status",
+    ariaLabel: "Cursor position: line 1, column 1",
+    textContent: "Ln 1, Col 1",
+  });
   const editorTabModeStatus = element(document, "p", {
     className: "editor-tab-mode-status",
     ariaLive: "polite",
     textContent:
       "Tab inserts four spaces in the editor. Press Ctrl+M to move focus out with Tab.",
   });
-  editorHost.append(editorTabModeStatus);
+  editorHost.append(editorMount, editorPositionStatus, editorTabModeStatus);
   const runButton = element(document, "button", {
     type: "button",
     className: "primary-button",
@@ -349,7 +357,9 @@ export function createAppShell(root) {
     main,
     lessonHost,
     editorHost,
+    editorMount,
     editorHeader,
+    editorPositionStatus,
     editorTabModeStatus,
     controlsHost,
     runButton,

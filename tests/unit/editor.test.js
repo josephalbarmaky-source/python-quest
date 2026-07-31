@@ -97,6 +97,35 @@ test("creates a Python editor with code API, read-only state, debounced draft ca
   vi.useRealTimers();
 });
 
+test("reports the primary cursor position on creation and editor updates", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const onPositionChange = vi.fn();
+  const editor = createEditor(host, {
+    code: "first\nsecond",
+    onPositionChange,
+  });
+
+  expect(onPositionChange).toHaveBeenCalledTimes(1);
+  expect(onPositionChange).toHaveBeenLastCalledWith({ line: 1, column: 1 });
+
+  const secondLine = editor.view.state.doc.line(2);
+  const head = secondLine.from + 2;
+  editor.view.dispatch({ selection: { anchor: head } });
+
+  expect(onPositionChange).toHaveBeenLastCalledWith({
+    line: secondLine.number,
+    column: head - secondLine.from + 1,
+  });
+
+  const callCount = onPositionChange.mock.calls.length;
+  editor.view.dispatch({ changes: { from: 0, insert: "#" } });
+  expect(onPositionChange).toHaveBeenCalledTimes(callCount + 1);
+
+  editor.destroy();
+  host.remove();
+});
+
 test("binds keyboard actions for Run, four-space Tab, Shift+Tab, and Ctrl+M announcement", async () => {
   const host = document.createElement("div");
   document.body.append(host);

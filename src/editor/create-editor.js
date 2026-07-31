@@ -51,6 +51,7 @@ export function createEditor(
     onChange = null,
     onDraftChange = null,
     onRun = null,
+    onPositionChange = null,
     onTabFocusModeChange = null,
     onTabFocusExit = null,
     debounceMs = 400,
@@ -86,6 +87,15 @@ export function createEditor(
     if (onDraftChange) {
       timer = globalThis.setTimeout(flush, debounceMs);
     }
+  }
+
+  function reportPosition(editorState) {
+    const head = editorState.selection.main.head;
+    const line = editorState.doc.lineAt(head);
+    onPositionChange?.({
+      line: line.number,
+      column: head - line.from + 1,
+    });
   }
 
   const state = EditorState.create({
@@ -124,10 +134,14 @@ export function createEditor(
         if (update.docChanged && !suppressChanges) {
           scheduleDraft(update.state.doc.toString());
         }
+        if (update.selectionSet || update.docChanged) {
+          reportPosition(update.state);
+        }
       }),
     ],
   });
   const view = new EditorView({ state, parent });
+  reportPosition(view.state);
   const redirectScrollFocus = () => view.contentDOM.focus();
   const handleCrossBrowserKeys = (event) => {
     if (

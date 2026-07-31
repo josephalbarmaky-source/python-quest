@@ -804,7 +804,7 @@ export function createController({
     renderOnboarding(elements);
     const initialLevel = selectCurrentLevel(state);
     currentCode = selectResolvedStarter(state, initialLevel).code;
-    editor = createEditor(elements.editorHost, {
+    editor = createEditor(elements.editorMount, {
       code: currentCode,
       onChange: (code) => {
         currentCode = code;
@@ -812,6 +812,13 @@ export function createController({
       },
       onDraftChange: saveDraft,
       onRun: runCurrentLevel,
+      onPositionChange: ({ line, column }) => {
+        elements.editorPositionStatus.textContent = `Ln ${line}, Col ${column}`;
+        elements.editorPositionStatus.setAttribute(
+          "aria-label",
+          `Cursor position: line ${line}, column ${column}`,
+        );
+      },
       onTabFocusModeChange: (enabled) => {
         elements.editorTabModeStatus.textContent = enabled
           ? "Tab focus mode is on. Press Tab to move focus out of the editor."
