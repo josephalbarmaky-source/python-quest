@@ -72,6 +72,7 @@ const EXPECTED_UNLOCKS = [
   [76, ["C_PUBLIC_ATTRIBUTE"]],
   [79, ["C_INSTANCE_METHOD"]],
   [82, ["C_ATTRIBUTE_AUG_ASSIGN"]],
+  [90, ["C_SPLIT"]],
 ];
 
 const EXPECTED_CONCEPTS = EXPECTED_UNLOCKS.flatMap(([unlockLevel, ids]) =>
@@ -271,8 +272,8 @@ function expectBoundary(results, offset) {
 }
 
 describe("version-two atomic concept definitions", () => {
-  test("matches the exact 62-concept design unlock map", () => {
-    expect(concepts).toHaveLength(62);
+  test("matches the exact 63-concept design unlock map", () => {
+    expect(concepts).toHaveLength(63);
     expect(concepts.map(({ id, unlockLevel }) => [id, unlockLevel])).toEqual(
       EXPECTED_CONCEPTS,
     );
@@ -304,8 +305,8 @@ describe("version-two atomic concept definitions", () => {
     expect(isDeeplyFrozen(conceptMilestones)).toBe(true);
   });
 
-  test("provides the exact schema-hook lookups for every one of 89 levels", () => {
-    for (let levelId = 1; levelId <= 89; levelId += 1) {
+  test("provides the exact schema-hook lookups for every one of 100 levels", () => {
+    for (let levelId = 1; levelId <= 100; levelId += 1) {
       const expectedIntroduced =
         EXPECTED_UNLOCKS.find(([level]) => level === levelId)?.[1] ?? [];
       const expectedBoundary = EXPECTED_UNLOCKS.filter(
@@ -331,8 +332,10 @@ describe("version-two atomic concept definitions", () => {
     ["permittedThroughLevelFor", permittedThroughLevelFor],
     ["profileFor", profileFor],
   ])("%s rejects invalid level IDs", (_name, lookup) => {
-    for (const invalid of [0, 90, 1.5, "1", null]) {
-      expect(() => lookup(invalid)).toThrow("levelId must be between 1 and 89");
+    for (const invalid of [0, 101, 1.5, "1", null]) {
+      expect(() => lookup(invalid)).toThrow(
+        "levelId must be between 1 and 100",
+      );
     }
   });
 });
@@ -399,10 +402,10 @@ describe("authored input fixtures", () => {
 });
 
 describe("version-two cumulative profiles", () => {
-  test("are cached, resettable, deeply frozen, and closed through level 89", () => {
+  test("are cached, resettable, deeply frozen, and closed through level 100", () => {
     resetConceptProfilesForTests();
-    const profile = profileFor(89);
-    expect(profileFor(89)).toBe(profile);
+    const profile = profileFor(100);
+    expect(profileFor(100)).toBe(profile);
     expect(profile.deniedNames).toEqual(DENIED_NAMES);
     expect(profile.statements).not.toContain("Pass");
     expect(profile.sourceFeatures).not.toContain("C_PASS");
@@ -410,8 +413,8 @@ describe("version-two cumulative profiles", () => {
     expect(isDeeplyFrozen(profile)).toBe(true);
 
     resetConceptProfilesForTests();
-    expect(profileFor(89)).not.toBe(profile);
-    expect(profileFor(89)).toEqual(profile);
+    expect(profileFor(100)).not.toBe(profile);
+    expect(profileFor(100)).toEqual(profile);
   });
 
   test("changes syntax only at concept unlocks and explicit bounded applications", () => {
@@ -421,7 +424,7 @@ describe("version-two cumulative profiles", () => {
       ...applicationFeatureLevels,
     ]);
 
-    for (let levelId = 2; levelId <= 89; levelId += 1) {
+    for (let levelId = 2; levelId <= 100; levelId += 1) {
       const previous = profileFor(levelId - 1);
       const current = profileFor(levelId);
       if (!changeLevels.has(levelId)) {

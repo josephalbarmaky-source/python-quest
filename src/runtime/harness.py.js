@@ -18,7 +18,7 @@ _PQ_FUTURE_MESSAGE = (
     "Solve this mission with the ideas unlocked so far."
 )
 _PQ_UNSAFE_MESSAGE = (
-    "That capability is unavailable in Python Quest. "
+    "That capability is unavailable in Trailcraft. "
     "Use only the tools introduced on the trail."
 )
 _PQ_SYNTAX_MESSAGES = {
@@ -984,6 +984,7 @@ class _PQPolicy:
             "write": "C_FILE_WRITE",
             "read": "C_FILE_READ",
             "strip": "C_STRIP",
+            "split": "C_SPLIT",
         }
         if name in method_features:
             return self._atomic_future(node, method_features[name])
@@ -1240,6 +1241,8 @@ class _PQPolicy:
             return None if self.permitted >= 34 and not node.args else self._future(node)
         if name == "strip":
             return None if self.permitted >= 34 and not node.args else self._future(node)
+        if name == "split":
+            return None if self.permitted >= 90 and len(node.args) == 1 else self._future(node)
         module_calls = {
             ("math", "sqrt"): (36, 1),
             ("math", "ceil"): (37, 1),

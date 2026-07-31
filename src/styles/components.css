@@ -2,8 +2,8 @@
 .shell-region,
 .feedback-host {
   background: var(--paper);
-  border: 2px solid var(--ink);
-  box-shadow: 5px 5px 0 var(--shadow-ink);
+  border: 1px solid var(--sand-1);
+  box-shadow: 0 2px 10px var(--shadow-ink);
 }
 
 .field-card,
@@ -23,8 +23,9 @@
 
 .primary-button,
 .secondary-button,
-.settings-button {
-  border: 2px solid var(--ink);
+.settings-button,
+.platform-button {
+  border: 1px solid var(--ink-muted);
   border-radius: 10px;
   padding: var(--space-2) var(--space-3);
   font-weight: 700;
@@ -32,12 +33,34 @@
 
 .primary-button {
   background: var(--python-blue);
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .secondary-button,
-.settings-button {
+.settings-button,
+.platform-button {
   background: var(--sand-1);
+  color: var(--ink);
+}
+
+.platform-nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  overflow-x: auto;
+}
+
+.platform-button {
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-muted);
+}
+
+.platform-button:hover,
+.platform-button.active {
+  border-color: var(--brick);
   color: var(--ink);
 }
 
@@ -51,21 +74,15 @@ button:disabled {
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink-muted);
   border-radius: 50%;
-  background: conic-gradient(
-    from 45deg,
-    transparent 0 25%,
-    var(--sun) 25% 50%,
-    transparent 50% 75%,
-    var(--coral) 75%
-  );
+  background: var(--python-blue);
 }
 
 .compass-mark::after {
   width: 12px;
   height: 12px;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink);
   background: var(--paper);
   content: "";
   transform: rotate(45deg);
@@ -101,7 +118,7 @@ button:disabled {
 }
 
 .stderr:not(:empty) {
-  color: #ffd8d2;
+  color: #ffb8bd;
 }
 
 .feedback-host {
@@ -183,12 +200,12 @@ button:disabled {
 
 .trail-node.is-current {
   background: var(--python-blue);
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .trail-node.is-completed {
   background: var(--forest);
-  color: var(--paper);
+  color: var(--ink);
 }
 
 .trail-node.is-available {
@@ -216,7 +233,7 @@ button:disabled {
   place-items: center;
   inset: 0;
   padding: var(--space-4);
-  background: rgba(20, 33, 61, 0.48);
+  background: rgba(0, 0, 0, 0.72);
 }
 
 .dialog-card {
@@ -224,9 +241,77 @@ button:disabled {
   max-height: calc(100vh - 2rem);
   overflow: auto;
   padding: var(--space-5);
-  border: 2px solid var(--ink);
+  border: 1px solid var(--ink-muted);
   background: var(--paper);
   box-shadow: 6px 6px 0 var(--shadow-ink);
+}
+
+.platform-content,
+.notes-content,
+.portfolio-content {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.platform-eyebrow,
+.platform-boundary,
+.note-count {
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+
+.study-resource,
+.portfolio-project {
+  padding: var(--space-3);
+  border: 1px solid var(--sand-1);
+  background: var(--sand-0);
+}
+
+.study-resource h3,
+.portfolio-project h3 {
+  margin-bottom: var(--space-1);
+}
+
+.study-resource p,
+.portfolio-project p,
+.platform-boundary,
+.note-count {
+  margin-bottom: 0;
+}
+
+.level-note {
+  width: 100%;
+  min-height: 12rem;
+  resize: vertical;
+  padding: var(--space-3);
+  border: 1px solid var(--ink-muted);
+  background: var(--sand-0);
+  color: var(--ink);
+  font-family: var(--font-body);
+}
+
+.platform-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-5);
+}
+
+.platform-metrics dt,
+.platform-metrics dd {
+  margin: 0;
+}
+
+.platform-metrics dd {
+  color: var(--coral);
+  font-family: var(--font-code);
+  font-weight: 700;
+}
+
+.portfolio-code {
+  max-height: 14rem;
+  padding: var(--space-3);
+  border: 1px solid var(--sand-1);
+  background: #0d0f12;
 }
 
 .destructive-dialog {
@@ -271,7 +356,7 @@ button:disabled {
   border: 2px solid var(--ink);
   border-radius: 10px;
   background: var(--brick);
-  color: var(--paper);
+  color: var(--ink);
   font-weight: 700;
 }
 

@@ -600,7 +600,7 @@ test("completed Level 18 keeps its two-input transcript, feedback actions, and n
     await expect(page.locator(".input-row")).toHaveCount(2);
     const celebration = page.locator(".celebration-card");
     await expect(celebration).toContainText("Path Chooser");
-    await expect(celebration).toContainText("30 XP awarded.");
+    await expect(celebration).toContainText("30 Trail Tokens earned.");
     await expect(
       celebration.getByRole("button", { name: "Rest here" }),
     ).toBeVisible();

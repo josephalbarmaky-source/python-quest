@@ -17,8 +17,8 @@ export function renderCelebration(
   heading.textContent = level.challenge.success;
   const reward = document.createElement("p");
   reward.textContent = firstPass
-    ? `${level.reward.xp} XP awarded.`
-    : "Replay complete. XP is awarded only on first completion.";
+    ? `${level.reward.xp} Trail Tokens earned.`
+    : "Replay complete. Trail Tokens are earned only on first completion.";
   card.append(heading, reward);
   if (
     level.reward.badgeId &&

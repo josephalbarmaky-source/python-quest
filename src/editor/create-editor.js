@@ -21,23 +21,26 @@ import { createEditorKeymap } from "./keymap.js";
 const editorTheme = EditorView.theme({
   "&": {
     minHeight: "260px",
-    border: "2px solid #14213d",
-    backgroundColor: "#fffdf7",
-    color: "#14213d",
+    border: "1px solid #3a3d45",
+    backgroundColor: "#0f1114",
+    color: "#f2f3f5",
   },
   ".cm-content": {
     fontFamily: '"IBM Plex Mono", monospace',
     padding: "12px 0",
   },
-  ".cm-gutters": {
-    borderRight: "1px solid #516079",
-    backgroundColor: "#f4e7c8",
-    color: "#516079",
+  ".cm-content span": {
+    color: "#f3a7ad",
   },
-  ".cm-activeLine": { backgroundColor: "#fff3d8" },
-  ".cm-cursor": { borderLeftColor: "#2867b2" },
+  ".cm-gutters": {
+    borderRight: "1px solid #3a3d45",
+    backgroundColor: "#1b1d22",
+    color: "#a7adb7",
+  },
+  ".cm-activeLine": { backgroundColor: "#1c1f24" },
+  ".cm-cursor": { borderLeftColor: "#ff7a83" },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
-    backgroundColor: "#d8e7f8",
+    backgroundColor: "#563038",
   },
 });
 

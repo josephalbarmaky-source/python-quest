@@ -3475,7 +3475,435 @@ export const revisedLearnerContent = Object.freeze([
         "Make sure indentation is exactly 4 spaces everywhere.",
         "Use `f\"Items: {pack.total()}\\n\"` inside `file.write()`."
       ],
-      "success": "Final Checkpoint: Quest Pack Tracker complete! You have completed Python Quest and built a full data pipeline. Congratulations!"
+      "success": "Final Checkpoint: Quest Pack Tracker complete! You have completed the Python foundations trail and built a full data pipeline. Congratulations!"
+    }
+  },
+  {
+    "id": 90,
+    "title": "Split a Delimited Record",
+    "objective": "Turn one comma-delimited text record into separate fields with `split(\",\")`.",
+    "lesson": {
+      "what": "`text.split(separator)` searches the text for the separator and returns a list\nof the pieces between separators. The separator itself is not kept. For\nexample, splitting `\"north|4\"` at `\"|\"` makes `[\"north\", \"4\"]`. The original\ntext is unchanged.",
+      "symbols": [
+        {
+          "code": "text.split(\",\")",
+          "meaning": "make a list by cutting text at every comma."
+        },
+        {
+          "code": "fields[0]",
+          "meaning": "read the first field from the resulting list."
+        }
+      ],
+      "example": {
+        "code": "row = \"River|4\"\nparts = row.split(\"|\")\nprint(parts[0])\nprint(parts[1])",
+        "stdout": "River\n4",
+        "stderr": "",
+        "explanation": "The vertical bar is the boundary, so it disappears while the two surrounding\npieces keep their order."
+      },
+      "why": "Real data often arrives as one line that must be separated\nbefore each field can be cleaned or converted."
+    },
+    "challenge": {
+      "brief": "Split `\"Pine,7\"` at its comma. Print `Pine`, then print `7`.",
+      "successCriteria": [
+        "Store `\"Pine,7\"` in `record`.",
+        "Call `record.split(\",\")` exactly once.",
+        "Print the first and second fields in order.",
+        "Produce exactly `Pine` and `7` on separate lines."
+      ],
+      "starter": "record = \"Pine,7\"\n# Split record at the comma, then print both fields.",
+      "hints": [
+        "The separator argument is the quoted comma `\",\"`.",
+        "Save the returned list in a name such as `fields`.",
+        "List positions start at 0, so the two positions are 0 and 1."
+      ],
+      "success": "Split a Delimited Record complete! One packed line is now two usable fields."
+    }
+  },
+  {
+    "id": 91,
+    "title": "Clean Fields After Splitting",
+    "objective": "Remove unwanted surrounding spaces from fields after splitting a record.",
+    "lesson": {
+      "what": "Splitting finds boundaries, but it does not clean the pieces. Call `strip()` on\neach selected field after `split()` so spaces around a value do not become part\nof the data.",
+      "symbols": [
+        {
+          "code": "fields[0].strip()",
+          "meaning": "select one field, then return a cleaned copy."
+        }
+      ],
+      "example": {
+        "code": "row = \" River | 4 \"\nparts = row.split(\"|\")\nprint(parts[0].strip())\nprint(parts[1].strip())",
+        "stdout": "River\n4",
+        "stderr": "",
+        "explanation": "The split happens first; each `strip()` then removes spaces at the ends."
+      },
+      "why": "Human-authored data commonly contains inconsistent spaces."
+    },
+    "challenge": {
+      "brief": "Split `\" Pine , 7 \"`, clean both fields, and print `Pine` then `7`.",
+      "successCriteria": [
+        "Split the record at its comma.",
+        "Call `strip()` on both selected fields.",
+        "Produce exactly `Pine` and `7` on separate lines."
+      ],
+      "starter": "record = \" Pine , 7 \"\n# Split the record and strip each field before printing.",
+      "hints": [
+        "Save `record.split(\",\")` before cleaning.",
+        "Clean `fields[0]` and `fields[1]` separately.",
+        "Print the cleaned names, not the original padded text."
+      ],
+      "success": "Clean Fields After Splitting complete! Your fields are ready for real work."
+    }
+  },
+  {
+    "id": 92,
+    "title": "Convert a Numeric Field Safely",
+    "objective": "Convert a text field to an integer without letting invalid text stop the program.",
+    "lesson": {
+      "what": "A field produced by `split()` is still text. A small conversion function can\ntry `int(field)` and return a predictable fallback when `ValueError` occurs.",
+      "symbols": [
+        {
+          "code": "return int(field)",
+          "meaning": "convert and send back a valid number."
+        },
+        {
+          "code": "except ValueError:",
+          "meaning": "handle text that cannot become an integer."
+        }
+      ],
+      "example": {
+        "code": "def safe_number(field):\n    try:\n        return int(field)\n    except ValueError:\n        return -1\n\nprint(safe_number(\"4\"))",
+        "stdout": "4",
+        "stderr": "",
+        "explanation": "The valid text converts in the `try` block, so the fallback is not used."
+      },
+      "why": "An automation should handle one bad field instead of\ncrashing halfway through a batch."
+    },
+    "challenge": {
+      "brief": "Define `safe_score(field)` to return an integer or `0`, then print the result for `\"7\"`.",
+      "successCriteria": [
+        "Define `safe_score` with one parameter.",
+        "Keep `int(field)` inside `try`.",
+        "Return `0` from `except ValueError`.",
+        "Produce exactly `7`."
+      ],
+      "starter": "def safe_score(field):\n    return 0\n\nprint(safe_score(\"7\"))",
+      "hints": [
+        "Both branches should use `return`.",
+        "The conversion belongs inside the `try` block.",
+        "The exception name is `ValueError`."
+      ],
+      "success": "Convert a Numeric Field Safely complete! Bad text can no longer stop the batch."
+    }
+  },
+  {
+    "id": 93,
+    "title": "Skip Invalid Records",
+    "objective": "Use a safe conversion result to include valid records and ignore invalid ones.",
+    "lesson": {
+      "what": "Filtering means keeping only values that meet a rule. Convert each field, then\nput the accumulator update inside `if value > 0:` so the fallback is skipped.",
+      "symbols": [
+        {
+          "code": "if value > 0:",
+          "meaning": "open the path only for a valid positive value."
+        }
+      ],
+      "example": {
+        "code": "values = [3, 0, 5]\ntotal = 0\nfor value in values:\n    if value > 0:\n        total += value\nprint(total)",
+        "stdout": "8",
+        "stderr": "",
+        "explanation": "The zero does not enter the indented update."
+      },
+      "why": "Automated summaries should be based on accepted records,\nnot error placeholders."
+    },
+    "challenge": {
+      "brief": "Safely convert `\"7\"`, `\"bad\"`, and `\"4\"`, add only positive values, and print `11`.",
+      "successCriteria": [
+        "Visit every field with a loop.",
+        "Call the safe converter for each field.",
+        "Update the total only when the result is positive.",
+        "Produce exactly `11`."
+      ],
+      "starter": "fields = [\"7\", \"bad\", \"4\"]\ntotal = 0\n# Reuse safe_score, skip invalid values, and print the total.",
+      "hints": [
+        "Define or reuse `safe_score` before the loop.",
+        "Store each conversion result in `value`.",
+        "Indent `total += value` under the `if`."
+      ],
+      "success": "Skip Invalid Records complete! Your summary now excludes unusable data."
+    }
+  },
+  {
+    "id": 94,
+    "title": "Collect Clean Values",
+    "objective": "Build separate lists of cleaned names and converted scores from text records.",
+    "lesson": {
+      "what": "One loop can transform each input record into a new representation. Split once,\nclean each field, convert the numeric field, and append the results to their\ndestination lists.",
+      "symbols": [
+        {
+          "code": "names.append(...)",
+          "meaning": "add one cleaned name to the output list."
+        }
+      ],
+      "example": {
+        "code": "rows = [\" North | 3 \", \" East | 5 \"]\ndirections = []\nfor row in rows:\n    parts = row.split(\"|\")\n    directions.append(parts[0].strip())\nprint(directions)",
+        "stdout": "['North', 'East']",
+        "stderr": "",
+        "explanation": "Each raw row contributes one clean direction."
+      },
+      "why": "Separating raw input from clean values makes later summaries\neasier to reason about."
+    },
+    "challenge": {
+      "brief": "Transform two name-score records into `['Pine', 'River']` and `[7, 4]`.",
+      "successCriteria": [
+        "Loop over both records.",
+        "Split each record once.",
+        "Strip both selected fields.",
+        "Convert the score with `int()` before appending.",
+        "Print the two exact lists."
+      ],
+      "starter": "records = [\" Pine , 7 \", \" River , 4 \"]\nnames = []\nscores = []\n# Split, clean, and append each record.\nprint(names)\nprint(scores)",
+      "hints": [
+        "Create `fields` inside the loop.",
+        "Append the cleaned name to `names`.",
+        "Append `int(fields[1].strip())` to `scores`."
+      ],
+      "success": "Collect Clean Values complete! Raw records have become dependable lists."
+    }
+  },
+  {
+    "id": 95,
+    "title": "Summarize Count and Total",
+    "objective": "Track how many clean values were processed and their combined total.",
+    "lesson": {
+      "what": "Two accumulators can change during the same loop. `count` increases by one for\nevery accepted score, while `total` increases by the score itself.",
+      "symbols": [
+        {
+          "code": "count += 1",
+          "meaning": "record one processed value."
+        },
+        {
+          "code": "total += score",
+          "meaning": "add the current value to the running total."
+        }
+      ],
+      "example": {
+        "code": "distances = [2, 3]\ncount = 0\ntotal = 0\nfor distance in distances:\n    count += 1\n    total += distance\nprint(count)\nprint(total)",
+        "stdout": "2\n5",
+        "stderr": "",
+        "explanation": "Both accumulators update once per loop visit, but by different amounts."
+      },
+      "why": "Count and total are the foundation for many data summaries."
+    },
+    "challenge": {
+      "brief": "Summarize `[7, 4, 9]` and print `Count: 3` then `Total: 20`.",
+      "successCriteria": [
+        "Start both accumulators at 0.",
+        "Update both inside one loop.",
+        "Print the labelled count and total exactly."
+      ],
+      "starter": "scores = [7, 4, 9]\ncount = 0\ntotal = 0\n# Update both summaries in one loop, then print them.",
+      "hints": [
+        "Visit each value in `scores`.",
+        "Add 1 to count on every visit.",
+        "Add the current score to total on every visit."
+      ],
+      "success": "Summarize Count and Total complete! You can measure a clean data set."
+    }
+  },
+  {
+    "id": 96,
+    "title": "Calculate a Safe Average",
+    "objective": "Calculate an average while safely handling an empty data set.",
+    "lesson": {
+      "what": "Average is `total / count`, but division by zero fails. A guard clause returns\n`0` when the count is zero before Python reaches the division.",
+      "symbols": [
+        {
+          "code": "if count == 0:",
+          "meaning": "detect the empty-data boundary."
+        },
+        {
+          "code": "total / count",
+          "meaning": "calculate the average after the guard."
+        }
+      ],
+      "example": {
+        "code": "def average_or_zero(total, count):\n    if count == 0:\n        return 0\n    return total / count\n\nprint(average_or_zero(12, 3))",
+        "stdout": "4.0",
+        "stderr": "",
+        "explanation": "The nonzero count reaches the division path."
+      },
+      "why": "Automations must also behave predictably when there is no data."
+    },
+    "challenge": {
+      "brief": "Define `safe_average(total, count)` and print `5.0` for total 20 and count 4.",
+      "successCriteria": [
+        "Define a two-parameter function.",
+        "Return `0` when count equals zero.",
+        "Otherwise return `total / count`.",
+        "Produce exactly `5.0`."
+      ],
+      "starter": "def safe_average(total, count):\n    return 0\n\nprint(safe_average(20, 4))",
+      "hints": [
+        "Put the zero check first.",
+        "Indent the fallback return under the `if`.",
+        "Keep the division in a separate final return."
+      ],
+      "success": "Calculate a Safe Average complete! Empty and non-empty summaries are both safe."
+    }
+  },
+  {
+    "id": 97,
+    "title": "Build a Summary Record",
+    "objective": "Store related summary values together in a dictionary.",
+    "lesson": {
+      "what": "A summary dictionary labels each derived value. The labels make the report\nself-describing and let later code retrieve values by meaning instead of position.",
+      "symbols": [
+        {
+          "code": "{\"count\": 3}",
+          "meaning": "store a summary value under a meaningful key."
+        }
+      ],
+      "example": {
+        "code": "summary = {\"stops\": 2, \"distance\": 5}\nfor key, value in summary.items():\n    print(f\"{key}: {value}\")",
+        "stdout": "stops: 2\ndistance: 5",
+        "stderr": "",
+        "explanation": "The loop visits each labelled result in insertion order."
+      },
+      "why": "Named summary fields are easier to format, inspect, and extend."
+    },
+    "challenge": {
+      "brief": "Build and print a summary with count 3, total 18, and average 6.",
+      "successCriteria": [
+        "Create one dictionary with the three required keys.",
+        "Use `summary.items()` to visit key-value pairs.",
+        "Produce the exact three labelled lines."
+      ],
+      "starter": "summary = {}\n# Add count 3, total 18, and average 6, then print every pair.",
+      "hints": [
+        "Put quoted keys before each colon.",
+        "Keep the keys in count, total, average order.",
+        "Unpack `key, value` from `summary.items()`."
+      ],
+      "success": "Build a Summary Record complete! Your metrics now carry their own labels."
+    }
+  },
+  {
+    "id": 98,
+    "title": "Format a Text Report",
+    "objective": "Turn a summary dictionary into one deterministic multi-line string.",
+    "lesson": {
+      "what": "A formatting function keeps presentation separate from calculation. It reads\nthe summary keys and returns one string with `\\n` between report lines.",
+      "symbols": [
+        {
+          "code": "\\n",
+          "meaning": "place the next part of a string on a new line."
+        },
+        {
+          "code": "summary[\"count\"]",
+          "meaning": "retrieve a labelled metric for formatting."
+        }
+      ],
+      "example": {
+        "code": "def route_report(summary):\n    return f\"Stops: {summary['stops']}\\nMiles: {summary['miles']}\"\n\nprint(route_report({\"stops\": 2, \"miles\": 5}))",
+        "stdout": "Stops: 2\nMiles: 5",
+        "stderr": "",
+        "explanation": "The function returns the report; the caller decides to print it."
+      },
+      "why": "The same returned report can be printed, saved, or tested."
+    },
+    "challenge": {
+      "brief": "Define `format_report(summary)` and print count 3, total 18, and average 6.",
+      "successCriteria": [
+        "Define `format_report` with one parameter.",
+        "Return one string containing all three labelled values.",
+        "Put `\\n` between the lines.",
+        "Produce the exact three-line report."
+      ],
+      "starter": "def format_report(summary):\n    return \"\"\n\nsummary = {\"count\": 3, \"total\": 18, \"average\": 6}\nprint(format_report(summary))",
+      "hints": [
+        "Use an f-string so dictionary values enter the report.",
+        "Retrieve each value with its quoted key.",
+        "Return the string instead of printing inside the function."
+      ],
+      "success": "Format a Text Report complete! One summary can now travel to any destination."
+    }
+  },
+  {
+    "id": 99,
+    "title": "Project: Automate a Data Report",
+    "objective": "Read score lines, calculate count and total, then write and print one report.",
+    "lesson": {
+      "what": "An automation pipeline has clear stages: source, transform, and destination.\nRead each source line, clean and convert it, update the summary, format the\nreport once, then send that same report to a file and the console.",
+      "symbols": [
+        {
+          "code": "with open(...):",
+          "meaning": "bound one file stage safely."
+        }
+      ],
+      "example": {
+        "code": "with open(\"distances.txt\", \"w\") as file:\n    file.write(\"2\\n3\\n\")\n\ntotal = 0\nwith open(\"distances.txt\") as file:\n    for line in file:\n        total += int(line.strip())\n\nprint(f\"Distance: {total}\")",
+        "stdout": "Distance: 5",
+        "stderr": "",
+        "explanation": "The model uses a different file, values, and one-metric report."
+      },
+      "why": "Keeping stages explicit makes an automation easier to test\nand repair."
+    },
+    "challenge": {
+      "brief": "Read three scores, calculate count 3 and total 18, save `report.txt`, and print the same report.",
+      "successCriteria": [
+        "Read score lines with a `with` block and loop.",
+        "Strip and convert every score line.",
+        "Calculate count and total.",
+        "Write the report with a separate `with` block.",
+        "Print exactly `Count: 3` and `Total: 18`."
+      ],
+      "starter": "# Build the scores.txt -> summary -> report.txt automation pipeline.",
+      "hints": [
+        "Create deterministic score data before reading it.",
+        "Update count and total inside the read loop.",
+        "Store the formatted report before writing and printing it."
+      ],
+      "success": "Automate a Data Report complete! Your first full data pipeline runs end to end."
+    }
+  },
+  {
+    "id": 100,
+    "title": "Final Checkpoint: Trail Report Automation",
+    "objective": "Combine safe calculation, summary formatting, and file output in one final automation.",
+    "lesson": {
+      "what": "The final checkpoint orchestrates small pieces with one responsibility each.\nThe average function handles its boundary, the loop calculates the summary,\nand the last stage writes exactly the same report that the learner can inspect.",
+      "symbols": [
+        {
+          "code": "report = ...",
+          "meaning": "keep one authoritative report value for every destination."
+        }
+      ],
+      "example": {
+        "code": "def safe_average(total, count):\n    if count == 0:\n        return 0\n    return total / count\n\nvalues = [2, 4]\ntotal = 0\nfor value in values:\n    total += value\nprint(f\"Average: {safe_average(total, len(values))}\")",
+        "stdout": "Average: 3.0",
+        "stderr": "",
+        "explanation": "This smaller model uses different values and does not write the checkpoint report."
+      },
+      "why": "Reliable automation comes from understandable pieces joined\nin a deliberate order."
+    },
+    "challenge": {
+      "brief": "Finish the Trail report automation so it prints and saves count 3, total 18, and average 6.0.",
+      "successCriteria": [
+        "Define and use `safe_average`.",
+        "Calculate the total from `[5, 6, 7]`.",
+        "Build one report containing count, total, and average.",
+        "Write that report to `trail-report.txt`.",
+        "Print the identical report.",
+        "Produce exactly the required three lines."
+      ],
+      "starter": "# Keep the Level 99 pipeline and add the safe average stage.",
+      "hints": [
+        "Calculate the average after the total loop.",
+        "Use `len(scores)` for the count.",
+        "Write and print the same `report` name."
+      ],
+      "success": "Trail Report Automation complete! You finished 100 Trailcraft levels and built a dependable local automation pipeline."
     }
   }
 ]);

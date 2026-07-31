@@ -15,7 +15,7 @@ import { AppDriver } from "./helpers/app-driver.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 89 }, async (_, index) => {
+    Array.from({ length: 100 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
@@ -47,7 +47,7 @@ test("all declared examples execute in real Pyodide and produce exact output", a
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(89, referenceSolutions),
+    seedState: buildProgressThrough(100, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -102,7 +102,7 @@ test("resolved starters fail with authored challenge feedback and do not unlock 
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(89, referenceSolutions),
+    seedState: buildProgressThrough(100, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {

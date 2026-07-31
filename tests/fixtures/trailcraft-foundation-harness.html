@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/src/styles/app.css" />
+    <title>Trailcraft Foundation Harness</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createAppShell } from "/src/ui/app-shell.js";
+      import {
+        openMastery,
+        openNotes,
+        openPortfolio,
+        openStudyShelf,
+      } from "/src/ui/platform-view.js";
+
+      const shell = createAppShell(document.querySelector("#app"));
+      shell.onboardingHost.hidden = true;
+      shell.levelShell.hidden = false;
+      shell.lessonHost.innerHTML =
+        "<h2>Level 90: Split a Delimited Record</h2><p>Learn how one data row becomes separate fields.</p>";
+      shell.editorHost.append(
+        Object.assign(document.createElement("pre"), {
+          className: "lesson-code",
+          textContent:
+            'record = "Pine,7"\nfields = record.split(",")\nprint(fields)',
+        }),
+      );
+      shell.stdout.textContent = "Pine\n7";
+
+      shell.learnButton.addEventListener("click", () => shell.main.focus());
+      shell.studyShelfButton.addEventListener("click", () =>
+        openStudyShelf(shell.dialogHost, { trigger: shell.studyShelfButton }),
+      );
+      shell.notesButton.addEventListener("click", () =>
+        openNotes(shell.dialogHost, {
+          level: { id: 90, title: "Split a Delimited Record" },
+          note: {
+            text: localStorage.getItem("trailcraft-harness-note") ?? "",
+          },
+          trigger: shell.notesButton,
+          onSave: (text) =>
+            localStorage.setItem("trailcraft-harness-note", text),
+        }),
+      );
+      shell.masteryButton.addEventListener("click", () =>
+        openMastery(shell.dialogHost, {
+          mastery: {
+            completed: 89,
+            attempted: 90,
+            attempts: 112,
+            hintsUsed: 14,
+          },
+          trigger: shell.masteryButton,
+        }),
+      );
+      shell.portfolioButton.addEventListener("click", () =>
+        openPortfolio(shell.dialogHost, {
+          projects: [
+            {
+              levelId: 89,
+              title: "Final Checkpoint: Quest Pack Tracker",
+              code: 'print("Items: 2")',
+              revision: 1,
+            },
+          ],
+          trigger: shell.portfolioButton,
+        }),
+      );
+    </script>
+  </body>
+</html>

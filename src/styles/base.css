@@ -38,25 +38,6 @@ body {
   min-height: 100vh;
   margin: 0;
   background-color: var(--sand-0);
-  background-image:
-    radial-gradient(
-      circle at 12% 18%,
-      transparent 0 28px,
-      rgba(20, 33, 61, 0.08) 29px 30px,
-      transparent 31px
-    ),
-    radial-gradient(
-      ellipse at 74% 34%,
-      transparent 0 54px,
-      rgba(20, 33, 61, 0.06) 55px 57px,
-      transparent 58px
-    ),
-    repeating-radial-gradient(
-      ellipse at 38% 78%,
-      transparent 0 24px,
-      rgba(20, 33, 61, 0.05) 25px 26px,
-      transparent 27px 41px
-    );
   font-size: var(--text-base);
 }
 

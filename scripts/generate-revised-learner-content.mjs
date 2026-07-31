@@ -56,6 +56,9 @@ const COMPATIBILITY_NOTES = Object.freeze({
   85: "Starter supplies a valid function body with an intentionally wrong parse result.",
   88: "The existing file policy is extended to permit the source's report-writing example and reference solution.",
   89: "The existing file policy is extended to permit the source's final report-writing example and reference solution.",
+  90: "Trailcraft adds the focused split(separator) concept and checker policy before later data records require it.",
+  99: "Trailcraft adds a local deterministic file-pipeline project without changing the Python runtime.",
+  100: "Trailcraft adds the final applied automation checkpoint and preserves the completed Level 89 milestone.",
 });
 
 function worked(code, stdout, explanation) {
@@ -560,14 +563,18 @@ export function renderSourceMapping(content) {
     return `| ${id} | ${title.replaceAll("|", "\\|")} | ${status} |`;
   });
 
-  return `# Python Quest source curriculum mapping\n\nThis generated record maps the canonical revised curriculum to the 89-level Python Quest catalog. Every row retains its existing level ID and unit order. Learner-facing fields come from \`python-quest-revised-beginner-curriculum.md\`; validation IDs, rewards, progression, and deterministic input fixtures remain on their original records unless a compatibility note below says otherwise.\n\nThe Markdown file is the maintained curriculum source. Run \`npm run generate:curriculum\` after changing it; do not hand-edit the generated learner-content module or this mapping.\n\n| Level | Source title | Mapping |\n| ---: | --- | --- |\n${rows.join("\n")}\n\n## Compatibility rules\n\n- Compatibility mappings keep the source's learning goal but replace starter code that would otherwise be a syntax, unavailable-capability, or runtime failure. Those replacements fail through the authored checker instead.\n- Level 22 replaces an unnecessary three-value \`range()\` jump with the required two-value bridge and coordinates its checker contracts.\n- Level 49 intentionally remains the sole broken-example runtime display.\n- Level 51 couples its named \`ValueError\` requirement to a targeted validator, reference solution, and starter.\n- Level 59 couples its line-ending behavior to the checker, reference solution, and near-miss fixture.\n- Levels 88–89 retain all existing IDs and rewards; only their existing validation policy is widened to permit their source-authored file writes.\n`;
+  return `# Trailcraft source curriculum mapping\n\nThis generated record maps the canonical revised curriculum to the 100-level Trailcraft catalog. Levels 1–89 retain their existing IDs and unit order; Levels 90–100 form the documented Applied Data & Automation extension. Learner-facing fields come from \`python-quest-revised-beginner-curriculum.md\`; validation IDs, rewards, progression, and deterministic input fixtures remain on their original records unless a compatibility note below says otherwise.\n\nThe Markdown file is the maintained curriculum source. Run \`npm run generate:curriculum\` after changing it; do not hand-edit the generated learner-content module or this mapping.\n\n| Level | Source title | Mapping |\n| ---: | --- | --- |\n${rows.join("\n")}\n\n## Compatibility rules\n\n- Compatibility mappings keep the source's learning goal but replace starter code that would otherwise be a syntax, unavailable-capability, or runtime failure. Those replacements fail through the authored checker instead.\n- Level 22 replaces an unnecessary three-value \`range()\` jump with the required two-value bridge and coordinates its checker contracts.\n- Level 49 intentionally remains the sole broken-example runtime display.\n- Level 51 couples its named \`ValueError\` requirement to a targeted validator, reference solution, and starter.\n- Level 59 couples its line-ending behavior to the checker, reference solution, and near-miss fixture.\n- Levels 88–89 retain all existing IDs and rewards; only their existing validation policy is widened to permit their source-authored file writes.\n- Levels 90–100 are the additive Trailcraft migration; Level 90 introduces \`split(separator)\`, and the remaining levels combine prior tools into applied data and automation stages.\n`;
 }
 
 export async function generate() {
   const markdown = await readFile(sourcePath, "utf8");
   const content = parseCurriculumMarkdown(markdown);
-  if (content.length !== 89 || content.at(-1)?.id !== 89) {
-    throw new Error("Expected exactly the ordered Levels 1 through 89.");
+  const expectedIds = Array.from({ length: 100 }, (_, index) => index + 1);
+  if (
+    content.length !== 100 ||
+    content.some(({ id }, index) => id !== expectedIds[index])
+  ) {
+    throw new Error("Expected exactly the ordered Levels 1 through 100.");
   }
   await writeFile(outputPath, renderContentModule(content), "utf8");
   await writeFile(mappingPath, renderSourceMapping(content), "utf8");

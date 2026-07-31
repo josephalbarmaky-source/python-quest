@@ -1401,7 +1401,7 @@ const UNIT_02_LEVELS = [
     permittedThroughLevel: 6,
     introducedConcepts: ["C_INPUT"],
     lesson: {
-      what: "`input()` pauses for one answer and returns that answer as text. In Python Quest, the mission supplies test answers automatically.",
+      what: "`input()` pauses for one answer and returns that answer as text. In Trailcraft, the mission supplies test answers automatically.",
       why: "Input lets the same program respond to different people.",
       example: {
         code: 'city = input()\nprint(f"Next stop: {city}")',
@@ -8166,30 +8166,30 @@ describe("curriculum index", () => {
       await import("../../src/curriculum/index.js");
 
     expect(levels.map(({ id }) => id)).toEqual(
-      Array.from({ length: 89 }, (_, index) => index + 1),
+      Array.from({ length: 100 }, (_, index) => index + 1),
     );
     expect(levels.map(({ unitId }) => unitId)).toEqual(
       levels.map(({ id }) => getLevel(id).unitId),
     );
     expect(validations.map(({ id }) => id)).toEqual(
       Array.from(
-        { length: 89 },
+        { length: 100 },
         (_, index) => `level-${String(index + 1).padStart(2, "0")}`,
       ),
     );
 
-    expect(new Set(validations.map(({ id }) => id)).size).toBe(89);
-    expect(levels.reduce((sum, { reward }) => sum + reward.xp, 0)).toBe(1210);
+    expect(new Set(validations.map(({ id }) => id)).size).toBe(100);
+    expect(levels.reduce((sum, { reward }) => sum + reward.xp, 0)).toBe(1360);
 
     const badges = levels
       .map(({ reward }) => reward.badgeId)
       .filter((badge) => badge !== null);
-    expect(badges.length).toBe(15);
-    expect(new Set(badges).size).toBe(15);
+    expect(badges.length).toBe(16);
+    expect(new Set(badges).size).toBe(16);
 
     expect(
       levels.filter(({ reward }) => reward.badgeId).map(({ id }) => id),
-    ).toEqual([6, 12, 18, 24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89]);
+    ).toEqual([6, 12, 18, 24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89, 100]);
 
     const validationById = new Map(
       validations.map((validation) => [validation.id, validation]),
@@ -8214,7 +8214,7 @@ describe("curriculum index", () => {
     }
 
     expect(() => getLevel(0)).toThrow();
-    expect(() => getLevel(90)).toThrow();
+    expect(() => getLevel(101)).toThrow();
     expect(() => getLevel(2.5)).toThrow();
     expect(() => getValidation("missing")).toThrow();
   });

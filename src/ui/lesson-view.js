@@ -91,7 +91,9 @@ export function renderLesson(
   const badge = level.reward.badgeId
     ? ` and the ${level.reward.badgeId} badge`
     : "";
-  reward.append(createElement(document, "p", `${level.reward.xp} XP${badge}.`));
+  reward.append(
+    createElement(document, "p", `${level.reward.xp} Trail Tokens${badge}.`),
+  );
 
   const hints = createSection(document, "Hints");
   const hintList = document.createElement("ol");

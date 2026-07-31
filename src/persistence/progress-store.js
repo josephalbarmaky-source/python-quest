@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTINGS,
   FONT_SCALE_VALUES,
   MAX_CODE_BYTES,
+  MAX_NOTE_LENGTH,
   MOTION_VALUES,
   SCHEMA_VERSION,
   TOTAL_LEVELS,
@@ -53,10 +54,36 @@ function createDefaults() {
     attempts: {},
     revealedHints: {},
     projectSnapshots: {},
+    notes: {},
     xp: 0,
     badges: [],
     settings: { ...DEFAULT_SETTINGS },
   };
+}
+
+function repairNotes(rawNotes, highestUnlockedLevelId) {
+  if (!isRecord(rawNotes)) {
+    return {};
+  }
+
+  const notes = {};
+  for (const [key, rawNote] of Object.entries(rawNotes)) {
+    const levelId = Number(key);
+    if (
+      !isLevelId(levelId) ||
+      levelId > highestUnlockedLevelId ||
+      !isRecord(rawNote) ||
+      typeof rawNote.text !== "string" ||
+      rawNote.text.length > MAX_NOTE_LENGTH
+    ) {
+      continue;
+    }
+    notes[levelId] = {
+      text: rawNote.text,
+      updatedAt: normalizeTimestamp(rawNote.updatedAt),
+    };
+  }
+  return notes;
 }
 
 function levelMap(levels) {
@@ -291,6 +318,7 @@ export function repairProgress(raw, levels) {
       highestUnlockedLevelId,
     ),
     projectSnapshots,
+    notes: repairNotes(migrated.notes, highestUnlockedLevelId),
     xp,
     badges,
     settings: {

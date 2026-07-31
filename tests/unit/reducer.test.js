@@ -56,6 +56,7 @@ describe("Task 14 reducer", () => {
       attempts: {},
       revealedHints: {},
       projectSnapshots: {},
+      notes: {},
       xp: 0,
       badges: [],
       settings: { motion: "system", fontScale: "normal" },
@@ -142,11 +143,11 @@ describe("Task 14 reducer", () => {
   });
 
   test("does not unlock a nonexistent level after the final pass", () => {
-    const state = passThrough(createInitialState(), 88);
+    const state = passThrough(createInitialState(), 99);
     const final = passCurrent(state, "# final\n");
 
-    expect(final.currentLevelId).toBe(89);
-    expect(final.highestUnlockedLevelId).toBe(89);
+    expect(final.currentLevelId).toBe(100);
+    expect(final.highestUnlockedLevelId).toBe(100);
     expect(selectNavigation(final).next).toBeNull();
   });
 
@@ -460,9 +461,10 @@ describe("Task 14 selectors", () => {
     });
     expect(selectProgress(current)).toEqual({
       completed: 1,
-      total: 89,
+      total: 100,
       percent: 1,
       xp: 10,
+      trailTokens: 10,
       badges: [],
     });
     expect(selectResolvedStarter(current, getLevel(1))).toEqual({

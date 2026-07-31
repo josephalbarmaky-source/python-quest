@@ -105,6 +105,7 @@ export function buildProgressThrough(levelId, referenceSolutions = new Map()) {
     attempts: {},
     revealedHints: {},
     projectSnapshots,
+    notes: {},
     xp,
     badges,
     settings: { motion: "system", fontScale: "normal" },

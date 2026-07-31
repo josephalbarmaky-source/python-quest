@@ -23,10 +23,11 @@ import unit12NearMisses from "../fixtures/v2/near-misses/unit-12.js";
 import unit13NearMisses from "../fixtures/v2/near-misses/unit-13.js";
 import unit14NearMisses from "../fixtures/v2/near-misses/unit-14.js";
 import unit15NearMisses from "../fixtures/v2/near-misses/unit-15.js";
+import unit16NearMisses from "../fixtures/v2/near-misses/unit-16.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 89 }, async (_, index) => {
+    Array.from({ length: 100 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
@@ -56,6 +57,7 @@ const nearMissMaps = [
   unit13NearMisses,
   unit14NearMisses,
   unit15NearMisses,
+  unit16NearMisses,
 ];
 const fixtureNearMisses = nearMissMaps.flatMap((nearMisses) =>
   Object.entries(nearMisses).flatMap(([levelId, codes]) =>
@@ -114,7 +116,7 @@ test("every near miss fails with non-policy/runtime failure and does not unlock"
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(89, referenceSolutions),
+    seedState: buildProgressThrough(100, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -159,7 +161,7 @@ test("revised input near misses reach fixture grading and miss only output", asy
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(89, referenceSolutions),
+    seedState: buildProgressThrough(100, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -178,8 +180,8 @@ test("revised input near misses reach fixture grading and miss only output", asy
   }
 });
 
-test("near miss coverage includes all 89 levels and required checkpoint density", async () => {
-  expect(allNearMisses.length).toBeGreaterThanOrEqual(89);
+test("near miss coverage includes all 100 levels and required checkpoint density", async () => {
+  expect(allNearMisses.length).toBeGreaterThanOrEqual(100);
   expect(
     new Set(allNearMisses.map(({ levelId, caseId }) => `${levelId}/${caseId}`))
       .size,

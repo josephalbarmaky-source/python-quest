@@ -131,10 +131,18 @@ const EXPECTED_UNITS = [
     checkpointLevelId: 89,
     badgeId: "Python Trailblazer",
   },
+  {
+    id: 16,
+    slug: "applied-data-automation",
+    title: "Applied Data & Automation",
+    levelRange: { start: 90, end: 100 },
+    checkpointLevelId: 100,
+    badgeId: "Trail Automator",
+  },
 ];
 
 const EXPECTED_CHECKPOINT_IDS = [
-  6, 12, 18, 24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89,
+  6, 12, 18, 24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89, 100,
 ];
 
 function expectDeeplyFrozen(value) {
@@ -145,9 +153,9 @@ function expectDeeplyFrozen(value) {
 }
 
 describe("curriculum structure", () => {
-  test("defines the exact 15-unit, 89-level course", () => {
-    expect(TOTAL_UNITS).toBe(15);
-    expect(TOTAL_LEVELS).toBe(89);
+  test("defines the exact 16-unit, 100-level Trailcraft course", () => {
+    expect(TOTAL_UNITS).toBe(16);
+    expect(TOTAL_LEVELS).toBe(100);
     expect(UNITS).toEqual(EXPECTED_UNITS);
     expect(CHECKPOINT_LEVEL_IDS).toEqual(EXPECTED_CHECKPOINT_IDS);
   });
@@ -161,23 +169,25 @@ describe("curriculum structure", () => {
     expect(getUnitById(1)).toBe(UNITS[0]);
     expect(getUnitById(10)).toBe(UNITS[9]);
     expect(getUnitById(15)).toBe(UNITS[14]);
+    expect(getUnitById(16)).toBe(UNITS[15]);
     expect(getUnitById(0)).toBeUndefined();
-    expect(getUnitById(16)).toBeUndefined();
+    expect(getUnitById(17)).toBeUndefined();
 
     for (const unit of UNITS) {
       expect(getUnitForLevel(unit.levelRange.start)).toBe(unit);
       expect(getUnitForLevel(unit.levelRange.end)).toBe(unit);
     }
     expect(getUnitForLevel(0)).toBeUndefined();
-    expect(getUnitForLevel(90)).toBeUndefined();
+    expect(getUnitForLevel(100)).toBe(UNITS[15]);
+    expect(getUnitForLevel(101)).toBeUndefined();
   });
 
   test("assigns lesson, checkpoint, project, and final kinds exactly", () => {
     for (let levelId = 1; levelId <= TOTAL_LEVELS; levelId += 1) {
       let expectedKind = "lesson";
-      if (levelId === 89) {
+      if (levelId === 89 || levelId === 100) {
         expectedKind = "final";
-      } else if (levelId >= 85) {
+      } else if (levelId === 99 || (levelId >= 85 && levelId <= 88)) {
         expectedKind = "project";
       } else if (EXPECTED_CHECKPOINT_IDS.includes(levelId)) {
         expectedKind = "checkpoint";
@@ -186,17 +196,17 @@ describe("curriculum structure", () => {
     }
 
     expect(() => getLevelKind(0)).toThrow(RangeError);
-    expect(() => getLevelKind(90)).toThrow(RangeError);
+    expect(() => getLevelKind(101)).toThrow(RangeError);
     expect(() => getLevelKind(1.5)).toThrow(RangeError);
   });
 
-  test("assigns exact XP and badge rewards with a fresh total of 1210", () => {
+  test("preserves old rewards and adds lifetime Trail Tokens through Level 100", () => {
     const rewards = Array.from({ length: TOTAL_LEVELS }, (_, index) =>
       getLevelReward(index + 1),
     );
 
     expect(rewards[0]).toEqual({ xp: 10, badgeId: null });
-    for (const unit of UNITS.slice(0, -1)) {
+    for (const unit of UNITS.slice(0, 14)) {
       expect(rewards[unit.checkpointLevelId - 1]).toEqual({
         xp: 30,
         badgeId: unit.badgeId,
@@ -208,11 +218,16 @@ describe("curriculum structure", () => {
       xp: 50,
       badgeId: "Python Trailblazer",
     });
-    expect(rewards.reduce((total, reward) => total + reward.xp, 0)).toBe(1210);
+    expect(rewards[98]).toEqual({ xp: 10, badgeId: null });
+    expect(rewards[99]).toEqual({
+      xp: 50,
+      badgeId: "Trail Automator",
+    });
+    expect(rewards.reduce((total, reward) => total + reward.xp, 0)).toBe(1360);
     rewards.forEach(expectDeeplyFrozen);
 
     expect(() => getLevelReward(0)).toThrow(RangeError);
-    expect(() => getLevelReward(90)).toThrow(RangeError);
+    expect(() => getLevelReward(101)).toThrow(RangeError);
     expect(() => getLevelReward(Number.NaN)).toThrow(RangeError);
   });
 });

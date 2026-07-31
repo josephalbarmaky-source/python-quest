@@ -321,6 +321,12 @@ const CONCEPT_DEFINITIONS = [
     "Public attribute augmented assignment",
     [{ node: "AugAssign", target: "Attribute", operators: ["Add", "Sub"] }],
   ],
+  [
+    "C_SPLIT",
+    90,
+    "str.split(separator)",
+    [{ node: "Call", receiverType: "str", callee: "split" }],
+  ],
 ];
 
 const CONCEPT_ADDITIONS = new Map([
@@ -797,6 +803,22 @@ const CONCEPT_ADDITIONS = new Map([
       ],
     },
   ],
+  [
+    90,
+    {
+      methods: ["split"],
+      callArgCounts: { split: [1] },
+      callRules: [
+        {
+          id: "method:str.split",
+          targetKind: "method",
+          receiverType: "str",
+          name: "split",
+          argCounts: [1],
+        },
+      ],
+    },
+  ],
 ]);
 
 const APPLICATION_FEATURES = new Map([
@@ -890,8 +912,8 @@ export const knownConceptIds = Object.freeze(
 );
 
 function assertLevelId(levelId) {
-  if (!Number.isInteger(levelId) || levelId < 1 || levelId > 89) {
-    throw new Error("levelId must be between 1 and 89");
+  if (!Number.isInteger(levelId) || levelId < 1 || levelId > 100) {
+    throw new Error("levelId must be between 1 and 100");
   }
 }
 

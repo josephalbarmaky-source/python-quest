@@ -10,7 +10,9 @@ import { ACTIONS, reduce } from "../state/reducer.js";
 import {
   selectCurrentLevel,
   selectLineageStatus,
+  selectMastery,
   selectNavigation,
+  selectPortfolio,
   selectProgress,
   selectResolvedStarter,
 } from "../state/selectors.js";
@@ -26,9 +28,15 @@ import { renderEditorControls } from "../ui/editor-view.js";
 import { renderFeedback } from "../ui/feedback-view.js";
 import { renderLesson } from "../ui/lesson-view.js";
 import { openMobileTrailMap, renderTrailMap } from "../ui/trail-map.js";
+import {
+  openMastery,
+  openNotes,
+  openPortfolio,
+  openStudyShelf,
+} from "../ui/platform-view.js";
 
 const ONBOARDING_COPY =
-  "Learn Python by writing it. Eighty-nine short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.";
+  "Learn Python by writing it. One hundred focused missions lead from your first print to a complete local data automation. Your code, notes, and progress stay in this browser.";
 const STORAGE_WARNING = "Progress cannot be saved in this browser session";
 function normalizeEditorCode(code) {
   return code.replace(/^[ \t\u00a0]+/gm, (indentation) =>
@@ -45,6 +53,7 @@ const PERSISTED_ACTIONS = new Set([
   ACTIONS.RESET_DRAFT,
   ACTIONS.PROJECT_USE_LATEST,
   ACTIONS.SETTINGS_CHANGED,
+  ACTIONS.NOTE_CHANGED,
 ]);
 
 function renderOnboarding(elements) {
@@ -189,7 +198,7 @@ export function createController({
     openDialog(elements.dialogHost, {
       title: "Reset starter?",
       description:
-        "This replaces the current draft with the mission starter. Attempts, hints, XP, completion, and unlocks stay unchanged.",
+        "This replaces the current draft with the mission starter. Attempts, hints, Trail Tokens, completion, and unlocks stay unchanged.",
       confirmLabel: "Reset starter",
       destructive: true,
       trigger: elements.resetButton,
@@ -282,6 +291,47 @@ export function createController({
     });
   }
 
+  function showStudyShelf() {
+    openStudyShelf(elements.dialogHost, {
+      trigger: elements.studyShelfButton,
+    });
+  }
+
+  function showNotes() {
+    const level = selectCurrentLevel(state);
+    openNotes(elements.dialogHost, {
+      level,
+      note: state.notes[level.id] ?? null,
+      trigger: elements.notesButton,
+      onSave: (text) => {
+        dispatch({
+          type: ACTIONS.NOTE_CHANGED,
+          levelId: level.id,
+          text,
+          updatedAt: now(),
+        });
+      },
+    });
+  }
+
+  function showMastery() {
+    openMastery(elements.dialogHost, {
+      mastery: selectMastery(state),
+      trigger: elements.masteryButton,
+    });
+  }
+
+  function showPortfolio() {
+    openPortfolio(elements.dialogHost, {
+      projects: selectPortfolio(state),
+      trigger: elements.portfolioButton,
+    });
+  }
+
+  function focusLearn() {
+    elements.main.focus();
+  }
+
   function showMobileTrailMap() {
     openMobileTrailMap({
       dialogHost: elements.dialogHost,
@@ -322,7 +372,7 @@ export function createController({
     }
 
     elements.unitStatus.textContent = `Unit ${level.unitId} · Level ${level.id}`;
-    elements.xpStatus.textContent = `${progress.xp} XP`;
+    elements.xpStatus.textContent = `${progress.trailTokens} Trail Tokens`;
     elements.progressStatus.textContent = `${progress.completed}/${levels.length} complete`;
     elements.runtimeStatus.textContent = runtimeMessage(
       state,
@@ -785,6 +835,11 @@ export function createController({
     });
     elements.startButton.addEventListener("click", completeOnboarding);
     elements.settingsButton.addEventListener("click", showSettings);
+    elements.learnButton.addEventListener("click", focusLearn);
+    elements.studyShelfButton.addEventListener("click", showStudyShelf);
+    elements.notesButton.addEventListener("click", showNotes);
+    elements.masteryButton.addEventListener("click", showMastery);
+    elements.portfolioButton.addEventListener("click", showPortfolio);
     elements.allLevelsButton.addEventListener("click", showMobileTrailMap);
     elements.skipLink.addEventListener("click", skipToMission);
     render();
@@ -803,6 +858,11 @@ export function createController({
     editor = null;
     elements.startButton.removeEventListener("click", completeOnboarding);
     elements.settingsButton.removeEventListener("click", showSettings);
+    elements.learnButton.removeEventListener("click", focusLearn);
+    elements.studyShelfButton.removeEventListener("click", showStudyShelf);
+    elements.notesButton.removeEventListener("click", showNotes);
+    elements.masteryButton.removeEventListener("click", showMastery);
+    elements.portfolioButton.removeEventListener("click", showPortfolio);
     elements.allLevelsButton.removeEventListener("click", showMobileTrailMap);
     elements.skipLink.removeEventListener("click", skipToMission);
     runtime?.destroy?.();

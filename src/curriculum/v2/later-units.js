@@ -1,7 +1,9 @@
 import { authoredLevel } from "./authoring.js";
 import { permittedThroughLevelFor } from "./concepts.js";
 
-const checkpointIds = new Set([24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89]);
+const checkpointIds = new Set([
+  24, 30, 36, 42, 48, 54, 61, 67, 72, 78, 84, 89, 100,
+]);
 const symbol = (code, meaning) => ({ code, meaning });
 const entry = ({
   id,
@@ -16,7 +18,7 @@ const entry = ({
   hint,
 }) => {
   const checkpoint = checkpointIds.has(id);
-  const project = id >= 85;
+  const project = (id >= 85 && id <= 89) || id >= 99;
   return authoredLevel({
     id,
     title,
@@ -61,25 +63,42 @@ const supportedRequirements = (requirements = []) =>
     return requirement;
   });
 
-const v = (id, output, require = []) => ({
-  id: `level-${String(id).padStart(2, "0")}`,
-  policy: {
-    permittedThroughLevel: permittedThroughLevelFor(id),
-    allowedImports: id >= 62 ? ["math", "random", "statistics"] : [],
-    fileAccess: (id >= 55 && id <= 61) || id >= 88,
-  },
-  source: { require: supportedRequirements(require), forbid: [] },
-  cases: [
-    {
-      id: "visible",
-      visibility: "visible",
-      inputs: [],
-      seedFiles: {},
-      setup: [],
-      assertions: [{ type: "stdoutExact", value: output }],
+const v = (id, output, require = []) => {
+  const assertions = [{ type: "stdoutExact", value: output }];
+  if (id === 99) {
+    assertions.push({
+      type: "fileExact",
+      path: "report.txt",
+      value: "Count: 3\nTotal: 18",
+    });
+  }
+  if (id === 100) {
+    assertions.push({
+      type: "fileExact",
+      path: "trail-report.txt",
+      value: "Count: 3\nTotal: 18\nAverage: 6.0",
+    });
+  }
+  return {
+    id: `level-${String(id).padStart(2, "0")}`,
+    policy: {
+      permittedThroughLevel: permittedThroughLevelFor(id),
+      allowedImports: id >= 62 ? ["math", "random", "statistics"] : [],
+      fileAccess: (id >= 55 && id <= 61) || (id >= 88 && id <= 89) || id >= 99,
     },
-  ],
-});
+    source: { require: supportedRequirements(require), forbid: [] },
+    cases: [
+      {
+        id: "visible",
+        visibility: "visible",
+        inputs: [],
+        seedFiles: {},
+        setup: [],
+        assertions,
+      },
+    ],
+  };
+};
 
 const definitions = [
   {
@@ -1030,6 +1049,185 @@ const finalDefinitions = [
   ],
 ];
 
+const appliedDefinitions = [
+  [
+    90,
+    "Split a Delimited Record",
+    ["C_SPLIT"],
+    'split(",")',
+    'record = "Pine,7"\nfields = record.split(",")\nprint(fields[0])\nprint(fields[1])',
+    "Pine\n7",
+    "Split Pine,7 at its comma, then print each field on its own line.",
+    'record = "Pine,7"\n# Split record at the comma, then print both fields.',
+    'Call record.split(","); the comma is removed when the two fields are made.',
+    [{ kind: "call", name: "split", min: 1, max: 1, argCount: 1 }],
+  ],
+  [
+    91,
+    "Clean Fields After Splitting",
+    [],
+    "split then strip",
+    'record = " Pine , 7 "\nfields = record.split(",")\nname = fields[0].strip()\nscore = fields[1].strip()\nprint(name)\nprint(score)',
+    "Pine\n7",
+    "Split a padded record, strip both fields, then print clean Pine and 7.",
+    'record = " Pine , 7 "\n# Split the record and strip each field before printing.',
+    "Split first; then call strip() on fields[0] and fields[1].",
+    [
+      { kind: "call", name: "split", min: 1 },
+      { kind: "call", name: "strip", min: 2 },
+    ],
+  ],
+  [
+    92,
+    "Convert a Numeric Field Safely",
+    [],
+    "safe conversion",
+    'def safe_score(field):\n    try:\n        return int(field)\n    except ValueError:\n        return 0\n\nprint(safe_score("7"))',
+    "7",
+    "Define safe_score(field) to return its integer value or 0, then print 7.",
+    'def safe_score(field):\n    return 0\n\nprint(safe_score("7"))',
+    "Keep the int(field) call inside try and return 0 from except ValueError.",
+    [
+      { kind: "function", name: "safe_score", parameters: 1 },
+      {
+        kind: "relationship",
+        type: "targetedTryExcept",
+        scope: "function",
+        function: "safe_score",
+        exception: "ValueError",
+        protectedKind: "call",
+        protectedCall: "int",
+        protectedArgumentNames: ["field"],
+        allowProtectedOutside: false,
+        tryReturns: true,
+        handlerReturns: true,
+      },
+    ],
+  ],
+  [
+    93,
+    "Skip Invalid Records",
+    [],
+    "filter with if",
+    'def safe_score(field):\n    try:\n        return int(field)\n    except ValueError:\n        return 0\n\nfields = ["7", "bad", "4"]\ntotal = 0\nfor field in fields:\n    value = safe_score(field)\n    if value > 0:\n        total += value\nprint(total)',
+    "11",
+    "Convert 7, bad, and 4 safely; add only positive results and print 11.",
+    'fields = ["7", "bad", "4"]\ntotal = 0\n# Reuse safe_score, skip invalid values, and print the total.',
+    "Call safe_score inside the loop and put total += value inside if value > 0.",
+    [
+      { kind: "node", node: "For", min: 1 },
+      { kind: "node", node: "If", min: 1 },
+      { kind: "node", node: "Try", min: 1 },
+      { kind: "operator", node: "AugAssign", operator: "Add" },
+    ],
+  ],
+  [
+    94,
+    "Collect Clean Values",
+    [],
+    "clean lists",
+    'records = [" Pine , 7 ", " River , 4 "]\nnames = []\nscores = []\nfor record in records:\n    fields = record.split(",")\n    names.append(fields[0].strip())\n    scores.append(int(fields[1].strip()))\nprint(names)\nprint(scores)',
+    "['Pine', 'River']\n[7, 4]",
+    "Clean two name-score records into separate names and scores lists.",
+    'records = [" Pine , 7 ", " River , 4 "]\nnames = []\nscores = []\n# Split, clean, and append each record.\nprint(names)\nprint(scores)',
+    "Inside the loop, split once and append one cleaned value to each list.",
+    [
+      { kind: "call", name: "split", min: 1 },
+      { kind: "call", name: "append", min: 2 },
+    ],
+  ],
+  [
+    95,
+    "Summarize Count and Total",
+    [],
+    "two accumulators",
+    'scores = [7, 4, 9]\ncount = 0\ntotal = 0\nfor score in scores:\n    count += 1\n    total += score\nprint(f"Count: {count}")\nprint(f"Total: {total}")',
+    "Count: 3\nTotal: 20",
+    "Count three scores and total them, then print Count: 3 and Total: 20.",
+    "scores = [7, 4, 9]\ncount = 0\ntotal = 0\n# Update both summaries in one loop, then print them.",
+    "Increase count by 1 and total by score on every loop visit.",
+    [
+      { kind: "node", node: "For", min: 1 },
+      { kind: "operator", node: "AugAssign", operator: "Add" },
+    ],
+  ],
+  [
+    96,
+    "Calculate a Safe Average",
+    [],
+    "guarded average",
+    "def safe_average(total, count):\n    if count == 0:\n        return 0\n    return total / count\n\nprint(safe_average(20, 4))",
+    "5.0",
+    "Define safe_average(total, count), guard zero, and print 5.0 for 20 and 4.",
+    "def safe_average(total, count):\n    return 0\n\nprint(safe_average(20, 4))",
+    "Check count == 0 before the division so an empty data set stays safe.",
+    [
+      { kind: "function", name: "safe_average", parameters: 2 },
+      { kind: "node", node: "If", min: 1 },
+    ],
+  ],
+  [
+    97,
+    "Build a Summary Record",
+    [],
+    "summary dictionary",
+    'summary = {"count": 3, "total": 18, "average": 6}\nfor key, value in summary.items():\n    print(f"{key}: {value}")',
+    "count: 3\ntotal: 18\naverage: 6",
+    "Store count, total, and average in summary, then print every key-value pair.",
+    "summary = {}\n# Add count 3, total 18, and average 6, then print every pair.",
+    "Use the three labels as dictionary keys, then loop over summary.items().",
+    [
+      { kind: "node", node: "Dict", min: 1 },
+      { kind: "call", name: "items", min: 1 },
+    ],
+  ],
+  [
+    98,
+    "Format a Text Report",
+    [],
+    "report function",
+    'def format_report(summary):\n    return f"Count: {summary[\'count\']}\\nTotal: {summary[\'total\']}\\nAverage: {summary[\'average\']}"\n\nsummary = {"count": 3, "total": 18, "average": 6}\nprint(format_report(summary))',
+    "Count: 3\nTotal: 18\nAverage: 6",
+    "Define format_report(summary) and print the exact three-line report.",
+    'def format_report(summary):\n    return ""\n\nsummary = {"count": 3, "total": 18, "average": 6}\nprint(format_report(summary))',
+    "Use \\n between the three labelled values returned by the function.",
+    [
+      { kind: "function", name: "format_report", parameters: 1 },
+      { kind: "node", node: "Return", min: 1 },
+    ],
+  ],
+  [
+    99,
+    "Project: Automate a Data Report",
+    [],
+    "file pipeline",
+    'with open("scores.txt", "w") as file:\n    file.write("7\\n4\\n7\\n")\n\ntotal = 0\ncount = 0\nwith open("scores.txt") as file:\n    for line in file:\n        total += int(line.strip())\n        count += 1\n\nreport = f"Count: {count}\\nTotal: {total}"\nwith open("report.txt", "w") as file:\n    file.write(report)\nprint(report)',
+    "Count: 3\nTotal: 18",
+    "Read three score lines, calculate count and total, save report.txt, and print the report.",
+    "# Build the scores.txt -> summary -> report.txt automation pipeline.",
+    "Use one with block to read lines and another to write the finished report.",
+    [
+      { kind: "node", node: "With", min: 2 },
+      { kind: "node", node: "For", min: 1 },
+    ],
+  ],
+  [
+    100,
+    "Final Checkpoint: Trail Report Automation",
+    [],
+    "complete automation",
+    'def safe_average(total, count):\n    if count == 0:\n        return 0\n    return total / count\n\nscores = [5, 6, 7]\ntotal = 0\nfor score in scores:\n    total += score\naverage = safe_average(total, len(scores))\nreport = f"Count: {len(scores)}\\nTotal: {total}\\nAverage: {average}"\nwith open("trail-report.txt", "w") as file:\n    file.write(report)\nprint(report)',
+    "Count: 3\nTotal: 18\nAverage: 6.0",
+    "Complete the automation so it prints and saves count 3, total 18, and average 6.0.",
+    "",
+    "Reuse the report pipeline, add safe_average, and write the same text you print.",
+    [
+      { kind: "function", name: "safe_average", parameters: 2 },
+      { kind: "node", node: "With", min: 1 },
+    ],
+  ],
+];
+
 const fromTuple = ([
   id,
   title,
@@ -1058,6 +1256,7 @@ const allDefinitionInputs = [
   ...definitions,
   ...more.map(fromTuple),
   ...finalDefinitions.map(fromTuple),
+  ...appliedDefinitions.map(fromTuple),
 ];
 const allEntries = allDefinitionInputs.map(entry);
 const requirementsByLevel = new Map(
@@ -1077,6 +1276,7 @@ export const levelsByUnit = Object.freeze(
     [73, 78],
     [79, 84],
     [85, 89],
+    [90, 100],
   ].map(([start, end]) =>
     Object.freeze(allEntries.filter(({ id }) => id >= start && id <= end)),
   ),

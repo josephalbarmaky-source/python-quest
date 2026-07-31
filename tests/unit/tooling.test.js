@@ -93,7 +93,7 @@ test("renders the exact onboarding and transitions through the permanent control
   controller.start();
 
   expect(elements.onboardingHost.textContent).toContain(
-    "Learn Python by writing it. Eighty-nine short missions lead from your first print to a complete Quest Pack Tracker. Your code runs on this device, and progress stays in this browser.",
+    "Learn Python by writing it. One hundred focused missions lead from your first print to a complete local data automation. Your code, notes, and progress stay in this browser.",
   );
   expect(elements.onboardingHost.textContent).toContain(
     "Read one tiny lesson.",
@@ -145,7 +145,7 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
     '<img src=x onerror="alert(1)">Teaching text',
   );
   expect(host.textContent).toContain("Lesson");
-  expect(host.textContent).toContain("10 XP");
+  expect(host.textContent).toContain("10 Trail Tokens");
   expect(host.textContent).toContain(level.challenge.hints[0]);
   expect(host.textContent).toContain(level.challenge.hints[1]);
   expect(host.textContent).not.toContain(level.challenge.hints[2]);
@@ -236,7 +236,7 @@ test("renders exactly the revealed hints and disables the exhausted control", ()
   expect(button?.disabled).toBe(true);
 });
 
-test("renders 89 gated trail nodes with visible state text and hides locked details", () => {
+test("renders 100 gated trail nodes with visible state text and hides locked details", () => {
   const mapHost = document.createElement("div");
   const unitSelector = document.createElement("div");
   const state = {
@@ -253,9 +253,9 @@ test("renders 89 gated trail nodes with visible state text and hides locked deta
   const locked = mapHost.querySelector("[data-level-id='6']");
   const checkpoint = mapHost.querySelector("[data-level-id='6']");
 
-  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(89);
-  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(15);
-  expect(unitSelector.querySelectorAll("button")).toHaveLength(15);
+  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(100);
+  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(16);
+  expect(unitSelector.querySelectorAll("button")).toHaveLength(16);
   expect(completed.dataset.state).toBe("completed");
   expect(completed.textContent).toContain("Completed");
   expect(current.dataset.state).toBe("current");
@@ -340,7 +340,7 @@ test("renders checkpoint rewards and suppresses celebration sparks under reduced
     reducedMotion: false,
   });
 
-  expect(host.textContent).toContain("30 XP");
+  expect(host.textContent).toContain("30 Trail Tokens");
   expect(host.textContent).toContain("First Signal");
   expect(host.querySelectorAll(".celebration-spark")).not.toHaveLength(0);
 
@@ -364,7 +364,7 @@ test("keeps checkpoint replay feedback concise without repeating unit completion
   });
 
   expect(host.textContent).toContain(
-    "Replay complete. XP is awarded only on first completion.",
+    "Replay complete. Trail Tokens are earned only on first completion.",
   );
   expect(host.textContent).toContain("Message Maker");
   expect(host.textContent).not.toContain("Unit 2 complete");

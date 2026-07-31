@@ -777,12 +777,12 @@ describe("validateCurriculumV2", () => {
     );
   });
 
-  test("requires the complete 89-level catalog by default", () => {
+  test("requires the complete 100-level catalog by default", () => {
     const result = validateCurriculumV2([makeLevel()], [makeValidation()]);
 
     expect(result.ok).toBe(false);
     expect(result.errors).toContain("missing level 2");
-    expect(result.errors).toContain("missing level 89");
+    expect(result.errors).toContain("missing level 100");
   });
 
   test("reports duplicate IDs and slugs without requiring the not-yet-authored catalog", () => {

@@ -128,7 +128,7 @@ test("first visit delays Python and reload restores the complete public session"
   await expect(
     page.locator(".lesson-anatomy").getByText(getLevel(2).challenge.hints[0]),
   ).toBeVisible();
-  await expect(page.locator(".xp-status")).toHaveText("10 XP");
+  await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
 
   const persisted = await page.evaluate((key) => {

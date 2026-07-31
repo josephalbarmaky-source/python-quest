@@ -106,7 +106,7 @@ export function openDestructiveDialog(host, options = {}) {
   return openDialog(host, {
     title: "Reset all progress?",
     description:
-      "This removes your saved progress, drafts, snapshots, hints, attempts, XP, and badges from this browser. It does not clear unrelated browser data.",
+      "This removes your saved progress, drafts, notes, snapshots, hints, attempts, Trail Tokens, and badges from this browser. It does not clear unrelated browser data.",
     confirmLabel: "Reset all progress",
     destructive: true,
     ...options,

@@ -1,0 +1,88 @@
+import { expect, test } from "@playwright/test";
+
+import { AppDriver } from "./helpers/app-driver.js";
+
+async function boxesDoNotOverlap(page, selectors) {
+  const boxes = await Promise.all(
+    selectors.map((selector) => page.locator(selector).boundingBox()),
+  );
+  for (let leftIndex = 0; leftIndex < boxes.length; leftIndex += 1) {
+    for (
+      let rightIndex = leftIndex + 1;
+      rightIndex < boxes.length;
+      rightIndex += 1
+    ) {
+      const left = boxes[leftIndex];
+      const right = boxes[rightIndex];
+      expect(left).not.toBeNull();
+      expect(right).not.toBeNull();
+      const overlaps =
+        left.x < right.x + right.width &&
+        left.x + left.width > right.x &&
+        left.y < right.y + right.height &&
+        left.y + left.height > right.y;
+      expect(overlaps).toBe(false);
+    }
+  }
+}
+
+test("Trailcraft shell keeps Learn intact and local Notes survive reload", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const app = new AppDriver(page);
+  await app.open({ clearStorage: false });
+  await expect(page).toHaveTitle("Trailcraft");
+  await expect(page.getByRole("heading", { name: "Trailcraft" })).toBeVisible();
+  await app.completeOnboarding();
+
+  await expect(
+    page.getByRole("navigation", { name: "Trailcraft sections" }),
+  ).toBeVisible();
+  await boxesDoNotOverlap(page, [".trail-nav", ".mission-main", ".workspace"]);
+
+  await page.getByRole("button", { name: "Study Shelf" }).click();
+  const shelf = page.getByRole("dialog", { name: "Study Shelf" });
+  await expect(shelf).toContainText("Foundation pilot · Unit 4");
+  await expect(shelf).toContainText("range(start, stop)");
+  await shelf.getByRole("button", { name: "Back to Learn" }).click();
+
+  await page.getByRole("button", { name: "Notes" }).click();
+  const notes = page.getByRole("dialog", { name: "Notes" });
+  await notes
+    .getByLabel(/Notes for Level 1/)
+    .fill("print() shows one value in the console.");
+  await notes.getByRole("button", { name: "Save note" }).click();
+  await page.reload();
+  await expect(page.locator(".app-layout")).toBeVisible();
+  await page.getByRole("button", { name: "Notes" }).click();
+  await expect(page.getByLabel(/Notes for Level 1/)).toHaveValue(
+    "print() shows one value in the console.",
+  );
+});
+
+test("dark Foundation theme and three-column workspace remain usable at short desktop height", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 640 });
+  const app = new AppDriver(page);
+  await app.open();
+  await app.completeOnboarding();
+
+  const colors = await page.evaluate(() => ({
+    body: getComputedStyle(document.body).backgroundColor,
+    card: getComputedStyle(document.querySelector(".mission-card"))
+      .backgroundColor,
+    accent: getComputedStyle(document.querySelector(".platform-button.active"))
+      .color,
+  }));
+  expect(colors.body).toBe("rgb(11, 12, 15)");
+  expect(colors.card).toBe("rgb(21, 23, 27)");
+  expect(colors.accent).toBe("rgb(242, 243, 245)");
+  await boxesDoNotOverlap(page, [".trail-nav", ".mission-main", ".workspace"]);
+
+  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Previous" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
+  await expect(page.locator(".workspace")).toHaveCSS("overflow-y", "auto");
+});

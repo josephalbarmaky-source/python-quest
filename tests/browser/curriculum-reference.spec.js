@@ -7,7 +7,7 @@ import { AppDriver } from "./helpers/app-driver.js";
 
 const referenceSolutions = new Map(
   await Promise.all(
-    Array.from({ length: 89 }, async (_, index) => {
+    Array.from({ length: 100 }, async (_, index) => {
       const levelId = index + 1;
       const code = await readFile(
         new URL(
@@ -63,7 +63,7 @@ test("reference solutions pass all levels in real Pyodide", async ({
     expect(
       result.feedback,
       `level ${level.id} first completion reward`,
-    ).toContain(`${level.reward.xp} XP awarded`);
+    ).toContain(`${level.reward.xp} Trail Tokens earned`);
 
     const progress = await app.readProgress();
     const completion = progress?.completed?.[levelId] ?? null;

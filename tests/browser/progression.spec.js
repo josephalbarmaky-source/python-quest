@@ -165,7 +165,7 @@ test("public grading gates progression and preserves completion after a replay f
   await setEditorCode(page, referenceCode.get(1));
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
-  await expect(page.locator(".xp-status")).toHaveText("10 XP");
+  await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
   await expect(next).toBeEnabled();
   await expect(levelTwo).toBeEnabled();
   await expect(levelTwo).toHaveAttribute("data-state", "available");
@@ -186,7 +186,7 @@ test("public grading gates progression and preserves completion after a replay f
   await setEditorCode(page, 'print("Not the mission")\n');
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.locator(".failure-feedback")).toBeVisible();
-  await expect(page.locator(".xp-status")).toHaveText("10 XP");
+  await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
   await expect(next).toBeEnabled();
   await expect(levelTwo).toBeEnabled();
 
@@ -496,9 +496,9 @@ test("checkpoint completion awards once and waits for Rest or Continue", async (
 
   const celebration = page.locator(".celebration-card");
   await expect(celebration).toBeVisible();
-  await expect(celebration).toContainText("30 XP awarded.");
+  await expect(celebration).toContainText("30 Trail Tokens earned.");
   await expect(celebration).toContainText("First Signal");
-  await expect(page.locator(".xp-status")).toHaveText("80 XP");
+  await expect(page.locator(".xp-status")).toHaveText("80 Trail Tokens");
   await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
 
   await celebration.getByRole("button", { name: "Rest here" }).click();
@@ -508,9 +508,9 @@ test("checkpoint completion awards once and waits for Rest or Continue", async (
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(celebration).toBeVisible();
   await expect(celebration).toContainText(
-    "Replay complete. XP is awarded only on first completion.",
+    "Replay complete. Trail Tokens are earned only on first completion.",
   );
-  await expect(page.locator(".xp-status")).toHaveText("80 XP");
+  await expect(page.locator(".xp-status")).toHaveText("80 Trail Tokens");
   const replayed = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key));
   }, STORAGE_KEY);

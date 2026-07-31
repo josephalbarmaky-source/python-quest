@@ -18,7 +18,7 @@ export function authoredLevel({
   allowedTools = [],
 }) {
   const kind = getLevelKind(id);
-  const carryForward = id >= 86;
+  const carryForward = (id >= 86 && id <= 89) || id === 100;
   return {
     id,
     slug: title

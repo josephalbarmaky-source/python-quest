@@ -60,6 +60,47 @@ export function createAppShell(root) {
     className: "settings-button",
     textContent: "Settings",
   });
+  const learnButton = element(document, "button", {
+    type: "button",
+    className: "platform-button active",
+    textContent: "Learn",
+    ariaCurrent: "page",
+  });
+  const studyShelfButton = element(document, "button", {
+    type: "button",
+    className: "platform-button",
+    textContent: "Study Shelf",
+  });
+  const notesButton = element(document, "button", {
+    type: "button",
+    className: "platform-button",
+    textContent: "Notes",
+  });
+  const masteryButton = element(document, "button", {
+    type: "button",
+    className: "platform-button",
+    textContent: "Mastery",
+  });
+  const portfolioButton = element(document, "button", {
+    type: "button",
+    className: "platform-button",
+    textContent: "Portfolio",
+  });
+  const platformNav = element(
+    document,
+    "nav",
+    {
+      className: "platform-nav",
+      ariaLabel: "Trailcraft sections",
+    },
+    [
+      learnButton,
+      studyShelfButton,
+      notesButton,
+      masteryButton,
+      portfolioButton,
+    ],
+  );
   const header = element(document, "header", { className: "app-header" }, [
     element(document, "div", { className: "product-mark" }, [
       element(document, "span", {
@@ -67,11 +108,12 @@ export function createAppShell(root) {
         ariaHidden: "true",
       }),
       element(document, "div", {}, [
-        element(document, "h1", { textContent: "Python Quest" }),
+        element(document, "h1", { textContent: "Trailcraft" }),
         runtimeStatus,
         runtimeDiagnostic,
       ]),
     ]),
+    platformNav,
     element(document, "div", { className: "top-status" }, [
       unitStatus,
       xpStatus,
@@ -83,7 +125,7 @@ export function createAppShell(root) {
   const onboardingHost = element(document, "section", {
     id: "onboarding",
     className: "onboarding-card field-card",
-    ariaLabel: "Welcome to Python Quest",
+    ariaLabel: "Welcome to Trailcraft",
   });
   const startButton = element(document, "button", {
     type: "button",
@@ -291,6 +333,12 @@ export function createAppShell(root) {
     xpStatus,
     progressStatus,
     settingsButton,
+    platformNav,
+    learnButton,
+    studyShelfButton,
+    notesButton,
+    masteryButton,
+    portfolioButton,
     onboardingHost,
     startButton,
     levelShell,
