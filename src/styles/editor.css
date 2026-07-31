@@ -19,6 +19,7 @@
   font-size: var(--text-xs);
   line-height: 1.25;
   text-align: right;
+  user-select: none;
 }
 
 .editor-tab-mode-status {
