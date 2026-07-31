@@ -54,6 +54,15 @@ test("creates the locked semantic shell without a static footer or inline assets
   expect(elements.editorHeader.textContent).toContain("Your code");
   expect(elements.editorHeader).toContain(elements.runButton);
   expect(elements.editorHeader).toContain(elements.resetButton);
+  expect(elements.editorMount.nextElementSibling).toBe(
+    elements.editorPositionStatus,
+  );
+  expect(elements.editorPositionStatus.textContent).toBe("Ln 1, Col 1");
+  expect(elements.editorPositionStatus.getAttribute("aria-label")).toBe(
+    "Cursor position: line 1, column 1",
+  );
+  expect(elements.editorPositionStatus.hasAttribute("role")).toBe(false);
+  expect(elements.editorPositionStatus.hasAttribute("aria-live")).toBe(false);
   expect(elements.workspace).toContain(elements.feedbackHost);
   expect([...elements.workspace.children]).not.toContain(elements.controlsHost);
   expect(elements.consoleHost.getAttribute("role")).toBe("region");
@@ -78,6 +87,9 @@ test("creates the locked semantic shell without a static footer or inline assets
   expect(readFileSync("src/styles/layout.css", "utf8")).toContain(
     "grid-template-rows: auto minmax(0, 1fr);",
   );
+  const editorStyles = readFileSync("src/styles/editor.css", "utf8");
+  expect(editorStyles).toContain(".editor-position-status {");
+  expect(editorStyles).toContain("font-family: var(--font-code);");
 });
 
 test("renders the exact onboarding and transitions through the permanent controller", () => {

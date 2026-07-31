@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { beforeEach, describe, expect, test, vi } from "vitest";
+import { EditorView } from "@codemirror/view";
 
 import { createController } from "../../src/app/controller.js";
 import {
@@ -101,6 +102,32 @@ describe("Trailcraft Foundation shell", () => {
 
     expect(elements.root.getAttribute("data-theme")).toBe("light");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
+
+    controller.destroy();
+  });
+
+  test("updates the visible cursor position from the mounted editor selection", () => {
+    const initialState = {
+      ...createInitialState(),
+      drafts: {
+        1: {
+          code: "first\nsecond",
+          updatedAt: TIME,
+          baseSnapshot: null,
+        },
+      },
+    };
+    const { controller, elements } = controllerHarness(initialState);
+    const editorElement = elements.editorMount.querySelector(".cm-editor");
+    const editorView = EditorView.findFromDOM(editorElement);
+    const secondLine = editorView.state.doc.line(2);
+
+    editorView.dispatch({ selection: { anchor: secondLine.from + 2 } });
+
+    expect(elements.editorPositionStatus.textContent).toBe("Ln 2, Col 3");
+    expect(elements.editorPositionStatus.getAttribute("aria-label")).toBe(
+      "Cursor position: line 2, column 3",
+    );
 
     controller.destroy();
   });
