@@ -141,6 +141,13 @@
     scrollbar-gutter: stable;
   }
 
+  .workspace .editor-mount {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
   .workspace .cm-editor {
     min-height: 160px;
     flex: 1 1 auto;
