@@ -202,6 +202,7 @@ test("indents Python blocks by exactly four spaces and preserves nested dedent c
 
 test.each([
   ["(", "()"],
+  ["{", "{}"],
   ['"', '""'],
   ["'", "''"],
 ])("pairs %s and keeps the caret inside", (typed, expected) => {
@@ -220,6 +221,7 @@ test.each([
 
 test.each([
   ["(", ")", "()"],
+  ["{", "}", "{}"],
   ['"', '"', '""'],
   ["'", "'", "''"],
 ])(

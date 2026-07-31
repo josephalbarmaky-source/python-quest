@@ -744,6 +744,9 @@ test("CodeMirror uses Python indentation and types through paired delimiters", a
   await editor.pressSequentially("(");
   await editor.pressSequentially("value");
   await editor.pressSequentially(")");
+  await editor.pressSequentially("{");
+  await editor.pressSequentially("braced");
+  await editor.pressSequentially("}");
   await editor.pressSequentially('"');
   await editor.pressSequentially("double");
   await editor.pressSequentially('"');
@@ -751,8 +754,130 @@ test("CodeMirror uses Python indentation and types through paired delimiters", a
   await editor.pressSequentially("single");
   await editor.pressSequentially("'");
   await expect(editor.locator(".cm-line")).toHaveText(
-    "(value)\"double\"'single'",
+    "(value){braced}\"double\"'single'",
   );
+});
+
+test("long editor selections stay editable across the position strip boundary", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name.startsWith("mobile"),
+    "This regression exercises physical-keyboard behavior.",
+  );
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await seedStorage(page, storedState());
+  await page.goto("/#level=1");
+
+  const editor = page.locator(".cm-content");
+  const editorLines = editor.locator(".cm-line");
+  const positionStatus = page.locator(".editor-position-status");
+  const documentText = "alpha\nbravo\ncharlie\ndelta\necho";
+  const lineContents = () =>
+    editorLines
+      .allTextContents()
+      .then((lines) => lines.map((line) => line.replaceAll("\u00a0", " ")));
+  const replaceDocument = async () => {
+    await editor.focus();
+    await editor.press("ControlOrMeta+A");
+    await page.keyboard.press("Backspace");
+    await editor.pressSequentially(documentText);
+    await expect
+      .poll(lineContents)
+      .toEqual(["alpha", "bravo", "charlie", "delta", "echo"]);
+    await expect(positionStatus).toHaveText("Ln 5, Col 5");
+  };
+  const textCoordinate = (line, offset) =>
+    line.evaluate((element, characterOffset) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      let remaining = characterOffset;
+      let textNode = walker.nextNode();
+      while (textNode && remaining > textNode.data.length) {
+        remaining -= textNode.data.length;
+        textNode = walker.nextNode();
+      }
+      if (!textNode) {
+        throw new Error(`No text node at character offset ${characterOffset}`);
+      }
+      const range = document.createRange();
+      range.setStart(textNode, remaining);
+      range.collapse(true);
+      const rectangle = range.getBoundingClientRect();
+      return {
+        x: rectangle.left,
+        y: rectangle.top + rectangle.height / 2,
+      };
+    }, offset);
+
+  await replaceDocument();
+  const selectionStart = await textCoordinate(editorLines.first(), 2);
+  const statusBox = await positionStatus.boundingBox();
+  await page.mouse.move(selectionStart.x, selectionStart.y);
+  await page.mouse.down();
+  await page.mouse.move(
+    statusBox.x + statusBox.width / 2,
+    statusBox.y + statusBox.height / 2,
+    { steps: 12 },
+  );
+  await page.mouse.move(
+    statusBox.x + statusBox.width / 2,
+    statusBox.y + statusBox.height + 8,
+    { steps: 4 },
+  );
+  await page.mouse.up();
+
+  const boundarySelection = await page.evaluate(() => ({
+    nativeSelection: getSelection()?.toString() ?? "",
+    statusUserSelect: getComputedStyle(
+      document.querySelector(".editor-position-status"),
+    ).userSelect,
+  }));
+  const selectionLayerCount = await page
+    .locator(".cm-selectionBackground")
+    .count();
+  expect(selectionLayerCount).toBeGreaterThanOrEqual(3);
+  expect(boundarySelection.nativeSelection).not.toContain("Ln 5, Col 5");
+  expect(
+    boundarySelection.statusUserSelect,
+    `boundary selection: ${JSON.stringify({
+      ...boundarySelection,
+      selectionLayerCount,
+    })}`,
+  ).toBe("none");
+
+  await page.keyboard.press("Backspace");
+  await expect.poll(lineContents).toEqual(["al"]);
+  await expect(positionStatus).toHaveText("Ln 1, Col 3");
+
+  await replaceDocument();
+  await editor.press("ControlOrMeta+A");
+  await page.keyboard.press("Delete");
+  await expect.poll(lineContents).toEqual([""]);
+  await expect(positionStatus).toHaveText("Ln 1, Col 1");
+
+  await replaceDocument();
+  await editor.press("ControlOrMeta+A");
+  await page.keyboard.press("ControlOrMeta+C");
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(documentText);
+  await expect
+    .poll(lineContents)
+    .toEqual(["alpha", "bravo", "charlie", "delta", "echo"]);
+  await expect(positionStatus).toHaveText("Ln 5, Col 5");
+
+  await page.keyboard.press("ControlOrMeta+X");
+  await expect.poll(lineContents).toEqual([""]);
+  await expect(positionStatus).toHaveText("Ln 1, Col 1");
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(documentText);
+
+  await page.keyboard.press("ControlOrMeta+V");
+  await expect
+    .poll(lineContents)
+    .toEqual(["alpha", "bravo", "charlie", "delta", "echo"]);
+  await expect(positionStatus).toHaveText("Ln 5, Col 5");
 });
 
 test("CodeMirror content and technical output remain available to assistive technology and selection", async ({
