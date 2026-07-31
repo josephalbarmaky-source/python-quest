@@ -6,6 +6,7 @@ import {
   MAX_NOTE_LENGTH,
   MOTION_VALUES,
   SCHEMA_VERSION,
+  THEME_VALUES,
   TOTAL_LEVELS,
 } from "./defaults.js";
 import { migrateProgress } from "./migrations.js";
@@ -328,6 +329,9 @@ export function repairProgress(raw, levels) {
       fontScale: FONT_SCALE_VALUES.includes(migrated.settings?.fontScale)
         ? migrated.settings.fontScale
         : DEFAULT_SETTINGS.fontScale,
+      theme: THEME_VALUES.includes(migrated.settings?.theme)
+        ? migrated.settings.theme
+        : DEFAULT_SETTINGS.theme,
     },
   };
 }

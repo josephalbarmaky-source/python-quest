@@ -15,6 +15,7 @@ import {
   selectPortfolio,
   selectProgress,
   selectResolvedStarter,
+  selectRootAttributes,
 } from "../state/selectors.js";
 import { renderCelebration } from "../ui/celebration.js";
 import { renderConsole } from "../ui/console-view.js";
@@ -358,10 +359,7 @@ export function createController({
     const navigation = selectNavigation(state);
     const navigationDisabled =
       state.runtime.status === "running" || state.runtime.status === "stopping";
-    const attributes = {
-      "data-motion": state.settings.motion,
-      "data-font-scale": state.settings.fontScale,
-    };
+    const attributes = selectRootAttributes(state);
     const runResult = state.runtime.result;
     const visible = runResult?.visible ?? {};
     const hiddenChecking = state.runtime.progress?.stage === "hidden-checking";

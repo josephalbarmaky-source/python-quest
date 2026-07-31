@@ -59,7 +59,7 @@ describe("Task 14 reducer", () => {
       notes: {},
       xp: 0,
       badges: [],
-      settings: { motion: "system", fontScale: "normal" },
+      settings: { motion: "system", fontScale: "normal", theme: "dark" },
       runtime: { status: "idle", progress: null, result: null },
     });
     expect(createInitialState()).toEqual(state);
@@ -163,19 +163,32 @@ describe("Task 14 reducer", () => {
     expect(next.xp).toBe(0);
   });
 
-  test("accepts only locked settings values", () => {
+  test("accepts valid partial settings updates and rejects unknown themes", () => {
     const state = createInitialState();
     const updated = reduce(state, {
       type: ACTIONS.SETTINGS_CHANGED,
+      settings: { theme: "light" },
+    });
+    const partiallyUpdated = reduce(updated, {
+      type: ACTIONS.SETTINGS_CHANGED,
       settings: { motion: "reduced", fontScale: "large" },
     });
-    const invalid = reduce(updated, {
+    const invalid = reduce(partiallyUpdated, {
       type: ACTIONS.SETTINGS_CHANGED,
-      settings: { motion: "fast", fontScale: "huge" },
+      settings: { theme: "unknown" },
     });
 
-    expect(updated.settings).toEqual({ motion: "reduced", fontScale: "large" });
-    expect(invalid).toBe(updated);
+    expect(updated.settings).toEqual({
+      motion: "system",
+      fontScale: "normal",
+      theme: "light",
+    });
+    expect(partiallyUpdated.settings).toEqual({
+      motion: "reduced",
+      fontScale: "large",
+      theme: "light",
+    });
+    expect(invalid).toBe(partiallyUpdated);
   });
 
   test("stores an atomic first project completion snapshot at revision one", () => {
@@ -473,8 +486,9 @@ describe("Task 14 selectors", () => {
     });
     expect(selectEffectiveMotion(current, true)).toBe("reduced");
     expect(selectRootAttributes(current, true)).toEqual({
-      "data-motion": "reduced",
+      "data-motion": "system",
       "data-font-scale": "normal",
+      "data-theme": "dark",
     });
     expect(current).toEqual(before);
   });

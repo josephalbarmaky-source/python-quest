@@ -145,9 +145,10 @@ export function selectEffectiveMotion(state, prefersReducedMotion = false) {
   return prefersReducedMotion ? "reduced" : "full";
 }
 
-export function selectRootAttributes(state, prefersReducedMotion = false) {
+export function selectRootAttributes(state) {
   return {
-    "data-motion": selectEffectiveMotion(state, prefersReducedMotion),
+    "data-motion": state.settings.motion,
     "data-font-scale": state.settings.fontScale,
+    "data-theme": state.settings.theme,
   };
 }
