@@ -120,3 +120,67 @@ test("CodeMirror fills its allocated desktop editor panel", async ({
   );
   expect(layout.editorSurfaceHeight).toBeCloseTo(layout.editorMountHeight, 0);
 });
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1440, height: 640 },
+]) {
+  test(`editor header controls align above the editor at ${viewport.width}x${viewport.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const app = new AppDriver(page);
+    await app.open();
+    await app.completeOnboarding();
+
+    const editorRegion = page.locator("#editor-region");
+    const heading = editorRegion.getByRole("heading", {
+      name: "Your code",
+      exact: true,
+    });
+    const runControls = editorRegion.locator(".run-controls");
+    const runButton = runControls.getByRole("button", {
+      name: "Run",
+      exact: true,
+    });
+    const resetButton = runControls.getByRole("button", {
+      name: "Reset starter",
+      exact: true,
+    });
+    const editor = editorRegion.locator(".cm-editor");
+
+    await expect(editorRegion).toHaveCount(1);
+    await expect(runControls).toHaveCount(1);
+    await expect(heading).toBeVisible();
+    await expect(runButton).toBeVisible();
+    await expect(resetButton).toBeVisible();
+    await expect(editor).toBeVisible();
+
+    const [headingBox, runBox, resetBox, editorBox] = await Promise.all([
+      heading.boundingBox(),
+      runButton.boundingBox(),
+      resetButton.boundingBox(),
+      editor.boundingBox(),
+    ]);
+    expect(headingBox).not.toBeNull();
+    expect(runBox).not.toBeNull();
+    expect(resetBox).not.toBeNull();
+    expect(editorBox).not.toBeNull();
+
+    const headingCenter = headingBox.y + headingBox.height / 2;
+    const runCenter = runBox.y + runBox.height / 2;
+    const resetCenter = resetBox.y + resetBox.height / 2;
+    expect(Math.abs(headingCenter - runCenter)).toBeLessThan(1);
+    expect(Math.abs(headingCenter - resetCenter)).toBeLessThan(1);
+
+    const controlsBottom = Math.max(
+      runBox.y + runBox.height,
+      resetBox.y + resetBox.height,
+    );
+    const editorGap = editorBox.y - controlsBottom;
+    expect(
+      editorGap,
+      `${viewport.width}x${viewport.height} editor header control gap`,
+    ).toBeGreaterThanOrEqual(8);
+  });
+}
