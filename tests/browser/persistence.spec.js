@@ -36,7 +36,7 @@ function storedState(overrides = {}) {
     projectSnapshots: {},
     xp: 0,
     badges: [],
-    settings: { motion: "system", fontScale: "normal" },
+    settings: { motion: "system", fontScale: "normal", theme: "dark" },
     ...overrides,
   };
 }
@@ -144,6 +144,7 @@ test("first visit delays Python and reload restores the complete public session"
   expect(persisted.settings).toEqual({
     motion: "reduced",
     fontScale: "normal",
+    theme: "dark",
   });
 });
 
@@ -182,7 +183,7 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   await seedStorage(
     page,
     storedState({
-      settings: { motion: "warp", fontScale: "giant" },
+      settings: { motion: "warp", fontScale: "giant", theme: "sepia" },
     }),
   );
   await page.goto("/");
@@ -202,6 +203,8 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   ).toHaveCount(0);
   await expect(page.getByLabel("Follow system", { exact: true })).toBeChecked();
   await expect(page.getByLabel("Normal", { exact: true })).toBeChecked();
+  await expect(page.getByRole("group", { name: "Theme" })).toBeVisible();
+  await expect(page.getByLabel("Dark", { exact: true })).toBeChecked();
 
   const normalSizes = await page.evaluate(() => ({
     ui: Number.parseFloat(
@@ -218,11 +221,14 @@ test("public settings repair, apply, persist, and honor explicit motion control"
 
   await page.getByLabel("Full motion", { exact: true }).check();
   await page.getByLabel("Large (115%)", { exact: true }).check();
+  await page.getByLabel("Light", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
   await expect(page.locator("html")).toHaveAttribute(
     "data-font-scale",
     "large",
   );
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#app")).toHaveAttribute("data-theme", "light");
 
   const largeSizes = await page.evaluate(() => ({
     ui: Number.parseFloat(
@@ -250,6 +256,7 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   expect(saved.settings).toEqual({
     motion: "full",
     fontScale: "large",
+    theme: "light",
   });
 
   await page.getByRole("button", { name: "Close" }).click();
@@ -257,6 +264,9 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   await openSettings(page);
   await expect(page.getByLabel("Full motion", { exact: true })).toBeChecked();
   await expect(page.getByLabel("Large (115%)", { exact: true })).toBeChecked();
+  await expect(page.getByLabel("Light", { exact: true })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("#app")).toHaveAttribute("data-theme", "light");
 
   await page.getByLabel("Follow system", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "system");

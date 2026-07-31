@@ -210,6 +210,16 @@ export function openSettingsDialog(
   content.className = "settings-content";
   content.append(
     radioGroup(document, {
+      legend: "Theme",
+      name: "theme",
+      value: settings.theme,
+      choices: [
+        { value: "dark", label: "Dark" },
+        { value: "light", label: "Light" },
+      ],
+      onChange: (theme) => onChange?.({ theme }),
+    }),
+    radioGroup(document, {
       legend: "Motion",
       name: "motion",
       value: settings.motion,
