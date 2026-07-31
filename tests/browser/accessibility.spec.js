@@ -765,7 +765,6 @@ test("long editor selections stay editable across the position strip boundary", 
     testInfo.project.name.startsWith("mobile"),
     "This regression exercises physical-keyboard behavior.",
   );
-  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await seedStorage(page, storedState());
   await page.goto("/#level=1");
 
@@ -826,12 +825,15 @@ test("long editor selections stay editable across the position strip boundary", 
   );
   await page.mouse.up();
 
-  const boundarySelection = await page.evaluate(() => ({
-    nativeSelection: getSelection()?.toString() ?? "",
-    statusUserSelect: getComputedStyle(
+  const boundarySelection = await page.evaluate(() => {
+    const statusStyle = getComputedStyle(
       document.querySelector(".editor-position-status"),
-    ).userSelect,
-  }));
+    );
+    return {
+      nativeSelection: getSelection()?.toString() ?? "",
+      statusUserSelect: statusStyle.userSelect ?? statusStyle.webkitUserSelect,
+    };
+  });
   const selectionLayerCount = await page
     .locator(".cm-selectionBackground")
     .count();
@@ -854,8 +856,36 @@ test("long editor selections stay editable across the position strip boundary", 
   await page.keyboard.press("Delete");
   await expect.poll(lineContents).toEqual([""]);
   await expect(positionStatus).toHaveText("Ln 1, Col 1");
+});
 
-  await replaceDocument();
+test("CodeMirror copies, cuts, and pastes exact multi-line documents through the system clipboard", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    testInfo.project.name !== "chromium",
+    "System clipboard permissions are only supported by the Chromium desktop project.",
+  );
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await seedStorage(page, storedState());
+  await page.goto("/#level=1");
+
+  const editor = page.locator(".cm-content");
+  const editorLines = editor.locator(".cm-line");
+  const positionStatus = page.locator(".editor-position-status");
+  const documentText = "alpha\nbravo\ncharlie\ndelta\necho";
+  const lineContents = () =>
+    editorLines
+      .allTextContents()
+      .then((lines) => lines.map((line) => line.replaceAll("\u00a0", " ")));
+  await editor.focus();
+  await editor.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await editor.pressSequentially(documentText);
+  await expect
+    .poll(lineContents)
+    .toEqual(["alpha", "bravo", "charlie", "delta", "echo"]);
+  await expect(positionStatus).toHaveText("Ln 5, Col 5");
+
   await editor.press("ControlOrMeta+A");
   await page.keyboard.press("ControlOrMeta+C");
   await expect
