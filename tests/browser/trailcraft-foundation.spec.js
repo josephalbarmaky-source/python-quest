@@ -86,3 +86,35 @@ test("dark Foundation theme and three-column workspace remain usable at short de
   await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
   await expect(page.locator(".workspace")).toHaveCSS("overflow-y", "auto");
 });
+
+test("CodeMirror fills its allocated desktop editor panel", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const app = new AppDriver(page);
+  await app.open();
+  await app.completeOnboarding();
+  await expect(page.locator(".cm-editor")).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const editorRegion = document.querySelector("#editor-region");
+    const editorMount = document.querySelector(".editor-mount");
+    const editorSurface = document.querySelector(".cm-editor");
+    const tabModeStatus = document.querySelector(".editor-tab-mode-status");
+    const regionBounds = editorRegion.getBoundingClientRect();
+    const regionStyles = getComputedStyle(editorRegion);
+
+    return {
+      regionContentBottom:
+        regionBounds.bottom - Number.parseFloat(regionStyles.paddingBottom),
+      tabModeStatusBottom: tabModeStatus.getBoundingClientRect().bottom,
+      editorMountHeight: editorMount.getBoundingClientRect().height,
+      editorSurfaceHeight: editorSurface.getBoundingClientRect().height,
+    };
+  });
+
+  expect(layout.regionContentBottom - layout.tabModeStatusBottom).toBeLessThan(
+    1,
+  );
+  expect(layout.editorSurfaceHeight).toBeCloseTo(layout.editorMountHeight, 0);
+});
