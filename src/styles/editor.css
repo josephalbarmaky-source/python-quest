@@ -53,7 +53,8 @@
 }
 
 .console-progress {
-  color: var(--accent-text);
+  background: var(--console-surface);
+  color: var(--console-progress);
   font-weight: 700;
 }
 

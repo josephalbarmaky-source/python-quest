@@ -15,6 +15,10 @@ const referenceLevelSix = await readFile(
   new URL("../fixtures/v2/reference-solutions/level-06.py", import.meta.url),
   "utf8",
 );
+const referenceLevelEightyFive = await readFile(
+  new URL("../fixtures/v2/reference-solutions/level-85.py", import.meta.url),
+  "utf8",
+);
 
 function completion(levelId, code = `# completed ${levelId}\n`) {
   const level = getLevel(levelId);
@@ -95,6 +99,198 @@ function contrastRatio(first, second) {
   );
 }
 
+function compositeColor(foreground, background, opacity) {
+  const foregroundChannels = foreground
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .map(Number);
+  const backgroundChannels = background
+    .match(/[\d.]+/g)
+    .slice(0, 3)
+    .map(Number);
+  const channels = foregroundChannels.map((channel, index) =>
+    Math.round(channel * opacity + backgroundChannels[index] * (1 - opacity)),
+  );
+  return `rgb(${channels.join(", ")})`;
+}
+
+async function renderConsoleStates(page) {
+  await page.evaluate(async () => {
+    const { renderConsole } = await import("/src/ui/console-view.js");
+    const consoleHost = document.querySelector("#console-region");
+    renderConsole(
+      {
+        consoleHost,
+        stdout: consoleHost.querySelector(".stdout"),
+        stderr: consoleHost.querySelector(".stderr"),
+        stderrLabel: consoleHost.querySelector(".stderr-label"),
+        inputTranscript: consoleHost.querySelector(".input-transcript"),
+      },
+      {
+        stdout: "Visible output",
+        stderr: "Visible error",
+        hiddenChecking: true,
+      },
+    );
+  });
+  await expect(page.locator(".console-progress")).toBeVisible();
+  await expect(page.locator(".stderr")).toBeVisible();
+}
+
+async function readRenderedConsoleColors(page) {
+  return page.evaluate(() => {
+    const output = getComputedStyle(document.querySelector(".stdout"));
+    const progress = getComputedStyle(
+      document.querySelector(".console-progress"),
+    );
+    const error = getComputedStyle(document.querySelector(".stderr"));
+    return {
+      surface: output.backgroundColor,
+      progress: [progress.color, progress.backgroundColor],
+      error: [error.color, error.backgroundColor],
+    };
+  });
+}
+
+function assertRenderedConsoleContrast(colors) {
+  expect
+    .soft(colors.progress[1], "console progress rendered surface")
+    .toBe(colors.surface);
+  expect
+    .soft(
+      contrastRatio(colors.progress[0], colors.surface),
+      "console progress text contrast",
+    )
+    .toBeGreaterThanOrEqual(4.5);
+  expect
+    .soft(contrastRatio(...colors.error), "console error text contrast")
+    .toBeGreaterThanOrEqual(4.5);
+}
+
+async function readRenderedEditorColors(page) {
+  const content = page.locator(".cm-content");
+  await content.focus();
+  await content.press("ControlOrMeta+A");
+  const selection = page.locator(".cm-selectionBackground").first();
+  await expect(selection).toHaveCount(1);
+  await expect
+    .poll(() =>
+      selection.evaluate(
+        (element) => getComputedStyle(element).backgroundColor,
+      ),
+    )
+    .not.toBe("rgba(0, 0, 0, 0)");
+  const selected = await page.evaluate(() => {
+    const editor = document.querySelector(".cm-editor");
+    const contentElement = document.querySelector(".cm-content");
+    const syntax = document.querySelector(".cm-content span");
+    const selectionElement = document.querySelector(".cm-selectionBackground");
+    const editorStyle = getComputedStyle(editor);
+    const selectionStyle = getComputedStyle(selectionElement);
+    return {
+      selection: [
+        getComputedStyle(contentElement).color,
+        selectionStyle.backgroundColor,
+      ],
+      selectedSyntax: [
+        getComputedStyle(syntax).color,
+        selectionStyle.backgroundColor,
+      ],
+      selectionSurface: [
+        selectionStyle.backgroundColor,
+        editorStyle.backgroundColor,
+      ],
+      focus: [editorStyle.outlineColor, editorStyle.backgroundColor],
+      focusWidth: Number.parseFloat(editorStyle.outlineWidth),
+    };
+  });
+
+  await content.press("ArrowLeft");
+  const cursor = page.locator(".cm-cursor").first();
+  await expect(cursor).toHaveCount(1);
+  const cursorStyle = await cursor.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      color: style.borderLeftColor,
+      width: Number.parseFloat(style.borderLeftWidth),
+      surface: getComputedStyle(document.querySelector(".cm-editor"))
+        .backgroundColor,
+    };
+  });
+  return {
+    ...selected,
+    cursor: [cursorStyle.color, cursorStyle.surface],
+    cursorWidth: cursorStyle.width,
+  };
+}
+
+async function readDisabledControlColors(page) {
+  return page.evaluate(() => {
+    const opaqueBackground = (element) => {
+      for (
+        let ancestor = element.parentElement;
+        ancestor;
+        ancestor = ancestor.parentElement
+      ) {
+        const color = getComputedStyle(ancestor).backgroundColor;
+        const alpha = color.match(/[\d.]+/g)?.[3];
+        if (alpha === undefined || Number(alpha) > 0) {
+          return color;
+        }
+      }
+      return getComputedStyle(document.body).backgroundColor;
+    };
+    const read = (selector) => {
+      const element = document.querySelector(selector);
+      const style = getComputedStyle(element);
+      return {
+        foreground: style.color,
+        background: style.backgroundColor,
+        border: style.borderTopColor,
+        opacity: Number(style.opacity),
+        underlay: opaqueBackground(element),
+      };
+    };
+    return {
+      primary: read(".level-navigation .primary-button:disabled"),
+      secondary: read(".run-controls .secondary-button:disabled"),
+      locked: read(".trail-node.is-locked:disabled"),
+    };
+  });
+}
+
+function assertDisabledControlContrast(controls) {
+  for (const [name, colors] of Object.entries(controls)) {
+    const background = compositeColor(
+      colors.background,
+      colors.underlay,
+      colors.opacity,
+    );
+    const foreground = compositeColor(
+      colors.foreground,
+      colors.underlay,
+      colors.opacity,
+    );
+    const border = compositeColor(
+      colors.border,
+      colors.underlay,
+      colors.opacity,
+    );
+    expect
+      .soft(
+        contrastRatio(foreground, background),
+        `${name} disabled text contrast`,
+      )
+      .toBeGreaterThanOrEqual(4.5);
+    expect
+      .soft(
+        contrastRatio(border, background),
+        `${name} disabled boundary contrast`,
+      )
+      .toBeGreaterThanOrEqual(3);
+  }
+}
+
 async function readThemeColors(page) {
   return page.evaluate(() => {
     const probes = [];
@@ -143,27 +339,10 @@ async function readThemeColors(page) {
       error: [resolveToken("--editor-error"), resolveToken("--surface")],
       portfolio: [portfolio.color, portfolio.backgroundColor],
       dialog: [dialog.color, dialog.backgroundColor],
-      selection: [
-        resolveToken("--editor-selection-text"),
-        resolveToken("--editor-selection"),
-      ],
-      selectedSyntax: [
-        resolveToken("--editor-syntax"),
-        resolveToken("--editor-selection"),
-      ],
-      selectionSurface: [
-        resolveToken("--editor-selection"),
-        resolveToken("--editor-surface"),
-      ],
       primaryBorder: [primary.borderTopColor, primary.backgroundColor],
       secondaryBorder: [secondary.borderTopColor, secondary.backgroundColor],
       editorBorder: [editor.borderTopColor, editor.backgroundColor],
       failureBorder: [failure.borderTopColor, failure.backgroundColor],
-      focus: [resolveToken("--focus"), resolveToken("--page-background")],
-      cursor: [
-        resolveToken("--editor-cursor"),
-        resolveToken("--editor-surface"),
-      ],
       backdrop: backdrop.backgroundColor,
       backdropToken: root.getPropertyValue("--dialog-backdrop").trim(),
       celebrationShadow: root.getPropertyValue("--celebration-shadow").trim(),
@@ -184,6 +363,8 @@ function assertThemeContrast(colors) {
         "failureBorder",
         "focus",
         "cursor",
+        "focusWidth",
+        "cursorWidth",
         "backdrop",
         "backdropToken",
         "celebrationShadow",
@@ -211,6 +392,8 @@ function assertThemeContrast(colors) {
   expect(colors.backdrop).not.toBe("rgba(0, 0, 0, 0)");
   expect(colors.backdropToken).not.toBe("");
   expect(colors.celebrationShadow).not.toBe("");
+  expect(colors.focusWidth).toBeGreaterThanOrEqual(2);
+  expect(colors.cursorWidth).toBeGreaterThanOrEqual(1);
 }
 
 test("onboarding and the Settings dialog have no serious or critical axe violations", async ({
@@ -245,25 +428,29 @@ test("dark and light themes keep cursor position and semantic colors accessible"
   const completed = Object.fromEntries(
     Array.from({ length: 85 }, (_, index) => [
       index + 1,
-      completion(index + 1, index === 84 ? referenceLevelSix : undefined),
+      completion(
+        index + 1,
+        index === 84 ? referenceLevelEightyFive : undefined,
+      ),
     ]),
   );
   completed[85].projectRevision = 1;
   await seedStorage(
     page,
     storedState({
+      currentLevelId: 86,
       highestUnlockedLevelId: 86,
       completed,
       projectSnapshots: {
         85: {
-          code: referenceLevelSix,
+          code: referenceLevelEightyFive,
           revision: 1,
           savedAt: FIXED_TIME,
         },
       },
     }),
   );
-  await page.goto("/#level=1");
+  await page.goto("/#level=86");
 
   const editor = page.locator(".cm-editor");
   const status = page.locator(".editor-position-status");
@@ -288,11 +475,16 @@ test("dark and light themes keep cursor position and semantic colors accessible"
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await assertNoSeriousOrCriticalAxeViolations(page);
+    await renderConsoleStates(page);
+    assertRenderedConsoleContrast(await readRenderedConsoleColors(page));
+    const disabledControls = await readDisabledControlColors(page);
+    assertDisabledControlContrast(disabledControls);
+    const editorColors = await readRenderedEditorColors(page);
 
     await page.getByRole("button", { name: "Portfolio" }).click();
     await expect(page.locator(".portfolio-code")).toBeVisible();
     await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
-    assertThemeContrast(await readThemeColors(page));
+    assertThemeContrast({ ...(await readThemeColors(page)), ...editorColors });
     await page.getByRole("button", { name: "Back to Learn" }).click();
   }
 });
