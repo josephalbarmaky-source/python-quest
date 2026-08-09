@@ -8,7 +8,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Show Your First Text",
     "objective": "Tell Python to show one short piece of text on the screen.",
     "lesson": {
-      "what": "Python is a computer language. To tell Python to show a message, we use an instruction called `print()`. The message you want to show goes inside the parentheses. \n\nWhen you want to print exact text (called a \"string\"), you must surround it with matching quote marks, like `\"this\"`.",
+      "what": "Think of `print()` as a small megaphone: it makes one value visible on the screen. Put the value you want to show inside the parentheses.\n\nExact text is called a \"string\" in Python. Wrap a string in matching quote marks, like `\"this\"`, so Python knows where the text starts and ends.",
       "symbols": [
         {
           "code": "print",
@@ -263,7 +263,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Give a Value a Name",
     "objective": "Store a value under a name and use that name later.",
     "lesson": {
-      "what": "A \"variable\" is a name attached to a value. You use an equals sign `=` to store a value so you can reuse it later just by typing its name.\n\nPython looks at the right side of the `=` first, figures out the value, and stores it in the name on the left.",
+      "what": "Think of a variable as a labeled box. The label is the variable's name, and the value is what the box holds.\n\nUse `=` to store a value. Python works out the value on the right, then stores it under the name on the left so you can use that name later.",
       "symbols": [
         {
           "code": "direction",
@@ -342,7 +342,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Place One Value in Text",
     "objective": "Use an f-string to insert a stored value directly inside a sentence.",
     "lesson": {
-      "what": "An \"f-string\" (format string) starts with the letter `f` right before its opening quote. Inside the quotes, you can use curly braces `{ }` to insert a variable's value directly into the text.",
+      "what": "An f-string lets you place a saved value inside a message. Start the quoted text with `f`, then put the variable's name inside curly braces `{ }` where its value should appear.\n\nThe full name is \"formatted string,\" but Python programmers usually say \"f-string.\"",
       "symbols": [
         {
           "code": "f",
@@ -651,7 +651,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Choose Between Two Paths",
     "objective": "Use `if` and `else` to make Python choose between two different messages.",
     "lesson": {
-      "what": "An `if` statement asks a True/False question. If the answer is `True`, it runs the code indented below it.\nThe `else` statement acts as a catch-all. It runs its indented code only if the `if` question was `False`.\n\nThe colon `:` at the end of `if` and `else` tells Python that an indented block of code is about to start. Indentation (usually 4 spaces) shows which lines belong to which path.",
+      "what": "Think of `if` and `else` as a fork in the trail. Python asks the `if` question and follows one path when the answer is `True`; otherwise, it follows the `else` path.\n\nEach path starts after a colon `:`. Indent the lines inside that path by 4 spaces so Python knows which instructions belong together.",
       "symbols": [
         {
           "code": "if",
@@ -824,7 +824,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Repeat While Something Is True",
     "objective": "Count down from 3 to 1 using a `while` loop.",
     "lesson": {
-      "what": "A `while` loop repeats an indented block of code over and over, as long as its question remains `True`. The moment the question becomes `False`, the loop stops repeating.",
+      "what": "A `while` loop means \"keep doing this while the answer is yes.\" Python checks its True/False question before each turn and stops when the answer becomes `False`.\n\nThe indented lines are the work that repeats. At least one of them usually changes the value in the question so the loop can eventually stop.",
       "symbols": [
         {
           "code": "while",
@@ -864,7 +864,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Visit a Number Sequence",
     "objective": "Use a `for` loop and `range()` to print a sequence of numbers.",
     "lesson": {
-      "what": "A `for` loop is another way to repeat code. Instead of asking a condition, it\nruns once for every value in a sequence.\n\n`range(stop)` creates that sequence. It always starts at `0` and stops before\nthe boundary you give it. For example, `range(3)` produces `0`, `1`, and `2`.\nThe value `3` is the stopping boundary, so it is not included.\n\nOn each loop visit, Python stores the current sequence value in the loop\nvariable after `for`. The indented line can use that current value.",
+      "what": "Think of a `for` loop as visiting each marker on a short trail. It runs the indented code once for every value in a sequence.\n\n`range(stop)` makes a number sequence that starts at `0` and stops before the boundary. For example, `range(3)` produces `0`, `1`, and `2`; the stopping boundary `3` is not included.\n\nOn each visit, Python stores the current number in the name after `for`. The indented lines can use that number.",
       "symbols": [
         {
           "code": "for number in",
@@ -904,7 +904,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Choose Where a Range Starts and Stops",
     "objective": "Choose both the first number and the stopping boundary for a `range()`.",
     "lesson": {
-      "what": "The previous lesson used one value: `range(3)`. With one value, Python starts\nat `0`, so `range(3)` produces `0`, `1`, and `2`.\n\nYou can also give `range()` two values: `range(start, stop)`. The first value is where counting starts. The second value is the stopping boundary, and that boundary is not included.\n\nFor example, `range(1, 5)` produces `1`, `2`, `3`, and `4`. Counting starts at\n`1` and stops before `5`.",
+      "what": "With `range(start, stop)`, you choose the first trail marker as well as the boundary where Python stops.\n\nThe first value is where counting starts. The second value is the stopping boundary, and that boundary is not included. For example, `range(1, 5)` produces `1`, `2`, `3`, and `4`.\n\nWith only one value, Python still starts at `0`: `range(3)` produces `0`, `1`, and `2`.",
       "symbols": [
         {
           "code": "range(start, stop)",
@@ -949,7 +949,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Keep a Running Total",
     "objective": "Add a sequence of numbers into a single `total` variable, then print the total.",
     "lesson": {
-      "what": "An \"accumulator\" is a variable that starts before a loop (usually at 0) and gathers up values one by one inside the loop using `+=`.",
+      "what": "A running total starts before a loop, usually at `0`, and collects each new value with `+=`. Programmers call this kind of collecting variable an \"accumulator.\"",
       "symbols": [
         {
           "code": "total = 0",
@@ -1030,7 +1030,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Make a List",
     "objective": "Create a list of text items in a specific order, then print the whole list.",
     "lesson": {
-      "what": "A \"list\" is a single variable that can hold many different items inside it. You make a list by putting items between square brackets `[ ]`, separated by commas.",
+      "what": "Think of a list as a backpack that keeps several items together in one order. In Python, place the items between square brackets `[ ]` and separate them with commas.",
       "symbols": [
         {
           "code": "[` and `]",
@@ -1106,7 +1106,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Pick an Item by Position",
     "objective": "Print exactly one specific item from a list using its position.",
     "lesson": {
-      "what": "You can grab one item from a list by putting its position number in square brackets right after the list name. \n\n**Important:** Python starts counting at `0`. So the *first* item is `[0]`, the *second* item is `[1]`, and so on.",
+      "what": "Imagine that every list item sits in a numbered slot. Put a slot number in square brackets after the list name to pick that item; this number is called an \"index.\"\n\nPython starts indexes at `0`, so the *first* item is `[0]`, the *second* item is `[1]`, and so on.",
       "symbols": [
         {
           "code": "[1]",
@@ -1255,7 +1255,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Label Values in a Dictionary",
     "objective": "Create a structure that pairs labels (keys) with values.",
     "lesson": {
-      "what": "A \"dictionary\" is like a list, but instead of accessing items by their numerical position, you access them by a custom label called a \"key\". \n\nYou create a dictionary using curly braces `{ }`. Inside, you write pairs separated by a colon: `\"key\": \"value\"`.",
+      "what": "Think of a dictionary as a labeled information card: each label points to one value. Python calls each label a \"key.\"\n\nCreate a dictionary with curly braces `{ }`. Inside, join each key to its value with a colon, like `\"key\": \"value\"`, and separate pairs with commas.",
       "symbols": [
         {
           "code": "{ }",
@@ -1484,7 +1484,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Pack and Unpack a Tuple",
     "objective": "Create a fixed pair of numbers and separate them into two variables.",
     "lesson": {
-      "what": "A \"tuple\" is like a list, but it uses regular parentheses `( )` instead of brackets `[ ]`. Once a tuple is made, it cannot be changed or appended to. It is fixed.\n\nYou can \"unpack\" a tuple directly into multiple variables at the same time.",
+      "what": "A tuple keeps values together when the group should stay fixed, like a pair of map coordinates. Write its values between parentheses `( )`, separated by commas.\n\nAfter a tuple is made, you cannot replace or append its items. You can \"unpack\" the tuple by giving each position its own variable in one line.",
       "symbols": [
         {
           "code": "(4, 9)",
@@ -1523,7 +1523,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Keep Unique Values in a Set",
     "objective": "Use a set to automatically remove duplicate items.",
     "lesson": {
-      "what": "A \"set\" is a collection that uses curly braces `{ }` like a dictionary, but it only contains single items, not pairs. \n\nA set automatically destroys any duplicate items. Every item in a set is unique.",
+      "what": "A set keeps one copy of each value. Write its single items between curly braces `{ }`; unlike a dictionary, a set does not use key-value pairs.\n\nIf the same value appears more than once when you make a set, Python keeps it only once. Every item in the finished set is unique.",
       "symbols": [
         {
           "code": "{ }` with single items",
@@ -1536,7 +1536,7 @@ export const revisedLearnerContent = Object.freeze([
         "stderr": "",
         "explanation": "The repeated \"blue\" is kept only once, leaving two unique values."
       },
-      "why": "Sets are the fastest way to remove repeats from a collection of data."
+      "why": "Sets make it easy to remove repeats or check whether a value has already appeared."
     },
     "challenge": {
       "brief": "Make a set with a repeated `\"river\"` tag and print its unique count.",
@@ -1703,7 +1703,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Define and Call a Function",
     "objective": "Create a custom reusable instruction (a function) and then trigger it.",
     "lesson": {
-      "what": "A \"function\" is a block of code you name and save for later. \nYou define it using `def`, give it a name with parentheses `()`, and a colon `:`. \nThe code indented below the `def` does *not* run right away. \n\nTo actually run the code, you must \"call\" it by typing its name with parentheses later in the program (unindented).",
+      "what": "Think of a function as a recipe you can save and use again. The indented instructions are the recipe steps, and the function name lets you find them later.\n\nDefine the function with `def`, its name, parentheses `()`, and a colon `:`. Defining it saves the steps without running them. To run them, \"call\" the function later by typing its name with parentheses, unindented.",
       "symbols": [
         {
           "code": "def",
@@ -1936,7 +1936,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Read an Error Message",
     "objective": "Identify and fix a bug by reading Python's error output.",
     "lesson": {
-      "what": "When code breaks, Python stops and prints an error message called a \"traceback\". It tells you exactly which line failed and what kind of error happened (like trying to add text and numbers together).",
+      "what": "An error message is a clue, not a dead end. When Python cannot continue, it shows where it stopped and names the kind of problem it found.\n\nThe full error report is called a \"traceback.\" Start with its last line, then use the line information above it to find the code that needs attention.",
       "symbols": [
         {
           "code": "TypeError",
@@ -1963,7 +1963,7 @@ export const revisedLearnerContent = Object.freeze([
         "Change it to a real math number by removing the quotes.",
         "Compare your code with the worked example one line at a time."
       ],
-      "success": "Read an Error Message complete. You fixed your first crash."
+      "success": "Read an Error Message complete. You used Python's clue to fix a bug."
     }
   },
   {
@@ -1971,7 +1971,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Catch Division by Zero",
     "objective": "Use `try` and `except` to safely handle a math error without crashing.",
     "lesson": {
-      "what": "If you think a line of code might crash (like dividing by zero), you can put it inside a `try` block. \nIf Python hits the exact error you specify in the `except` block, it will skip the crash and run your fallback code instead.",
+      "what": "`try` and `except` let you plan a safe fallback for a known problem. Python attempts the indented code under `try`; if the named error happens, it runs the matching `except` block instead of stopping the whole program.",
       "symbols": [
         {
           "code": "try:",
@@ -1979,7 +1979,7 @@ export const revisedLearnerContent = Object.freeze([
         },
         {
           "code": "except ZeroDivisionError:",
-          "meaning": "Catches this specific math crash and runs the fallback code."
+          "meaning": "Handles this specific math error and runs the fallback code."
         }
       ],
       "example": {
@@ -1988,7 +1988,7 @@ export const revisedLearnerContent = Object.freeze([
         "stderr": "",
         "explanation": "The failing division jumps to a different fallback message instead of stopping the program."
       },
-      "why": "Good programs anticipate user mistakes and handle them safely rather than exploding."
+      "why": "Good programs expect some inputs or calculations to fail and respond with a clear, safe result."
     },
     "challenge": {
       "brief": "Catch dividing `10` by `0` and print `\"cannot divide\"` as the fallback.",
@@ -2002,7 +2002,7 @@ export const revisedLearnerContent = Object.freeze([
         "Make sure it is indented exactly 4 spaces below `except`.",
         "Compare your code with the worked example one line at a time."
       ],
-      "success": "Catch Division by Zero complete. You safely bypassed a crash."
+      "success": "Catch Division by Zero complete. You handled a math error safely."
     }
   },
   {
@@ -2060,7 +2060,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "def safe_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n\nprint(safe_number(\"7\"))\nprint(safe_number(\"map\"))",
         "stdout": "7\n0",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "`\"7\"` converts successfully and returns `7`. `\"map\"` raises a `ValueError`, so the fallback path returns `0`."
       },
       "why": "Wrapping dangerous code inside a safe function cleans up the rest of your program."
     },
@@ -2166,7 +2166,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Open a File Safely",
     "objective": "Open a text file to write data into it.",
     "lesson": {
-      "what": "To talk to a text file on your computer, use `with open(\"filename.txt\", \"w\") as file:`. \nThe `\"w\"` means \"write mode\" (which creates the file or erases whatever was there).\n\nThe `with` word creates a safe block. Any indented code talks to the file. When the indentation stops, Python automatically closes and saves the file safely.",
+      "what": "Think of `open()` as opening a notebook your program can read or write. In this course, the notebook is a file inside the mission's private workspace.\n\nUse `with open(\"filename.txt\", \"w\") as file:` to open it in write mode. The `\"w\"` creates the file or replaces its earlier contents. Indented lines use the open file; when the `with` block ends, Python closes it automatically.",
       "symbols": [
         {
           "code": "with open",
@@ -2187,7 +2187,7 @@ export const revisedLearnerContent = Object.freeze([
         "stderr": "",
         "explanation": "The with block safely closes a different file before the status is printed."
       },
-      "why": "Saving data to files is how programs remember things after they are turned off."
+      "why": "Files let one part of a program save text that another part can read later in the same workflow."
     },
     "challenge": {
       "brief": "Open `note.txt` for writing, write `\"ready\"`, and print `\"saved\"` to the screen.",
@@ -2202,7 +2202,7 @@ export const revisedLearnerContent = Object.freeze([
         "Make sure it is indented exactly 4 spaces.",
         "Compare your code with the worked example one line at a time."
       ],
-      "success": "Open a File complete. You can create permanent records."
+      "success": "Open a File complete. You can create a record in the mission workspace."
     }
   },
   {
@@ -2409,7 +2409,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "scores = [3, 4, 5]\n\nwith open(\"scores.txt\", \"w\") as file:\n    for score in scores:\n        file.write(f\"{score}\\n\")\n\ntotal = 0\nwith open(\"scores.txt\") as file:\n    for line in file:\n        clean_number = int(line.strip())\n        total += clean_number\n\nprint(total)",
         "stdout": "12",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The first `with` block writes `3`, `4`, and `5` on separate lines. The second block strips each line ending, converts the text to a number, and adds the values to make `12`."
       },
       "why": "This represents a real-world task: reading messy text logs and turning them into real math totals."
     },
@@ -2433,7 +2433,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Import a Module",
     "objective": "Bring extra Python tools into your program using `import`.",
     "lesson": {
-      "what": "Python has a massive library of extra tools (called \"modules\") that are hidden by default to keep things fast. \n\nYou can unlock these tools using `import`. For example, `import math` unlocks advanced math tools like square roots.",
+      "what": "Python comes with organized toolboxes called \"modules.\" Use `import` when your program needs the tools from one of them.\n\nFor example, `import math` makes tools such as `math.sqrt()` available while keeping their names grouped under `math`.",
       "symbols": [
         {
           "code": "import module_name",
@@ -2446,7 +2446,7 @@ export const revisedLearnerContent = Object.freeze([
         "stderr": "",
         "explanation": "The imported math toolbox calculates the square root of a different number."
       },
-      "why": "Modules give you superpowers without having to code complex math or internet connections yourself."
+      "why": "Modules let you reuse reliable tools instead of rebuilding every calculation yourself."
     },
     "challenge": {
       "brief": "Import `math` and print the square root of 9.",
@@ -2539,7 +2539,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Reset a Random Sequence",
     "objective": "Use a \"seed\" to make random numbers behave predictably.",
     "lesson": {
-      "what": "The `random` module creates random numbers. However, when we are learning and testing code, true randomness makes it impossible to know if the code worked. \n\nIf we use `random.seed(number)`, Python will generate the *exact same* sequence of \"random\" numbers every time we run the program.",
+      "what": "Random results normally change from one run to the next. A seed gives Python a repeatable starting point, which is useful while you learn or test.\n\nCall `random.seed(number)` before the random operations. In this mission, the same seed followed by the same calls produces the same number sequence each time.",
       "symbols": [
         {
           "code": "import random",
@@ -2781,7 +2781,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "import random\nitems = [\"rope\", \"map\", \"lamp\"]\n\nrandom.seed(1)\nindex = random.randint(0, len(items) - 1)\nprint(items[index])",
         "stdout": "rope",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "Seed `1` makes the chosen index `0` for this run, and index `0` selects `\"rope\"` from the list."
       },
       "why": "This is how programs randomly select daily tips, enemy spawns, or lottery winners."
     },
@@ -2816,7 +2816,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "from statistics import mean\nimport math\nimport random\n\ndef forecast(values, items):\n    random.seed(1)\n    \n    rounded_mean = math.ceil(mean(values))\n    random_item = items[random.randint(0, len(items) - 1)]\n    \n    return rounded_mean, random_item\n\nprint(forecast([2, 3, 4], [\"rope\", \"map\", \"lamp\"]))",
         "stdout": "(3, 'rope')",
         "stderr": "",
-        "explanation": "The example shows the expected result for this mission."
+        "explanation": "The function rounds the mean to `3`, chooses `\"rope\"` with the seeded index, and the comma in `return` packs both results into one tuple."
       },
       "why": "This allows a single function to deliver a complex package of results all at once."
     },
@@ -2840,7 +2840,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Define a Class",
     "objective": "Define a Class blueprint using the `class` keyword.",
     "lesson": {
-      "what": "In Python, a `class` is a blueprint for creating custom objects. If variables are like single pieces of data, an object is like a container that holds its own variables *and* its own functions.\n\nYou define a class using `class Name:`. Class names always start with a Capital letter. \nIf the class has no code yet, you must use the word `pass` to prevent an error.",
+      "what": "Think of a class as a blueprint for building a kind of object. Each object can keep its own data and use actions defined by that blueprint.\n\nDefine a class with `class Name:`. Python programmers usually begin class names with a capital letter. If the class has no instructions yet, indent `pass` as a placeholder so the blueprint is valid.",
       "symbols": [
         {
           "code": "class Explorer:",
@@ -2915,7 +2915,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Run Setup with __init__",
     "objective": "Use `__init__` to automatically run code exactly when an object is built.",
     "lesson": {
-      "what": "If you define a special function named `__init__` (with two underscores on each side) inside a class, Python will run it automatically the split-second the object is created. \n\n**Important:** Functions inside classes must always have `self` as their first parameter. `self` is the object looking at itself.",
+      "what": "`__init__` is the setup step for a new object. When you construct an object, Python calls this special method automatically before you use the object.\n\nIn the instance methods used in this course, the first parameter is `self`. It means \"this object\" and lets the setup code store data on the object being built.",
       "symbols": [
         {
           "code": "def __init__(self):",
@@ -3449,7 +3449,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Final Checkpoint: Quest Pack Tracker",
     "objective": "Combine everything! Parse quantities, load items into a QuestPack, and write the final report.",
     "lesson": {
-      "what": "This is called \"orchestration\". You are plugging together the parser, the class, and the file writer into one flowing program.",
+      "what": "Now you will connect the parser, the class, and the file writer so they work as one program. Programmers call this \"orchestration\": small working pieces are joined in a deliberate order.",
       "symbols": [],
       "example": {
         "code": "def label_count(count):\n    return f\"Stops: {count}\"\n\nstops = [\"Pine\"]\nsummary = label_count(len(stops))\nwith open(\"summary.txt\", \"w\") as file:\n    file.write(f\"{summary}\\n\")\nprint(summary)",
@@ -3483,7 +3483,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Split a Delimited Record",
     "objective": "Turn one comma-delimited text record into separate fields with `split(\",\")`.",
     "lesson": {
-      "what": "`text.split(separator)` searches the text for the separator and returns a list\nof the pieces between separators. The separator itself is not kept. For\nexample, splitting `\"north|4\"` at `\"|\"` makes `[\"north\", \"4\"]`. The original\ntext is unchanged.",
+      "what": "Think of the separator as a cut mark inside a piece of text. `text.split(separator)` cuts at each matching mark and returns the surrounding pieces as a list.\n\nThe separator is not kept, and the original text does not change. For example, splitting `\"north|4\"` at `\"|\"` makes `[\"north\", \"4\"]`.",
       "symbols": [
         {
           "code": "text.split(\",\")",
@@ -3638,7 +3638,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Collect Clean Values",
     "objective": "Build separate lists of cleaned names and converted scores from text records.",
     "lesson": {
-      "what": "One loop can transform each input record into a new representation. Split once,\nclean each field, convert the numeric field, and append the results to their\ndestination lists.",
+      "what": "One loop can turn every raw record into clean, useful values. On each turn, split the record once, clean both fields, convert the number, and append the results to the matching lists.\n\nProgrammers call this a \"transformation\" because the data changes from a raw form into a form the next step can use.",
       "symbols": [
         {
           "code": "names.append(...)",
@@ -3834,7 +3834,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Project: Automate a Data Report",
     "objective": "Read score lines, calculate count and total, then write and print one report.",
     "lesson": {
-      "what": "An automation pipeline has clear stages: source, transform, and destination.\nRead each source line, clean and convert it, update the summary, format the\nreport once, then send that same report to a file and the console.",
+      "what": "Think of an automation pipeline as an assembly line for data. Each stage has one job, and its result moves to the next stage.\n\nHere the stages are source, transform, and destination: read each line, clean and convert it, update the summary, format one report, then send that same report to a file and the console.",
       "symbols": [
         {
           "code": "with open(...):",
@@ -3845,7 +3845,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "with open(\"distances.txt\", \"w\") as file:\n    file.write(\"2\\n3\\n\")\n\ntotal = 0\nwith open(\"distances.txt\") as file:\n    for line in file:\n        total += int(line.strip())\n\nprint(f\"Distance: {total}\")",
         "stdout": "Distance: 5",
         "stderr": "",
-        "explanation": "The model uses a different file, values, and one-metric report."
+        "explanation": "The program reads `2` and `3` from the file, converts both lines to numbers, adds them to `5`, and prints one distance report."
       },
       "why": "Keeping stages explicit makes an automation easier to test\nand repair."
     },
@@ -3872,7 +3872,7 @@ export const revisedLearnerContent = Object.freeze([
     "title": "Final Checkpoint: Trail Report Automation",
     "objective": "Combine safe calculation, summary formatting, and file output in one final automation.",
     "lesson": {
-      "what": "The final checkpoint orchestrates small pieces with one responsibility each.\nThe average function handles its boundary, the loop calculates the summary,\nand the last stage writes exactly the same report that the learner can inspect.",
+      "what": "The final checkpoint connects small pieces, each with one clear job. The average function handles its boundary, the loop calculates the summary, and the last stage writes the same report the learner can inspect.\n\nJoining those working pieces in a deliberate order is called \"orchestration.\"",
       "symbols": [
         {
           "code": "report = ...",
@@ -3883,7 +3883,7 @@ export const revisedLearnerContent = Object.freeze([
         "code": "def safe_average(total, count):\n    if count == 0:\n        return 0\n    return total / count\n\nvalues = [2, 4]\ntotal = 0\nfor value in values:\n    total += value\nprint(f\"Average: {safe_average(total, len(values))}\")",
         "stdout": "Average: 3.0",
         "stderr": "",
-        "explanation": "This smaller model uses different values and does not write the checkpoint report."
+        "explanation": "The loop adds `2` and `4` to make `6`; `len(values)` supplies the count `2`; and `safe_average` returns `3.0` without writing the checkpoint report."
       },
       "why": "Reliable automation comes from understandable pieces joined\nin a deliberate order."
     },
