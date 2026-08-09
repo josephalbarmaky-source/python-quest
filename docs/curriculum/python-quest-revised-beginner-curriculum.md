@@ -10,9 +10,9 @@ Tell Python to show one short piece of text on the screen.
 
 ### Teaching
 
-Python is a computer language. To tell Python to show a message, we use an instruction called `print()`. The message you want to show goes inside the parentheses. 
+Think of `print()` as a small megaphone: it makes one value visible on the screen. Put the value you want to show inside the parentheses.
 
-When you want to print exact text (called a "string"), you must surround it with matching quote marks, like `"this"`. 
+Exact text is called a "string" in Python. Wrap a string in matching quote marks, like `"this"`, so Python knows where the text starts and ends.
 
 **Why it matters:** Showing a result lets you see exactly what your code asked Python to do. This is how your program talks to you.
 
@@ -390,9 +390,9 @@ Store a value under a name and use that name later.
 
 ### Teaching
 
-A "variable" is a name attached to a value. You use an equals sign `=` to store a value so you can reuse it later just by typing its name.
+Think of a variable as a labeled box. The label is the variable's name, and the value is what the box holds.
 
-Python looks at the right side of the `=` first, figures out the value, and stores it in the name on the left.
+Use `=` to store a value. Python works out the value on the right, then stores it under the name on the left so you can use that name later.
 
 **Why it matters:** Names make a program easier to change and reuse without typing the same text over and over.
 
@@ -521,7 +521,9 @@ Use an f-string to insert a stored value directly inside a sentence.
 
 ### Teaching
 
-An "f-string" (format string) starts with the letter `f` right before its opening quote. Inside the quotes, you can use curly braces `{ }` to insert a variable's value directly into the text.
+An f-string lets you place a saved value inside a message. Start the quoted text with `f`, then put the variable's name inside curly braces `{ }` where its value should appear.
+
+The full name is "formatted string," but Python programmers usually say "f-string."
 
 **Why it matters:** A message can stay easy to read while its values change automatically.
 
@@ -985,10 +987,9 @@ Use `if` and `else` to make Python choose between two different messages.
 
 ### Teaching
 
-An `if` statement asks a True/False question. If the answer is `True`, it runs the code indented below it.
-The `else` statement acts as a catch-all. It runs its indented code only if the `if` question was `False`.
+Think of `if` and `else` as a fork in the trail. Python asks the `if` question and follows one path when the answer is `True`; otherwise, it follows the `else` path.
 
-The colon `:` at the end of `if` and `else` tells Python that an indented block of code is about to start. Indentation (usually 4 spaces) shows which lines belong to which path.
+Each path starts after a colon `:`. Indent the lines inside that path by 4 spaces so Python knows which instructions belong together.
 
 **Why it matters:** A decision lets the exact same program respond properly to different replies.
 
@@ -1264,7 +1265,9 @@ Count down from 3 to 1 using a `while` loop.
 
 ### Teaching
 
-A `while` loop repeats an indented block of code over and over, as long as its question remains `True`. The moment the question becomes `False`, the loop stops repeating.
+A `while` loop means "keep doing this while the answer is yes." Python checks its True/False question before each turn and stops when the answer becomes `False`.
+
+The indented lines are the work that repeats. At least one of them usually changes the value in the question so the loop can eventually stop.
 
 **Why it matters:** Loops let a computer do a repetitive task hundreds or thousands of times without you typing hundreds of lines of code.
 
@@ -1332,15 +1335,11 @@ Use a `for` loop and `range()` to print a sequence of numbers.
 
 ### Teaching
 
-A `for` loop is another way to repeat code. Instead of asking a condition, it
-runs once for every value in a sequence.
+Think of a `for` loop as visiting each marker on a short trail. It runs the indented code once for every value in a sequence.
 
-`range(stop)` creates that sequence. It always starts at `0` and stops before
-the boundary you give it. For example, `range(3)` produces `0`, `1`, and `2`.
-The value `3` is the stopping boundary, so it is not included.
+`range(stop)` makes a number sequence that starts at `0` and stops before the boundary. For example, `range(3)` produces `0`, `1`, and `2`; the stopping boundary `3` is not included.
 
-On each loop visit, Python stores the current sequence value in the loop
-variable after `for`. The indented line can use that current value.
+On each visit, Python stores the current number in the name after `for`. The indented lines can use that number.
 
 **Why it matters:** `for` loops are the safest and most common way to run code a specific number of times.
 
@@ -1405,13 +1404,11 @@ Choose both the first number and the stopping boundary for a `range()`.
 
 ### Teaching
 
-The previous lesson used one value: `range(3)`. With one value, Python starts
-at `0`, so `range(3)` produces `0`, `1`, and `2`.
+With `range(start, stop)`, you choose the first trail marker as well as the boundary where Python stops.
 
-You can also give `range()` two values: `range(start, stop)`. The first value is where counting starts. The second value is the stopping boundary, and that boundary is not included.
+The first value is where counting starts. The second value is the stopping boundary, and that boundary is not included. For example, `range(1, 5)` produces `1`, `2`, `3`, and `4`.
 
-For example, `range(1, 5)` produces `1`, `2`, `3`, and `4`. Counting starts at
-`1` and stops before `5`.
+With only one value, Python still starts at `0`: `range(3)` produces `0`, `1`, and `2`.
 
 **Why it matters:** Choosing a start lets a loop count meaningful labels such
 as mile markers instead of always beginning at zero.
@@ -1482,7 +1479,7 @@ Add a sequence of numbers into a single `total` variable, then print the total.
 
 ### Teaching
 
-An "accumulator" is a variable that starts before a loop (usually at 0) and gathers up values one by one inside the loop using `+=`.
+A running total starts before a loop, usually at `0`, and collects each new value with `+=`. Programmers call this kind of collecting variable an "accumulator."
 
 **Why it matters:** This pattern is how computers sum up scores, prices, or distances from a long list of data.
 
@@ -1632,7 +1629,7 @@ Create a list of text items in a specific order, then print the whole list.
 
 ### Teaching
 
-A "list" is a single variable that can hold many different items inside it. You make a list by putting items between square brackets `[ ]`, separated by commas.
+Think of a list as a backpack that keeps several items together in one order. In Python, place the items between square brackets `[ ]` and separate them with commas.
 
 **Why it matters:** Lists allow you to group related data together, like a backpack holding many supplies, rather than making 100 separate variables.
 
@@ -1756,9 +1753,9 @@ Print exactly one specific item from a list using its position.
 
 ### Teaching
 
-You can grab one item from a list by putting its position number in square brackets right after the list name. 
+Imagine that every list item sits in a numbered slot. Put a slot number in square brackets after the list name to pick that item; this number is called an "index."
 
-**Important:** Python starts counting at `0`. So the *first* item is `[0]`, the *second* item is `[1]`, and so on.
+Python starts indexes at `0`, so the *first* item is `[0]`, the *second* item is `[1]`, and so on.
 
 **Why it matters:** You often need to extract a specific piece of data from a list without looking at the whole thing.
 
@@ -2015,9 +2012,9 @@ Create a structure that pairs labels (keys) with values.
 
 ### Teaching
 
-A "dictionary" is like a list, but instead of accessing items by their numerical position, you access them by a custom label called a "key". 
+Think of a dictionary as a labeled information card: each label points to one value. Python calls each label a "key."
 
-You create a dictionary using curly braces `{ }`. Inside, you write pairs separated by a colon: `"key": "value"`.
+Create a dictionary with curly braces `{ }`. Inside, join each key to its value with a colon, like `"key": "value"`, and separate pairs with commas.
 
 **Why it matters:** Dictionaries are perfect for storing real-world profiles (like a user's name, age, and role) where a label makes more sense than a number.
 
@@ -2397,9 +2394,9 @@ Create a fixed pair of numbers and separate them into two variables.
 
 ### Teaching
 
-A "tuple" is like a list, but it uses regular parentheses `( )` instead of brackets `[ ]`. Once a tuple is made, it cannot be changed or appended to. It is fixed.
+A tuple keeps values together when the group should stay fixed, like a pair of map coordinates. Write its values between parentheses `( )`, separated by commas.
 
-You can "unpack" a tuple directly into multiple variables at the same time.
+After a tuple is made, you cannot replace or append its items. You can "unpack" the tuple by giving each position its own variable in one line.
 
 **Why it matters:** Tuples are used to group data that should never be separated or changed, like map coordinates (x, y).
 
@@ -2462,11 +2459,11 @@ Use a set to automatically remove duplicate items.
 
 ### Teaching
 
-A "set" is a collection that uses curly braces `{ }` like a dictionary, but it only contains single items, not pairs. 
+A set keeps one copy of each value. Write its single items between curly braces `{ }`; unlike a dictionary, a set does not use key-value pairs.
 
-A set automatically destroys any duplicate items. Every item in a set is unique.
+If the same value appears more than once when you make a set, Python keeps it only once. Every item in the finished set is unique.
 
-**Why it matters:** Sets are the fastest way to remove repeats from a collection of data.
+**Why it matters:** Sets make it easy to remove repeats or check whether a value has already appeared.
 
 ### Symbols
 
@@ -2485,7 +2482,7 @@ print(len(tags))
 2
 ```
 
-Even though you typed 3 items, the second `"river"` is destroyed. The set only keeps 2 unique items.
+Even though you typed 3 items, the set keeps `"river"` only once, leaving 2 unique items.
 
 ### Learner challenge
 
@@ -2785,11 +2782,9 @@ Create a custom reusable instruction (a function) and then trigger it.
 
 ### Teaching
 
-A "function" is a block of code you name and save for later. 
-You define it using `def`, give it a name with parentheses `()`, and a colon `:`. 
-The code indented below the `def` does *not* run right away. 
+Think of a function as a recipe you can save and use again. The indented instructions are the recipe steps, and the function name lets you find them later.
 
-To actually run the code, you must "call" it by typing its name with parentheses later in the program (unindented).
+Define the function with `def`, its name, parentheses `()`, and a colon `:`. Defining it saves the steps without running them. To run them, "call" the function later by typing its name with parentheses, unindented.
 
 **Why it matters:** Functions let you write code once and run it many times without copy-pasting.
 
@@ -3185,7 +3180,9 @@ Identify and fix a bug by reading Python's error output.
 
 ### Teaching
 
-When code breaks, Python stops and prints an error message called a "traceback". It tells you exactly which line failed and what kind of error happened (like trying to add text and numbers together).
+An error message is a clue, not a dead end. When Python cannot continue, it shows where it stopped and names the kind of problem it found.
+
+The full error report is called a "traceback." Start with its last line, then use the line information above it to find the code that needs attention.
 
 **Why it matters:** Errors happen to everyone. Learning to read the traceback removes the panic from debugging.
 
@@ -3229,7 +3226,7 @@ print(number + 1)
 
 ### Completion message
 
-Read an Error Message complete. You fixed your first crash.
+Read an Error Message complete. You used Python's clue to fix a bug.
 
 ---
 
@@ -3243,15 +3240,14 @@ Use `try` and `except` to safely handle a math error without crashing.
 
 ### Teaching
 
-If you think a line of code might crash (like dividing by zero), you can put it inside a `try` block. 
-If Python hits the exact error you specify in the `except` block, it will skip the crash and run your fallback code instead.
+`try` and `except` let you plan a safe fallback for a known problem. Python attempts the indented code under `try`; if the named error happens, it runs the matching `except` block instead of stopping the whole program.
 
-**Why it matters:** Good programs anticipate user mistakes and handle them safely rather than exploding.
+**Why it matters:** Good programs expect some inputs or calculations to fail and respond with a clear, safe result.
 
 ### Symbols
 
 - `try:` — Tells Python to attempt the indented code.
-- `except ZeroDivisionError:` — Catches this specific math crash and runs the fallback code.
+- `except ZeroDivisionError:` — Handles this specific math error and runs the fallback code.
 
 ### Example
 
@@ -3268,7 +3264,7 @@ except ZeroDivisionError:
 cannot divide
 ```
 
-Python attempts `10 / 0`, triggers the error, and immediately jumps to the `except` block, avoiding a program crash.
+Python attempts `10 / 0`, meets a `ZeroDivisionError`, and runs the fallback in the `except` block.
 
 ### Learner challenge
 
@@ -3296,7 +3292,7 @@ except ZeroDivisionError:
 
 ### Completion message
 
-Catch Division by Zero complete. You safely bypassed a crash.
+Catch Division by Zero complete. You handled a math error safely.
 
 ---
 
@@ -3400,6 +3396,8 @@ print(safe_number("map"))
 7
 0
 ```
+
+`"7"` converts successfully and returns `7`. `"map"` raises a `ValueError`, so the fallback path returns `0`.
 
 ### Learner challenge
 
@@ -3574,12 +3572,11 @@ Open a text file to write data into it.
 
 ### Teaching
 
-To talk to a text file on your computer, use `with open("filename.txt", "w") as file:`. 
-The `"w"` means "write mode" (which creates the file or erases whatever was there).
+Think of `open()` as opening a notebook your program can read or write. In this course, the notebook is a file inside the mission's private workspace.
 
-The `with` word creates a safe block. Any indented code talks to the file. When the indentation stops, Python automatically closes and saves the file safely.
+Use `with open("filename.txt", "w") as file:` to open it in write mode. The `"w"` creates the file or replaces its earlier contents. Indented lines use the open file; when the `with` block ends, Python closes it automatically.
 
-**Why it matters:** Saving data to files is how programs remember things after they are turned off.
+**Why it matters:** Files let one part of a program save text that another part can read later in the same workflow.
 
 ### Symbols
 
@@ -3601,7 +3598,7 @@ print("saved")
 saved
 ```
 
-A file named `note.txt` is created on your hard drive, holding the word "ready". Then the program prints "saved" to the screen.
+Trailcraft creates `note.txt` in the mission workspace and writes `"ready"` into it. The final line prints `saved` on the screen.
 
 ### Learner challenge
 
@@ -3628,7 +3625,7 @@ print("saved")
 
 ### Completion message
 
-Open a File complete. You can create permanent records.
+Open a File complete. You can create a record in the mission workspace.
 
 ---
 
@@ -4001,6 +3998,8 @@ print(total)
 12
 ```
 
+The first `with` block writes `3`, `4`, and `5` on separate lines. The second block strips each line ending, converts the text to a number, and adds the values to make `12`.
+
 ### Learner challenge
 
 Write 3, 4, and 5 into `scores.txt`, then read them back and print their total.
@@ -4048,11 +4047,11 @@ Bring extra Python tools into your program using `import`.
 
 ### Teaching
 
-Python has a massive library of extra tools (called "modules") that are hidden by default to keep things fast. 
+Python comes with organized toolboxes called "modules." Use `import` when your program needs the tools from one of them.
 
-You can unlock these tools using `import`. For example, `import math` unlocks advanced math tools like square roots.
+For example, `import math` makes tools such as `math.sqrt()` available while keeping their names grouped under `math`.
 
-**Why it matters:** Modules give you superpowers without having to code complex math or internet connections yourself.
+**Why it matters:** Modules let you reuse reliable tools instead of rebuilding every calculation yourself.
 
 ### Symbols
 
@@ -4224,9 +4223,9 @@ Use a "seed" to make random numbers behave predictably.
 
 ### Teaching
 
-The `random` module creates random numbers. However, when we are learning and testing code, true randomness makes it impossible to know if the code worked. 
+Random results normally change from one run to the next. A seed gives Python a repeatable starting point, which is useful while you learn or test.
 
-If we use `random.seed(number)`, Python will generate the *exact same* sequence of "random" numbers every time we run the program.
+Call `random.seed(number)` before the random operations. In this mission, the same seed followed by the same calls produces the same number sequence each time.
 
 **Why it matters:** Seeding is vital for testing games and programs so you can fix bugs in predictable conditions.
 
@@ -4645,6 +4644,8 @@ print(items[index])
 rope
 ```
 
+Seed `1` makes the chosen index `0` for this run, and index `0` selects `"rope"` from the list.
+
 ### Learner challenge
 
 Use a seeded random index to print one item from the `items` list.
@@ -4715,6 +4716,8 @@ print(forecast([2, 3, 4], ["rope", "map", "lamp"]))
 (3, 'rope')
 ```
 
+The function rounds the mean to `3`, chooses `"rope"` with the seeded index, and the comma in `return` packs both results into one tuple.
+
 ### Learner challenge
 
 Return a rounded mean and a repeatable chosen item as one tuple from the `forecast` function.
@@ -4762,10 +4765,9 @@ Define a Class blueprint using the `class` keyword.
 
 ### Teaching
 
-In Python, a `class` is a blueprint for creating custom objects. If variables are like single pieces of data, an object is like a container that holds its own variables *and* its own functions.
+Think of a class as a blueprint for building a kind of object. Each object can keep its own data and use actions defined by that blueprint.
 
-You define a class using `class Name:`. Class names always start with a Capital letter. 
-If the class has no code yet, you must use the word `pass` to prevent an error.
+Define a class with `class Name:`. Python programmers usually begin class names with a capital letter. If the class has no instructions yet, indent `pass` as a placeholder so the blueprint is valid.
 
 **Why it matters:** Classes allow you to model complex things like Players, Enemies, or Vehicles, keeping their data and behavior bundled neatly together.
 
@@ -4896,9 +4898,9 @@ Use `__init__` to automatically run code exactly when an object is built.
 
 ### Teaching
 
-If you define a special function named `__init__` (with two underscores on each side) inside a class, Python will run it automatically the split-second the object is created. 
+`__init__` is the setup step for a new object. When you construct an object, Python calls this special method automatically before you use the object.
 
-**Important:** Functions inside classes must always have `self` as their first parameter. `self` is the object looking at itself.
+In the instance methods used in this course, the first parameter is `self`. It means "this object" and lets the setup code store data on the object being built.
 
 **Why it matters:** `__init__` is where you set up the starting stats and data for a new object (like starting health = 100).
 
@@ -5906,7 +5908,7 @@ Combine everything! Parse quantities, load items into a QuestPack, and write the
 
 ### Teaching
 
-This is called "orchestration". You are plugging together the parser, the class, and the file writer into one flowing program.
+Now you will connect the parser, the class, and the file writer so they work as one program. Programmers call this "orchestration": small working pieces are joined in a deliberate order.
 
 **Why it matters:** You have now built a complete software pipeline from scratch.
 
@@ -5990,10 +5992,9 @@ Turn one comma-delimited text record into separate fields with `split(",")`.
 
 ### Teaching
 
-`text.split(separator)` searches the text for the separator and returns a list
-of the pieces between separators. The separator itself is not kept. For
-example, splitting `"north|4"` at `"|"` makes `["north", "4"]`. The original
-text is unchanged.
+Think of the separator as a cut mark inside a piece of text. `text.split(separator)` cuts at each matching mark and returns the surrounding pieces as a list.
+
+The separator is not kept, and the original text does not change. For example, splitting `"north|4"` at `"|"` makes `["north", "4"]`.
 
 **Why it matters:** Real data often arrives as one line that must be separated
 before each field can be cleaned or converted.
@@ -6264,9 +6265,9 @@ Build separate lists of cleaned names and converted scores from text records.
 
 ### Teaching
 
-One loop can transform each input record into a new representation. Split once,
-clean each field, convert the numeric field, and append the results to their
-destination lists.
+One loop can turn every raw record into clean, useful values. On each turn, split the record once, clean both fields, convert the number, and append the results to the matching lists.
+
+Programmers call this a "transformation" because the data changes from a raw form into a form the next step can use.
 
 **Why it matters:** Separating raw input from clean values makes later summaries
 easier to reason about.
@@ -6609,9 +6610,9 @@ Read score lines, calculate count and total, then write and print one report.
 
 ### Teaching
 
-An automation pipeline has clear stages: source, transform, and destination.
-Read each source line, clean and convert it, update the summary, format the
-report once, then send that same report to a file and the console.
+Think of an automation pipeline as an assembly line for data. Each stage has one job, and its result moves to the next stage.
+
+Here the stages are source, transform, and destination: read each line, clean and convert it, update the summary, format one report, then send that same report to a file and the console.
 
 **Why it matters:** Keeping stages explicit makes an automation easier to test
 and repair.
@@ -6640,7 +6641,7 @@ print(f"Distance: {total}")
 Distance: 5
 ```
 
-The model uses a different file, values, and one-metric report.
+The program reads `2` and `3` from the file, converts both lines to numbers, adds them to `5`, and prints one distance report.
 
 ### Learner challenge
 
@@ -6680,9 +6681,9 @@ Combine safe calculation, summary formatting, and file output in one final autom
 
 ### Teaching
 
-The final checkpoint orchestrates small pieces with one responsibility each.
-The average function handles its boundary, the loop calculates the summary,
-and the last stage writes exactly the same report that the learner can inspect.
+The final checkpoint connects small pieces, each with one clear job. The average function handles its boundary, the loop calculates the summary, and the last stage writes the same report the learner can inspect.
+
+Joining those working pieces in a deliberate order is called "orchestration."
 
 **Why it matters:** Reliable automation comes from understandable pieces joined
 in a deliberate order.
@@ -6712,7 +6713,7 @@ print(f"Average: {safe_average(total, len(values))}")
 Average: 3.0
 ```
 
-This smaller model uses different values and does not write the checkpoint report.
+The loop adds `2` and `4` to make `6`; `len(values)` supplies the count `2`; and `safe_average` returns `3.0` without writing the checkpoint report.
 
 ### Learner challenge
 
