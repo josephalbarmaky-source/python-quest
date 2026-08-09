@@ -37,13 +37,33 @@ describe("version two curriculum registry", () => {
       7, 8, 9, 10, 11, 12,
     ]);
     expect(levels.slice(6, 12).map(({ title }) => title)).toEqual([
-      "Give a Value a Name",
-      "Reuse and Change a Variable",
+      "Name and Update a Value",
+      "Inspect and Convert Values",
       "Place One Value in Text",
-      "Build a Message from Two Values",
+      "Change Letter Case",
       "Ask for Text",
       "Checkpoint: Welcome Card",
     ]);
+    expect(levels[7].introducedConcepts).toEqual(["C_TYPE", "C_STR"]);
+    expect(levels[9].introducedConcepts).toEqual(["C_UPPER", "C_LOWER"]);
+    expect(validations[6].source.require).toContainEqual({
+      kind: "assignment",
+      target: "direction",
+      min: 2,
+      max: 2,
+    });
+    expect(validations[7].source.require).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "call", name: "type" }),
+        expect.objectContaining({ kind: "call", name: "str" }),
+      ]),
+    );
+    expect(validations[9].source.require).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "call", name: "upper" }),
+        expect.objectContaining({ kind: "call", name: "lower" }),
+      ]),
+    );
   });
 
   test("has one ordered record and validation for all 100 Trailcraft levels", () => {
@@ -83,7 +103,7 @@ describe("version two curriculum registry", () => {
     expect(levels.slice(12, 18).map(({ title }) => title)).toEqual([
       "Turn Text into a Number",
       "Ask Whether Values Match",
-      "Compare Size and Boundaries",
+      "Combine Comparisons",
       "Choose Between Two Paths",
       "Choose Among Three Paths",
       "Checkpoint: Trail Gate",
@@ -95,6 +115,31 @@ describe("version two curriculum registry", () => {
       'int(input("How old are you? "))',
     );
     expect(levels[17].challenge.allowedTools).toContain("if / elif / else");
+    expect(levels[14].introducedConcepts).toEqual([
+      "C_ORDERING",
+      "C_BOOLEAN_AND",
+      "C_BOOLEAN_OR",
+    ]);
+    expect(validations[14].source.require).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ kind: "operator", operator: "And" }),
+        expect.objectContaining({ kind: "operator", operator: "Or" }),
+      ]),
+    );
+  });
+
+  test("teaches list replacement before the list-loop checkpoint", () => {
+    expect(levels[27]).toMatchObject({
+      id: 28,
+      title: "Change and Add List Items",
+      introducedConcepts: ["C_LIST_UPDATE", "C_LIST_APPEND"],
+    });
+    expect(validations[27].source.require).toEqual(
+      expect.arrayContaining([
+        { kind: "assignment", target: "supplies[0]" },
+        expect.objectContaining({ kind: "call", name: "append" }),
+      ]),
+    );
   });
 
   test("uses the supplied curriculum title for Level 13", () => {

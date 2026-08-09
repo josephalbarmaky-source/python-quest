@@ -155,6 +155,41 @@ button:disabled {
   font-size: var(--text-lg);
 }
 
+.lesson-details {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+}
+
+.lesson-details summary {
+  min-height: var(--target-min);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.lesson-details summary h3 {
+  display: inline;
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.lesson-details summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.lesson-details-content {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.lesson-details-content h4,
+.lesson-details-content p {
+  margin: 0;
+}
+
 .teaching-points-list {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

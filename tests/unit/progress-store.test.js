@@ -93,8 +93,18 @@ describe("Task 15 progress repair", () => {
     });
   });
 
-  test("adds the dark theme to legacy settings and repairs invalid themes", () => {
+  test("adds the dark theme to legacy settings, preserves blue-green, and repairs invalid themes", () => {
     const legacy = repairProgress(rawProgress(), levels);
+    const blueGreen = repairProgress(
+      rawProgress({
+        settings: {
+          motion: "system",
+          fontScale: "normal",
+          theme: "decoder",
+        },
+      }),
+      levels,
+    );
     const invalid = repairProgress(
       rawProgress({
         settings: {
@@ -111,6 +121,7 @@ describe("Task 15 progress repair", () => {
       fontScale: "normal",
       theme: "dark",
     });
+    expect(blueGreen.settings.theme).toBe("decoder");
     expect(invalid.settings).toEqual({
       motion: "reduced",
       fontScale: "large",

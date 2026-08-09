@@ -173,6 +173,10 @@ describe("Task 14 reducer", () => {
       type: ACTIONS.SETTINGS_CHANGED,
       settings: { motion: "reduced", fontScale: "large" },
     });
+    const blueGreen = reduce(partiallyUpdated, {
+      type: ACTIONS.SETTINGS_CHANGED,
+      settings: { theme: "decoder" },
+    });
     const invalid = reduce(partiallyUpdated, {
       type: ACTIONS.SETTINGS_CHANGED,
       settings: { theme: "unknown" },
@@ -188,6 +192,7 @@ describe("Task 14 reducer", () => {
       fontScale: "large",
       theme: "light",
     });
+    expect(blueGreen.settings.theme).toBe("decoder");
     expect(invalid).toBe(partiallyUpdated);
   });
 

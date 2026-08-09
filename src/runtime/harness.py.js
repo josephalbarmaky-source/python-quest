@@ -33,6 +33,7 @@ _PQ_DISALLOWED_NAMES = {
 _PQ_OPERATOR_NODES = (
     _pq_ast.Add, _pq_ast.Sub, _pq_ast.Mult, _pq_ast.Div,
     _pq_ast.UAdd, _pq_ast.USub,
+    _pq_ast.And, _pq_ast.Or,
     _pq_ast.Eq, _pq_ast.NotEq, _pq_ast.Lt, _pq_ast.LtE,
     _pq_ast.Gt, _pq_ast.GtE, _pq_ast.In, _pq_ast.NotIn,
 )
@@ -136,7 +137,7 @@ def _pq_call_matches(node, name, receiver_marker=False, receiver=None, arg_count
 
 
 def _pq_op_name(node):
-    if isinstance(node, (_pq_ast.BinOp, _pq_ast.UnaryOp, _pq_ast.AugAssign)):
+    if isinstance(node, (_pq_ast.BinOp, _pq_ast.UnaryOp, _pq_ast.AugAssign, _pq_ast.BoolOp)):
         return type(node.op).__name__
     if isinstance(node, _pq_ast.Compare) and node.ops:
         return type(node.ops[0]).__name__
@@ -599,6 +600,8 @@ class _PQPolicy:
             receiver, name = _pq_call_parts(node)
             if receiver is None and name == "open":
                 return "textFile"
+            if receiver is None and name == "str":
+                return "str"
             if (
                 receiver is None
                 and isinstance(node.func, _pq_ast.Name)
@@ -608,6 +611,8 @@ class _PQPolicy:
             ):
                 return "learnerInstance"
             return None
+        if isinstance(node, _pq_ast.Constant) and isinstance(node.value, str):
+            return "str"
         if not isinstance(node, _pq_ast.Name):
             return None
         key = (node.id, position, scope)
@@ -741,7 +746,12 @@ class _PQPolicy:
             if isinstance(target, _pq_ast.List):
                 return self._unsafe(node)
             if isinstance(target, _pq_ast.Subscript):
-                return self._atomic_future(node, "C_DICT_UPDATE")
+                feature = (
+                    "C_LIST_UPDATE"
+                    if self._atomic_type(target.value) == "list"
+                    else "C_DICT_UPDATE"
+                )
+                return self._atomic_future(node, feature)
             if isinstance(target, _pq_ast.Attribute):
                 return self._atomic_future(node, "C_PUBLIC_ATTRIBUTE")
             return None
@@ -761,6 +771,12 @@ class _PQPolicy:
             if operator in {"Mult", "Div"}:
                 return self._atomic_future(node, "C_MULT_DIV_GROUP")
             return None
+        if isinstance(node, _pq_ast.BoolOp):
+            feature = {
+                "And": "C_BOOLEAN_AND",
+                "Or": "C_BOOLEAN_OR",
+            }.get(type(node.op).__name__)
+            return self._atomic_future(node, feature) if feature else self._unsafe(node)
         if isinstance(node, _pq_ast.Compare):
             feature_by_operator = {
                 "Eq": "C_EQUALITY",
@@ -823,7 +839,12 @@ class _PQPolicy:
             return self._atomic_future(node, "C_SET_LITERAL")
         if isinstance(node, _pq_ast.Subscript):
             if isinstance(node.ctx, _pq_ast.Store):
-                return self._atomic_future(node, "C_DICT_UPDATE")
+                feature = (
+                    "C_LIST_UPDATE"
+                    if self._atomic_type(node.value) == "list"
+                    else "C_DICT_UPDATE"
+                )
+                return self._atomic_future(node, feature)
             feature = (
                 "C_DICT_LOOKUP"
                 if self._atomic_type(node.value) == "dict"
@@ -926,6 +947,8 @@ class _PQPolicy:
             "print": "C_PRINT",
             "input": "C_INPUT",
             "int": "C_INT_CONVERSION",
+            "type": "C_TYPE",
+            "str": "C_STR",
             "len": "C_LEN",
         }
         if receiver is None and name in direct:
@@ -979,6 +1002,8 @@ class _PQPolicy:
         if receiver is None and name in self.imported_names:
             return self._atomic_future(node, "C_IMPORT_FROM_MEAN")
         method_features = {
+            "upper": "C_UPPER",
+            "lower": "C_LOWER",
             "append": "C_LIST_APPEND",
             "items": "C_DICT_ITEMS",
             "write": "C_FILE_WRITE",
@@ -1062,6 +1087,13 @@ class _PQPolicy:
                 None
                 if self.permitted >= 2
                 and type(node.op).__name__ in {"UAdd", "USub"}
+                else self._future(node)
+            )
+        if isinstance(node, _pq_ast.BoolOp):
+            return (
+                None
+                if self.permitted >= 15
+                and type(node.op).__name__ in {"And", "Or"}
                 else self._future(node)
             )
         if isinstance(node, _pq_ast.Compare):
@@ -1192,6 +1224,8 @@ class _PQPolicy:
             "print": (1, {1}),
             "input": (6, {0, 1}),
             "int": (7, {1}),
+            "type": (8, {1}),
+            "str": (8, {1}),
             "len": (16, {1}),
         }
         if receiver is None and name in direct:
@@ -1231,6 +1265,8 @@ class _PQPolicy:
             return None
         if receiver is None and name in self.imported_names:
             return None if self.permitted >= 39 and len(node.args) == 1 else self._future(node)
+        if name in {"upper", "lower"}:
+            return None if self.permitted >= 10 and not node.args else self._future(node)
         if name == "append":
             return None if self.permitted >= 18 and len(node.args) == 1 else self._future(node)
         if name == "items":
@@ -1309,7 +1345,7 @@ def _pq_simple_match(tree, matcher):
         )
         return matched, int(matched)
     if kind == "assignment":
-        matched = False
+        count = 0
         for node in nodes:
             if isinstance(node, _pq_ast.Assign):
                 pairs = [(target, node.value) for target in node.targets]
@@ -1325,8 +1361,8 @@ def _pq_simple_match(tree, matcher):
                         or type(value).__name__ == matcher["valueNode"]
                     )
                 ):
-                    matched = True
-        return matched, int(matched)
+                    count += 1
+        return _pq_count_bounds(count, matcher), count
     if kind == "function":
         function = _pq_find_function(tree, matcher["name"])
         if not function:
@@ -2289,6 +2325,10 @@ def _pq_restricted_builtins(
         allowed["input"] = input_function
     if enabled("C_INT_CONVERSION", 7):
         allowed["int"] = _pq_builtins.int
+    if enabled("C_TYPE", 8):
+        allowed["type"] = _pq_builtins.type
+    if enabled("C_STR", 8):
+        allowed["str"] = _pq_builtins.str
     if enabled("C_RANGE_ONE_ARGUMENT", 12):
         allowed["range"] = _pq_builtins.range
     if enabled("C_LEN", 16):

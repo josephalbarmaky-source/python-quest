@@ -56,7 +56,7 @@ const EXAMPLE_INPUTS = Object.freeze({
   12: ["Ari"],
   13: ["7"],
   14: ["green"],
-  15: ["15"],
+  15: [],
   16: ["yes"],
   17: ["15"],
   18: ["Noa", "3"],

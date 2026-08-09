@@ -140,16 +140,18 @@ input asks the learner for text.
     }
   });
 
-  test("gives Level 15 a contextual eligibility example with an explicit sample value", () => {
+  test("gives Level 15 a small and/or example before its input challenge", () => {
     expect(revisedLearnerContent[14].lesson.example).toEqual({
       code: [
-        'visitor_age = int(input("How old is the visitor? "))',
-        "print(visitor_age >= 16)",
+        "score = 8",
+        'checked_in = "yes"',
+        'print(score >= 5 and checked_in == "yes")',
+        'print(score < 5 or checked_in != "yes")',
       ].join("\n"),
-      stdout: "False",
+      stdout: "True\nFalse",
       stderr: "",
       explanation:
-        "With the sample answer `15`, `visitor_age` is below the eligibility boundary `16`, so the comparison is `False`.",
+        "and needs both checks; or needs at least one. Here only the first combined question succeeds.",
     });
   });
 

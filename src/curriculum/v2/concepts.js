@@ -76,7 +76,21 @@ const CONCEPT_DEFINITIONS = [
     "name = value assignment",
     [{ node: "Assign", target: "Name" }],
   ],
+  ["C_TYPE", 8, "type(value)", [{ node: "Call", callee: "type" }]],
+  ["C_STR", 8, "str(value)", [{ node: "Call", callee: "str" }]],
   ["C_F_STRING", 9, "F-strings", [{ node: "JoinedStr" }]],
+  [
+    "C_UPPER",
+    10,
+    "str.upper()",
+    [{ node: "Call", receiverType: "str", callee: "upper" }],
+  ],
+  [
+    "C_LOWER",
+    10,
+    "str.lower()",
+    [{ node: "Call", receiverType: "str", callee: "lower" }],
+  ],
   ["C_INPUT", 11, "input()", [{ node: "Call", callee: "input" }]],
   ["C_INT_CONVERSION", 13, "int(value)", [{ node: "Call", callee: "int" }]],
   [
@@ -91,6 +105,8 @@ const CONCEPT_DEFINITIONS = [
     "Ordering comparisons",
     [{ node: "Compare", operators: ["Lt", "LtE", "Gt", "GtE"] }],
   ],
+  ["C_BOOLEAN_AND", 15, "and", [{ node: "BoolOp", operators: ["And"] }]],
+  ["C_BOOLEAN_OR", 15, "or", [{ node: "BoolOp", operators: ["Or"] }]],
   ["C_IF_ELSE", 16, "if and else", [{ node: "If", form: "ifElse" }]],
   ["C_ELIF", 17, "elif chains", [{ sourceFeature: "elif" }]],
   [
@@ -120,6 +136,12 @@ const CONCEPT_DEFINITIONS = [
     27,
     "Integer list subscripts",
     [{ node: "Subscript", receiverType: "list" }],
+  ],
+  [
+    "C_LIST_UPDATE",
+    28,
+    "Replace a list item by index",
+    [{ node: "Assign", target: "Subscript", receiverType: "list" }],
   ],
   [
     "C_LIST_APPEND",
@@ -351,7 +373,51 @@ const CONCEPT_ADDITIONS = new Map([
   [4, { operators: ["UAdd", "USub", "Add", "Sub"] }],
   [5, { operators: ["Mult", "Div", "Parenthesized"] }],
   [7, { assignments: ["Name"], statements: ["Assign"] }],
+  [
+    8,
+    {
+      calls: ["type", "str"],
+      callArgCounts: { type: [1], str: [1] },
+      callRules: [
+        {
+          id: "builtin:type",
+          targetKind: "builtin",
+          name: "type",
+          argCounts: [1],
+        },
+        {
+          id: "builtin:str",
+          targetKind: "builtin",
+          name: "str",
+          argCounts: [1],
+        },
+      ],
+    },
+  ],
   [9, { literals: ["JoinedStr", "FormattedValue"] }],
+  [
+    10,
+    {
+      methods: ["upper", "lower"],
+      callArgCounts: { upper: [0], lower: [0] },
+      callRules: [
+        {
+          id: "method:str.upper",
+          targetKind: "method",
+          receiverType: "str",
+          name: "upper",
+          argCounts: [0],
+        },
+        {
+          id: "method:str.lower",
+          targetKind: "method",
+          receiverType: "str",
+          name: "lower",
+          argCounts: [0],
+        },
+      ],
+    },
+  ],
   [
     11,
     {
@@ -383,7 +449,7 @@ const CONCEPT_ADDITIONS = new Map([
     },
   ],
   [14, { operators: ["Eq", "NotEq"] }],
-  [15, { operators: ["Lt", "LtE", "Gt", "GtE"] }],
+  [15, { operators: ["Lt", "LtE", "Gt", "GtE", "And", "Or"] }],
   [16, { statements: ["If"] }],
   [
     19,
@@ -457,6 +523,7 @@ const CONCEPT_ADDITIONS = new Map([
   [
     28,
     {
+      assignments: ["Subscript"],
       methods: ["append"],
       callArgCounts: { append: [1] },
       callRules: [

@@ -260,10 +260,10 @@ export const revisedLearnerContent = Object.freeze([
   },
   {
     "id": 7,
-    "title": "Give a Value a Name",
-    "objective": "Store a value under a name and use that name later.",
+    "title": "Name and Update a Value",
+    "objective": "Store a value, use it, then update the same name.",
     "lesson": {
-      "what": "Think of a variable as a labeled box. The label is the variable's name, and the value is what the box holds.\n\nUse `=` to store a value. Python works out the value on the right, then stores it under the name on the left so you can use that name later.",
+      "what": "Think of a variable as a labeled box. `=` puts a value in the box. Using `=` with the same label later replaces what is inside.",
       "symbols": [
         {
           "code": "direction",
@@ -275,66 +275,67 @@ export const revisedLearnerContent = Object.freeze([
         }
       ],
       "example": {
-        "code": "direction = \"east\"\nprint(direction)",
-        "stdout": "east",
+        "code": "camp = \"Pine\"\nprint(camp)\ncamp = \"River\"\nprint(camp)",
+        "stdout": "Pine\nRiver",
         "stderr": "",
-        "explanation": "The variable `direction` holds the text `\"east\"` until `print()` looks inside the variable and shows its value. Note that when you print a variable, you do not use quotes around the variable name."
+        "explanation": "The second assignment replaces the first stored camp before the second print."
       },
-      "why": "Names make a program easier to change and reuse without typing the same text over and over."
+      "why": "Names let a program remember a value and update it when something changes."
     },
     "challenge": {
-      "brief": "Store the text `\"north\"` in a variable named `direction`, then print the variable.",
+      "brief": "Store and print `\"north\"`, update `direction` to `\"south\"`, then print it again.",
       "successCriteria": [
-        "Store `\"north\"` in `direction`.",
-        "Print `direction`, not another quoted copy of the text."
+        "Store `\"north\"` in `direction` and print the variable.",
+        "Update `direction` to `\"south\"`.",
+        "Print `direction` again so `south` appears second."
       ],
-      "starter": "direction = \"change me\"\nprint(direction)",
+      "starter": "direction = \"north\"\nprint(direction)\n# Change direction, then print it again.",
       "hints": [
-        "Keep `direction` on the left of `=`.",
-        "Put `\"north\"` on the right side of `=`.",
-        "Leave `print(direction)` exactly as it is."
+        "Add `direction = \"south\"` after the first print.",
+        "Use the same variable name on both print lines.",
+        "Your output needs `north`, then `south`."
       ],
-      "success": "Your first named value is packed."
+      "success": "You can name a value and update it when the trail changes."
     }
   },
   {
     "id": 8,
-    "title": "Reuse and Change a Variable",
-    "objective": "Use a stored value, then give that same name a new value.",
+    "title": "Inspect and Convert Values",
+    "objective": "Use `type()` to inspect a value and `str()` to make text from it.",
     "lesson": {
-      "what": "A variable's name can be read more than once. If you use `=` again with the same name later in the code, it replaces the old value with a new one.",
+      "what": "Every value has a kind. `type(value)` shows that kind. `str(value)` makes a text version without changing the original value.",
       "symbols": [
         {
-          "code": "=",
-          "meaning": "Stores a new value, replacing the old one."
+          "code": "type(value)",
+          "meaning": "Shows what kind of value it is."
         },
         {
-          "code": "name",
-          "meaning": "Reads the value currently stored under that name at that specific moment."
+          "code": "str(value)",
+          "meaning": "Makes a text version of a value."
         }
       ],
       "example": {
-        "code": "weather = \"clear\"\nprint(weather)\nweather = \"rain\"\nprint(weather)",
-        "stdout": "clear\nrain",
+        "code": "distance = 5\nprint(type(distance))\ntext_distance = str(distance)\nprint(text_distance)",
+        "stdout": "<class 'int'>\n5",
         "stderr": "",
-        "explanation": "The later assignment replaces \"clear\" with \"rain\" before the second print."
+        "explanation": "type() reports an integer, and str() makes a text copy for the second line."
       },
-      "why": "Programs often need to update a value as a situation changes, like a player's score going up."
+      "why": "A value's kind tells you what it can do, and a text version can fit into labels and messages."
     },
     "challenge": {
-      "brief": "Print the first camp, change `camp` to `\"River\"`, then print the new camp.",
+      "brief": "Show the kind of `score`, convert it to text, then print that text.",
       "successCriteria": [
-        "Print `Pine` first using the variable.",
-        "Change `camp` to `\"River\"` on a new line.",
-        "Print `River` second using the variable again."
+        "Use `type(score)` in the first print.",
+        "Use `str(score)` when storing `text_score`.",
+        "Print `text_score` on the second line."
       ],
-      "starter": "camp = \"Pine\"\nprint(camp)\n# Change camp, then print it again below.",
+      "starter": "score = 7\nprint(type(score))\ntext_score = score\nprint(text_score)",
       "hints": [
-        "Use `camp = \"River\"` on a new line below the note.",
-        "Add another `print(camp)` after you change it.",
-        "Your output needs two lines total."
+        "Keep `score` as the number `7`.",
+        "Wrap `score` with `str(...)`.",
+        "Only the `text_score` assignment needs changing."
       ],
-      "success": "You can reuse a name and update its value as the program runs."
+      "success": "You can inspect a value and make a text copy."
     }
   },
   {
@@ -392,42 +393,42 @@ export const revisedLearnerContent = Object.freeze([
   },
   {
     "id": 10,
-    "title": "Build a Message from Two Values",
-    "objective": "Place multiple stored values into one single f-string.",
+    "title": "Change Letter Case",
+    "objective": "Make uppercase and lowercase versions of stored text.",
     "lesson": {
-      "what": "An f-string can have more than one pair of curly braces. Each pair can insert a different variable.",
+      "what": "`.upper()` makes a new all-capitals version of text. `.lower()` makes a new lowercase version. The original text stays unchanged.",
       "symbols": [
         {
-          "code": "{name}",
-          "meaning": "Places the `name` value."
+          "code": "text.upper()",
+          "meaning": "Makes an uppercase copy."
         },
         {
-          "code": "{role}",
-          "meaning": "Places the `role` value."
+          "code": "text.lower()",
+          "meaning": "Makes a lowercase copy."
         }
       ],
       "example": {
-        "code": "name = \"Ari\"\nrole = \"guide\"\nprint(f\"{name} is the {role}\")",
-        "stdout": "Ari is the guide",
+        "code": "label = \"River Camp\"\nprint(label.upper())\nprint(label.lower())",
+        "stdout": "RIVER CAMP\nriver camp",
         "stderr": "",
-        "explanation": "Each pair of braces is replaced by the value of the variable inside it."
+        "explanation": "Each text method makes a differently cased copy of the same stored label."
       },
-      "why": "Using multiple variables in one f-string lets you build complex, clear sentences easily."
+      "why": "Consistent letter case helps clean labels, compare replies, or make a short signal stand out."
     },
     "challenge": {
-      "brief": "Print `Mira is the navigator at Pine` using the `name`, `role`, and `camp` variables inside one f-string.",
+      "brief": "Print `TRAIL READY`, then `trail ready`, from the stored `signal`.",
       "successCriteria": [
-        "Use exactly one f-string.",
-        "Use `name`, `role`, and `camp` inside braces.",
-        "Show exactly `Mira is the navigator at Pine`."
+        "Call `signal.upper()` for the first print.",
+        "Call `signal.lower()` for the second print.",
+        "Keep the original mixed-case signal stored once."
       ],
-      "starter": "name = \"Mira\"\nrole = \"navigator\"\ncamp = \"Pine\"\nprint(\"change me\")",
+      "starter": "signal = \"Trail Ready\"\nprint(signal)\nprint(signal)",
       "hints": [
-        "Start the text inside the f-string with `{name}`.",
-        "Put `{role}` after the word `the`.",
-        "End with `at {camp}`. Your final print should look like: `print(f\"{name} is the {role} at {camp}\")`."
+        "A text method goes after the name and a dot.",
+        "`upper` and `lower` use empty parentheses.",
+        "Change only what is inside each `print()`."
       ],
-      "success": "Your welcome message has all its details in one place."
+      "success": "You can make consistent uppercase and lowercase text."
     }
   },
   {
@@ -604,46 +605,46 @@ export const revisedLearnerContent = Object.freeze([
   },
   {
     "id": 15,
-    "title": "Compare Size and Boundaries",
-    "objective": "Use `>=` to check whether a number reaches a certain boundary.",
+    "title": "Combine Comparisons",
+    "objective": "Use `and` and `or` to combine small yes-or-no comparisons.",
     "lesson": {
-      "what": "`>=` means \"greater than or equal to\". It answers `True` when the number on the left reaches or passes the number on the right.",
+      "what": "`and` is `True` only when both questions are `True`. `or` is `True` when either question is `True`.",
       "symbols": [
         {
+          "code": "and",
+          "meaning": "Requires both questions to be `True`."
+        },
+        {
+          "code": "or",
+          "meaning": "Requires at least one question to be `True`."
+        },
+        {
           "code": ">=",
-          "meaning": "Asks whether the left number is greater than or equal to the right number."
-        },
-        {
-          "code": "int(input())",
-          "meaning": "Reads typed text and converts it to a number."
-        },
-        {
-          "code": "18",
-          "meaning": "The boundary number to compare against."
+          "meaning": "Checks whether a number reaches a boundary."
         }
       ],
       "example": {
-        "code": "visitor_age = int(input(\"How old is the visitor? \"))\nprint(visitor_age >= 16)",
-        "stdout": "False",
+        "code": "score = 8\nchecked_in = \"yes\"\nprint(score >= 5 and checked_in == \"yes\")\nprint(score < 5 or checked_in != \"yes\")",
+        "stdout": "True\nFalse",
         "stderr": "",
-        "explanation": "With the sample answer `15`, `visitor_age` is below the eligibility boundary `16`, so the comparison is `False`."
+        "explanation": "and needs both checks; or needs at least one. Here only the first combined question succeeds."
       },
-      "why": "Boundaries let a program check limits, such as whether a user is old enough or a score is high enough."
+      "why": "Real decisions often depend on more than one small check, such as an age and a pass."
     },
     "challenge": {
-      "brief": "Read an age using `int(input())` and print whether the age is at least `18`.",
+      "brief": "Read an age and a pass reply. Print the allowed check with `and`, then the blocked check with `or`.",
       "successCriteria": [
-        "Convert the typed age with `int()`.",
-        "Use `>= 18`.",
-        "Print the `True` or `False` result."
+        "Print `age >= 18 and pass_word == \"yes\"` first.",
+        "Print `age < 18 or pass_word != \"yes\"` second.",
+        "Use both `and` and `or`."
       ],
-      "starter": "age = int(input())\nprint(age)",
+      "starter": "age = int(input(\"How old are you? \"))\npass_word = input(\"Do you have a pass? \")\nprint(age >= 18)\nprint(age < 18)",
       "hints": [
-        "The boundary number is `18`.",
-        "The question is `age >= 18`.",
-        "Put that question directly inside `print()`."
+        "Add the pass question after `and` on the first print line.",
+        "Use `!= \"yes\"` after `or` on the second line.",
+        "Keep each combined question inside `print()`."
       ],
-      "success": "Boundary check complete."
+      "success": "You can combine checks without losing their meaning."
     }
   },
   {
@@ -1138,37 +1139,42 @@ export const revisedLearnerContent = Object.freeze([
   },
   {
     "id": 28,
-    "title": "Add an Item",
-    "objective": "Add a new item to the end of a list that already exists.",
+    "title": "Change and Add List Items",
+    "objective": "Replace one list item by position, then add another item at the end.",
     "lesson": {
-      "what": "You can add items to a list using `.append(value)`. This attaches the new value directly to the back of the list.",
+      "what": "Assigning to `list[index]` replaces the item at that position. `.append(value)` adds a new item at the end.",
       "symbols": [
         {
+          "code": "list[index] = value",
+          "meaning": "Replaces the item at one position."
+        },
+        {
           "code": ".append()",
-          "meaning": "The instruction that adds to the end of the list."
+          "meaning": "Adds a new item at the end."
         }
       ],
       "example": {
-        "code": "tools = [\"lamp\"]\ntools.append(\"compass\")\nprint(tools)",
-        "stdout": "['lamp', 'compass']",
+        "code": "tools = [\"lamp\", \"rope\"]\ntools[1] = \"map\"\ntools.append(\"compass\")\nprint(tools)",
+        "stdout": "['lamp', 'map', 'compass']",
         "stderr": "",
-        "explanation": "append() places \"compass\" after the item already in the list."
+        "explanation": "Index 1 replaces \"rope\", then append() places \"compass\" at the end."
       },
-      "why": "Lists can grow as your program runs, like adding a new high score to a leaderboard."
+      "why": "A list can correct an existing item and grow as new information arrives."
     },
     "challenge": {
-      "brief": "Append `\"map\"` to `supplies`, then print the completed list.",
+      "brief": "Replace `\"rope\"` with `\"map\"`, append `\"snacks\"`, then print the completed list.",
       "successCriteria": [
-        "Call `supplies.append(\"map\")`.",
-        "Produce exactly: `['rope', 'water', 'map']`."
+        "Use `supplies[0] = \"map\"`.",
+        "Call `supplies.append(\"snacks\")`.",
+        "Produce exactly: `['map', 'water', 'snacks']`."
       ],
-      "starter": "supplies = [\"rope\", \"water\"]\n# Append map below this line.\n\nprint(supplies)",
+      "starter": "supplies = [\"rope\", \"water\"]\n# Replace rope, then append snacks.\nprint(supplies)",
       "hints": [
-        "Type `supplies.append(\"map\")` on its own line.",
-        "Do not put `append()` inside `print()`. Add it to the list first, then let the existing `print(supplies)` run.",
-        "Compare your code with the worked example one line at a time."
+        "The first item uses index `0`.",
+        "Replace it before calling `supplies.append(\"snacks\")`.",
+        "Let the existing `print(supplies)` show the finished list."
       ],
-      "success": "Add an Item complete. You can grow your inventory."
+      "success": "You can correct a list item and grow the inventory."
     }
   },
   {

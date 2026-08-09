@@ -42,12 +42,15 @@ export const validations = [
   validation(
     15,
     [
-      { kind: "call", name: "input", min: 1, max: 1, argCount: 1 },
+      { kind: "call", name: "input", min: 2, max: 2, argCount: 1 },
       { kind: "operator", node: "Compare", operator: "GtE" },
+      { kind: "operator", node: "BoolOp", operator: "And" },
+      { kind: "operator", node: "BoolOp", operator: "Or" },
     ],
     [
-      exact("visible", ["18"], "True"),
-      exact("hidden-below", ["17"], "False", "hidden"),
+      exact("visible", ["20", "yes"], "True\nFalse"),
+      exact("hidden-young", ["17", "yes"], "False\nTrue", "hidden"),
+      exact("hidden-no-pass", ["20", "no"], "False\nTrue", "hidden"),
     ],
   ),
   validation(

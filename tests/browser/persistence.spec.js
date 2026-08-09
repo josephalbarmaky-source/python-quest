@@ -245,6 +245,10 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   expect(largeSizes.code).toBeCloseTo(normalSizes.code, 5);
   expect(largeSizes.animation).toBeGreaterThan(0.1);
 
+  await page.getByLabel("Blue-green", { exact: true }).check();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "decoder");
+  await expect(page.locator("#app")).toHaveAttribute("data-theme", "decoder");
+
   const saved = await page.evaluate((key) => {
     const keys = Object.keys(localStorage);
     return {
@@ -256,7 +260,7 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   expect(saved.settings).toEqual({
     motion: "full",
     fontScale: "large",
-    theme: "light",
+    theme: "decoder",
   });
 
   await page.getByRole("button", { name: "Close" }).click();
@@ -264,9 +268,9 @@ test("public settings repair, apply, persist, and honor explicit motion control"
   await openSettings(page);
   await expect(page.getByLabel("Full motion", { exact: true })).toBeChecked();
   await expect(page.getByLabel("Large (115%)", { exact: true })).toBeChecked();
-  await expect(page.getByLabel("Light", { exact: true })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("#app")).toHaveAttribute("data-theme", "light");
+  await expect(page.getByLabel("Blue-green", { exact: true })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "decoder");
+  await expect(page.locator("#app")).toHaveAttribute("data-theme", "decoder");
 
   await page.getByLabel("Follow system", { exact: true }).check();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "system");

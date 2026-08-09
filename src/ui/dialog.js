@@ -216,6 +216,7 @@ export function openSettingsDialog(
       choices: [
         { value: "dark", label: "Dark" },
         { value: "light", label: "Light" },
+        { value: "decoder", label: "Blue-green" },
       ],
       onChange: (theme) => onChange?.({ theme }),
     }),

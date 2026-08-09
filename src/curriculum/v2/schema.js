@@ -61,7 +61,7 @@ const MATCHER_KEYS = Object.freeze({
   sourceFeature: ["kind", "feature", "min", "max"],
   call: ["kind", "name", "receiver", "min", "max", "argCount"],
   operator: ["kind", "node", "operator", "withinCall"],
-  assignment: ["kind", "target", "valueNode"],
+  assignment: ["kind", "target", "valueNode", "min", "max"],
   function: ["kind", "name", "parameters", "defaults"],
   class: ["kind", "name", "methods"],
   import: ["kind", "module", "name", "alias"],
@@ -1588,6 +1588,7 @@ function validateMatcher(matcher) {
     }
   } else if (matcher.kind === "assignment") {
     ensureString(matcher.target, "assignment matcher.target");
+    validateCountBounds(matcher);
     if (matcher.valueNode !== undefined) {
       ensureString(matcher.valueNode, "assignment matcher.valueNode");
     }
