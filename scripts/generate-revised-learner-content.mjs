@@ -17,15 +17,19 @@ const mappingPath = resolve(
 );
 
 const COMPATIBILITY_NOTES = Object.freeze({
+  7: "The variable introduction now includes one update, preserving the former Level 8 reassignment practice while keeping stable IDs.",
+  8: "This level now introduces type(value) and str(value) together as an inspect-then-convert bridge.",
+  10: "This level now introduces upper() and lower(); the former multi-value f-string depth remains in the Level 12 checkpoint.",
   11: "Example and starter use a clear name prompt; the deterministic name fixture is unchanged.",
   12: "Example and starter use a clear name prompt; the deterministic name fixture is unchanged.",
   13: "Example and starter use a clear numeric-token prompt; visible and hidden numeric fixtures are unchanged.",
   14: "Example and starter use a clear trail-word prompt; visible and hidden word fixtures are unchanged.",
-  15: "Example and starter use a clear age prompt; visible and hidden numeric fixtures are unchanged.",
+  15: "This level now combines ordering comparisons with and/or; authored age-and-pass fixtures cover both operators.",
   16: "Example and starter use a clear readiness prompt; visible and hidden answer fixtures are unchanged.",
   17: "Example and starter use a clear score prompt; visible and hidden numeric fixtures are unchanged.",
   18: "Example and starter use clear name and age prompts; visible and hidden two-answer fixtures are unchanged.",
   22: "The former three-value range lesson is narrowed to the required range(start, stop) bridge; validation, reference solution, fixtures, near misses, and concept policy move together while the level ID and reward remain unchanged.",
+  28: "This level adds indexed list replacement before append(); list iteration and the Level 30 checkpoint remain unchanged.",
   39: "Starter uses a permitted membership expression instead of the unavailable Boolean literal.",
   43: "Starter supplies a valid function body and an intentionally wrong output.",
   44: "Starter supplies a valid parameterized function body and an intentionally wrong greeting.",
@@ -69,10 +73,20 @@ function worked(code, stdout, explanation) {
 // example. The game keeps the teaching idea but uses an independent scenario
 // so learners still have to transfer the idea to their own mission.
 const EXAMPLE_ADAPTATIONS = Object.freeze({
+  7: worked(
+    'camp = "Pine"\nprint(camp)\ncamp = "River"\nprint(camp)',
+    "Pine\nRiver",
+    "The second assignment replaces the first stored camp before the second print.",
+  ),
   8: worked(
-    'weather = "clear"\nprint(weather)\nweather = "rain"\nprint(weather)',
-    "clear\nrain",
-    'The later assignment replaces "clear" with "rain" before the second print.',
+    "distance = 5\nprint(type(distance))\ntext_distance = str(distance)\nprint(text_distance)",
+    "<class 'int'>\n5",
+    "type() reports an integer, and str() makes a text copy for the second line.",
+  ),
+  10: worked(
+    'label = "River Camp"\nprint(label.upper())\nprint(label.lower())',
+    "RIVER CAMP\nriver camp",
+    "Each text method makes a differently cased copy of the same stored label.",
   ),
   11: worked(
     'trail = input("Which trail should we take? ")\nprint(f"Route: {trail}")',
@@ -88,6 +102,11 @@ const EXAMPLE_ADAPTATIONS = Object.freeze({
     'color = input("Which flag color? ")\nprint(color == "blue")',
     "False",
     'With the sample answer "green", the stored text does not equal "blue", so Python answers False.',
+  ),
+  15: worked(
+    'score = 8\nchecked_in = "yes"\nprint(score >= 5 and checked_in == "yes")\nprint(score < 5 or checked_in != "yes")',
+    "True\nFalse",
+    "and needs both checks; or needs at least one. Here only the first combined question succeeds.",
   ),
   17: worked(
     'temperature = int(input("What is the temperature? "))\nif temperature < 10:\n    print("cold")\nelif temperature < 20:\n    print("mild")\nelse:\n    print("warm")',
@@ -130,9 +149,9 @@ const EXAMPLE_ADAPTATIONS = Object.freeze({
     "Index 2 selects the third item because list positions begin at 0.",
   ),
   28: worked(
-    'tools = ["lamp"]\ntools.append("compass")\nprint(tools)',
-    "['lamp', 'compass']",
-    'append() places "compass" after the item already in the list.',
+    'tools = ["lamp", "rope"]\ntools[1] = "map"\ntools.append("compass")\nprint(tools)',
+    "['lamp', 'map', 'compass']",
+    'Index 1 replaces "rope", then append() places "compass" at the end.',
   ),
   29: worked(
     'camps = ["Pine", "River"]\nfor camp in camps:\n    print(camp)',

@@ -1,7 +1,9 @@
 export default {
   13: ['tokens = int(input("How many trail tokens? "))\nprint(tokens)'],
   14: ['word = input("Which trail word? ")\nprint(word == "rope")'],
-  15: ['age = int(input("How old are you? "))\nprint(age >= 19)'],
+  15: [
+    'age = int(input("How old are you? "))\npass_word = input("Do you have a pass? ")\nprint(age >= 21 and pass_word == "yes")\nprint(age < 18 or pass_word != "yes")',
+  ],
   16: [
     'answer = input("Are you ready? ")\nif answer == "yes":\n    print("Open")\nprint("Closed")',
   ],

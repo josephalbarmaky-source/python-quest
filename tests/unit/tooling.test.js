@@ -8,7 +8,10 @@ import { getLevel, levels } from "../../src/curriculum/index.js";
 import { createInitialState } from "../../src/state/reducer.js";
 import { createAppShell } from "../../src/ui/app-shell.js";
 import { renderCelebration } from "../../src/ui/celebration.js";
-import { openDestructiveDialog } from "../../src/ui/dialog.js";
+import {
+  openDestructiveDialog,
+  openSettingsDialog,
+} from "../../src/ui/dialog.js";
 import { renderLesson } from "../../src/ui/lesson-view.js";
 import { renderTrailMap } from "../../src/ui/trail-map.js";
 import viteConfig, {
@@ -143,15 +146,20 @@ test("renders lesson anatomy in locked order with text-only curriculum content",
     ),
   ).toEqual([
     "Mission",
-    "What",
-    "Teaching points",
-    "Why",
-    "Example",
-    "Challenge",
-    "What your code needs to do",
+    "Here's the idea",
+    "Tiny example",
+    "Try it",
     "Reward",
     "Hints",
   ]);
+  expect(host.querySelector("details > summary")?.textContent).toBe(
+    "More detail",
+  );
+  expect(host.querySelector("details > summary > h3")?.textContent).toBe(
+    "More detail",
+  );
+  expect(host.querySelector("details")?.open).toBe(false);
+  expect(host.querySelector("details")?.textContent).toContain("Why it helps");
   expect(host.querySelector("img")).toBeNull();
   expect(host.textContent).toContain(
     '<img src=x onerror="alert(1)">Teaching text',
@@ -178,13 +186,13 @@ test("renders Level 1 teaching points in beginner-friendly language", () => {
   );
 });
 
-test("renders an example's authored error output in the existing Example region", () => {
+test("renders an example's authored error output in the Tiny example region", () => {
   const host = document.createElement("div");
 
   renderLesson(host, getLevel(49));
 
   const example = [...host.querySelectorAll(".lesson-section")].find(
-    (section) => section.querySelector("h3")?.textContent === "Example",
+    (section) => section.querySelector("h3")?.textContent === "Tiny example",
   );
   expect(example?.textContent).toContain("Error output");
   expect(example?.textContent).toContain(
@@ -198,9 +206,7 @@ test("renders teaching points as a scoped definition-list grid", () => {
 
   renderLesson(host, getLevel(2));
 
-  const points = [...host.querySelectorAll(".lesson-section")].find(
-    (section) => section.querySelector("h3")?.textContent === "Teaching points",
-  );
+  const points = host.querySelector(".lesson-details");
   expect(
     points?.querySelector("dl")?.classList.contains("teaching-points-list"),
   ).toBe(true);
@@ -212,6 +218,33 @@ test("renders teaching points as a scoped definition-list grid", () => {
   );
   expect(styles).toContain(".teaching-points-list dt,");
   expect(styles).toContain(".teaching-points-list dd {");
+});
+
+test("offers an accessible optional blue-green theme", () => {
+  const host = document.createElement("div");
+  const onChange = vi.fn();
+
+  openSettingsDialog(host, {
+    settings: { theme: "dark", motion: "system", fontScale: "normal" },
+    onChange,
+  });
+
+  const choices = [...host.querySelectorAll('input[name="theme"]')];
+  expect(choices.map(({ value }) => value)).toEqual([
+    "dark",
+    "light",
+    "decoder",
+  ]);
+  const blueGreen = choices.find(({ value }) => value === "decoder");
+  expect(blueGreen?.parentElement?.textContent).toContain("Blue-green");
+  blueGreen.checked = true;
+  blueGreen.dispatchEvent(new Event("change"));
+  expect(onChange).toHaveBeenCalledWith({ theme: "decoder" });
+
+  const tokens = readFileSync("src/styles/tokens.css", "utf8");
+  expect(tokens).toContain('html[data-theme="decoder"] {');
+  expect(tokens).toContain("--page-background: #020617;");
+  expect(tokens).toContain("--accent: #10b981;");
 });
 
 test("renders no authored hints initially and invokes the lesson hint callback once", () => {

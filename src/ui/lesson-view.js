@@ -35,29 +35,10 @@ export function renderLesson(
     createElement(document, "p", level.objective),
   );
 
-  const what = createSection(document, "What");
-  what.append(createElement(document, "p", level.lesson.what));
+  const idea = createSection(document, "Here's the idea");
+  idea.append(createElement(document, "p", level.lesson.what));
 
-  if (level.lesson.symbols.length > 0) {
-    const points = createSection(document, "Teaching points");
-    const list = document.createElement("dl");
-    list.className = "teaching-points-list";
-    for (const symbol of level.lesson.symbols) {
-      list.append(
-        createElement(document, "dt", symbol.code),
-        createElement(document, "dd", symbol.meaning),
-      );
-    }
-    points.append(list);
-    lesson.append(title, mission, what, points);
-  } else {
-    lesson.append(title, mission, what);
-  }
-
-  const why = createSection(document, "Why");
-  why.append(createElement(document, "p", level.lesson.why));
-
-  const example = createSection(document, "Example");
+  const example = createSection(document, "Tiny example");
   const exampleCode = createElement(document, "pre", level.lesson.example.code);
   exampleCode.className = "lesson-code";
   const hasErrorOutput = Boolean(level.lesson.example.stderr);
@@ -77,15 +58,39 @@ export function renderLesson(
     createElement(document, "p", level.lesson.example.explanation),
   );
 
-  const challenge = createSection(document, "Challenge");
-  challenge.append(createElement(document, "p", level.challenge.brief));
-
-  const successCriteria = createSection(document, "What your code needs to do");
+  const tryIt = createSection(document, "Try it");
+  tryIt.append(createElement(document, "p", level.challenge.brief));
+  const criteriaHeading = createElement(document, "h4", "Your goal");
   const criteriaList = document.createElement("ul");
   for (const criterion of level.challenge.successCriteria) {
     criteriaList.append(createElement(document, "li", criterion));
   }
-  successCriteria.append(criteriaList);
+  tryIt.append(criteriaHeading, criteriaList);
+
+  const details = document.createElement("details");
+  details.className = "lesson-details";
+  const detailsSummary = document.createElement("summary");
+  detailsSummary.append(createElement(document, "h3", "More detail"));
+  details.append(detailsSummary);
+  const detailsContent = document.createElement("div");
+  detailsContent.className = "lesson-details-content";
+  if (level.lesson.symbols.length > 0) {
+    detailsContent.append(createElement(document, "h4", "Code pieces"));
+    const list = document.createElement("dl");
+    list.className = "teaching-points-list";
+    for (const symbol of level.lesson.symbols) {
+      list.append(
+        createElement(document, "dt", symbol.code),
+        createElement(document, "dd", symbol.meaning),
+      );
+    }
+    detailsContent.append(list);
+  }
+  detailsContent.append(
+    createElement(document, "h4", "Why it helps"),
+    createElement(document, "p", level.lesson.why),
+  );
+  details.append(detailsContent);
 
   const reward = createSection(document, "Reward");
   const badge = level.reward.badgeId
@@ -116,7 +121,7 @@ export function renderLesson(
   hintButton.onclick = onRevealHint;
   hints.append(hintList, hintButton);
 
-  lesson.append(why, example, challenge, successCriteria, reward, hints);
+  lesson.append(title, mission, idea, example, tryIt, details, reward, hints);
   host.replaceChildren(lesson);
   return lesson;
 }

@@ -86,7 +86,7 @@ const STARTER_COMPATIBILITY_REPLACEMENTS = Object.freeze({
   12: 'name = input("What is your name? ")\nrole = "navigator"\ncamp = "Pine"\nprint("change me")',
   13: 'tokens = int(input("How many trail tokens? "))\nprint(tokens)',
   14: 'word = input("Which trail word? ")\nprint(word)',
-  15: 'age = int(input("How old are you? "))\nprint(age)',
+  15: 'age = int(input("How old are you? "))\npass_word = input("Do you have a pass? ")\nprint(age >= 18)\nprint(age < 18)',
   16: 'ready = input("Are you ready? ")\n# Add an if / else decision here.',
   17: 'score = int(input("What is your score? "))\n# Add if, elif, and else branches.',
   18: 'name = input("What is your name? ")\nage = int(input("How old are you? "))\n# Classify this visitor with if / elif / else.',

@@ -422,7 +422,7 @@ test("normal lessons and the mobile All levels dialog have no serious or critica
   await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
 });
 
-test("dark and light themes keep cursor position and semantic colors accessible", async ({
+test("all themes keep cursor position and semantic colors accessible", async ({
   page,
 }) => {
   const completed = Object.fromEntries(
@@ -467,11 +467,10 @@ test("dark and light themes keep cursor position and semantic colors accessible"
     editorBox.y + editorBox.height - 1,
   );
 
-  for (const theme of ["dark", "light"]) {
+  const themeLabels = { dark: "Dark", light: "Light", decoder: "Blue-green" };
+  for (const theme of ["dark", "light", "decoder"]) {
     await page.getByRole("button", { name: "Settings" }).click();
-    await page
-      .getByLabel(theme === "dark" ? "Dark" : "Light", { exact: true })
-      .check();
+    await page.getByLabel(themeLabels[theme], { exact: true }).check();
     await page.getByRole("button", { name: "Close" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
     await assertNoSeriousOrCriticalAxeViolations(page);
@@ -497,7 +496,17 @@ test("a normal lesson exposes one visible level heading followed by ordered less
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".mission-main h2")).toHaveCount(1);
   await expect(page.getByRole("heading", { name: /Level 1:/ })).toBeVisible();
-  await expect(page.locator(".lesson-section > h3")).toHaveCount(9);
+  await expect(page.locator(".lesson-section > h3")).toHaveText([
+    "Mission",
+    "Here's the idea",
+    "Tiny example",
+    "Try it",
+    "Reward",
+    "Hints",
+  ]);
+  await expect(page.locator(".lesson-details > summary")).toHaveText(
+    "More detail",
+  );
 });
 
 test("Level 1 uses plain-language console labels and progressively reveals persisted hints", async ({

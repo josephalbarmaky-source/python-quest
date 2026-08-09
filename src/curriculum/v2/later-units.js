@@ -223,16 +223,19 @@ const definitions = [
   },
   {
     id: 28,
-    title: "Add an Item",
-    concepts: ["C_LIST_APPEND"],
-    tool: "append()",
-    what: "list.append(value) adds one value to the end of a list.",
-    code: 'supplies = ["rope", "water"]\nsupplies.append("map")\nprint(supplies)',
-    output: "['rope', 'water', 'map']",
-    brief: "Append map to supplies, then print the completed list.",
-    starter: 'supplies = ["rope", "water"]\n# Append map.\nprint(supplies)',
-    hint: 'Call supplies.append("map").',
+    title: "Change and Add List Items",
+    concepts: ["C_LIST_UPDATE", "C_LIST_APPEND"],
+    tool: "list[index] = value and append()",
+    what: "Assigning to list[index] replaces one item. append() adds a new item at the end.",
+    code: 'supplies = ["rope", "water"]\nsupplies[0] = "map"\nsupplies.append("snacks")\nprint(supplies)',
+    output: "['map', 'water', 'snacks']",
+    brief:
+      "Replace rope with map, append snacks, then print the completed list.",
+    starter:
+      'supplies = ["rope", "water"]\n# Replace rope, then append snacks.\nprint(supplies)',
+    hint: 'Use supplies[0] = "map", then supplies.append("snacks").',
     require: [
+      { kind: "assignment", target: "supplies[0]" },
       {
         kind: "call",
         name: "append",

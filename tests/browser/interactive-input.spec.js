@@ -139,9 +139,9 @@ test("keeps prompted previews, ordered transcripts, and authored fixtures for ev
     },
     {
       levelId: 15,
-      answers: ["17"],
-      prompts: ["How old are you? "],
-      preview: "False",
+      answers: ["20", "yes"],
+      prompts: ["How old are you? ", "Do you have a pass? "],
+      preview: "True\nFalse",
     },
     {
       levelId: 16,

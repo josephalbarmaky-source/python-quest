@@ -1,3 +1,4 @@
 supplies = ["rope", "water"]
-supplies.append("map")
+supplies[0] = "map"
+supplies.append("snacks")
 print(supplies)

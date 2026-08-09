@@ -23,11 +23,13 @@ const EXPECTED_UNLOCKS = [
   [4, ["C_ADD_SUB"]],
   [5, ["C_MULT_DIV_GROUP"]],
   [7, ["C_NAME", "C_ASSIGNMENT"]],
+  [8, ["C_TYPE", "C_STR"]],
   [9, ["C_F_STRING"]],
+  [10, ["C_UPPER", "C_LOWER"]],
   [11, ["C_INPUT"]],
   [13, ["C_INT_CONVERSION"]],
   [14, ["C_EQUALITY"]],
-  [15, ["C_ORDERING"]],
+  [15, ["C_ORDERING", "C_BOOLEAN_AND", "C_BOOLEAN_OR"]],
   [16, ["C_IF_ELSE"]],
   [17, ["C_ELIF"]],
   [19, ["C_NAME_AUG_ASSIGN"]],
@@ -37,7 +39,7 @@ const EXPECTED_UNLOCKS = [
   [25, ["C_LIST_LITERAL"]],
   [26, ["C_LEN"]],
   [27, ["C_LIST_INDEX"]],
-  [28, ["C_LIST_APPEND"]],
+  [28, ["C_LIST_UPDATE", "C_LIST_APPEND"]],
   [31, ["C_DICT_LITERAL"]],
   [32, ["C_DICT_LOOKUP"]],
   [33, ["C_DICT_UPDATE"]],
@@ -272,8 +274,8 @@ function expectBoundary(results, offset) {
 }
 
 describe("version-two atomic concept definitions", () => {
-  test("matches the exact 63-concept design unlock map", () => {
-    expect(concepts).toHaveLength(63);
+  test("matches the exact 70-concept design unlock map", () => {
+    expect(concepts).toHaveLength(70);
     expect(concepts.map(({ id, unlockLevel }) => [id, unlockLevel])).toEqual(
       EXPECTED_CONCEPTS,
     );
@@ -449,6 +451,14 @@ describe("version-two cumulative profiles", () => {
   });
 
   test("keeps sibling descriptors separate at their first-use levels", () => {
+    expect(profileFor(7).calls).not.toContain("type");
+    expect(profileFor(8).calls).toEqual(
+      expect.arrayContaining(["type", "str"]),
+    );
+    expect(profileFor(9).methods).not.toContain("upper");
+    expect(profileFor(10).methods).toEqual(
+      expect.arrayContaining(["upper", "lower"]),
+    );
     expect(profileFor(4).operators).toEqual(["UAdd", "USub", "Add", "Sub"]);
     expect(profileFor(4).operators).not.toContain("Mult");
     expect(profileFor(5).operators).toEqual([
@@ -462,14 +472,19 @@ describe("version-two cumulative profiles", () => {
     ]);
     expect(profileFor(14).operators.slice(-2)).toEqual(["Eq", "NotEq"]);
     expect(profileFor(14).operators).not.toContain("Lt");
-    expect(profileFor(15).operators.slice(-6)).toEqual([
+    expect(profileFor(15).operators.slice(-8)).toEqual([
       "Eq",
       "NotEq",
       "Lt",
       "LtE",
       "Gt",
       "GtE",
+      "And",
+      "Or",
     ]);
+    expect(profileFor(15).operators).toEqual(
+      expect.arrayContaining(["And", "Or"]),
+    );
     expect(profileFor(16).sourceFeatures).not.toContain("C_ELIF");
     expect(profileFor(17).sourceFeatures).toContain("C_ELIF");
     expect(profileFor(35).sourceFeatures).toContain("C_TUPLE_UNPACK");
@@ -477,6 +492,8 @@ describe("version-two cumulative profiles", () => {
     expect(profileFor(37).sourceFeatures).toContain("C_TUPLE_LITERAL");
     expect(profileFor(21).rangeArgCounts).toEqual([1]);
     expect(profileFor(22).rangeArgCounts).toEqual([1, 2]);
+    expect(profileFor(27).assignments).not.toContain("Subscript");
+    expect(profileFor(28).assignments).toContain("Subscript");
   });
 
   test("keeps file, import, random, and object capabilities atomic", () => {
@@ -515,9 +532,18 @@ describe("version-two cumulative profiles", () => {
 describe("backward-compatible harness feature gates", () => {
   test("rejects each future sibling and accepts it at first use", () => {
     const boundaryCases = [
+      ["value = 7\nprint(type(value))\nprint(str(value))", 7, 8],
+      [
+        'signal = "Trail Ready"\nprint(signal.upper())\nprint(signal.lower())',
+        9,
+        10,
+      ],
       ["print(2 * 3)", 4, 5],
       ["print((2 + 3))", 4, 5],
       ["print(2 < 3)", 14, 15],
+      ["print(2 < 3 and 4 > 1)", 14, 15],
+      ["print(2 > 3 or 4 > 1)", 14, 15],
+      ['items = ["rope", "water"]\nitems[0] = "map"\nprint(items)', 27, 28],
       [
         'if 1 == 0:\n    print("a")\nelif 1 == 1:\n    print("b")\nelse:\n    print("c")',
         16,
@@ -1349,6 +1375,11 @@ describe("backward-compatible harness feature gates", () => {
       },
       { code: "def ready():\n    pass\nready()", levelId: 26, legacy: true },
       { code: "pair = (1, 2)", levelId: 23, legacy: true },
+      {
+        code: 'items = ["rope"]\nitems[0] = "map"\nprint(items)',
+        levelId: 22,
+        legacy: true,
+      },
       {
         code: "import random\nrandom.seed(4)\nprint(random.randint(1, 6))",
         levelId: 38,

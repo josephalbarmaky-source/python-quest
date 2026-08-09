@@ -106,6 +106,19 @@ describe("Trailcraft Foundation shell", () => {
     controller.destroy();
   });
 
+  test("applies the optional blue-green theme to both roots", () => {
+    const initialState = {
+      ...createInitialState(),
+      settings: { ...createInitialState().settings, theme: "decoder" },
+    };
+    const { controller, elements } = controllerHarness(initialState);
+
+    expect(elements.root.getAttribute("data-theme")).toBe("decoder");
+    expect(document.documentElement.getAttribute("data-theme")).toBe("decoder");
+
+    controller.destroy();
+  });
+
   test("updates the visible cursor position from the mounted editor selection", () => {
     const initialState = {
       ...createInitialState(),
