@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { levels, getLevel, getValidation } from "../../src/curriculum/index.js";
-import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+import { loadPythonHarness } from "../helpers/python-harness.js";
 import { fixtures } from "../fixtures/v3/index.js";
 
 function gradePrograms(programs) {
@@ -17,7 +17,7 @@ function gradePrograms(programs) {
     "python3",
     [
       "-c",
-      `${PYTHON_HARNESS_SOURCE}
+      `${loadPythonHarness}
 import sys
 reports = []
 for job in _pq_json.load(sys.stdin):
@@ -37,7 +37,7 @@ print(_pq_json.dumps(reports))
       timeout: 60_000,
     },
   );
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   const reports = JSON.parse(result.stdout);
   expect(
     reports

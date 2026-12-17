@@ -4,7 +4,7 @@ import { levels, getValidation } from "../../src/curriculum/index.js";
 import { fixtures } from "../fixtures/v3/index.js";
 import { buildAuditJobs, buildShelfJobs } from "../../src/qa/audit.js";
 import { UNITS } from "../../src/curriculum/structure.js";
-import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+import { loadPythonHarness } from "../helpers/python-harness.js";
 
 test("every v3 artifact, unfinished practice and Shelf example agrees with the Python grader", () => {
   const shelfJobs = buildShelfJobs(levels, UNITS, getValidation);
@@ -12,7 +12,7 @@ test("every v3 artifact, unfinished practice and Shelf example agrees with the P
     ...buildAuditJobs(levels, fixtures, getValidation),
     ...shelfJobs,
   ];
-  const script = `${PYTHON_HARNESS_SOURCE}
+  const script = `${loadPythonHarness}
 import sys
 jobs = _pq_json.load(sys.stdin)
 failures = []
@@ -36,7 +36,7 @@ print(_pq_json.dumps({"checked": len(jobs), "failures": failures}))
     maxBuffer: 8 * 1024 * 1024,
     timeout: 60_000,
   });
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   const report = JSON.parse(result.stdout);
   expect(report.failures, JSON.stringify(report.failures, null, 2)).toEqual([]);
   expect(report.checked).toBe(levels.length * 6 + shelfJobs.length);

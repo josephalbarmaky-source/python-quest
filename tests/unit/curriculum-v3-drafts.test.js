@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { expect, test } from "vitest";
 import { levels, getValidation } from "../../src/curriculum/index.js";
-import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+import { loadPythonHarness } from "../helpers/python-harness.js";
 
 test("fresh practice and task drafts require learner-written code before passing", () => {
   const jobs = levels.flatMap((level) =>
@@ -23,7 +23,7 @@ test("fresh practice and task drafts require learner-written code before passing
     "python3",
     [
       "-c",
-      `${PYTHON_HARNESS_SOURCE}
+      `${loadPythonHarness}
 import sys
 jobs = _pq_json.load(sys.stdin)
 passing = []
@@ -46,6 +46,6 @@ print(_pq_json.dumps({'passing': passing, 'harnessErrors': harness_errors}))
       maxBuffer: 2 * 1024 * 1024,
     },
   );
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   expect(JSON.parse(result.stdout)).toEqual({ passing: [], harnessErrors: [] });
 }, 65000);

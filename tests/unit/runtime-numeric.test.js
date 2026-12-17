@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { describe, expect, test } from "vitest";
-import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+import { loadPythonHarness } from "../helpers/python-harness.js";
 import { assertMainToWorkerMessage } from "../../src/runtime/protocol.js";
 import { describeInputRequests } from "../../src/editor/input-requests.js";
 
@@ -55,13 +55,13 @@ function payload(
 }
 
 function check(cases) {
-  const script = `${PYTHON_HARNESS_SOURCE}\nimport sys\nitems = _pq_json.load(sys.stdin)\nresults = []\nfor item in items:\n    policy = _pq_analyze_source(item)\n    results.append({"policy": policy, "result": _pq_run_case(item) if policy["ok"] else None})\nprint(_pq_json.dumps(results))\n`;
+  const script = `${loadPythonHarness}\nimport sys\nitems = _pq_json.load(sys.stdin)\nresults = []\nfor item in items:\n    policy = _pq_analyze_source(item)\n    results.append({"policy": policy, "result": _pq_run_case(item) if policy["ok"] else None})\nprint(_pq_json.dumps(results))\n`;
   const result = spawnSync("python3", ["-c", script], {
     input: JSON.stringify(cases),
     encoding: "utf8",
     maxBuffer: 1024 * 1024,
   });
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   return JSON.parse(result.stdout);
 }
 

@@ -18,6 +18,7 @@ import {
 } from "../../tests/fixtures/legacy/curriculum/v2/concepts.js";
 import { normalizeLevelV2 } from "../../tests/fixtures/legacy/curriculum/v2/schema.js";
 import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+import { loadPythonHarness } from "../helpers/python-harness.js";
 
 const getLevel = (id) => legacyLevels.find((level) => level.id === id);
 const getValidation = (id) =>
@@ -189,7 +190,7 @@ function analyzeCases(cases) {
       }),
     ),
   );
-  const script = `${PYTHON_HARNESS_SOURCE}
+  const script = `${loadPythonHarness}
 import json
 import sys
 print(json.dumps([_pq_analyze_source(item) for item in json.loads(sys.argv[1])]))
@@ -198,7 +199,7 @@ print(json.dumps([_pq_analyze_source(item) for item in json.loads(sys.argv[1])])
     encoding: "utf8",
     maxBuffer: 1024 * 1024,
   });
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   return JSON.parse(result.stdout);
 }
 
@@ -228,7 +229,7 @@ function verifyLevelTwoCompletion(code) {
       assertions: [{ type: "stdoutExact", value: "Ready" }],
     },
   };
-  const script = `${PYTHON_HARNESS_SOURCE}
+  const script = `${loadPythonHarness}
 import json
 import sys
 payload = json.loads(sys.argv[1])
@@ -240,7 +241,7 @@ print(json.dumps({"analysis": analysis, "result": result}))
     encoding: "utf8",
     maxBuffer: 1024 * 1024,
   });
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   return JSON.parse(result.stdout);
 }
 
@@ -256,7 +257,7 @@ function runAuthoredCase(levelId, code) {
       ({ id }) => id === level.challenge.visibleCaseId,
     ),
   };
-  const script = `${PYTHON_HARNESS_SOURCE}
+  const script = `${loadPythonHarness}
 import json
 import sys
 payload = json.loads(sys.argv[1])
@@ -268,7 +269,7 @@ print(json.dumps({"analysis": analysis, "result": result}))
     encoding: "utf8",
     maxBuffer: 1024 * 1024,
   });
-  expect(result.status, result.stderr).toBe(0);
+  expect(result.status, result.error?.message ?? result.stderr).toBe(0);
   return JSON.parse(result.stdout);
 }
 
