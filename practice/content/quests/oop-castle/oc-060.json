@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "oc-060",
+  "region": "oop-castle",
+  "order": 60,
+  "kind": "boss",
+  "title": "The Uninstantiable",
+  "concepts": ["abc", "dataclasses", "enums", "classmethod", "composition"],
+  "difficulty": 5,
+  "xp": 220,
+  "lore": "The castle archive has been reorganised by a committee, which means it is now four great ideas wearing one robe. The robe is called `Archive`, and it is made of: a blueprint that refuses to be built (`Artifact`), a record written by a decorator (`Tome`), a fixed set of shelves (`Shelf`), and a classmethod that reads rows and assembles the whole thing (`from_rows`).\n\nThe archivist is the Uninstantiable - a figure made entirely of unfinished methods - and it blocks the door until the archiving works. \"I have no body,\" it says, \"only a promise. Build the things that keep the promise. Group them by shelf. And when you are done, tell me which of my methods are still unfinished - I like to keep an inventory of my own gaps.\"",
+  "brief": "Build the castle archive:\n\n**`Artifact(ABC)`** - abstract method `activate(self)`; it cannot be instantiated.\n\n**`Tome(Artifact)`** - a dataclass with `title: str` and `pages: int = 1`; `activate()` returns `\"<title> opens\"`.\n\n**`Shelf(Enum)`** - `LOW = 1`, `HIGH = 2`.\n\n**`Archive`** - composes shelves and artifacts:\n- `add(shelf, artifact)` appends the pair and returns `self` (fluent),\n- `holdings()` returns `{shelf name: count}` for every Shelf, including empty ones,\n- `activations()` returns `activate()` for every stored artifact, in order,\n- `from_rows(rows)` is a **classmethod**: rows are `(shelf name, title)` pairs, it builds `Tome(title)` for each and returns a `cls()` archive (so a subclass gets a subclass),\n- `unfinished()` returns the sorted abstract method names of `Artifact`.\n\n```python\nArchive.from_rows([('LOW', 'A'), ('HIGH', 'B')]).holdings()\n# {'LOW': 1, 'HIGH': 1}\n```",
+  "starter_code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Artifact(ABC):\n    def activate(self):\n        # TODO: make it abstract\n        return \"\"\n\n\n@dataclass\nclass Tome(Artifact):\n    title: str\n    pages: int = 1\n\n    def activate(self):\n        # TODO\n        return \"\"\n\n\nclass Shelf(Enum):\n    # BUG: duplicate values make HIGH an alias\n    LOW = 1\n    HIGH = 1\n\n\nclass Archive:\n    def __init__(self):\n        self._items = []\n\n    def add(self, shelf, artifact):\n        self._items.append((shelf, artifact))\n        # TODO: return self\n\n    def holdings(self):\n        # TODO: count per shelf, including empty shelves\n        return {}\n\n    def activations(self):\n        # TODO\n        return []\n\n    @classmethod\n    def from_rows(cls, rows):\n        # TODO: build a cls() archive from (shelf name, title) rows\n        return cls()\n\n    def unfinished(self):\n        # TODO: sorted abstract method names of Artifact\n        return []\n",
+  "hints": [
+    "Four small ideas: @abstractmethod for the blueprint, a plain @dataclass for the record, unique enum values, and a classmethod that uses cls().",
+    "holdings: start from {shelf.name: 0 for shelf in Shelf}, then add one per stored pair - that keeps empty shelves in the report.",
+    "from_rows: archive = cls(); for shelf_name, title in rows: archive.add(Shelf[shelf_name], Tome(title)); return archive. unfinished: sorted(Artifact.__abstractmethods__)."
+  ],
+  "solution": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\n@dataclass\nclass Tome(Artifact):\n    title: str\n    pages: int = 1\n\n    def activate(self):\n        return f\"{self.title} opens\"\n\n\nclass Shelf(Enum):\n    LOW = 1\n    HIGH = 2\n\n\nclass Archive:\n    def __init__(self):\n        self._items = []\n\n    def add(self, shelf, artifact):\n        self._items.append((shelf, artifact))\n        return self\n\n    def holdings(self):\n        counts = {shelf.name: 0 for shelf in Shelf}\n        for shelf, _artifact in self._items:\n            counts[shelf.name] += 1\n        return counts\n\n    def activations(self):\n        return [artifact.activate() for _shelf, artifact in self._items]\n\n    @classmethod\n    def from_rows(cls, rows):\n        archive = cls()\n        for shelf_name, title in rows:\n            archive.add(Shelf[shelf_name], Tome(title))\n        return archive\n\n    def unfinished(self):\n        return sorted(Artifact.__abstractmethods__)\n",
+  "tests": [
+    {
+      "name": "a tome activates",
+      "code": "eq(Tome('History').activate(), 'History opens')"
+    },
+    {
+      "name": "the blueprint cannot be built",
+      "code": "raises(TypeError, Artifact)"
+    },
+    {
+      "name": "shelves are looked up by value",
+      "code": "check(Shelf(2) is Shelf.HIGH)"
+    },
+    {
+      "name": "holdings are counted per shelf",
+      "code": "archive = Archive().add(Shelf.LOW, Tome('A')).add(Shelf.LOW, Tome('B')).add(Shelf.HIGH, Tome('C'))\neq(archive.holdings(), {'LOW': 2, 'HIGH': 1})"
+    },
+    {
+      "name": "rows become an archive",
+      "code": "archive = Archive.from_rows([('LOW', 'A'), ('HIGH', 'B')])\neq(archive.holdings(), {'LOW': 1, 'HIGH': 1})"
+    },
+    {
+      "name": "add is fluent",
+      "code": "archive = Archive()\ncheck(archive.add(Shelf.LOW, Tome('A')) is archive)"
+    },
+    {
+      "name": "activations are polymorphic",
+      "code": "class Lantern(Artifact):\n    def activate(self):\n        return 'glows'\narchive = Archive().add(Shelf.HIGH, Lantern())\neq(archive.activations(), ['glows'])",
+      "hidden": true
+    },
+    {
+      "name": "from_rows honours cls",
+      "code": "class Special(Archive):\n    pass\ncheck(type(Special.from_rows([])) is Special, 'a classmethod builds the actual class')",
+      "hidden": true
+    },
+    {
+      "name": "the unfinished methods are listed",
+      "code": "eq(Archive().unfinished(), ['activate'])",
+      "hidden": true
+    },
+    {
+      "name": "empty shelves still appear",
+      "code": "eq(Archive().holdings(), {'LOW': 0, 'HIGH': 0})",
+      "hidden": true
+    },
+    {
+      "name": "a tome is an artifact",
+      "code": "check(isinstance(Tome('A'), Artifact))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from abc import ABC\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Artifact(ABC):\n    def activate(self):\n        return \"\"\n\n\n@dataclass\nclass Tome(Artifact):\n    title: str\n    pages: int = 1\n\n    def activate(self):\n        return f\"{self.title} opens\"\n\n\nclass Shelf(Enum):\n    LOW = 1\n    HIGH = 2\n\n\nclass Archive:\n    def __init__(self):\n        self._items = []\n\n    def add(self, shelf, artifact):\n        self._items.append((shelf, artifact))\n        return self\n\n    def holdings(self):\n        counts = {shelf.name: 0 for shelf in Shelf}\n        for shelf, _artifact in self._items:\n            counts[shelf.name] += 1\n        return counts\n\n    def activations(self):\n        return [artifact.activate() for _shelf, artifact in self._items]\n\n    @classmethod\n    def from_rows(cls, rows):\n        archive = cls()\n        for shelf_name, title in rows:\n            archive.add(Shelf[shelf_name], Tome(title))\n        return archive\n\n    def unfinished(self):\n        return sorted(Artifact.__abstractmethods__)\n",
+      "reason": "the blueprint is not abstract: Artifact() can be built, so the Uninstantiable is instantiable"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\n@dataclass\nclass Tome(Artifact):\n    title: str\n    pages: int = 1\n\n    def activate(self):\n        return f\"{self.title} opens\"\n\n\nclass Shelf(Enum):\n    LOW = 1\n    HIGH = 1\n\n\nclass Archive:\n    def __init__(self):\n        self._items = []\n\n    def add(self, shelf, artifact):\n        self._items.append((shelf, artifact))\n        return self\n\n    def holdings(self):\n        counts = {shelf.name: 0 for shelf in Shelf}\n        for shelf, _artifact in self._items:\n            counts[shelf.name] += 1\n        return counts\n\n    def activations(self):\n        return [artifact.activate() for _shelf, artifact in self._items]\n\n    @classmethod\n    def from_rows(cls, rows):\n        archive = cls()\n        for shelf_name, title in rows:\n            archive.add(Shelf[shelf_name], Tome(title))\n        return archive\n\n    def unfinished(self):\n        return sorted(Artifact.__abstractmethods__)\n",
+      "reason": "HIGH shares LOW's value, so it is an alias and the holdings report loses it"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass\nfrom enum import Enum\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\n@dataclass\nclass Tome(Artifact):\n    title: str\n    pages: int = 1\n\n    def activate(self):\n        return f\"{self.title} opens\"\n\n\nclass Shelf(Enum):\n    LOW = 1\n    HIGH = 2\n\n\nclass Archive:\n    def __init__(self):\n        self._items = []\n\n    def add(self, shelf, artifact):\n        self._items.append((shelf, artifact))\n        return self\n\n    def holdings(self):\n        counts = {}\n        for shelf, _artifact in self._items:\n            counts[shelf.name] = counts.get(shelf.name, 0) + 1\n        return counts\n\n    def activations(self):\n        return [artifact.activate() for _shelf, artifact in self._items]\n\n    @staticmethod\n    def from_rows(rows):\n        archive = Archive()\n        for shelf_name, title in rows:\n            archive.add(Shelf[shelf_name], Tome(title))\n        return archive\n\n    def unfinished(self):\n        return sorted(Artifact.__abstractmethods__)\n",
+      "reason": "from_rows is a staticmethod hardcoding Archive, and holdings omits empty shelves"
+    }
+  ],
+  "reward_item": "abstract-scepter"
+}

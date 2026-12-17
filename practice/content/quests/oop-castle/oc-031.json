@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-031",
+  "region": "oop-castle",
+  "order": 31,
+  "kind": "quest",
+  "title": "The Honour System",
+  "concepts": ["encapsulation"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle vault has always had a public balance: anyone can read it, anyone can shout a new number into it, and last week someone did. The keeper is not angry. She is disappointed, which is worse.\n\n\"An underscore is not a lock,\" she says, writing `_balance` on the ledger. \"It is a promise. It says: this is mine, ask me nicely. Python will not stop a determined visitor from reaching in - but everyone on the team will know they broke the promise.\" She hands you a quill. \"Add the polite way in: a getter.\"",
+  "brief": "The `Vault` class exposes `self.balance` directly. Change it:\n\n- store the value as `_balance` (one leading underscore),\n- `get_balance(self)` returns it.\n\n```python\nvault = Vault(10)\nvault.get_balance()   # 10\n```\n\nThe underscore is a convention, not a lock: `vault._balance` still works, and that is exactly the point of the lesson. But `vault.balance` should no longer exist.",
+  "starter_code": "class Vault:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def get_balance(self):\n        # TODO: read the private-by-convention attribute\n        return self.balance\n",
+  "hints": [
+    "Rename the attribute everywhere it is used: `self._balance`.",
+    "The getter is one line: return the underscore attribute.",
+    "Do not use two underscores here - that triggers name mangling (the next quest). One underscore means 'internal, please'."
+  ],
+  "solution": "class Vault:\n    def __init__(self, balance):\n        self._balance = balance\n\n    def get_balance(self):\n        return self._balance\n",
+  "tests": [
+    {
+      "name": "the getter reads the balance",
+      "code": "eq(Vault(10).get_balance(), 10)"
+    },
+    {
+      "name": "the storage is underscore-named",
+      "code": "eq(Vault(7)._balance, 7)"
+    },
+    {
+      "name": "the public attribute is gone",
+      "code": "check(not hasattr(Vault(1), 'balance'), 'balance should now be _balance')",
+      "hidden": true
+    },
+    {
+      "name": "the underscore is a promise, not a lock",
+      "code": "vault = Vault(1)\nvault._balance = 5\neq(vault.get_balance(), 5, 'nothing stops direct access - it is a convention')",
+      "hidden": true
+    },
+    {
+      "name": "the getter reflects later changes",
+      "code": "vault = Vault(3)\nvault._balance += 4\neq(vault.get_balance(), 7)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Vault:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def get_balance(self):\n        return self.balance\n",
+      "reason": "nothing was renamed: the attribute is still public"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, balance):\n        self._balance = balance\n\n    def get_balance(self):\n        return None\n",
+      "reason": "the getter throws the value away"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, balance):\n        self.__balance = balance\n\n    def get_balance(self):\n        return self._balance\n",
+      "reason": "double underscore mangles the name to _Vault__balance, so _balance does not exist"
+    }
+  ]
+}

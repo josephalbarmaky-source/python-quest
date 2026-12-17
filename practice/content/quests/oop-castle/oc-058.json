@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-058",
+  "region": "oop-castle",
+  "order": 58,
+  "kind": "quest",
+  "title": "The Eight Ranks",
+  "concepts": ["enums"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The court has four ranks and, over the centuries, about nine spellings of each: 'page', 'Page', 'PAGE', 'the page', 'page (unpaid)'. The herald has had enough. \"A rank is not a string,\" she declares. \"A rank is one of four things. You should be able to ask its name, its number, and you should be able to find it by number without a dictionary of typos.\"\n\nShe opens a small box labelled Enum. \"Each member is unique. Each member has a name and a value. Iterate the box and you get exactly the members, once each - unless you give two of them the same value, in which case the second becomes an alias of the first and quietly disappears from the tour. Be careful with numbers.\"",
+  "brief": "Define an enum and two helpers:\n\n- `Rank(Enum)` with `PAGE = 1`, `KNIGHT = 2`, `NOBLE = 3`, `REGENT = 4` (no duplicate values!).\n- `rank_names()` returns the member names in order: `['PAGE', 'KNIGHT', 'NOBLE', 'REGENT']`.\n- `describe(rank)` returns `\"<name> (<value>)\"`, e.g. `\"REGENT (4)\"`.\n\n```python\nRank(2) is Rank.KNIGHT   # True\n```",
+  "starter_code": "from enum import Enum\n\n\nclass Rank(Enum):\n    # BUG: KNIGHT shares PAGE's value, so it is only an alias.\n    PAGE = 1\n    KNIGHT = 1\n    NOBLE = 3\n    REGENT = 4\n\n\ndef rank_names():\n    # TODO\n    return []\n\n\ndef describe(rank):\n    # TODO\n    return \"\"\n",
+  "hints": [
+    "Each member needs its own value - the outline says 1, 2, 3, 4.",
+    "`Rank(2)` looks a member up by value and gives back the unique member object.",
+    "Iterate `for rank in Rank`, and read `rank.name` / `rank.value`."
+  ],
+  "solution": "from enum import Enum\n\n\nclass Rank(Enum):\n    PAGE = 1\n    KNIGHT = 2\n    NOBLE = 3\n    REGENT = 4\n\n\ndef rank_names():\n    return [rank.name for rank in Rank]\n\n\ndef describe(rank):\n    return f\"{rank.name} ({rank.value})\"\n",
+  "tests": [
+    {
+      "name": "the values",
+      "code": "eq((Rank.PAGE.value, Rank.KNIGHT.value, Rank.NOBLE.value, Rank.REGENT.value), (1, 2, 3, 4))"
+    },
+    {
+      "name": "the names",
+      "code": "eq(Rank.KNIGHT.name, 'KNIGHT')"
+    },
+    {
+      "name": "lookup by value",
+      "code": "eq(Rank(2), Rank.KNIGHT)"
+    },
+    {
+      "name": "lookup gives the same object",
+      "code": "check(Rank(2) is Rank.KNIGHT, 'enum members are singletons')",
+      "hidden": true
+    },
+    {
+      "name": "the tour lists every member once",
+      "code": "eq(rank_names(), ['PAGE', 'KNIGHT', 'NOBLE', 'REGENT'])",
+      "hidden": true
+    },
+    {
+      "name": "describe",
+      "code": "eq(describe(Rank.REGENT), 'REGENT (4)')",
+      "hidden": true
+    },
+    {
+      "name": "no member is an alias",
+      "code": "eq(len(list(Rank)), 4, 'duplicate values become aliases and vanish from iteration')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Rank:\n    PAGE = 1\n    KNIGHT = 2\n    NOBLE = 3\n    REGENT = 4\n\n\ndef rank_names():\n    return [rank.name for rank in Rank]\n\n\ndef describe(rank):\n    return f\"{rank.name} ({rank.value})\"\n",
+      "reason": "a plain class has no members: iterating it fails and Rank.KNIGHT has no .name"
+    },
+    {
+      "code": "from enum import Enum\n\n\nclass Rank(Enum):\n    PAGE = 1\n    KNIGHT = 1\n    NOBLE = 3\n    REGENT = 4\n\n\ndef rank_names():\n    return [rank.name for rank in Rank]\n\n\ndef describe(rank):\n    return f\"{rank.name} ({rank.value})\"\n",
+      "reason": "KNIGHT is an alias of PAGE (same value), so it disappears from iteration and Rank(2) does not exist"
+    },
+    {
+      "code": "from enum import Enum\n\n\nclass Rank(Enum):\n    PAGE = 1\n    KNIGHT = 2\n    NOBLE = 3\n    REGENT = 4\n\n\ndef rank_names():\n    return [rank.value for rank in Rank]\n\n\ndef describe(rank):\n    return f\"{rank.name} ({rank.value})\"\n",
+      "reason": "rank_names returns the numbers instead of the names"
+    }
+  ]
+}

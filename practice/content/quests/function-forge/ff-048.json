@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ff-048",
+  "region": "function-forge",
+  "order": 48,
+  "kind": "quest",
+  "title": "Freeze an Argument",
+  "concepts": ["higher-order functions", "functools"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Not every argument should be decided at call time. `partial` takes a spell and a few of its arguments and freezes them in place – the result is a smaller spell waiting for whatever is left.\n\nThe smiths use it like a stencil: fix the shape once, stamp it many times.",
+  "brief": "`functools.partial(fn, ...)` freezes arguments into a new function: `add_ten = partial(add, 10)` means `add_ten(5)` calls `add(10, 5)`.\n\nWrite:\n\n- `power(base, exp)` – returns `base ** exp`.\n- `add(a, b)` – returns `a + b`.\n- `greet(greeting, name)` – returns `\"{greeting}, {name}!\"`.\n\nThen build four frozen spells with `partial`:\n\n- `square` – `power` with the exponent frozen to `2`\n- `cube` – `power` with the exponent frozen to `3`\n- `add_ten` – `add` with `10` fixed as the first argument\n- `hello` – `greet` with the greeting frozen to `\"Hello\"`\n\nA frozen spell still accepts the arguments you did not freeze, positionally or by keyword.",
+  "starter_code": "from functools import partial\n\n\ndef power(base, exp):\n    # TODO: base to the power exp.\n    pass\n\n\ndef add(a, b):\n    # TODO: the sum.\n    pass\n\n\ndef greet(greeting, name):\n    # TODO: an f-string: greeting, name!\n    pass\n\n\nsquare = None  # TODO: partial(power, exp=2)\ncube = None  # TODO: partial(power, exp=3)\nadd_ten = None  # TODO: partial(add, 10)\nhello = None  # TODO: partial(greet, 'Hello')\n",
+  "hints": [
+    "`partial(fn, ...)` returns a new callable. Whatever you pass is remembered; whatever you leave out is still requested at call time.",
+    "Freeze by keyword when the parameter has a name you want: `partial(power, exp=2)`. Freeze positionally when it is the first slot: `partial(add, 10)`.",
+    "`square(5)` becomes `power(5, exp=2)`. `hello('Ana')` becomes `greet('Hello', 'Ana')`. If you freeze the wrong slot, the remaining argument lands in the wrong parameter."
+  ],
+  "solution": "from functools import partial\n\n\ndef power(base, exp):\n    return base ** exp\n\n\ndef add(a, b):\n    return a + b\n\n\ndef greet(greeting, name):\n    return f'{greeting}, {name}!'\n\n\nsquare = partial(power, exp=2)\ncube = partial(power, exp=3)\nadd_ten = partial(add, 10)\nhello = partial(greet, 'Hello')\n",
+  "tests": [
+    {"name": "square freezes the exponent", "code": "eq(square(5), 25)\neq(square(0), 0)"},
+    {"name": "add ten fixes the first argument", "code": "eq(add_ten(5), 15)\neq(add_ten(-10), 0)"},
+    {"name": "hello fixes the greeting", "code": "eq(hello('Ana'), 'Hello, Ana!')"},
+    {"name": "cube is another frozen power", "code": "eq(cube(2), 8)\neq(cube(1), 1)"},
+    {"name": "the originals still take both arguments", "code": "eq(power(2, 10), 1024)\neq(add(1, 2), 3)\neq(greet('Hi', 'Bo'), 'Hi, Bo!')"},
+    {"name": "the remaining argument can be a keyword", "code": "eq(square(base=4), 16)\neq(add_ten(b=5), 15)", "hidden": true},
+    {"name": "negative bases still work", "code": "eq(square(-3), 9)\neq(cube(-2), -8)", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "from functools import partial\n\n\ndef power(base, exp):\n    return base ** exp\n\n\ndef add(a, b):\n    return a + b\n\n\ndef greet(greeting, name):\n    return f'{greeting}, {name}!'\n\n\nsquare = partial(power, 2)\ncube = partial(power, exp=3)\nadd_ten = partial(add, 10)\nhello = partial(greet, 'Hello')\n",
+      "reason": "freezes the base instead of the exponent, so square(5) is 2 ** 5"
+    },
+    {
+      "code": "from functools import partial\n\n\ndef power(base, exp):\n    return base ** exp\n\n\ndef add(a, b):\n    return a + b\n\n\ndef greet(greeting, name):\n    return f'{greeting}, {name}!'\n\n\nsquare = partial(power, exp=2)\ncube = partial(power, exp=3)\nadd_ten = partial(add, 10)\nhello = partial(greet, name='Hello')\n",
+      "reason": "freezes the name instead of the greeting, so hello('Ana') is 'Ana, Hello!'"
+    },
+    {
+      "code": "from functools import partial\n\n\ndef power(base, exp):\n    return base ** exp\n\n\ndef add(a, b):\n    return a + b\n\n\ndef greet(greeting, name):\n    return f'{greeting}, {name}!'\n\n\nsquare = partial(power, exp=2)\ncube = partial(power, exp=3)\nadd_ten = lambda x: add(x, 1)\nhello = partial(greet, 'Hello')\n",
+      "reason": "adds one instead of ten"
+    }
+  ]
+}

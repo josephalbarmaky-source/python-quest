@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-028",
+  "region": "async-archipelago",
+  "order": 28,
+  "kind": "quest",
+  "title": "The Counting Shell",
+  "concepts": ["generators", "for"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The keeper has two shells that never stop making things: one counts upward forever, one repeats a list forever. She does not want forever. She wants four things, or five, or none - a handful - and she wants them without building an ocean.\n\n\"`itertools` is the harbour where endless things are kept,\" she says. \"`count` keeps counting, `cycle` keeps cycling. `islice` is your hand: reach in, take exactly n, close the lid. Never ask an endless shell for everything.\"",
+  "brief": "With `import itertools`, write:\n\n- `first_multiples(n, start=3)` - the first `n` multiples of `start`: `start`, `2*start`, `3*start`, ... Use `itertools.count(start, start)` and `itertools.islice`.\n- `label_cycle(labels, n)` - the first `n` labels, repeating the list forever. Use `itertools.cycle` and `itertools.islice`.\n\nBoth return lists.\n\n```python\nfirst_multiples(4)          # [3, 6, 9, 12]\nlabel_cycle(['a', 'b'], 5)   # ['a', 'b', 'a', 'b', 'a']\n```",
+  "starter_code": "import itertools\n\n\ndef first_multiples(n, start=3):\n    # TODO: count from start stepping by start, slice n\n    return []\n\n\ndef label_cycle(labels, n):\n    # TODO: cycle the labels, slice n\n    return []\n",
+  "hints": [
+    "`itertools.count(start, step)` is an endless 3, 6, 9, 12... when step equals start.",
+    "`itertools.cycle(sequence)` is an endless a, b, a, b, a, b...",
+    "`itertools.islice(iterable, n)` takes exactly n items from anything, endless or not - wrap it in list()."
+  ],
+  "solution": "import itertools\n\n\ndef first_multiples(n, start=3):\n    return list(itertools.islice(itertools.count(start, start), n))\n\n\ndef label_cycle(labels, n):\n    return list(itertools.islice(itertools.cycle(labels), n))\n",
+  "tests": [
+    {
+      "name": "four multiples of three",
+      "code": "eq(first_multiples(4), [3, 6, 9, 12])"
+    },
+    {
+      "name": "a different start",
+      "code": "eq(first_multiples(3, start=2), [2, 4, 6])"
+    },
+    {
+      "name": "the cycle repeats",
+      "code": "eq(label_cycle(['a', 'b'], 5), ['a', 'b', 'a', 'b', 'a'])"
+    },
+    {
+      "name": "zero items",
+      "code": "eq(first_multiples(0), [])\neq(label_cycle(['a'], 0), [])",
+      "hidden": true
+    },
+    {
+      "name": "cycling nothing",
+      "code": "eq(label_cycle([], 3), [])",
+      "hidden": true
+    },
+    {
+      "name": "one label cycles forever",
+      "code": "eq(label_cycle(['x'], 4), ['x', 'x', 'x', 'x'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import itertools\n\n\ndef first_multiples(n, start=3):\n    return list(itertools.islice(itertools.count(start), n))\n\n\ndef label_cycle(labels, n):\n    return list(itertools.islice(itertools.cycle(labels), n))\n",
+      "reason": "count(start) steps by one: 3, 4, 5, 6 instead of the multiples"
+    },
+    {
+      "code": "import itertools\n\n\ndef first_multiples(n, start=3):\n    return list(itertools.islice(itertools.count(start, start), n))\n\n\ndef label_cycle(labels, n):\n    return itertools.cycle(labels)\n",
+      "reason": "returns the endless cycle itself, not n labels"
+    },
+    {
+      "code": "import itertools\n\n\ndef first_multiples(n, start=3):\n    return itertools.islice(itertools.count(start, start), n)\n\n\ndef label_cycle(labels, n):\n    return itertools.islice(itertools.cycle(labels), n)\n",
+      "reason": "returns islice objects instead of lists"
+    }
+  ]
+}

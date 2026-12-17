@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ff-011",
+  "region": "function-forge",
+  "order": 11,
+  "kind": "quest",
+  "title": "Position Matters",
+  "concepts": ["parameters", "arguments"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The Argument Hall is a long room with two doors and a clerk who insists on order. \"First door, first value,\" she says, tapping a ledger. \"Second door, second value. The names in the ledger are the slots; what you hand over fills them in the order you hand it over.\"\n\nToday's errand is small: two values in, one sentence out. Then reverse them, because the fastest way to feel a slot is to put the wrong thing in it.",
+  "brief": "Write two functions:\n\n1. `describe(a, b)` – returns exactly `\"first=<a>, second=<b>\"`, using the values it received.\n   ```\n   describe(\"hammer\", \"anvil\") -> \"first=hammer, second=anvil\"\n   describe(1, 2)              -> \"first=1, second=2\"\n   ```\n2. `swap(a, b)` – returns the same two values as a tuple, reversed:\n   ```\n   swap(\"left\", \"right\") -> (\"right\", \"left\")\n   ```",
+  "starter_code": "def describe(a, b):\n    # TODO: return \"first=<a>, second=<b>\" using both parameters.\n    return \"\"\n\n\ndef swap(a, b):\n    # TODO: return (b, a) as a tuple.\n    return (a, b)\n",
+  "hints": [
+    "Read `describe(\"hammer\", \"anvil\")` like a mailing address: `a` gets `\"hammer\"`, `b` gets `\"anvil\"`. The body never sees the caller's order – only its own slots.",
+    "An f-string drops values straight into a sentence: `f\"first={a}, second={b}\"`. A tuple is just comma-separated values: `(b, a)`.",
+    "If `describe` returned `\"first=anvil, second=hammer\"` for that call, you swapped the slots inside the body. Keep `a` on the left, `b` on the right – and make `swap` return a tuple, not a list."
+  ],
+  "solution": "def describe(a, b):\n    return f\"first={a}, second={b}\"\n\n\ndef swap(a, b):\n    return (b, a)\n",
+  "tests": [
+    {
+      "name": "describes in order",
+      "code": "eq(describe('hammer', 'anvil'), 'first=hammer, second=anvil')"
+    },
+    {
+      "name": "works with numbers",
+      "code": "eq(describe(1, 2), 'first=1, second=2')"
+    },
+    {
+      "name": "swaps a pair of words",
+      "code": "eq(swap('left', 'right'), ('right', 'left'))"
+    },
+    {
+      "name": "swaps a pair of numbers",
+      "code": "eq(swap(1, 2), (2, 1))"
+    },
+    {
+      "name": "order is visible",
+      "code": "eq(describe(2, 1), 'first=2, second=1')",
+      "hidden": true
+    },
+    {
+      "name": "an empty string is still a value",
+      "code": "eq(describe('x', ''), 'first=x, second=')",
+      "hidden": true
+    },
+    {
+      "name": "swap returns a tuple",
+      "code": "check(isinstance(swap(1, 2), tuple), 'swap should return a tuple')\neq(swap(1, 2), (2, 1))",
+      "hidden": true
+    },
+    {
+      "name": "booleans keep their names",
+      "code": "eq(describe(True, False), 'first=True, second=False')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def describe(a, b):\n    return f\"first={b}, second={a}\"\n\n\ndef swap(a, b):\n    return (b, a)\n",
+      "reason": "the values are slotted into the wrong doors – first gets b"
+    },
+    {
+      "code": "def describe(a, b):\n    return (a, b)\n\n\ndef swap(a, b):\n    return (b, a)\n",
+      "reason": "returns a tuple instead of the requested sentence"
+    },
+    {
+      "code": "def describe(a, b):\n    return f\"first={a}, second={b}\"\n\n\ndef swap(a, b):\n    return [b, a]\n",
+      "reason": "swap returns a list – a list is never equal to a tuple"
+    }
+  ]
+}

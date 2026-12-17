@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-062",
+  "region": "oop-castle",
+  "order": 62,
+  "kind": "quest",
+  "title": "Multiply the Magic",
+  "concepts": ["operator overloading"],
+  "difficulty": 4,
+  "xp": 60,
+  "lore": "The treasurer has discovered multiplication, and she is insufferable about it. \"Three times the gold!\" she announces. \"But `3 * pile` says the number does not know how to multiply a pile - the left side gets the first say. So teach the pile to accept multiplication from the right as well: `__rmul__` is the polite fallback.\"\n\nShe sets two coins on the table, one labelled `=` and one labelled `+=`. \"And mind the difference. `a = a + b` rebinds the name to a new pile. `a += b` asks the old pile to change itself - `__iadd__` is the in-place spell. Same syntax family, very different fate for the original object.\"",
+  "brief": "Extend `Gold`:\n\n- `__mul__(self, n)` returns a **new** `Gold` scaled by `n` (do not mutate).\n- `__rmul__(self, n)` makes `3 * gold` work (return the same new-Gold idea).\n- `__iadd__(self, other)` mutates `self` for `+=` and returns `self` (so the name keeps pointing at the same object).\n\n```python\n(Gold(5) * 3).amount   # 15\n(3 * Gold(5)).amount   # 15\ng = Gold(5)\ng += Gold(3)          # g is still the same object, now 8\n```",
+  "starter_code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __mul__(self, n):\n        # TODO: new Gold, scaled\n        return self\n\n    def __rmul__(self, n):\n        # TODO: make 3 * gold work\n        return None\n\n    def __iadd__(self, other):\n        # TODO: mutate in place and return self\n        return Gold(self.amount + other.amount)\n",
+  "hints": [
+    "`__mul__` looks exactly like the addition fix: build a new Gold with the scaled amount.",
+    "`3 * gold` tries `int.__mul__(3, gold)` first, fails, then asks `gold.__rmul__(3)`. Return `self * n` if you like - it calls your own __mul__.",
+    "`__iadd__` changes `self.amount` and returns `self`: returning a new object breaks the identity of `+=`."
+  ],
+  "solution": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __mul__(self, n):\n        return Gold(self.amount * n)\n\n    def __rmul__(self, n):\n        return self * n\n\n    def __iadd__(self, other):\n        self.amount += other.amount\n        return self\n",
+  "tests": [
+    {
+      "name": "gold times a number",
+      "code": "eq((Gold(5) * 3).amount, 15)"
+    },
+    {
+      "name": "a number times gold",
+      "code": "eq((3 * Gold(5)).amount, 15)"
+    },
+    {
+      "name": "plus-equals mutates the same object",
+      "code": "g = Gold(5)\noriginal = g\ng += Gold(3)\neq(g.amount, 8)\ncheck(g is original, '__iadd__ should return self')"
+    },
+    {
+      "name": "multiplying does not change the original",
+      "code": "g = Gold(2)\nh = g * 4\neq((g.amount, h.amount), (2, 8))",
+      "hidden": true
+    },
+    {
+      "name": "times zero",
+      "code": "eq((Gold(7) * 0).amount, 0)",
+      "hidden": true
+    },
+    {
+      "name": "times one still returns a new pile",
+      "code": "g = Gold(3)\nh = g * 1\ncheck(h is not g and h.amount == 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __mul__(self, n):\n        self.amount *= n\n        return self\n\n    def __rmul__(self, n):\n        return self * n\n\n    def __iadd__(self, other):\n        self.amount += other.amount\n        return self\n",
+      "reason": "__mul__ mutates the original pile instead of returning a new one"
+    },
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __mul__(self, n):\n        return Gold(self.amount * n)\n\n    def __iadd__(self, other):\n        self.amount += other.amount\n        return self\n",
+      "reason": "no __rmul__, so 3 * Gold(5) raises TypeError"
+    },
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __mul__(self, n):\n        return Gold(self.amount * n)\n\n    def __rmul__(self, n):\n        return Gold(self.amount * n)\n\n    def __iadd__(self, other):\n        return Gold(self.amount + other.amount)\n",
+      "reason": "__iadd__ returns a new object, so `g += x` rebinds g and the original is left behind"
+    }
+  ]
+}

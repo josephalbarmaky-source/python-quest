@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-043",
+  "region": "async-archipelago",
+  "order": 43,
+  "kind": "quest",
+  "title": "Two Waves, One Ocean",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Two waves, each napping for a millisecond, and the keeper wants both back at once. \"Await them one after the other and you have waited twice,\" she says. \"`asyncio.gather` starts them all, waits for all of them, and hands you the answers in the order you asked - not the order they finished. That last part matters more than it sounds: the ocean does not rearrange your list because one wave was quicker.\"\n\nShe hands you a list of numbers and a very small ocean. \"Double each, all at once. Keep the order.\"",
+  "brief": "Write:\n\n- `async def slow_double(n)` - `await asyncio.sleep(0.001)`, then return `n * 2`.\n- `async def double_all(nums)` - run every `slow_double` **concurrently** with `asyncio.gather`, and return the results **in input order**.\n\n```python\nasyncio.run(double_all([1, 2, 3]))   # [2, 4, 6]\nasyncio.run(double_all([]))         # []\n```",
+  "starter_code": "import asyncio\n\n\nasync def slow_double(n):\n    # TODO: pause a moment, then double\n    return n * 2\n\n\nasync def double_all(nums):\n    # TODO: gather them all at once\n    return []\n",
+  "hints": [
+    "`asyncio.gather(*coroutines)` takes the coroutines as separate arguments - star the list.",
+    "Build the coroutines with a generator expression or a list comprehension: `slow_double(n) for n in nums`.",
+    "`return await asyncio.gather(...)` - gather itself returns a future of the result list; await it."
+  ],
+  "solution": "import asyncio\n\n\nasync def slow_double(n):\n    await asyncio.sleep(0.001)\n    return n * 2\n\n\nasync def double_all(nums):\n    return await asyncio.gather(*(slow_double(n) for n in nums))\n",
+  "tests": [
+    {
+      "name": "three doublings",
+      "code": "eq(asyncio.run(double_all([1, 2, 3])), [2, 4, 6])"
+    },
+    {
+      "name": "an empty ocean",
+      "code": "eq(asyncio.run(double_all([])), [])"
+    },
+    {
+      "name": "the order is the input order",
+      "code": "eq(asyncio.run(double_all([3, 1, 2])), [6, 2, 4])",
+      "hidden": true
+    },
+    {
+      "name": "negative numbers double",
+      "code": "eq(asyncio.run(double_all([-1, 2])), [-2, 4])",
+      "hidden": true
+    },
+    {
+      "name": "it is an async function",
+      "code": "import inspect\ncheck(inspect.iscoroutinefunction(double_all), 'declare it with async def')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def slow_double(n):\n    await asyncio.sleep(0.001)\n    return n * 2\n\n\nasync def double_all(nums):\n    return [slow_double(n) for n in nums]\n",
+      "reason": "returns a list of coroutines without awaiting them - nothing was actually doubled"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def slow_double(n):\n    await asyncio.sleep(0.001)\n    return n * 2\n\n\nasync def double_all(nums):\n    return await asyncio.gather(slow_double(sum(nums)))\n",
+      "reason": "sums the list into one number and doubles it once - the result is a single-item list"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def slow_double(n):\n    await asyncio.sleep(0.001)\n    return n * 2\n\n\nasync def double_all(nums):\n    results = await asyncio.gather(*(slow_double(n) for n in nums))\n    return sorted(results)\n",
+      "reason": "sorts the results, losing the input order"
+    }
+  ]
+}

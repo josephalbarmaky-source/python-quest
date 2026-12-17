@@ -6,8 +6,8 @@ import {
   baseValidations,
   levels,
   validations,
-} from "../../src/curriculum/v2/index.js";
-import { revisedLearnerContent } from "../../src/curriculum/v2/revised-learner-content.js";
+} from "../../tests/fixtures/legacy/curriculum/v2/index.js";
+import { revisedLearnerContent } from "../../tests/fixtures/legacy/curriculum/v2/revised-learner-content.js";
 import {
   parseCurriculumMarkdown,
   renderSourceMapping,

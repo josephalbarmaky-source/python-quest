@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-028",
+  "region": "function-forge",
+  "order": 28,
+  "kind": "quest",
+  "title": "Breaking the Trap",
+  "concepts": ["default arguments"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Yesterday's bag is still full. The smith takes it, turns it inside out, and shows you the seam. \"The default was built once,\" she says, \"so we must not build the bag in the default. Build it in the body, only when nobody brought one.\"\n\nShe writes `None` on a scrap of paper. \"None means 'no bag given'. Not an empty bag – an *absent* one. An empty bag is a real bag, and its owner expects you to fill it.\"",
+  "brief": "Fix the trap. Write `add_item(item, bag=None)`:\n\n- If `bag is None`, create a new list `bag = []`.\n- Append `item` to `bag` and return `bag`.\n\nEach call without a bag gets a fresh list. A bag that *was* passed must be used as-is – even an empty one.\n\n```\nadd_item('a')               -> ['a']\nadd_item('b')               -> ['b']        (a fresh list)\nbag = []; add_item('x', bag) -> ['x']        (and bag is now ['x'])\n```",
+  "starter_code": "def add_item(item, bag=[]):\n    # TODO: do not build the bag in the default; build it in the body.\n    bag.append(item)\n    return bag\n",
+  "hints": [
+    "The default is created once. Move the creation into the function body so it runs on every call.",
+    "`bag=None` is the signal. Check `if bag is None:` – not `if not bag:` – because an empty list is falsy but it is a real bag someone handed you.",
+    "`if bag is None: bag = []`, then `bag.append(item)` and `return bag`. That is the whole shape."
+  ],
+  "solution": "def add_item(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n",
+  "tests": [
+    {
+      "name": "no bag means a fresh list",
+      "code": "eq(add_item('a'), ['a'])"
+    },
+    {
+      "name": "calls are independent",
+      "code": "eq(add_item('a'), ['a'])\neq(add_item('b'), ['b'])"
+    },
+    {
+      "name": "a passed bag is used",
+      "code": "bag = ['x']\nresult = add_item('y', bag)\neq(result, ['x', 'y'])\ncheck(result is bag, 'the passed bag should be the one returned')"
+    },
+    {
+      "name": "an empty bag is a real bag",
+      "code": "bag = []\nresult = add_item('z', bag)\neq(bag, ['z'])\ncheck(result is bag, 'an empty list must not be replaced')"
+    },
+    {
+      "name": "the default is not a shared list",
+      "code": "first = add_item(1)\nsecond = add_item(2)\ncheck(first is not second, 'two calls without a bag must not share a list')",
+      "hidden": true
+    },
+    {
+      "name": "a passed bag is mutated, not copied",
+      "code": "bag = ['seed']\nadd_item('x', bag)\neq(bag, ['seed', 'x'])",
+      "hidden": true
+    },
+    {
+      "name": "a passed bag does not poison the default",
+      "code": "bag = ['x']\nadd_item('y', bag)\neq(add_item('z'), ['z'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def add_item(item, bag=[]):\n    bag.append(item)\n    return bag\n",
+      "reason": "keeps the mutable default, so calls without a bag share one list"
+    },
+    {
+      "code": "def add_item(item, bag=None):\n    if not bag:\n        bag = []\n    bag.append(item)\n    return bag\n",
+      "reason": "treats an empty list as 'no bag', so the caller's empty bag is replaced instead of filled"
+    },
+    {
+      "code": "def add_item(item, bag=None):\n    if bag is None:\n        bag = []\n    return bag + [item]\n",
+      "reason": "returns a new list instead of mutating the bag it was given"
+    }
+  ]
+}

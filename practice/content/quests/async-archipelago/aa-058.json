@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-058",
+  "region": "async-archipelago",
+  "order": 58,
+  "kind": "quest",
+  "title": "The Waiting Room",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The waiting room has two errands on the board: a quick one and a slow one. The keeper does not always want both. Sometimes she wants the first finished - whoever it is - and then she wants the room emptied, the slow errand cancelled, and the door closed. Other times she really does want every errand back before she moves.\n\n`asyncio.wait` is the room, and it has a mood dial: wait for the first, wait for all, wait for the first failure. \"Choose the mood on purpose,\" she says. \"And when you leave early, do not leave the slow errand running behind you.\"",
+  "brief": "Write:\n\n- `async def quick()` - returns `\"quick\"`.\n- `async def slow()` - sleeps 5 ms, returns `\"slow\"`.\n- `async def first_done()` - starts both as tasks, uses `asyncio.wait(..., return_when=asyncio.FIRST_COMPLETED)`, cancels every pending task, awaits the cancellation cleanly, and returns the **sorted results** of the finished tasks (`[\"quick\"]`).\n- `async def wait_all()` - gathers both and returns the sorted results (`[\"quick\", \"slow\"]`).\n\n```python\nasyncio.run(first_done())   # ['quick']\nasyncio.run(wait_all())     # ['quick', 'slow']\n```",
+  "starter_code": "import asyncio\n\n\nasync def quick():\n    return \"quick\"\n\n\nasync def slow():\n    await asyncio.sleep(0.005)\n    return \"slow\"\n\n\nasync def first_done():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    # TODO: wait for FIRST_COMPLETED, cancel pending, gather, return sorted results\n    return []\n\n\nasync def wait_all():\n    # TODO: gather both, return sorted results\n    return []\n",
+  "hints": [
+    "`done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)` splits the room into finished and still-waiting.",
+    "Cancel each pending task, then `await asyncio.gather(*pending, return_exceptions=True)` so the cancellation is actually processed.",
+    "`task.result()` is the return value of a finished task. Sort the results before returning."
+  ],
+  "solution": "import asyncio\n\n\nasync def quick():\n    return \"quick\"\n\n\nasync def slow():\n    await asyncio.sleep(0.005)\n    return \"slow\"\n\n\nasync def first_done():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    for task in pending:\n        task.cancel()\n    await asyncio.gather(*pending, return_exceptions=True)\n    return sorted(task.result() for task in done)\n\n\nasync def wait_all():\n    results = await asyncio.gather(quick(), slow())\n    return sorted(results)\n",
+  "tests": [
+    {
+      "name": "only the first result",
+      "code": "import asyncio\neq(asyncio.run(first_done()), ['quick'])"
+    },
+    {
+      "name": "all of them when asked",
+      "code": "import asyncio\neq(asyncio.run(wait_all()), ['quick', 'slow'])"
+    },
+    {
+      "name": "first_done returns strings",
+      "code": "import asyncio\nresults = asyncio.run(first_done())\ncheck(all(isinstance(r, str) for r in results), 'return the task results, not the tasks')",
+      "hidden": true
+    },
+    {
+      "name": "wait_all is sorted",
+      "code": "import asyncio\neq(asyncio.run(wait_all()), ['quick', 'slow'])",
+      "hidden": true
+    },
+    {
+      "name": "the slow errand does not leak",
+      "code": "import asyncio\nasync def scenario():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    for task in pending:\n        task.cancel()\n    await asyncio.gather(*pending, return_exceptions=True)\n    return all(task.done() for task in tasks)\ncheck(asyncio.run(scenario()), 'cancel and await the pending tasks')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def quick():\n    return \"quick\"\n\n\nasync def slow():\n    await asyncio.sleep(0.005)\n    return \"slow\"\n\n\nasync def first_done():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)\n    return sorted(task.result() for task in done)\n\n\nasync def wait_all():\n    results = await asyncio.gather(quick(), slow())\n    return sorted(results)\n",
+      "reason": "waits for FIRST_EXCEPTION - with no exceptions that means waiting for everything"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def quick():\n    return \"quick\"\n\n\nasync def slow():\n    await asyncio.sleep(0.005)\n    return \"slow\"\n\n\nasync def first_done():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    for task in pending:\n        task.cancel()\n    await asyncio.gather(*pending, return_exceptions=True)\n    return sorted(done)\n\n\nasync def wait_all():\n    results = await asyncio.gather(quick(), slow())\n    return sorted(results)\n",
+    "reason": "returns the finished Task objects instead of their results - sorting tasks is meaningless"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def quick():\n    return \"quick\"\n\n\nasync def slow():\n    await asyncio.sleep(0.005)\n    return \"slow\"\n\n\nasync def first_done():\n    tasks = [asyncio.create_task(quick()), asyncio.create_task(slow())]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    for task in pending:\n        task.cancel()\n    await asyncio.gather(*pending, return_exceptions=True)\n    return sorted(task.result() for task in done)\n\n\nasync def wait_all():\n    results = await asyncio.gather(quick(), slow())\n    return [results[0]]\n",
+      "reason": "wait_all throws away the slow result"
+    }
+  ]
+}

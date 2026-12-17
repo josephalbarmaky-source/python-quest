@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-046",
+  "region": "variables-village",
+  "order": 46,
+  "kind": "quest",
+  "title": "Swapping with Tuples",
+  "concepts": ["tuples", "assignment"],
+  "difficulty": 2,
+  "xp": 20,
+  "lore": "The market square of Variables Village runs on swaps. The baker trades a loaf for a lantern, the blacksmith trades a horseshoe for a honeycomb, and everyone leaves with exactly one thing more than they can carry. The trick, says the market keeper, is to hold both things at once before letting go.\n\nA tuple is a sealed parcel: a fixed order of values that can be unpacked in a single motion. Two names on the left, two values on the right, and the swap happens before either name is overwritten.",
+  "brief": "Write three helpers for the market keeper.\n\n- `swap(a, b)` returns a tuple with the two values exchanged: `swap(1, 2)` is `(2, 1)`.\n- `min_max(numbers)` returns a tuple `(smallest, largest)` for a non-empty collection of numbers.\n- `rotate(a, b, c)` returns the tuple `(b, c, a)` - each value moves one place to the left.\n\nUse multiple assignment where it helps. Do not print anything.",
+  "starter_code": "def swap(a, b):\n    # TODO: swap with multiple assignment, then return both values.\n    a = b\n    b = a\n    return a, b\n\n\ndef min_max(numbers):\n    # TODO: return a tuple (smallest, largest).\n    return [min(numbers), max(numbers)]\n\n\ndef rotate(a, b, c):\n    # TODO: rotate left: (a, b, c) becomes (b, c, a).\n    return a, b, c\n",
+  "hints": [
+    "A comma makes a tuple: `pair = a, b`. On the left of `=`, a comma unpacks one: `x, y = pair`.",
+    "Multiple assignment swaps without a spare name: `a, b = b, a` evaluates the right side first, then assigns both names.",
+    "For `rotate`, write the three names on the left in their new order: `a, b, c = b, c, a`, then `return a, b, c`."
+  ],
+  "solution": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\n\ndef rotate(a, b, c):\n    a, b, c = b, c, a\n    return a, b, c\n",
+  "tests": [
+    {
+      "name": "swaps two numbers",
+      "code": "eq(swap(1, 2), (2, 1))"
+    },
+    {
+      "name": "swaps two strings",
+      "code": "eq(swap('left', 'right'), ('right', 'left'))"
+    },
+    {
+      "name": "swap returns a tuple",
+      "code": "check(isinstance(swap(1, 2), tuple), 'swap should return a tuple')"
+    },
+    {
+      "name": "swapping twice is the identity",
+      "code": "eq(swap(*swap(1, 2)), (1, 2))"
+    },
+    {
+      "name": "min_max of a list",
+      "code": "eq(min_max([3, 1, 4, 1, 5]), (1, 5))"
+    },
+    {
+      "name": "min_max of one number",
+      "code": "eq(min_max([7]), (7, 7))",
+      "hidden": true
+    },
+    {
+      "name": "min_max with negatives",
+      "code": "eq(min_max([-3, 0, -8]), (-8, 0))",
+      "hidden": true
+    },
+    {
+      "name": "rotates three strings",
+      "code": "eq(rotate('a', 'b', 'c'), ('b', 'c', 'a'))"
+    },
+    {
+      "name": "rotates three numbers",
+      "code": "eq(rotate(1, 2, 3), (2, 3, 1))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def swap(a, b):\n    a = b\n    b = a\n    return a, b\n\n\ndef min_max(numbers):\n    return min(numbers), max(numbers)\n\n\ndef rotate(a, b, c):\n    a, b, c = b, c, a\n    return a, b, c\n",
+      "reason": "assigns before saving the old value, so both names end up holding b"
+    },
+    {
+      "code": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef min_max(numbers):\n    return [min(numbers), max(numbers)]\n\n\ndef rotate(a, b, c):\n    a, b, c = b, c, a\n    return a, b, c\n",
+      "reason": "returns a list instead of a tuple - min_max promises a tuple"
+    },
+    {
+      "code": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef min_max(numbers):\n    return max(numbers), min(numbers)\n\n\ndef rotate(a, b, c):\n    a, b, c = b, c, a\n    return a, b, c\n",
+      "reason": "puts the largest value first; the brief asks for (smallest, largest)"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "id": "ff-050",
+  "region": "function-forge",
+  "order": 50,
+  "kind": "boss",
+  "title": "The Higher-Order Hydra",
+  "concepts": ["higher-order functions", "lambdas", "sorting", "functools"],
+  "difficulty": 4,
+  "xp": 180,
+  "lore": "The Higher-Order Hydra lives where the Forge's spells stack. Every head is a function, and every function is a head: cut one and it passes you another. It does not fight with claws. It fights by making you compose under pressure.\n\nYou have already survived the Rust Warden, the Argument Chimera, the Scope Serpent, the Endless Coil. The Hydra is the next knot in the wing: it wants transformations applied in order, a herd filtered and mapped, a ranking with more than one key, and a mountain folded down to a single score.\n\n\"It has no single head,\" the smith says, handing you a small nameless blade. \"So do not look for one. Give it a pipeline and it runs out of necks.\"",
+  "brief": "The Hydra fights with a different head for every spell you throw. Cut it down with five. Beasts are dicts like `{'name': 'Ash Wyrm', 'power': 12, 'heads': 3}`.\n\n1. `apply_steps(steps, value)` – `steps` is a list of one-argument functions. Apply each to `value` in list order and return the final result. An empty list returns `value` unchanged.\n   `apply_steps([str, len], 12345) -> 5`\n2. `strong_names(beasts)` – the names of beasts with `power >= 10`, in their original order, uppercased. Use `filter` and `map` with lambdas (or the equivalent). An empty list gives `[]`.\n3. `rank_beasts(beasts)` – the beasts sorted by power, highest first; ties broken by name alphabetically. Return a new list; do not reorder the input.\n4. `total_heads(beasts)` – the sum of every beast's `heads`; `0` for an empty list. Use `reduce`.\n5. `battle_score(beasts)` – `power * heads` for each beast, summed; `0` for an empty list. Use `reduce`.",
+  "starter_code": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    # TODO: feed value through every step, in order.\n    pass\n\n\ndef strong_names(beasts):\n    # TODO: filter power >= 10, then map each name to uppercase.\n    pass\n\n\ndef rank_beasts(beasts):\n    # TODO: sort by (-power, name).\n    pass\n\n\ndef total_heads(beasts):\n    # TODO: reduce the heads to one total, starting at 0.\n    pass\n\n\ndef battle_score(beasts):\n    # TODO: reduce power * heads to one score, starting at 0.\n    pass\n",
+  "hints": [
+    "Each spell is a station on an assembly line. `apply_steps` feeds the output of one function into the next; `reduce` feeds the output of one beast into the next. The only difference is what gets carried.",
+    "`rank_beasts` needs a tuple key: negate power for descending order and add the name for ties – `key=lambda b: (-b['power'], b['name'])`. `strong_names` is `filter` then `map`, both lazy, so wrap the map in `list`.",
+    "`total_heads` is `reduce(lambda total, b: total + b['heads'], beasts, 0)`. `battle_score` is the same shape with `b['power'] * b['heads']` added each round. Always pass the `0` start so an empty herd works."
+  ],
+  "solution": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    for step in steps:\n        value = step(value)\n    return value\n\n\ndef strong_names(beasts):\n    strong = filter(lambda beast: beast['power'] >= 10, beasts)\n    return list(map(lambda beast: beast['name'].upper(), strong))\n\n\ndef rank_beasts(beasts):\n    return sorted(beasts, key=lambda beast: (-beast['power'], beast['name']))\n\n\ndef total_heads(beasts):\n    return reduce(lambda total, beast: total + beast['heads'], beasts, 0)\n\n\ndef battle_score(beasts):\n    return reduce(lambda total, beast: total + beast['power'] * beast['heads'], beasts, 0)\n",
+  "tests": [
+    {"name": "steps run in order", "code": "eq(apply_steps([str, len], 12345), 5)"},
+    {"name": "no steps changes nothing", "code": "eq(apply_steps([], 'keep'), 'keep')"},
+    {"name": "strong names are loud", "code": "eq(strong_names([{'name': 'Ash', 'power': 12, 'heads': 3}, {'name': 'Moss', 'power': 4, 'heads': 1}]), ['ASH'])"},
+    {"name": "rank puts power first", "code": "eq([b['name'] for b in rank_beasts([{'name': 'Bo', 'power': 5, 'heads': 1}, {'name': 'Al', 'power': 9, 'heads': 2}])], ['Al', 'Bo'])"},
+    {"name": "heads add up", "code": "eq(total_heads([{'name': 'A', 'power': 1, 'heads': 3}, {'name': 'B', 'power': 1, 'heads': 2}]), 5)"},
+    {"name": "the battle score", "code": "eq(battle_score([{'name': 'A', 'power': 2, 'heads': 3}, {'name': 'B', 'power': 5, 'heads': 1}]), 11)"},
+    {"name": "the empty hydra", "code": "eq(strong_names([]), [])\neq(rank_beasts([]), [])\neq(total_heads([]), 0)\neq(battle_score([]), 0)"},
+    {"name": "power ten counts as strong", "code": "eq(strong_names([{'name': 'Edge', 'power': 10, 'heads': 1}]), ['EDGE'])", "hidden": true},
+    {"name": "ties break by name", "code": "eq([b['name'] for b in rank_beasts([{'name': 'Cy', 'power': 7, 'heads': 1}, {'name': 'Al', 'power': 7, 'heads': 1}])], ['Al', 'Cy'])", "hidden": true},
+    {"name": "steps keep the value between calls", "code": "eq(apply_steps([lambda n: n + 1, lambda n: n * 2], 3), 8)", "hidden": true},
+    {"name": "strong names keep their order", "code": "eq(strong_names([{'name': 'Zed', 'power': 11, 'heads': 1}, {'name': 'Amy', 'power': 20, 'heads': 1}]), ['ZED', 'AMY'])", "hidden": true},
+    {"name": "ranking does not reorder the input", "code": "beasts = [{'name': 'Bo', 'power': 5, 'heads': 1}, {'name': 'Al', 'power': 9, 'heads': 2}]\nrank_beasts(beasts)\neq([b['name'] for b in beasts], ['Bo', 'Al'])", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    if steps:\n        return steps[-1](value)\n    return value\n\n\ndef strong_names(beasts):\n    strong = filter(lambda beast: beast['power'] >= 10, beasts)\n    return list(map(lambda beast: beast['name'].upper(), strong))\n\n\ndef rank_beasts(beasts):\n    return sorted(beasts, key=lambda beast: (-beast['power'], beast['name']))\n\n\ndef total_heads(beasts):\n    return reduce(lambda total, beast: total + beast['heads'], beasts, 0)\n\n\ndef battle_score(beasts):\n    return reduce(lambda total, beast: total + beast['power'] * beast['heads'], beasts, 0)\n",
+      "reason": "applies only the last step instead of every step"
+    },
+    {
+      "code": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    for step in steps:\n        value = step(value)\n    return value\n\n\ndef strong_names(beasts):\n    strong = filter(lambda beast: beast['power'] > 10, beasts)\n    return list(map(lambda beast: beast['name'].upper(), strong))\n\n\ndef rank_beasts(beasts):\n    return sorted(beasts, key=lambda beast: (-beast['power'], beast['name']))\n\n\ndef total_heads(beasts):\n    return reduce(lambda total, beast: total + beast['heads'], beasts, 0)\n\n\ndef battle_score(beasts):\n    return reduce(lambda total, beast: total + beast['power'] * beast['heads'], beasts, 0)\n",
+      "reason": "uses > so a beast with exactly 10 power is dropped"
+    },
+    {
+      "code": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    for step in steps:\n        value = step(value)\n    return value\n\n\ndef strong_names(beasts):\n    strong = filter(lambda beast: beast['power'] >= 10, beasts)\n    return list(map(lambda beast: beast['name'].upper(), strong))\n\n\ndef rank_beasts(beasts):\n    return sorted(beasts, key=lambda beast: -beast['power'])\n\n\ndef total_heads(beasts):\n    return reduce(lambda total, beast: total + beast['heads'], beasts, 0)\n\n\ndef battle_score(beasts):\n    return reduce(lambda total, beast: total + beast['power'] * beast['heads'], beasts, 0)\n",
+      "reason": "ties keep their input order instead of sorting by name"
+    },
+    {
+      "code": "from functools import reduce\n\n\ndef apply_steps(steps, value):\n    for step in steps:\n        value = step(value)\n    return value\n\n\ndef strong_names(beasts):\n    strong = filter(lambda beast: beast['power'] >= 10, beasts)\n    return list(map(lambda beast: beast['name'].upper(), strong))\n\n\ndef rank_beasts(beasts):\n    return sorted(beasts, key=lambda beast: (-beast['power'], beast['name']))\n\n\ndef total_heads(beasts):\n    return reduce(lambda total, beast: total + beast['heads'], beasts)\n\n\ndef battle_score(beasts):\n    return reduce(lambda total, beast: total + beast['power'] * beast['heads'], beasts, 0)\n",
+      "reason": "no start value, so an empty herd raises TypeError"
+    }
+  ],
+  "reward_item": "lambda-dagger"
+}

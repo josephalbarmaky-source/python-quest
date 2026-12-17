@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-038",
+  "region": "function-forge",
+  "order": 38,
+  "kind": "quest",
+  "title": "Euclid's Engine",
+  "concepts": ["recursion"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Euclid's Engine is a brass contraption that has been turning for centuries in the basement of the Forge. Two numbers go in; it takes remainders until one of them is zero, and then it points at the survivor. \"The greatest common divisor,\" says the smith. \"The biggest ruler that measures both numbers evenly. The engine's trick is that gcd(a, b) is the same as gcd(b, a % b) – the remainder carries the answer forward.\"\n\nYou feed it 12 and 8. It grinds, clicks, and points at 4. Then it waits for you to write the spell down.",
+  "brief": "Write `gcd(a, b)` that returns the greatest common divisor of two non-negative integers, using Euclid's recursion: the gcd of `a` and `b` is the gcd of `b` and `a % b`, and when `b` is `0` the answer is `a`.\n\n```\ngcd(12, 8) -> 4\ngcd(17, 5) -> 1\ngcd(0, 5)  -> 5\n```\n\n`gcd(0, 0)` is `0`.",
+  "starter_code": "def gcd(a, b):\n    # TODO: base case – when b is 0, return a.\n    # TODO: recursive case – gcd(b, a % b).\n    pass\n",
+  "hints": [
+    "The remainder is smaller than b, so `a % b` shrinks the problem every round – that is what makes the recursion terminate.",
+    "Base case: `if b == 0: return a`. It also covers gcd(0, 0), which comes out 0.",
+    "Otherwise `return gcd(b, a % b)`. For 12 and 8: gcd(8, 4) → gcd(4, 0) → 4."
+  ],
+  "solution": "def gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n",
+  "tests": [
+    {
+      "name": "twelve and eight",
+      "code": "eq(gcd(12, 8), 4)"
+    },
+    {
+      "name": "order does not matter",
+      "code": "eq(gcd(8, 12), 4, 'the order of the arguments should not matter')"
+    },
+    {
+      "name": "coprime numbers",
+      "code": "eq(gcd(17, 5), 1)"
+    },
+    {
+      "name": "zero measures anything",
+      "code": "eq(gcd(0, 5), 5)"
+    },
+    {
+      "name": "b can be zero",
+      "code": "eq(gcd(5, 0), 5)",
+      "hidden": true
+    },
+    {
+      "name": "zero and zero",
+      "code": "eq(gcd(0, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "a larger pair",
+      "code": "eq(gcd(100, 75), 25)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def gcd(a, b):\n    return gcd(b, a % b)\n",
+      "reason": "no base case – when b reaches 0 it computes a % 0 and crashes"
+    },
+    {
+      "code": "def gcd(a, b):\n    if b == 0:\n        return 0\n    return gcd(b, a % b)\n",
+      "reason": "returns 0 at the base instead of a, so every gcd comes out 0"
+    },
+    {
+      "code": "def gcd(a, b):\n    if a == b:\n        return a\n    if a > b:\n        return gcd(a - b, b)\n    return gcd(a, b - a)\n",
+      "reason": "subtraction works for positives but loops forever when one number is 0"
+    }
+  ]
+}

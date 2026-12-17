@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-053",
+  "region": "async-archipelago",
+  "order": 53,
+  "kind": "quest",
+  "title": "The Crew of Consumers",
+  "concepts": ["asyncio", "queues"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The message buoy is full and the keeper has hired a crew. Each dock-worker takes one message at a time, doubles it, and drops it in the results crate - and keeps taking until the buoy hands out a sentinel. Then the worker hangs up its hook and goes home.\n\n\"One sentinel per worker,\" the keeper says, \"or someone waits forever for a message that will never come. And every message must be marked done, or the buoy's `join` never finishes. `join` is the foreman: it waits until every message that was taken has been finished.\"\n\nShe hands you a list and a number of workers. \"Hire the crew first, fill the buoy, wait for the work to finish, dismiss the crew, and give me the crate sorted.\"",
+  "brief": "Write:\n\n- `async def worker(queue, results)` - loop: `item = await queue.get()`; if it is `None`: `queue.task_done()`, then break; otherwise append `item * 2` to results and call `queue.task_done()`.\n- `async def run_crew(items, workers=2)` - create a queue and a results list, start `workers` worker tasks, put every item, `await queue.join()`, put one `None` sentinel per worker, `await asyncio.gather(*tasks)`, and return `sorted(results)`.\n\n```python\nasyncio.run(run_crew([1, 2, 3]))           # [2, 4, 6]\nasyncio.run(run_crew([5], workers=4))      # [10]\n```",
+  "starter_code": "import asyncio\n\n\nasync def worker(queue, results):\n    while True:\n        # TODO: get, handle the sentinel, double, task_done\n        break\n\n\nasync def run_crew(items, workers=2):\n    queue = asyncio.Queue()\n    results = []\n    tasks = []\n    # TODO: hire, fill, join, dismiss, gather, return\n    return []\n",
+  "hints": [
+    "Start the workers with `asyncio.create_task(worker(queue, results))` before putting items in - they do not run until the first await, but they are queued.",
+    "After `await queue.join()` every item has been consumed: now put one sentinel per worker so each worker can stop.",
+    "`await asyncio.gather(*tasks)` waits for the crew to actually finish. Sort the results at the end."
+  ],
+  "solution": "import asyncio\n\n\nasync def worker(queue, results):\n    while True:\n        item = await queue.get()\n        if item is None:\n            queue.task_done()\n            break\n        results.append(item * 2)\n        queue.task_done()\n\n\nasync def run_crew(items, workers=2):\n    queue = asyncio.Queue()\n    results = []\n    tasks = [asyncio.create_task(worker(queue, results)) for _ in range(workers)]\n    for item in items:\n        await queue.put(item)\n    await queue.join()\n    for _ in range(workers):\n        await queue.put(None)\n    await asyncio.gather(*tasks)\n    return sorted(results)\n",
+  "tests": [
+    {
+      "name": "the crew doubles everything",
+      "code": "import asyncio\neq(asyncio.run(run_crew([1, 2, 3])), [2, 4, 6])"
+    },
+    {
+      "name": "more workers than items",
+      "code": "import asyncio\neq(asyncio.run(run_crew([5], workers=4)), [10])"
+    },
+    {
+      "name": "an empty job",
+      "code": "import asyncio\neq(asyncio.run(run_crew([])), [])",
+      "hidden": true
+    },
+    {
+      "name": "duplicates are each handled once",
+      "code": "import asyncio\neq(asyncio.run(run_crew([2, 2])), [4, 4])",
+      "hidden": true
+    },
+    {
+      "name": "one worker is enough",
+      "code": "import asyncio\neq(asyncio.run(run_crew([3, 1], workers=1)), [2, 6])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def worker(queue, results):\n    while True:\n        item = await queue.get()\n        if item is None:\n            queue.task_done()\n            break\n        results.append(item * 2)\n        queue.task_done()\n\n\nasync def run_crew(items, workers=2):\n    queue = asyncio.Queue()\n    results = []\n    tasks = [asyncio.create_task(worker(queue, results)) for _ in range(workers)]\n    for item in items:\n        await queue.put(item)\n    await queue.join()\n    await asyncio.gather(*tasks)\n    return sorted(results)\n",
+      "reason": "never sends the sentinels, so every worker waits forever and gather hangs"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(queue, results):\n    while True:\n        item = await queue.get()\n        if item is None:\n            break\n        results.append(item * 2)\n    return results\n\n\nasync def run_crew(items, workers=2):\n    queue = asyncio.Queue()\n    results = []\n    tasks = [asyncio.create_task(worker(queue, results)) for _ in range(workers)]\n    for item in items:\n        await queue.put(item)\n    await queue.join()\n    for _ in range(workers):\n        await queue.put(None)\n    await asyncio.gather(*tasks)\n    return sorted(results)\n",
+      "reason": "never calls task_done, so queue.join() waits forever"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(queue, results):\n    while True:\n        item = await queue.get()\n        if item is None:\n            queue.task_done()\n            break\n        results.append(item + 2)\n        queue.task_done()\n\n\nasync def run_crew(items, workers=2):\n    queue = asyncio.Queue()\n    results = []\n    tasks = [asyncio.create_task(worker(queue, results)) for _ in range(workers)]\n    for item in items:\n        await queue.put(item)\n    await queue.join()\n    for _ in range(workers):\n        await queue.put(None)\n    await asyncio.gather(*tasks)\n    return sorted(results)\n",
+      "reason": "adds two instead of doubling"
+    }
+  ]
+}

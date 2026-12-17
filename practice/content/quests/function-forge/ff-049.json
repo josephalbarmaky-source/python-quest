@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "ff-049",
+  "region": "function-forge",
+  "order": 49,
+  "kind": "quest",
+  "title": "Composing the Runes",
+  "concepts": ["higher-order functions", "closures", "lambdas"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "Runes are meant to be combined. Two spells that each do one thing can be glued into a third that does both – and the glue itself is a function, returned from a function, holding the two originals inside it.\n\nThe order matters. `compose(f, g)` reads like `f(g(x))`: the innermost spell runs first.",
+  "brief": "`compose(f, g)` glues two spells into one: the new function applies `g` first, then `f`, so `compose(f, g)(x) == f(g(x))` – the same order as `f(g(x))` written out.\n\nWrite:\n\n- `compose(f, g)` – returns a function (use a `lambda`).\n- `compose_three(f, g, h)` – returns a function applying `h`, then `g`, then `f`.\n- `compose_all(functions)` – takes a list of functions and returns one function applying them right to left: `compose_all([f, g, h])(x) == f(g(h(x)))`. An empty list returns the identity function `lambda x: x`.\n\nDo not call the functions yet – return the glued spell and let the caller call it.",
+  "starter_code": "def compose(f, g):\n    # TODO: return a lambda that applies g first, then f.\n    pass\n\n\ndef compose_three(f, g, h):\n    # TODO: return a lambda applying h, then g, then f.\n    pass\n\n\ndef compose_all(functions):\n    # TODO: an empty list means identity; otherwise apply from the end to the start.\n    pass\n",
+  "hints": [
+    "The returned value is a function, not a result: `return lambda x: f(g(x))`. Nothing runs until someone calls it.",
+    "Read the nesting outward: `f(g(h(x)))` runs `h` first. For a list, the last function is applied first, so walk it in reverse.",
+    "`compose_all` can loop: `for fn in reversed(functions): x = fn(x)`, with a small inner `def` that returns `x`. Handle the empty list by returning `lambda x: x` – or let the loop do nothing."
+  ],
+  "solution": "def compose(f, g):\n    return lambda x: f(g(x))\n\n\ndef compose_three(f, g, h):\n    return lambda x: f(g(h(x)))\n\n\ndef compose_all(functions):\n    def combined(x):\n        for fn in reversed(functions):\n            x = fn(x)\n        return x\n\n    return combined\n",
+  "tests": [
+    {"name": "compose runs right to left", "code": "eq(compose(str, abs)(-5), '5')"},
+    {"name": "order matters", "code": "eq(compose(lambda s: s + '!', str.upper)('hi'), 'HI!')"},
+    {"name": "three steps", "code": "eq(compose_three(str, abs, lambda n: n - 10)(3), '7')"},
+    {"name": "all the runes", "code": "eq(compose_all([str, abs, lambda n: n * 2])(-4), '8')"},
+    {"name": "no runes is identity", "code": "eq(compose_all([])(42), 42)\neq(compose_all([])('x'), 'x')"},
+    {"name": "a single rune", "code": "eq(compose_all([str.upper])('hi'), 'HI')", "hidden": true},
+    {"name": "the glued spell is reusable", "code": "inc = compose(lambda n: n + 1, lambda n: n * 2)\neq(inc(3), 7)\neq(inc(10), 21)", "hidden": true},
+    {"name": "three steps in the right order", "code": "eq(compose_three(lambda x: x + 100, lambda x: x * 10, lambda x: x - 1)(5), 140)", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def compose(f, g):\n    return lambda x: g(f(x))\n\n\ndef compose_three(f, g, h):\n    return lambda x: f(g(h(x)))\n\n\ndef compose_all(functions):\n    def combined(x):\n        for fn in reversed(functions):\n            x = fn(x)\n        return x\n\n    return combined\n",
+      "reason": "applies f before g, the reverse of f(g(x))"
+    },
+    {
+      "code": "def compose(f, g):\n    return lambda x: f(g(x))\n\n\ndef compose_three(f, g, h):\n    return lambda x: f(g(x))\n\n\ndef compose_all(functions):\n    def combined(x):\n        for fn in reversed(functions):\n            x = fn(x)\n        return x\n\n    return combined\n",
+      "reason": "ignores h entirely"
+    },
+    {
+      "code": "def compose(f, g):\n    return lambda x: f(g(x))\n\n\ndef compose_three(f, g, h):\n    return lambda x: f(g(h(x)))\n\n\ndef compose_all(functions):\n    def combined(x):\n        for fn in functions:\n            x = fn(x)\n        return x\n\n    return combined\n",
+      "reason": "applies the list in order instead of right to left"
+    }
+  ]
+}

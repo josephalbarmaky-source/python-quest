@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ff-004",
+  "region": "function-forge",
+  "order": 4,
+  "kind": "quest",
+  "title": "The Return Road",
+  "concepts": [
+    "return",
+    "print"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "A courier arrives with a ledger and a complaint. \"Your forge keeps shouting the totals into the street,\" she says. \"I need them written on the page, not thrown at my ears. A printed number is gone the moment it is spoken; a returned number can be carried, added, filed.\"\n\nShe taps the starter spell. It prints. \"Walk it down the Return Road: work out the total, then hand it back.\"",
+  "brief": "Repair `add_power(base, bonus)` so it **returns** the sum instead of printing it.\n\n- `add_power(2, 3)` should give back `5`.\n- Nothing should be printed.\n\nThe tests look at what the function returns, not at what it says.",
+  "starter_code": "def add_power(base, bonus):\n    total = base + bonus\n    # TODO: hand the total back instead of printing it.\n    print(total)\n",
+  "hints": [
+    "The sum is already correct – the road bends at the last step. Instead of sending the number to the screen, send it back to the caller.",
+    "`print(total)` shows the value but returns `None`. `return total` gives the value to whoever called the function.",
+    "Replace the `print` line with `return total` (or return the expression directly)."
+  ],
+  "solution": "def add_power(base, bonus):\n    return base + bonus\n",
+  "tests": [
+    {
+      "name": "adds two numbers",
+      "code": "eq(add_power(2, 3), 5)"
+    },
+    {
+      "name": "a zero bonus changes nothing",
+      "code": "eq(add_power(10, 0), 10)"
+    },
+    {
+      "name": "negatives still add",
+      "code": "eq(add_power(-4, 1), -3)"
+    },
+    {
+      "name": "zero plus zero",
+      "code": "eq(add_power(0, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "returns a number",
+      "code": "check(isinstance(add_power(1, 2), int), 'the caller should receive the sum, not None')",
+      "hidden": true
+    },
+    {
+      "name": "large totals",
+      "code": "eq(add_power(100, 250), 350)",
+      "hidden": true
+    },
+    {
+      "name": "it does not print",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    result = add_power(2, 3)\neq(buffer.getvalue(), '', 'add_power should return instead of printing')\neq(result, 5)"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def add_power(base, bonus):\n    total = base + bonus\n    print(total)\n",
+      "reason": "prints the total instead of returning it – the caller receives None"
+    },
+    {
+      "code": "def add_power(base, bonus):\n    return base - bonus\n",
+      "reason": "returns the difference, not the sum"
+    },
+    {
+      "code": "def add_power(base, bonus):\n    return str(base) + str(bonus)\n",
+      "reason": "joins the numbers as strings (\"23\") instead of adding them"
+    }
+  ]
+}

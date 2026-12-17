@@ -1,8 +1,23 @@
-// Version 3 adds local notes and the 100-level Trailcraft course.
-export const SCHEMA_VERSION = 3;
-export const TOTAL_LEVELS = 100;
+import { CURRICULUM_VERSION, TOTAL_LEVELS } from "../curriculum/structure.js";
+import { createActivity } from "../state/activity.js";
+
+// Persistence changes independently of lesson content and ordering.
+export const SCHEMA_VERSION = 4;
+export { CURRICULUM_VERSION, TOTAL_LEVELS };
 export const MAX_CODE_BYTES = 20 * 1024;
 export const MAX_NOTE_LENGTH = 5000;
+export const STAGES = Object.freeze(["learn", "practice", "task"]);
+export const PAGES = Object.freeze([
+  "home",
+  "learn",
+  "trail",
+  "shelf",
+  "notes",
+  "mastery",
+  "portfolio",
+  "settings",
+  "archive",
+]);
 
 export const DEFAULT_SETTINGS = Object.freeze({
   motion: "system",
@@ -26,17 +41,28 @@ export const RUNTIME_STATUSES = Object.freeze([
 export function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
+    curriculumVersion: CURRICULUM_VERSION,
     onboardingComplete: false,
     currentLevelId: 1,
+    currentPage: "home",
+    currentStage: "learn",
     highestUnlockedLevelId: 1,
     completed: {},
     drafts: {},
+    practiceDrafts: {},
     attempts: {},
+    practiceAttempts: {},
+    learningRuns: {},
     revealedHints: {},
+    practiceHints: {},
     projectSnapshots: {},
     notes: {},
+    activity: createActivity(),
     xp: 0,
     badges: [],
+    legacyRewards: { xp: 0, badges: [], sourceCurriculumVersion: null },
+    archive: null,
+    migration: null,
     settings: { ...DEFAULT_SETTINGS },
     runtime: { status: "idle", progress: null, result: null },
   };

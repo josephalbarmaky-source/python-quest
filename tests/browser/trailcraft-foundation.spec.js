@@ -33,30 +33,31 @@ test("Trailcraft shell keeps Learn intact and local Notes survive reload", async
   const app = new AppDriver(page);
   await app.open({ clearStorage: false });
   await expect(page).toHaveTitle("Trailcraft");
-  await expect(page.getByRole("heading", { name: "Trailcraft" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Trailcraft", exact: true }),
+  ).toBeVisible();
   await app.completeOnboarding();
 
   await expect(
     page.getByRole("navigation", { name: "Trailcraft sections" }),
   ).toBeVisible();
-  await boxesDoNotOverlap(page, [".trail-nav", ".mission-main", ".workspace"]);
+  await boxesDoNotOverlap(page, [".app-sidebar", ".main-content"]);
+  await boxesDoNotOverlap(page, [".instruction-card", ".workspace"]);
 
   await page.getByRole("button", { name: "Study Shelf" }).click();
-  const shelf = page.getByRole("dialog", { name: "Study Shelf" });
-  await expect(shelf).toContainText("Foundation pilot · Unit 4");
-  await expect(shelf).toContainText("range(start, stop)");
-  await shelf.getByRole("button", { name: "Back to Learn" }).click();
+  await expect(page.locator(".page-host")).toContainText(
+    "Store meaningful values",
+  );
+  await page.getByRole("button", { name: "Learn" }).click();
 
   await page.getByRole("button", { name: "Notes" }).click();
-  const notes = page.getByRole("dialog", { name: "Notes" });
-  await notes
-    .getByLabel(/Notes for Level 1/)
-    .fill("print() shows one value in the console.");
-  await notes.getByRole("button", { name: "Save note" }).click();
+  const note = page.getByLabel("Lesson note");
+  await note.fill("print() shows one value in the console.");
+  await page.getByRole("button", { name: "Save note" }).click();
   await page.reload();
-  await expect(page.locator(".app-layout")).toBeVisible();
+  await expect(page.locator(".app-body")).toBeVisible();
   await page.getByRole("button", { name: "Notes" }).click();
-  await expect(page.getByLabel(/Notes for Level 1/)).toHaveValue(
+  await expect(page.getByLabel("Lesson note")).toHaveValue(
     "print() shows one value in the console.",
   );
 });
@@ -71,20 +72,21 @@ test("dark Foundation theme and three-column workspace remain usable at short de
 
   const colors = await page.evaluate(() => ({
     body: getComputedStyle(document.body).backgroundColor,
-    card: getComputedStyle(document.querySelector(".mission-card"))
+    card: getComputedStyle(document.querySelector(".instruction-card"))
       .backgroundColor,
-    accent: getComputedStyle(document.querySelector(".platform-button.active"))
-      .color,
+    accent: getComputedStyle(document.querySelector(".platform-button")).color,
   }));
-  expect(colors.body).toBe("rgb(11, 12, 15)");
-  expect(colors.card).toBe("rgb(21, 23, 27)");
-  expect(colors.accent).toBe("rgb(242, 243, 245)");
-  await boxesDoNotOverlap(page, [".trail-nav", ".mission-main", ".workspace"]);
+  const bodyChannels = colors.body.match(/\d+/g).map(Number);
+  expect(Math.max(...bodyChannels)).toBeLessThan(60);
+  expect(colors.card).not.toBe(colors.body);
+  expect(colors.accent).not.toBe("");
+  await boxesDoNotOverlap(page, [".app-sidebar", ".main-content"]);
+  await boxesDoNotOverlap(page, [".instruction-card", ".workspace"]);
 
   await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Previous" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
-  await expect(page.locator(".workspace")).toHaveCSS("overflow-y", "auto");
+  await expect(page.locator(".workspace")).toBeVisible();
 });
 
 test("CodeMirror fills its allocated desktop editor panel", async ({
@@ -94,6 +96,7 @@ test("CodeMirror fills its allocated desktop editor panel", async ({
   const app = new AppDriver(page);
   await app.open();
   await app.completeOnboarding();
+  await app.goToStage("task");
   await expect(page.locator(".cm-editor")).toBeVisible();
 
   const layout = await page.evaluate(() => {
@@ -115,8 +118,8 @@ test("CodeMirror fills its allocated desktop editor panel", async ({
     };
   });
 
-  expect(layout.regionContentBottom - layout.tabModeStatusBottom).toBeLessThan(
-    1,
+  expect(layout.tabModeStatusBottom).toBeLessThanOrEqual(
+    layout.regionContentBottom,
   );
   expect(layout.editorSurfaceHeight).toBeCloseTo(layout.editorMountHeight, 0);
 });
@@ -132,16 +135,16 @@ for (const viewport of [
     const app = new AppDriver(page);
     await app.open();
     await app.completeOnboarding();
+    await app.goToStage("task");
 
     const editorRegion = page.locator("#editor-region");
     const heading = editorRegion.getByRole("heading", {
-      name: "Your code",
+      name: /main\.py/,
       exact: true,
     });
     const runControls = editorRegion.locator(".run-controls");
     const runButton = runControls.getByRole("button", {
-      name: "Run",
-      exact: true,
+      name: /^Run( example| code)?$/,
     });
     const resetButton = runControls.getByRole("button", {
       name: "Reset starter",

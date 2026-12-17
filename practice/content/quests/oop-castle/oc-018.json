@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-018",
+  "region": "oop-castle",
+  "order": 18,
+  "kind": "quest",
+  "title": "The Chain of Command",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "The castle kitchen runs on a very long order slip. Every request starts the same way - 'soup' - and then grows: with salt, with pepper, with a sprig of something the chef refuses to name. The head cook hates rewriting the slip for every addition.\n\n\"Each command should hand the slip back to me,\" she says, \"so I can write the next one on the same line.\" She demonstrates: `Order('soup').with_salt().with_pepper()`. \"See? One slip, many commands. If a command keeps the slip to itself, the chain snaps.\"",
+  "brief": "Write a class `Order`:\n\n- `__init__(self, dish)` stores the dish and an empty list of extras,\n- `with_salt(self)` adds `\"salt\"` to the extras and returns **self**,\n- `with_pepper(self)` adds `\"pepper\"` and returns **self**,\n- `describe(self)` returns the dish alone, or `\"<dish> with <extras joined by ', '>\"`.\n\n```python\nOrder('soup').with_salt().with_pepper().describe()   # 'soup with salt, pepper'\nOrder('bread').describe()                            # 'bread'\n```",
+  "starter_code": "class Order:\n    def __init__(self, dish):\n        self.dish = dish\n        self.extras = []\n\n    def with_salt(self):\n        # TODO: add salt and return the same order\n        self.extras.append('salt')\n\n    def with_pepper(self):\n        # TODO: add pepper and return the same order\n        self.extras.append('pepper')\n\n    def describe(self):\n        # TODO: build the sentence\n        return self.dish\n",
+  "hints": [
+    "A method that returns `self` gives the caller the same object back, so the next method can be called right after it.",
+    "`return self` at the end of `with_salt` and `with_pepper` is the whole chain trick.",
+    "`describe` needs a branch: no extras means just the dish; otherwise join the extras with a comma and a space after the word 'with'."
+  ],
+  "solution": "class Order:\n    def __init__(self, dish):\n        self.dish = dish\n        self.extras = []\n\n    def with_salt(self):\n        self.extras.append('salt')\n        return self\n\n    def with_pepper(self):\n        self.extras.append('pepper')\n        return self\n\n    def describe(self):\n        if not self.extras:\n            return self.dish\n        return f\"{self.dish} with {', '.join(self.extras)}\"\n",
+  "tests": [
+    {
+      "name": "one addition",
+      "code": "eq(Order('soup').with_salt().describe(), 'soup with salt')"
+    },
+    {
+      "name": "a chain of additions",
+      "code": "eq(Order('soup').with_salt().with_pepper().describe(), 'soup with salt, pepper')"
+    },
+    {
+      "name": "plain is plain",
+      "code": "eq(Order('bread').describe(), 'bread')"
+    },
+    {
+      "name": "each command returns the same order",
+      "code": "order = Order('soup')\ncheck(order.with_salt() is order, 'with_salt should return self')\ncheck(order.with_pepper() is order, 'with_pepper should return self')",
+      "hidden": true
+    },
+    {
+      "name": "two orders do not share extras",
+      "code": "a = Order('soup')\nb = Order('soup')\na.with_salt()\neq(b.describe(), 'soup')",
+      "hidden": true
+    },
+    {
+      "name": "order of extras is preserved",
+      "code": "eq(Order('toast').with_pepper().with_salt().describe(), 'toast with pepper, salt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Order:\n    def __init__(self, dish):\n        self.dish = dish\n        self.extras = []\n\n    def with_salt(self):\n        self.extras.append('salt')\n\n    def with_pepper(self):\n        self.extras.append('pepper')\n\n    def describe(self):\n        if not self.extras:\n            return self.dish\n        return f\"{self.dish} with {', '.join(self.extras)}\"\n",
+      "reason": "the commands return None, so the chain breaks after the first call"
+    },
+    {
+      "code": "class Order:\n    def __init__(self, dish):\n        self.dish = dish\n        self.extras = []\n\n    def with_salt(self):\n        extra = Order(self.dish)\n        extra.extras = self.extras + ['salt']\n        return extra\n\n    def with_pepper(self):\n        extra = Order(self.dish)\n        extra.extras = self.extras + ['pepper']\n        return extra\n\n    def describe(self):\n        if not self.extras:\n            return self.dish\n        return f\"{self.dish} with {', '.join(self.extras)}\"\n",
+      "reason": "returns a new Order each time instead of the same one"
+    },
+    {
+      "code": "class Order:\n    def __init__(self, dish):\n        self.dish = dish\n        self.extras = []\n\n    def with_salt(self):\n        self.extras.append('salt')\n        return self\n\n    def with_pepper(self):\n        self.extras.append('pepper')\n        return self\n\n    def describe(self):\n        return f\"{self.dish} with {', '.join(self.extras)}\"\n",
+      "reason": "always says 'with', even when there are no extras"
+    }
+  ]
+}

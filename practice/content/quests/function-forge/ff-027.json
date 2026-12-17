@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "ff-027",
+  "region": "function-forge",
+  "order": 27,
+  "kind": "quest",
+  "title": "The Trap of the Empty List",
+  "concepts": ["default arguments"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The smith sets a small velvet bag on the counter. \"Watch,\" she says, and drops in a nail. Then she takes out the nail, puts the bag away, and asks for it again – and the nail is back. \"The bag was made once, when the spell was written, not once per call. A default argument is a memory that outlives each visit.\"\n\nShe grins. \"Today you build the trap on purpose. Tomorrow you break it. A good smith should be able to make a bug do exactly what she says.\"",
+  "brief": "Write the classic mutable-default trap **on purpose**, then show it.\n\n1. `add_item(item, bag=[])` – appends `item` to `bag` and returns `bag`. Yes, use the mutable default exactly like that.\n2. `default_identity()` – calls `add_item('a')` and `add_item('b')`, then returns whether the two results are the **same object** (`first is second`).\n3. `show_trap()` – returns the list after those two calls, which is `['a', 'b']`.\n\n```\nadd_item('x')        -> ['x']\nadd_item('y')        -> ['x', 'y']   (same list!)\ndefault_identity()   -> True\nshow_trap()          -> ['a', 'b']\n```\n\nThis quest is about *observing* the bug. Do not fix it here – that is the next quest.",
+  "starter_code": "def add_item(item, bag=[]):\n    # TODO: append the item and return the bag.\n    return bag\n\n\ndef default_identity():\n    # TODO: call add_item twice and return True when both results are the same object.\n    return False\n\n\ndef show_trap():\n    # TODO: call add_item('a') then add_item('b') and return the second result.\n    return []\n",
+  "hints": [
+    "The default list is created when `def` runs, not when the function is called. Every call that leaves `bag` out receives that one list.",
+    "`first is second` asks whether two names point at the same object; `first == second` only asks whether their contents match. The trap is about identity.",
+    "In `default_identity`, save both results before comparing: `first = add_item('a')`, `second = add_item('b')`, `return first is second`. In `show_trap`, the second call's result already contains both items."
+  ],
+  "solution": "def add_item(item, bag=[]):\n    bag.append(item)\n    return bag\n\n\ndef default_identity():\n    first = add_item('a')\n    second = add_item('b')\n    return first is second\n\n\ndef show_trap():\n    add_item('a')\n    return add_item('b')\n",
+  "tests": [
+    {
+      "name": "an explicit bag is used",
+      "code": "eq(add_item('x', ['y']), ['y', 'x'])"
+    },
+    {
+      "name": "an explicit bag is mutated",
+      "code": "bag = []\nresult = add_item('x', bag)\ncheck(result is bag, 'the passed bag should be the one returned')"
+    },
+    {
+      "name": "the default sticks around",
+      "code": "eq(add_item('a'), ['a'])\neq(add_item('b'), ['a', 'b'])"
+    },
+    {
+      "name": "two default calls share one list",
+      "code": "eq(default_identity(), True)"
+    },
+    {
+      "name": "the trap in full",
+      "code": "eq(show_trap(), ['a', 'b'])"
+    },
+    {
+      "name": "an explicit empty bag is filled",
+      "code": "bag = []\neq(add_item('x', bag), ['x'])\neq(bag, ['x'])",
+      "hidden": true
+    },
+    {
+      "name": "the default is shared across different items",
+      "code": "first = add_item(1)\nsecond = add_item(2)\ncheck(first is second, 'both calls should return the same default list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def add_item(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n\n\ndef default_identity():\n    first = add_item('a')\n    second = add_item('b')\n    return first is second\n\n\ndef show_trap():\n    add_item('a')\n    return add_item('b')\n",
+      "reason": "fixes the mutable default too early – the calls are independent now, so the trap never shows"
+    },
+    {
+      "code": "def add_item(item, bag=[]):\n    return bag + [item]\n\n\ndef default_identity():\n    first = add_item('a')\n    second = add_item('b')\n    return first is second\n\n\ndef show_trap():\n    add_item('a')\n    return add_item('b')\n",
+      "reason": "returns a new list instead of mutating the shared default – the trap never accumulates"
+    },
+    {
+      "code": "def add_item(item, bag=[]):\n    bag.append(item)\n    return bag\n\n\ndef default_identity():\n    first = add_item('a')\n    second = add_item('b')\n    return first is second\n\n\ndef show_trap():\n    return [add_item('a'), add_item('b')]\n",
+      "reason": "show_trap collects both results into a new list instead of returning the shared bag"
+    }
+  ]
+}

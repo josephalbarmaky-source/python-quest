@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-041",
+  "region": "loop-forest",
+  "order": 41,
+  "kind": "quest",
+  "title": "Counting Crows",
+  "concepts": ["hash maps", "for"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The crows of Loop Forest keep their census by shouting. Every bird calls its own cry once - or twice, or forty times if it is feeling important - and the ranger's job is to write down how many of each were heard. There is no list of crows to check against. There is only the noise, and you, walking through it with a ledger.\n\n\"A dict is a ledger with named pages,\" the ranger says, handing you a bark-bound book. \"One page per cry. The first caw opens the page. Every caw after that adds a mark. When the flock goes quiet, read me the pages.\"",
+  "brief": "Write `count_crows(cries)`:\n\n- `cries` is a list of strings, one cry per crow.\n- Return a dict mapping each distinct cry to how many times it was heard.\n- An empty flock gives `{}`.\n- The order of the keys does not matter.\n- Do not change `cries`.\n\n```python\ncount_crows([\"caw\", \"caw\", \"squawk\"]) -> {\"caw\": 2, \"squawk\": 1}\n```",
+  "starter_code": "def count_crows(cries):\n    \"\"\"Count how often each cry is heard.\n\n    count_crows([\"caw\", \"caw\", \"squawk\"]) -> {\"caw\": 2, \"squawk\": 1}\n    \"\"\"\n    counts = {}\n    for cry in cries:\n        # TODO: add one to the tally for this cry.\n        # The first time you hear it, where does the tally start?\n        pass\n    return counts\n",
+  "hints": [
+    "You are keeping one tally per cry: the dict is the ledger, and the loop is your walk through the flock. Every cry needs a page, even the first one.",
+    "`counts.get(cry, 0)` gives the current tally for that cry - or 0 if the page has never been opened. Add one to it and store it back under the same cry.",
+    "The whole update is `counts[cry] = counts.get(cry, 0) + 1`. An `if cry in counts:` branch that adds one, with an `else` that starts at 1, does the same job."
+  ],
+  "solution": "def count_crows(cries):\n    counts = {}\n    for cry in cries:\n        counts[cry] = counts.get(cry, 0) + 1\n    return counts\n",
+  "tests": [
+    {
+      "name": "each cry is tallied",
+      "code": "eq(count_crows(['caw', 'caw', 'squawk']), {'caw': 2, 'squawk': 1})"
+    },
+    {
+      "name": "a quiet flock",
+      "code": "eq(count_crows([]), {})"
+    },
+    {
+      "name": "one crow, one cry",
+      "code": "eq(count_crows(['caw']), {'caw': 1})"
+    },
+    {
+      "name": "every cry is different",
+      "code": "eq(count_crows(['a', 'b', 'c']), {'a': 1, 'b': 1, 'c': 1})"
+    },
+    {
+      "name": "the order of cries does not matter",
+      "code": "eq(count_crows(['b', 'a', 'b']), {'b': 2, 'a': 1})"
+    },
+    {
+      "name": "the flock is not changed",
+      "code": "cries = ['caw', 'caw']\ncount_crows(cries)\neq(cries, ['caw', 'caw'])",
+      "hidden": true
+    },
+    {
+      "name": "an empty cry still counts",
+      "code": "eq(count_crows(['', '', 'caw']), {'': 2, 'caw': 1})",
+      "hidden": true
+    },
+    {
+      "name": "the result is a dict of ints",
+      "code": "result = count_crows(['caw'])\ncheck(isinstance(result, dict), 'return a dict')\neq(result.get('caw'), 1)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def count_crows(cries):\n    counts = {}\n    for cry in cries:\n        counts[cry] += 1\n    return counts\n",
+      "reason": "adds to a page that was never opened - the first caw raises KeyError instead of starting at 1"
+    },
+    {
+      "code": "def count_crows(cries):\n    counts = {}\n    for cry in cries:\n        counts[cry] = 1\n    return counts\n",
+      "reason": "records that a cry was heard but resets the tally to 1 every time - repeats are lost"
+    },
+    {
+      "code": "def count_crows(cries):\n    counts = {}\n    for cry in cries:\n        counts = {cry: 1}\n    return counts\n",
+      "reason": "rebuilds the dict each round, so only the last cry survives"
+    },
+    {
+      "code": "def count_crows(cries):\n    counts = {}\n    for cry in cries:\n        if cry not in counts:\n            counts[cry] = 1\n    return counts\n",
+      "reason": "counts a cry only the first time it appears - the branch that adds to an existing tally is missing"
+    }
+  ]
+}

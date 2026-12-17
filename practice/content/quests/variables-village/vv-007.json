@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "vv-007",
+  "region": "variables-village",
+  "order": 7,
+  "kind": "quest",
+  "title": "Whispering with f-strings",
+  "concepts": [
+    "f-strings",
+    "print"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village crier has lost his voice, so he whispers formulas at you instead of announcements. A name, a level, a purse: he holds up three fingers for each, then mimes threading them into a sentence. \"An f-string is a whisper with holes in it,\" he rasps. \"The holes remember what to put inside.\"\n\nHe hands you a scrap of paper with the three values written down and taps it, expectantly. One line, he mouths. Exactly one line.",
+  "brief": "These three variables are on the scrap:\n\n```python\nhero = \"Ada\"\nlevel = 3\ncoins = 12\n```\n\nPrint exactly one line:\n\n```\nAda is level 3 with 12 coins.\n```\n\nUse an f-string (a string literal that starts with `f`) and the three variables. Do not hardcode the values in the text, and do not print anything else.",
+  "starter_code": "hero = \"Ada\"\nlevel = 3\ncoins = 12\n\n# TODO: build the sentence with an f-string and print it.\nprint(\"A hero is here with coins.\")\n",
+  "hints": [
+    "The crier wants one sentence with three gaps in it: a name gap, a level gap and a coin gap. You already have all three values in variables.",
+    "An f-string looks like `f\"text {variable} more text\"`. The `f` in front lets Python fill in anything inside curly braces.",
+    "Write `f\"{hero} is level {level} with {coins} coins.\"` inside `print(...)` — mind the spaces around each brace and the period at the end."
+  ],
+  "solution": "hero = \"Ada\"\nlevel = 3\ncoins = 12\n\nprint(f\"{hero} is level {level} with {coins} coins.\")\n",
+  "tests": [
+    {
+      "name": "prints the exact sentence",
+      "code": "eq(captured, 'Ada is level 3 with 12 coins.\\n', 'print exactly one line, ending with a newline')"
+    },
+    {
+      "name": "the sentence reads naturally",
+      "code": "eq(captured.strip(), 'Ada is level 3 with 12 coins.')"
+    },
+    {
+      "name": "the braces are filled in",
+      "code": "check('{' not in captured and '}' not in captured, 'the braces should be replaced by values, not printed')"
+    },
+    {
+      "name": "all three values appear",
+      "code": "check('Ada' in captured and '3' in captured and '12' in captured, 'the report mentions the name, the level and the score')",
+      "hidden": true
+    },
+    {
+      "name": "exactly one line",
+      "code": "eq(captured.count('\\n'), 1, 'print one line only, no blank lines or extra text')",
+      "hidden": true
+    },
+    {
+      "name": "no stray quotes",
+      "code": "check('\\\"' not in captured and \"'\" not in captured, 'the quote characters are not part of the sentence')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "hero = \"Ada\"\nlevel = 3\ncoins = 12\n\nprint(\"{hero} is level {level} with {coins} coins.\")\n",
+      "reason": "without the f prefix the braces are printed literally instead of filled in"
+    },
+    {
+      "code": "hero = \"Ada\"\nlevel = 3\ncoins = 12\n\nprint(hero + \" is level \" + level + \" with \" + coins + \" coins.\")\n",
+      "reason": "string + int raises TypeError; the numbers would need str() first"
+    },
+    {
+      "code": "hero = \"Ada\"\nlevel = 3\ncoins = 12\n\nprint(f\"{hero} is level {coins} with {level} coins.\")\n",
+      "reason": "level and coins are swapped, so the sentence says the wrong numbers"
+    }
+  ]
+}

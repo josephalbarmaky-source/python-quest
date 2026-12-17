@@ -1,6 +1,6 @@
 import { loadPyodide } from "pyodide";
 
-import { PYTHON_HARNESS_SOURCE } from "./harness.py.js";
+import PYTHON_HARNESS_SOURCE from "./harness.py?raw";
 import { assertMainToWorkerMessage } from "./protocol.js";
 
 const REMOVED_CAPABILITIES = Object.freeze([

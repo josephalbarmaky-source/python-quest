@@ -3,23 +3,23 @@ import {
   normalizeLevelV2,
   normalizeValidationV2,
   validateCurriculumV2,
-} from "../../src/curriculum/v2/schema.js";
-import { normalizeValidation as normalizeLiveValidation } from "../../src/curriculum/schema.js";
+} from "../../tests/fixtures/legacy/curriculum/v2/schema.js";
+import { normalizeValidation as normalizeLiveValidation } from "../../tests/fixtures/legacy/curriculum/schema.js";
 import {
   getLevelKind,
   getLevelReward,
   getUnitForLevel,
-} from "../../src/curriculum/structure.js";
-import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
-import { validations as unit02Validations } from "../../src/curriculum/validations/unit-02.js";
-import { validations as unit03Validations } from "../../src/curriculum/validations/unit-03.js";
-import { validations as unit04Validations } from "../../src/curriculum/validations/unit-04.js";
-import { validations as unit05Validations } from "../../src/curriculum/validations/unit-05.js";
-import { validations as unit06Validations } from "../../src/curriculum/validations/unit-06.js";
-import { validations as unit07Validations } from "../../src/curriculum/validations/unit-07.js";
-import { validations as unit08Validations } from "../../src/curriculum/validations/unit-08.js";
-import { validations as unit09Validations } from "../../src/curriculum/validations/unit-09.js";
-import { validations as unit10Validations } from "../../src/curriculum/validations/unit-10.js";
+} from "../../tests/fixtures/legacy/curriculum/v2/legacy-structure.js";
+import { validations as unit01Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-01.js";
+import { validations as unit02Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-02.js";
+import { validations as unit03Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-03.js";
+import { validations as unit04Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-04.js";
+import { validations as unit05Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-05.js";
+import { validations as unit06Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-06.js";
+import { validations as unit07Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-07.js";
+import { validations as unit08Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-08.js";
+import { validations as unit09Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-09.js";
+import { validations as unit10Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-10.js";
 
 const liveValidations = [
   ...unit01Validations,

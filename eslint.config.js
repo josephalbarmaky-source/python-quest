@@ -5,6 +5,10 @@ export default [
   {
     ignores: [
       "dist/**",
+      "practice/**",
+      "Recovery/**",
+      ".trailcraft/**",
+      "test-results/**",
       "node_modules/**",
       "playwright-report/**",
       "coverage/**",

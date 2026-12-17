@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "lf-017",
+  "region": "loop-forest",
+  "order": 17,
+  "kind": "quest",
+  "title": "The Biggest Beast",
+  "concepts": [
+    "for",
+    "comparison"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Something very large has been leaving footprints in the eastern glade, and the rangers want to know how large. The problem is that the tracks come in a jumble - some big, some small, some from the beast, some from the beast's considerably smaller friends - and no one has time to lay them all out in order.\n\n\"You don't need them in order,\" says the track-master, a weathered woman with a walking stick and no illusions. \"You need the biggest one and the smallest one. Walk the lot, remember the best so far, and compare each new print against your memory. That's all finding a maximum is. The forest does it with hills and rivers; you can do it with a list.\"\n\nShe hands you the measurements. Some of them, you notice, are negative - prints pressed into a hollow. \"A number is a number,\" she says.",
+  "brief": "Write two functions, `biggest(numbers)` and `smallest(numbers)`:\n\n- Each takes a list of numbers (ints or floats, possibly negative).\n- Return the largest / smallest number in the list.\n- An empty list returns `None` for both.\n\n```python\nbiggest([3, 9, 2]) -> 9\nsmallest([3, 9, 2]) -> 2\nbiggest([]) -> None\n```\n\nDo not modify the list you were given.\n\nDo **not** use the built-in `max()` or `min()` - walk the list with a loop and keep the best so far.",
+  "starter_code": "def biggest(numbers):\n    \"\"\"Return the largest number, or None for an empty list.\n\n    biggest([3, 9, 2]) -> 9\n    \"\"\"\n    # TODO: handle the empty list first.\n    best = 0\n    # TODO: compare each number with best and update it.\n    return best\n\n\ndef smallest(numbers):\n    \"\"\"Return the smallest number, or None for an empty list.\n\n    smallest([3, 9, 2]) -> 2\n    \"\"\"\n    # TODO: mirror biggest, but keep the smallest.\n    return None\n",
+  "hints": [
+    "You are the memory. Start with a candidate, look at each number, and replace the candidate whenever you meet something better. When the loop ends the candidate is the answer.",
+    "`best = numbers[0]` is a safe starting candidate - it is guaranteed to be a real number from the list. Then `for number in numbers:` and `if number > best: best = number` for the biggest; flip the comparison for the smallest.",
+    "Do not start at 0 for the biggest: if every number is negative, 0 is bigger than all of them and never gets replaced. Start from the first element instead, and return None before that when the list is empty:\n```\nif not numbers:\n    return None\n```"
+  ],
+  "solution": "def biggest(numbers):\n    if not numbers:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n\n\ndef smallest(numbers):\n    if not numbers:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number < best:\n            best = number\n    return best\n",
+  "tests": [
+    {
+      "name": "the biggest beast is nine",
+      "code": "eq(biggest([3, 9, 2]), 9)"
+    },
+    {
+      "name": "the smallest beast is two",
+      "code": "eq(smallest([3, 9, 2]), 2)"
+    },
+    {
+      "name": "one print is both biggest and smallest",
+      "code": "eq(biggest([7]), 7)\neq(smallest([7]), 7)"
+    },
+    {
+      "name": "an empty glade has no beast",
+      "code": "eq(biggest([]), None)\neq(smallest([]), None)",
+      "hidden": true
+    },
+    {
+      "name": "all-negative prints still have a biggest",
+      "code": "eq(biggest([-5, -2, -9]), -2)",
+      "hidden": true
+    },
+    {
+      "name": "all-negative prints still have a smallest",
+      "code": "eq(smallest([-5, -2, -9]), -9)",
+      "hidden": true
+    },
+    {
+      "name": "duplicates do not confuse it",
+      "code": "eq(biggest([7, 7, 3]), 7)\neq(smallest([7, 7, 3]), 3)"
+    },
+    {
+      "name": "the prints stay in the order they were found",
+      "code": "numbers = [3, 1, 2]\nbiggest(numbers)\nsmallest(numbers)\neq(numbers, [3, 1, 2])"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def biggest(numbers):\n    if not numbers:\n        return None\n    best = 0\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n\n\ndef smallest(numbers):\n    if not numbers:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number < best:\n            best = number\n    return best\n",
+      "reason": "initialises biggest at 0, so an all-negative list never beats it"
+    },
+    {
+      "code": "def biggest(numbers):\n    if not numbers:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n\n\ndef smallest(numbers):\n    if not numbers:\n        return None\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n",
+      "reason": "smallest uses >, so it tracks the biggest number instead"
+    },
+    {
+      "code": "def biggest(numbers):\n    best = numbers[0]\n    for number in numbers:\n        if number > best:\n            best = number\n    return best\n\n\ndef smallest(numbers):\n    best = numbers[0]\n    for number in numbers:\n        if number < best:\n            best = number\n    return best\n",
+      "reason": "no empty-list guard: numbers[0] crashes when the list is empty instead of returning None"
+    }
+  ]
+}

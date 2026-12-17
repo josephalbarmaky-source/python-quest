@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "aa-017",
+  "region": "async-archipelago",
+  "order": 17,
+  "kind": "quest",
+  "title": "Rows of the Tide",
+  "concepts": ["files", "lists"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The tide charts are tables: a header of column names, then rows. The old keeper used `line.split(',')` for decades and it worked beautifully until the day a place name contained a comma. `\"Dock, East\"` became two columns, the columns shifted, and a ferry was recorded as docking in a town called East. The keeper has never fully recovered.\n\n\"The sea does not care about your commas,\" she says, handing you a proper chart. \"A quoted field is one field, comma and all. There is a module for this. Use it. Drop the header, keep the rows, and do not lose the field that broke me.\"",
+  "brief": "Write `read_table(filename)` using `import csv` and `csv.reader`:\n\n- open the file with `newline=\"\"` inside a `with` block,\n- skip the header row,\n- return every remaining row as a list of strings.\n\n```\n# chart.csv\nname,place\nferry,\"Dock, East\"\ntug,Harbor\n```\n\n```python\nread_table('chart.csv')   # [['ferry', 'Dock, East'], ['tug', 'Harbor']]\n```",
+  "starter_code": "import csv\n\n\ndef read_table(filename):\n    rows = []\n    with open(filename, newline=\"\") as handle:\n        reader = csv.reader(handle)\n        # TODO: drop the header, collect the rest\n    return rows\n",
+  "hints": [
+    "`csv.reader(handle)` is an iterator of rows - each row is a list of strings.",
+    "Drop the header with `next(reader, None)` (the None default keeps an empty file from raising).",
+    "A loop `for row in reader: rows.append(row)` is all that is left."
+  ],
+  "solution": "import csv\n\n\ndef read_table(filename):\n    rows = []\n    with open(filename, newline=\"\") as handle:\n        reader = csv.reader(handle)\n        next(reader, None)\n        for row in reader:\n            rows.append(row)\n    return rows\n",
+  "tests": [
+    {
+      "name": "rows come back as lists of strings",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('name,place\\nferry,Harbor\\ntug,South\\n')\neq(read_table('chart.csv'), [['ferry', 'Harbor'], ['tug', 'South']])\nimport os\nos.remove('chart.csv')"
+    },
+    {
+      "name": "the header is dropped",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('name,place\\nferry,Harbor\\n')\neq(read_table('chart.csv')[0][0], 'ferry')\nimport os\nos.remove('chart.csv')"
+    },
+    {
+      "name": "a quoted comma is one field",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('name,place\\nferry,\"Dock, East\"\\n')\neq(read_table('chart.csv'), [['ferry', 'Dock, East']])\nimport os\nos.remove('chart.csv')",
+      "hidden": true
+    },
+    {
+      "name": "an empty file has no rows",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('')\neq(read_table('chart.csv'), [])\nimport os\nos.remove('chart.csv')",
+      "hidden": true
+    },
+    {
+      "name": "a header-only file has no rows",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('name,place\\n')\neq(read_table('chart.csv'), [])\nimport os\nos.remove('chart.csv')",
+      "hidden": true
+    },
+    {
+      "name": "numbers stay strings",
+      "code": "with open('chart.csv', 'w', newline='') as handle:\n    handle.write('name,count\\nferry,42\\n')\neq(read_table('chart.csv'), [['ferry', '42']])\nimport os\nos.remove('chart.csv')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def read_table(filename):\n    rows = []\n    with open(filename) as handle:\n        for line in handle:\n            rows.append(line.strip().split(','))\n    return rows[1:]\n",
+      "reason": "splits on every comma, so a quoted field becomes two fields"
+    },
+    {
+      "code": "import csv\n\n\ndef read_table(filename):\n    rows = []\n    with open(filename, newline=\"\") as handle:\n        reader = csv.reader(handle)\n        for row in reader:\n            rows.append(row)\n    return rows\n",
+      "reason": "keeps the header as if it were data"
+    },
+    {
+      "code": "import csv\n\n\ndef read_table(filename):\n    rows = []\n    with open(filename, newline=\"\") as handle:\n        reader = csv.reader(handle)\n        next(reader, None)\n        for row in reader:\n            rows.append(','.join(row))\n    return rows\n",
+      "reason": "returns one joined string per row instead of a list of fields"
+    }
+  ]
+}

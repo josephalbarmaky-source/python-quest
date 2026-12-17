@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "lf-061",
+  "region": "loop-forest",
+  "order": 61,
+  "kind": "quest",
+  "title": "Loop and Function",
+  "concepts": [
+    "for",
+    "functions"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Past the Timeless Tree the forest opens into a ring of mossy stones, and there the rangers keep their charms. A charm is a loop you can carry: written once, cast anywhere. The old ranger shows you a string of wooden beads. Each bead is a number, and the running total after each bead is painted on the next one - one, three, six, ten - the sum of everything so far.\n\n\"A loop on its own walks one trail and forgets it,\" she says. \"Wrap it in a function and it becomes a spell you can cast on any trail, as many times as you like. Today you make the bead-charm: give it numbers, get back every running total.\"",
+  "brief": "Write `running_totals(numbers)`:\n\n- `numbers` is a list of numbers (whole numbers or floats).\n- Return a **new list** holding the running total after each number: the first entry is the first number, the second is the first two added together, and so on.\n- An empty list gives `[]`.\n- Do not change `numbers`.\n\n```python\nrunning_totals([1, 2, 3]) -> [1, 3, 6]\nrunning_totals([5, -5, 2]) -> [5, 0, 2]\n```",
+  "starter_code": "def running_totals(numbers):\n    \"\"\"Return the running total after each number.\n\n    running_totals([1, 2, 3]) -> [1, 3, 6]\n    \"\"\"\n    totals = []\n    running = 0\n    for number in numbers:\n        # TODO: add number to running.\n        # TODO: keep a copy of the new running total in totals.\n        pass\n    return totals\n",
+  "hints": [
+    "You want one total that keeps growing and one list that remembers every value it passed through. The loop visits each number once, and both of those live outside it.",
+    "An accumulator is just a variable updated from inside the loop: `running = running + number`. The list is a second accumulator: append the new value each round.",
+    "Order matters. Update `running` first, then append it. If you append first, you record the total *before* the current number and every entry is one step behind."
+  ],
+  "solution": "def running_totals(numbers):\n    totals = []\n    running = 0\n    for number in numbers:\n        running += number\n        totals.append(running)\n    return totals\n",
+  "tests": [
+    {
+      "name": "the totals add up",
+      "code": "eq(running_totals([1, 2, 3]), [1, 3, 6])"
+    },
+    {
+      "name": "an empty trail has no totals",
+      "code": "eq(running_totals([]), [])"
+    },
+    {
+      "name": "one number is its own total",
+      "code": "eq(running_totals([7]), [7])"
+    },
+    {
+      "name": "negative steps can fall back",
+      "code": "eq(running_totals([5, -5, 2]), [5, 0, 2])"
+    },
+    {
+      "name": "zeros change nothing",
+      "code": "eq(running_totals([0, 4, 0]), [0, 4, 4])"
+    },
+    {
+      "name": "floats keep their fractions",
+      "code": "totals = running_totals([0.5, 0.25])\neq(totals[0], 0.5)\napprox(totals[1], 0.75)",
+      "hidden": true
+    },
+    {
+      "name": "the caller's list is not changed",
+      "code": "numbers = [1, 2, 3]\nrunning_totals(numbers)\neq(numbers, [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "a new list comes back",
+      "code": "numbers = [1, 2]\ncheck(running_totals(numbers) is not numbers, 'return a new list, not the input itself')",
+      "hidden": true
+    },
+    {
+      "name": "a longer trail stays in step",
+      "code": "eq(running_totals([1, 2, 3, 4, 5]), [1, 3, 6, 10, 15])"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def running_totals(numbers):\n    totals = []\n    running = 0\n    for number in numbers:\n        totals.append(running)\n        running += number\n    return totals\n",
+      "reason": "records the total before adding the current number, so every entry is one step behind"
+    },
+    {
+      "code": "def running_totals(numbers):\n    totals = []\n    for number in numbers:\n        running = number\n        totals.append(running)\n    return totals\n",
+      "reason": "resets the accumulator to the current number instead of adding to it - nothing accumulates"
+    },
+    {
+      "code": "def running_totals(numbers):\n    totals = []\n    running = 0\n    for number in numbers:\n        running += number\n        totals.append(running)\n    return running\n",
+      "reason": "returns the final total instead of the list of running totals"
+    }
+  ]
+}

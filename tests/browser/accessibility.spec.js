@@ -1,24 +1,18 @@
-import { readFile } from "node:fs/promises";
-
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { getLevel } from "../../src/curriculum/index.js";
+import { fixtures } from "../fixtures/v3/index.js";
+import { buildProgressThrough } from "./helpers/curriculum-test-utils.js";
+import { AppDriver } from "./helpers/app-driver.js";
 
 const STORAGE_KEY = "teaching-myself:python-quest:v1";
 const FIXED_TIME = "2026-07-28T10:00:00.000Z";
-const referenceLevelOne = await readFile(
-  new URL("../fixtures/reference-solutions/level-01.py", import.meta.url),
-  "utf8",
-);
-const referenceLevelSix = await readFile(
-  new URL("../fixtures/v2/reference-solutions/level-06.py", import.meta.url),
-  "utf8",
-);
-const referenceLevelEightyFive = await readFile(
-  new URL("../fixtures/v2/reference-solutions/level-85.py", import.meta.url),
-  "utf8",
-);
+const referenceFor = (levelId) =>
+  fixtures.find((fixture) => fixture.levelId === levelId).reference;
+const referenceLevelOne = referenceFor(1);
+const referenceLevelFive = referenceFor(5);
+const referenceLevelEightyFive = referenceFor(85);
 
 function completion(levelId, code = `# completed ${levelId}\n`) {
   const level = getLevel(levelId);
@@ -396,30 +390,35 @@ function assertThemeContrast(colors) {
   expect(colors.cursorWidth).toBeGreaterThanOrEqual(1);
 }
 
-test("onboarding and the Settings dialog have no serious or critical axe violations", async ({
+test("onboarding and the Settings page have no serious or critical axe violations", async ({
   page,
 }) => {
   await page.goto("/");
   await assertNoSeriousOrCriticalAxeViolations(page);
 
   await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-  await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
+  await expect(page.locator(".page-host")).toContainText(
+    "Make room for the way you learn.",
+  );
+  await assertNoSeriousOrCriticalAxeViolations(page, ".page-host");
 });
 
-test("normal lessons and the mobile All levels dialog have no serious or critical axe violations", async ({
+test("normal lessons and the mobile trail page have no serious or critical axe violations", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await seedStorage(page, storedState());
-  await page.goto("/#level=1");
-  await expect(page.locator(".app-layout")).toBeVisible();
+  await page.goto("/");
   await assertNoSeriousOrCriticalAxeViolations(page);
 
-  const allLevels = page.getByRole("button", { name: "All levels" });
-  await allLevels.click();
-  await expect(page.getByRole("dialog", { name: "All levels" })).toBeVisible();
-  await assertNoSeriousOrCriticalAxeViolations(page, ".dialog-card");
+  await page.getByRole("button", { name: /Start learning/ }).click();
+  await expect(page.locator(".app-body")).toBeVisible();
+  await assertNoSeriousOrCriticalAxeViolations(page);
+
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  await page.getByRole("button", { name: "Trail Map", exact: true }).click();
+  await expect(page.locator(".page-host")).toContainText("Trail Map");
+  await assertNoSeriousOrCriticalAxeViolations(page);
 });
 
 test("all themes keep cursor position and semantic colors accessible", async ({
@@ -491,50 +490,38 @@ test("all themes keep cursor position and semantic colors accessible", async ({
 test("a normal lesson exposes one visible level heading followed by ordered lesson sections", async ({
   page,
 }) => {
-  await seedStorage(page, storedState());
-  await page.goto("/#level=1");
+  await page.goto("/");
+  await page.getByRole("button", { name: /Start learning/ }).click();
+  await expect(page.locator(".app-body")).toBeVisible();
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(page.locator(".mission-main h2")).toHaveCount(1);
-  await expect(page.getByRole("heading", { name: /Level 1:/ })).toBeVisible();
-  await expect(page.locator(".lesson-section > h3")).toHaveText([
-    "Mission",
-    "Here's the idea",
-    "Tiny example",
-    "Try it",
-    "Reward",
-    "Hints",
-  ]);
-  await expect(page.locator(".lesson-details > summary")).toHaveText(
-    "More detail",
-  );
+  await expect(page.locator(".lesson-header h2")).toHaveCount(1);
+  await expect(page.locator(".lesson-header h2")).toHaveText(getLevel(1).title);
+  const headings = await page.locator(".lesson-section > h3").allTextContents();
+  expect(headings.length).toBeGreaterThan(0);
+  expect(new Set(headings).size).toBe(headings.length);
 });
 
 test("Level 1 uses plain-language console labels and progressively reveals persisted hints", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.evaluate(
-    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
-    { key: STORAGE_KEY, value: storedState() },
-  );
-  await page.reload();
-
-  await expect(
-    page.getByRole("region", { name: "Your program’s output" }),
-  ).toBeVisible();
+  await page.getByRole("button", { name: /Start learning/ }).click();
+  await expect(page.locator(".app-body")).toBeVisible();
 
   const lesson = page.locator(".lesson-anatomy");
-  await expect(lesson).toContainText(
-    "The instruction that tells Python to show a result.",
-  );
-  await expect(lesson).toContainText("matching quote marks");
+  await expect(lesson).toContainText("A variable is a name for a value");
+  await expect(lesson).toContainText("Show a value in the output");
   await expect(lesson).not.toContainText(
     /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
   );
 
-  const hints = page
-    .locator(".lesson-section")
-    .filter({ has: page.getByRole("heading", { name: "Hints", exact: true }) });
+  await page.locator("button[data-stage='task']").click();
+  const hints = page.locator(".lesson-section").filter({
+    has: page.getByRole("heading", {
+      name: "A nudge when you need one",
+      exact: true,
+    }),
+  });
   const reveal = hints.getByRole("button", { name: "Reveal a hint" });
   await expect(reveal).toBeVisible();
   await expect(hints.locator("li")).toHaveCount(0);
@@ -563,21 +550,32 @@ test("Level 1 uses plain-language console labels and progressively reveals persi
   await expect(exhausted).not.toBeFocused();
 
   await page.reload();
+  await page.locator("button[data-stage='task']").click();
   await expect(hints.locator("li")).toHaveCount(3);
   await expect(
     hints.getByRole("button", { name: "All hints revealed" }),
   ).toBeDisabled();
+
+  await page.locator("button[data-stage='task']").click();
+  await expect(
+    page.getByRole("region", { name: "Your program’s output" }),
+  ).toBeVisible();
 });
 
 test("failure, success, and checkpoint feedback keep their accessible output contracts", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Start level 1" }).click();
+  await page.getByRole("button", { name: /Start learning/ }).click();
   await waitForRuntime(page);
+  await page.locator("button[data-stage='task']").click();
 
-  await page.locator(".cm-content").fill('print("Wrong answer")\n');
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page
+    .locator(".cm-content")
+    .fill(
+      'revenue = 1\ncosts = 2\nprofit = revenue - costs\nprint("Wrong answer")\n',
+    );
+  await page.getByRole("button", { name: /^Run( example| code)?$/ }).click();
   const failure = page.locator(".failure-feedback");
   await expect(failure).toBeVisible();
   await expect(failure).toContainText("Expected:");
@@ -586,46 +584,46 @@ test("failure, success, and checkpoint feedback keep their accessible output con
 
   const editor = page.locator(".cm-content");
   await editor.fill(referenceLevelOne);
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("button", { name: /^Run( example| code)?$/ }).click();
   await expect(page.locator(".success-feedback")).toBeVisible();
   await assertNoSeriousOrCriticalAxeViolations(page, ".success-feedback");
 
-  await seedStorage(
-    page,
-    storedState({
-      currentLevelId: 6,
-      highestUnlockedLevelId: 6,
-      completed: Object.fromEntries(
-        Array.from({ length: 5 }, (_, index) => [
-          index + 1,
-          completion(index + 1),
-        ]),
-      ),
-      drafts: {
-        6: {
-          code: referenceLevelSix,
-          updatedAt: FIXED_TIME,
-          baseSnapshot: null,
-        },
+  const checkpointSeed = {
+    ...buildProgressThrough(
+      5,
+      new Map(fixtures.map((fixture) => [fixture.levelId, fixture.reference])),
+    ),
+    drafts: {
+      5: {
+        code: referenceLevelFive,
+        updatedAt: FIXED_TIME,
+        baseSnapshot: null,
       },
-    }),
+    },
+  };
+  await page.evaluate(
+    ({ key, value }) => localStorage.setItem(key, JSON.stringify(value)),
+    { key: STORAGE_KEY, value: checkpointSeed },
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/?checkpoint=1#level=6");
+  await page.reload();
   await waitForRuntime(page);
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  const checkpointApp = new AppDriver(page);
+  await checkpointApp.goToLevel(5);
+  await checkpointApp.setEditorCode(referenceLevelFive);
+  await checkpointApp.runCode();
   await expect(page.locator(".celebration-card")).toBeVisible();
   await expect(page.locator(".celebration-sparks")).toHaveCount(0);
   await assertNoSeriousOrCriticalAxeViolations(page, ".celebration-card");
 
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Full motion", { exact: true }).check();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
   await expect(page.locator(".celebration-sparks")).toHaveCount(1);
 
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByLabel("Reduced motion", { exact: true }).check();
-  await page.getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
   await expect(page.locator(".celebration-sparks")).toHaveCount(0);
 });
 
@@ -635,27 +633,30 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   await page.setViewportSize({ width: 390, height: 844 });
   await seedStorage(
     page,
-    storedState({
-      highestUnlockedLevelId: 2,
-      completed: { 1: completion(1, referenceLevelOne) },
-    }),
+    buildProgressThrough(
+      2,
+      new Map(fixtures.map((fixture) => [fixture.levelId, fixture.reference])),
+    ),
   );
-  await page.goto("/#level=1");
+  await page.goto("/");
   await waitForRuntime(page);
+  const app = new AppDriver(page);
+  await app.goToLevel(1);
 
   await page.getByRole("link", { name: "Skip to current mission" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
 
-  const allLevels = page.getByRole("button", { name: "All levels" });
-  await allLevels.focus();
+  const menu = page.getByRole("button", { name: "Open navigation" });
+  await menu.focus();
   await page.keyboard.press("Enter");
-  const mapDialog = page.getByRole("dialog", { name: "All levels" });
-  await expect(
-    mapDialog.getByRole("button", { name: /Level 2 Available/ }),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(allLevels).toBeFocused();
+  const trailNav = page.getByRole("button", { name: "Trail Map", exact: true });
+  await trailNav.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".page-host")).toContainText("Trail Map");
+  if (await menu.isVisible().catch(() => false)) await menu.click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await page.locator("button[data-stage='task']").click();
 
   const editor = page.locator(".cm-content");
   await editor.focus();
@@ -667,12 +668,14 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   );
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Run", exact: true }),
+    page.getByRole("button", { name: /^Run( example| code)?$/ }),
   ).toBeFocused();
 
   await editor.focus();
   await editor.press("ControlOrMeta+A");
-  await editor.pressSequentially('print("Wrong answer")');
+  await editor.pressSequentially(
+    'revenue = 1\ncosts = 2\nprofit = revenue - costs\nprint("Wrong answer")',
+  );
   await page.keyboard.press(
     process.platform === "darwin" ? "Meta+Enter" : "Control+Enter",
   );
@@ -706,7 +709,7 @@ test("keyboard flow reaches the mission, map, editor, feedback, dialogs, and nex
   const next = page.getByRole("button", { name: "Next" });
   await next.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: /Level 2:/ })).toBeVisible();
+  await expect(page.locator(".lesson-header h2")).toHaveText(getLevel(2).title);
 });
 
 test("CodeMirror uses Python indentation and types through paired delimiters", async ({

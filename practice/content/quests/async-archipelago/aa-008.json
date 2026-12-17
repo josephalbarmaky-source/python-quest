@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "aa-008",
+  "region": "async-archipelago",
+  "order": 8,
+  "kind": "quest",
+  "title": "Catch Only Your Own",
+  "concepts": ["try/except", "exceptions"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Odo's shed has a visitor: a young dockhand hauling a handcart that is, on close inspection, not a handcart at all but a length of driftwood with a wheel nailed to it. \"Shelf inventory,\" she says proudly, and holds up... nothing. A null crate. A None.\n\n\"Catch only your own,\" Odo mutters, watching you. \"The shelf can be full - that's your business, catch it. But if someone hands you None where a shelf should be, that's not your wound to bandage. Let it scream. A bare except catches everything, including the mistakes you should never hide.\"",
+  "brief": "The shed's tools are already written for you:\n\n```python\nclass InventoryFull(Exception):\n    ...\ndef add_item(inventory, item, capacity=3):\n    ...\n```\n\nWrite `safe_add(inventory, item, capacity=3)`:\n\n- try `add_item(inventory, item, capacity)` and return its result;\n- catch `InventoryFull` and return its message as a string (`str(err)`);\n- let every other exception escape untouched.\n\nThe last part is the point: `safe_add(None, \"rope\")` should still raise `TypeError` (you cannot take `len(None)`), even though a bare `except:` would happily swallow it.",
+  "starter_code": "class InventoryFull(Exception):\n    \"\"\"Raised when a shelf has no room left.\"\"\"\n\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    \"\"\"Add item to inventory unless it is full.\"\"\"\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n\n\ndef safe_add(inventory, item, capacity=3):\n    \"\"\"Add item, or return the InventoryFull message instead.\n\n    safe_add([], \"rope\", 2) -> [\"rope\"]\n    safe_add([\"a\", \"b\"], \"c\", 2) -> \"cannot add c: full at 2\"\n    \"\"\"\n    # TODO: catch InventoryFull and return its message; let everything else escape.\n    return add_item(inventory, item, capacity)\n",
+  "hints": [
+    "The only error you can actually fix here is a full shelf. Everything else is the caller's mistake and should keep travelling.",
+    "`except InventoryFull as err:` catches exactly that class and nothing else. A bare `except:` or `except Exception:` catches far too much.",
+    "Inside the handler return `str(err)` - that is the message `__str__` builds. Keep `try: return add_item(...)` around the single call."
+  ],
+  "solution": "class InventoryFull(Exception):\n    \"\"\"Raised when a shelf has no room left.\"\"\"\n\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    \"\"\"Add item to inventory unless it is full.\"\"\"\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n\n\ndef safe_add(inventory, item, capacity=3):\n    \"\"\"Add item, or return the InventoryFull message instead.\n\n    safe_add([], \"rope\", 2) -> [\"rope\"]\n    safe_add([\"a\", \"b\"], \"c\", 2) -> \"cannot add c: full at 2\"\n    \"\"\"\n    try:\n        return add_item(inventory, item, capacity)\n    except InventoryFull as err:\n        return str(err)\n",
+  "tests": [
+    {
+      "name": "a fit is added",
+      "code": "inv = []\neq(safe_add(inv, 'rope', 2), ['rope'])\neq(inv, ['rope'])"
+    },
+    {
+      "name": "a full shelf returns the message",
+      "code": "eq(safe_add(['a', 'b'], 'c', 2), 'cannot add c: full at 2')"
+    },
+    {
+      "name": "the shelf survives a refusal",
+      "code": "inv = ['a', 'b']\nsafe_add(inv, 'c', 2)\neq(inv, ['a', 'b'])"
+    },
+    {
+      "name": "other errors escape",
+      "code": "raises(TypeError, safe_add, None, 'x', 2)",
+      "hidden": true
+    },
+    {
+      "name": "zero capacity refuses everything",
+      "code": "eq(safe_add([], 'x', 0), 'cannot add x: full at 0')",
+      "hidden": true
+    },
+    {
+      "name": "a successful add returns the inventory",
+      "code": "eq(safe_add([], 'x', 1), ['x'])",
+      "hidden": true
+    },
+    {
+      "name": "the default capacity is three",
+      "code": "eq(safe_add(['a', 'b', 'c'], 'd'), 'cannot add d: full at 3')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class InventoryFull(Exception):\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n\n\ndef safe_add(inventory, item, capacity=3):\n    try:\n        return add_item(inventory, item, capacity)\n    except:\n        return \"something went wrong\"\n",
+      "reason": "a bare except swallows the TypeError too, and loses the real message"
+    },
+    {
+      "code": "class InventoryFull(Exception):\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n\n\ndef safe_add(inventory, item, capacity=3):\n    try:\n        return add_item(inventory, item, capacity)\n    except Exception as err:\n        return str(err)\n",
+      "reason": "catching Exception hides every error, not just the full shelf"
+    },
+    {
+      "code": "class InventoryFull(Exception):\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n\n\ndef safe_add(inventory, item, capacity=3):\n    try:\n        return add_item(inventory, item, capacity)\n    except InventoryFull:\n        return None\n",
+      "reason": "returns None instead of the message"
+    }
+  ]
+}

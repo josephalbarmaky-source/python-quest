@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "vv-058",
+  "region": "variables-village",
+  "order": 58,
+  "kind": "quest",
+  "title": "The Text Toolkit",
+  "concepts": ["strings", "lists"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The village librarian has a machine the size of a teapot that she calls the Text Toolkit. Feed it a sentence, pull a lever, and out comes a little card covered in facts about the words. \"No loops,\" she says proudly. \"Loops are for Loop Forest. Here we use what strings and lists already know how to do.\"\n\nToday the toolkit is jammed on a paragraph from the Variable Dragon's own hoard inventory, and the librarian wants a word report before she files it. She also wants the words put back in a tidy, predictable order - the dragon's filing is famously chaotic.",
+  "brief": "Write two functions:\n\n- `word_stats(text)` returns a dictionary with these keys:\n  - `words`: the list of words from `text.split()`,\n  - `count`: how many words there are,\n  - `unique`: the distinct words, sorted, as a list,\n  - `first`: the first word,\n  - `last`: the last word,\n  - `chars`: the number of characters ignoring spaces.\n- `rebuild(text)` returns the distinct words lowercased, sorted and joined by single spaces: `rebuild(\"b a b\")` is `\"a b\"`.\n\nUse `split`, `set`, `sorted`, `len` and `join` - no loops. Assume `word_stats` is given text with at least one word.",
+  "starter_code": "def word_stats(text):\n    # TODO: split the text, then build the dict.\n    # Keys: words, count, unique (a sorted list), first, last, chars.\n    return {}\n\n\ndef rebuild(text):\n    # TODO: chain lower -> split -> set -> sorted, then join with single spaces.\n    return text\n",
+  "hints": [
+    "Split once and keep the list: every other fact can be computed from it. Count with `len`, dedupe with `set`, order with `sorted`, and grab the ends with `[0]` and `[-1]`.",
+    "`text.split()` already ignores runs of whitespace - `\"  a   b \".split()` is `[\"a\", \"b\"]`. `set(words)` keeps one of each, and `sorted(...)` turns it back into an ordered list. `\" \".join(list)` glues words together. `text.replace(\" \", \"\")` removes the spaces before you count characters.",
+    "Build the dict in one return: `words` is the split list, `count` is `len(words)`, `unique` is `sorted(set(words))`, `first` is `words[0]`, `last` is `words[-1]`, `chars` is `len(text.replace(\" \", \"\"))`. For rebuild, chain `text.lower().split()` then `set`, `sorted`, and `\" \".join`."
+  ],
+  "solution": "def word_stats(text):\n    words = text.split()\n    return {\n        \"words\": words,\n        \"count\": len(words),\n        \"unique\": sorted(set(words)),\n        \"first\": words[0],\n        \"last\": words[-1],\n        \"chars\": len(text.replace(\" \", \"\")),\n    }\n\n\ndef rebuild(text):\n    return \" \".join(sorted(set(text.lower().split())))\n",
+  "tests": [
+    {
+      "name": "splits into words",
+      "code": "eq(word_stats('The  cat and the cat')['words'], ['The', 'cat', 'and', 'the', 'cat'])"
+    },
+    {
+      "name": "counts the words",
+      "code": "eq(word_stats('one two three')['count'], 3)"
+    },
+    {
+      "name": "keeps one of each unique word, sorted",
+      "code": "eq(word_stats('b a b c')['unique'], ['a', 'b', 'c'])"
+    },
+    {
+      "name": "knows the first and last",
+      "code": "stats = word_stats('alpha beta gamma')\neq((stats['first'], stats['last']), ('alpha', 'gamma'))"
+    },
+    {
+      "name": "rebuilds a sentence",
+      "code": "eq(rebuild('b a b'), 'a b')"
+    },
+    {
+      "name": "characters ignore spaces",
+      "code": "eq(word_stats('a b c')['chars'], 3)",
+      "hidden": true
+    },
+    {
+      "name": "extra whitespace is not a word",
+      "code": "eq(word_stats('  spaced   out  ')['words'], ['spaced', 'out'])",
+      "hidden": true
+    },
+    {
+      "name": "rebuilds an empty text",
+      "code": "eq(rebuild(''), '')",
+      "hidden": true
+    },
+    {
+      "name": "rebuild is lowercase and deduped",
+      "code": "eq(rebuild('The cat and the cat'), 'and cat the')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def word_stats(text):\n    words = text.split(' ')\n    return {\n        \"words\": words,\n        \"count\": len(words),\n        \"unique\": sorted(set(words)),\n        \"first\": words[0],\n        \"last\": words[-1],\n        \"chars\": len(text.replace(\" \", \"\")),\n    }\n\n\ndef rebuild(text):\n    return \" \".join(sorted(set(text.lower().split())))\n",
+      "reason": "split(' ') keeps empty strings between double spaces; split() does not"
+    },
+    {
+      "code": "def word_stats(text):\n    words = text.split()\n    return {\n        \"words\": words,\n        \"count\": len(words),\n        \"unique\": set(words),\n        \"first\": words[0],\n        \"last\": words[-1],\n        \"chars\": len(text.replace(\" \", \"\")),\n    }\n\n\ndef rebuild(text):\n    return \" \".join(sorted(set(text.lower().split())))\n",
+      "reason": "unique is a set, not the sorted list the report promises"
+    },
+    {
+      "code": "def word_stats(text):\n    words = text.split()\n    return {\n        \"words\": words,\n        \"count\": len(words),\n        \"unique\": sorted(set(words)),\n        \"first\": words[0],\n        \"last\": words[0],\n        \"chars\": len(text.replace(\" \", \"\")),\n    }\n\n\ndef rebuild(text):\n    return \" \".join(sorted(set(text.lower().split())))\n",
+      "reason": "copied the first word into last instead of using the end of the list"
+    }
+  ]
+}

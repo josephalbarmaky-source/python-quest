@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-017",
+  "region": "oop-castle",
+  "order": 17,
+  "kind": "quest",
+  "title": "The Guarded Vault",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "The castle vault has a guard who is very good at saying no. A deposit of nothing? No. A deposit of a debt? Absolutely not. A real coin? The guard bows, takes it, and says yes. The vault's keeper watches the whole exchange from a stool.\n\n\"No shouting, no alarms,\" she says. \"When the request is bad, answer no and change nothing. When it is good, answer yes and change the balance. A vault that throws its guard out the window over a bad coin is a poorly designed vault.\"",
+  "brief": "Write a class `Vault`:\n\n- `__init__(self, balance=0)` stores the starting balance,\n- `deposit(self, amount)`:\n  - returns `False` and leaves the balance untouched when `amount` is zero or negative,\n  - otherwise adds it to the balance and returns `True`.\n\n```python\nvault = Vault()\nvault.deposit(10)    # True,  balance 10\nvault.deposit(0)     # False, balance still 10\nvault.deposit(-5)    # False\n```\n\nNo exceptions: bad deposits are answered with `False`.",
+  "starter_code": "class Vault:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        # TODO: refuse zero and negative amounts, accept the rest\n        pass\n",
+  "hints": [
+    "One `if` decides everything: is the amount positive?",
+    "For a bad amount, return False immediately - before touching `self.balance`.",
+    "For a good amount, add it to `self.balance` and return True. Return a real boolean, not the balance."
+  ],
+  "solution": "class Vault:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return True\n",
+  "tests": [
+    {
+      "name": "a real deposit is accepted",
+      "code": "vault = Vault()\neq(vault.deposit(10), True)\neq(vault.balance, 10)"
+    },
+    {
+      "name": "zero is refused",
+      "code": "vault = Vault(5)\neq(vault.deposit(0), False)\neq(vault.balance, 5)"
+    },
+    {
+      "name": "a negative deposit is refused",
+      "code": "vault = Vault(5)\neq(vault.deposit(-3), False)\neq(vault.balance, 5)"
+    },
+    {
+      "name": "the answer is a real boolean",
+      "code": "vault = Vault()\ncheck(vault.deposit(1) is True and vault.deposit(0) is False, 'return True or False, not the balance')",
+      "hidden": true
+    },
+    {
+      "name": "the starting balance is kept",
+      "code": "eq(Vault(50).balance, 50)",
+      "hidden": true
+    },
+    {
+      "name": "two vaults are independent",
+      "code": "a = Vault()\nb = Vault()\na.deposit(7)\neq(b.balance, 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Vault:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError('bad deposit')\n        self.balance += amount\n        return True\n",
+      "reason": "raises an exception instead of returning False - the brief asks for a quiet refusal"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return True\n",
+      "reason": "accepts negative amounts, so a deposit can shrink the balance"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self.balance += amount\n        return self.balance\n",
+      "reason": "returns the balance instead of True on success"
+    }
+  ]
+}

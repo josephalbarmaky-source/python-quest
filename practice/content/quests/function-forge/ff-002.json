@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "ff-002",
+  "region": "function-forge",
+  "order": 2,
+  "kind": "quest",
+  "title": "One Argument, One Answer",
+  "concepts": [
+    "parameters",
+    "arguments"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The apprentice sets a lump of iron on the anvil and hands you a chipped hammer. \"A spell with no slots is a chant,\" she says. \"Useful, but it always does the same thing. A spell with a slot is a tool: you feed it something, it works on that something, and it hands back the result.\"\n\nShe chalks a shape on the anvil: `def double(n)`. \"One slot, one answer. Whatever number I pass in, the spell gives back twice that number. Try it with a few. The Forge will test your work with several numbers, not just the pretty one.\"",
+  "brief": "Write a function `double(n)` that returns `n * 2`.\n\n- It takes exactly one parameter, `n`.\n- It returns the doubled value.\n- It must work for any number: positive, zero, negative, even a decimal.\n\nDo not print anything; return the answer.\n\n```\ndouble(3)   -> 6\ndouble(0)   -> 0\ndouble(-4)  -> -8\n```",
+  "starter_code": "def double(n):\n    # TODO: return twice n.\n    pass\n",
+  "hints": [
+    "The function already has a slot: `n` is whatever the caller passes in. Your job is to fill the anvil's answer with two times that value.",
+    "`n * 2` works for ints and floats alike. The keyword that hands a value back is `return`.",
+    "Inside the function, give back the argument multiplied by two. No print, no pass."
+  ],
+  "solution": "def double(n):\n    return n * 2\n",
+  "tests": [
+    {
+      "name": "doubles three",
+      "code": "eq(double(3), 6)"
+    },
+    {
+      "name": "zero stays zero",
+      "code": "eq(double(0), 0)"
+    },
+    {
+      "name": "negatives double too",
+      "code": "eq(double(-4), -8)"
+    },
+    {
+      "name": "one call, one answer",
+      "code": "eq(double(7), 14)"
+    },
+    {
+      "name": "decimals are welcome",
+      "code": "eq(double(2.5), 5.0)",
+      "hidden": true
+    },
+    {
+      "name": "big numbers work",
+      "code": "eq(double(100), 200)",
+      "hidden": true
+    },
+    {
+      "name": "returns a number, not None",
+      "code": "check(isinstance(double(5), int), 'double(5) should return the number 10, not None')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def double(n):\n    print(n * 2)\n",
+      "reason": "prints the answer instead of returning it, so double(n) is None"
+    },
+    {
+      "code": "def double(n):\n    return n + 2\n",
+      "reason": "adds two instead of doubling"
+    },
+    {
+      "code": "def double(n):\n    return n * n\n",
+      "reason": "multiplies n by itself instead of by 2"
+    },
+    {
+      "code": "def double(n):\n    return 2\n",
+      "reason": "ignores n entirely – the doubled value is not always 2"
+    }
+  ]
+}

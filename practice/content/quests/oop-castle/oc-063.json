@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-063",
+  "region": "oop-castle",
+  "order": 63,
+  "kind": "quest",
+  "title": "The Ordering of Objects",
+  "concepts": ["operator overloading", "dunder methods"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The castle's wizards refuse to be sorted. They insist they are unique individuals, which is true, and also why the banquet seating never works: `sorted(wizards)` asks each one 'are you less than the next?' and they all answer 'how dare you'. The master of ceremonies has a simpler request. \"Sort by power. Break nothing else. And if two of you are the same in every way that matters, the set of guests should count you once - not twice because you are different objects.\"\n\nEquality, ordering and hashing: three promises that only work if they agree with each other.",
+  "brief": "Give `Wizard` the comparison and hashing dunders:\n\n- `__lt__(self, other)` - by `power`,\n- `__le__(self, other)` - by `power` (equal counts as less-or-equal),\n- `__eq__(self, other)` - True when both `name` and `power` match (non-wizards are not equal),\n- `__hash__(self)` - consistent with `__eq__` (hash the pair `(name, power)`).\n\n```python\nsorted([Wizard('a', 3), Wizard('b', 1)])[0].name   # 'b'\nlen({Wizard('a', 1), Wizard('a', 1)})              # 1\n```",
+  "starter_code": "class Wizard:\n    def __init__(self, name, power):\n        self.name = name\n        self.power = power\n\n    def __lt__(self, other):\n        # TODO: compare power, not names\n        return self.name < other.name\n\n    # TODO: __le__, __eq__, __hash__\n",
+  "hints": [
+    "Ordering compares `self.power` with `other.power` - the same field for `<` and `<=`.",
+    "Equality compares both fields: `(self.name, self.power) == (other.name, other.power)`.",
+    "If you define __eq__, Python sets __hash__ to None unless you define it too: `hash((self.name, self.power))`."
+  ],
+  "solution": "class Wizard:\n    def __init__(self, name, power):\n        self.name = name\n        self.power = power\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __le__(self, other):\n        return self.power <= other.power\n\n    def __eq__(self, other):\n        if not isinstance(other, Wizard):\n            return NotImplemented\n        return (self.name, self.power) == (other.name, other.power)\n\n    def __hash__(self):\n        return hash((self.name, self.power))\n",
+  "tests": [
+    {
+      "name": "sorted by power",
+      "code": "wizards = [Wizard('a', 3), Wizard('b', 1), Wizard('c', 2)]\neq([w.name for w in sorted(wizards)], ['b', 'c', 'a'])"
+    },
+    {
+      "name": "the strongest wins max",
+      "code": "eq(max([Wizard('a', 3), Wizard('b', 9), Wizard('c', 2)]).name, 'b')"
+    },
+    {
+      "name": "a set collapses equal wizards",
+      "code": "eq(len({Wizard('a', 1), Wizard('a', 1)}), 1)"
+    },
+    {
+      "name": "less-or-equal includes equals",
+      "code": "check(Wizard('a', 1) <= Wizard('b', 1))\ncheck(Wizard('a', 1) <= Wizard('b', 2))\ncheck(not (Wizard('a', 3) <= Wizard('b', 2)))",
+      "hidden": true
+    },
+    {
+      "name": "equal means both fields",
+      "code": "check(Wizard('a', 1) == Wizard('a', 1))\ncheck(Wizard('a', 1) != Wizard('a', 2))\ncheck(Wizard('a', 1) != Wizard('b', 1))",
+      "hidden": true
+    },
+    {
+      "name": "equal wizards hash equally",
+      "code": "eq(hash(Wizard('a', 1)), hash(Wizard('a', 1)))",
+      "hidden": true
+    },
+    {
+      "name": "a set can hold different wizards",
+      "code": "eq(len({Wizard('a', 1), Wizard('a', 2), Wizard('b', 1)}), 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Wizard:\n    def __init__(self, name, power):\n        self.name = name\n        self.power = power\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __le__(self, other):\n        return self.power <= other.power\n\n    def __eq__(self, other):\n        if not isinstance(other, Wizard):\n            return NotImplemented\n        return (self.name, self.power) == (other.name, other.power)\n",
+      "reason": "defines __eq__ without __hash__, which makes wizards unhashable - the set test errors"
+    },
+    {
+      "code": "class Wizard:\n    def __init__(self, name, power):\n        self.name = name\n        self.power = power\n\n    def __lt__(self, other):\n        return self.name < other.name\n\n    def __le__(self, other):\n        return self.name <= other.name\n\n    def __eq__(self, other):\n        if not isinstance(other, Wizard):\n            return NotImplemented\n        return (self.name, self.power) == (other.name, other.power)\n\n    def __hash__(self):\n        return hash((self.name, self.power))\n",
+      "reason": "orders by name instead of power"
+    },
+    {
+      "code": "class Wizard:\n    def __init__(self, name, power):\n        self.name = name\n        self.power = power\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __le__(self, other):\n        return self.power <= other.power\n\n    def __eq__(self, other):\n        if not isinstance(other, Wizard):\n            return NotImplemented\n        return self.name == other.name\n\n    def __hash__(self):\n        return hash(self.name)\n",
+      "reason": "equality and hashing ignore power, so two wizards with the same name but different power collapse into one"
+    }
+  ]
+}

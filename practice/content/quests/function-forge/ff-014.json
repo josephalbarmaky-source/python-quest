@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ff-014",
+  "region": "function-forge",
+  "order": 14,
+  "kind": "quest",
+  "title": "Override the Default",
+  "concepts": ["default arguments"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The hero ledger is open on a stand. Each hero is a little dictionary – a name and a power number – and the Forge has two dials: one adds power, one caps it. \"Defaults are for the ordinary day,\" the smith says. \"But when a hero walks in with a custom dial setting, you use theirs, not yours.\"\n\nShe points at a row where the power is already past the cap. \"And the cap always wins. Even on a quiet day.\"",
+  "brief": "Write `power_up(hero, by=1, cap=100)`:\n\n- `hero` is a dict like `{\"name\": \"Ada\", \"power\": 10}`.\n- Add `by` to `hero[\"power\"]`, but never go above `cap`.\n- Return `\"<name> reaches <new_power> power\"`.\n\n```\npower_up({\"name\": \"Ada\", \"power\": 10})         -> \"Ada reaches 11 power\"\npower_up({\"name\": \"Ada\", \"power\": 10}, 5)      -> \"Ada reaches 15 power\"\npower_up({\"name\": \"Bo\", \"power\": 95}, 10)      -> \"Bo reaches 100 power\"\npower_up({\"name\": \"Cy\", \"power\": 90}, 20, 115) -> \"Cy reaches 110 power\"\n```",
+  "starter_code": "def power_up(hero, by=1, cap=100):\n    # TODO: add by to hero[\"power\"], stop at cap, and return the sentence.\n    return f\"{hero['name']} reaches {hero['power']} power\"\n",
+  "hints": [
+    "Compute the new power first, then phrase it: `new = hero[\"power\"] + by`, but `new` may not pass `cap`.",
+    "`min(a, b)` returns the smaller of two values – exactly the 'cap' behaviour you want: `min(hero[\"power\"] + by, cap)`.",
+    "Use the parameters, not the numbers 1 and 100: `by` and `cap` are defaults, not constants. A call like `power_up(hero, 20, 115)` should allow 110."
+  ],
+  "solution": "def power_up(hero, by=1, cap=100):\n    new_power = min(hero[\"power\"] + by, cap)\n    return f\"{hero['name']} reaches {new_power} power\"\n",
+  "tests": [
+    {
+      "name": "the defaults add one",
+      "code": "eq(power_up({'name': 'Ada', 'power': 10}), 'Ada reaches 11 power')"
+    },
+    {
+      "name": "override by",
+      "code": "eq(power_up({'name': 'Ada', 'power': 10}, 5), 'Ada reaches 15 power')"
+    },
+    {
+      "name": "the cap stops the climb",
+      "code": "eq(power_up({'name': 'Bo', 'power': 95}, 10), 'Bo reaches 100 power')"
+    },
+    {
+      "name": "override the cap",
+      "code": "eq(power_up({'name': 'Cy', 'power': 90}, 20, 115), 'Cy reaches 110 power')"
+    },
+    {
+      "name": "by as a keyword",
+      "code": "eq(power_up({'name': 'Di', 'power': 40}, by=3), 'Di reaches 43 power')",
+      "hidden": true
+    },
+    {
+      "name": "cap as a keyword",
+      "code": "eq(power_up({'name': 'Di', 'power': 40}, cap=45), 'Di reaches 41 power')",
+      "hidden": true
+    },
+    {
+      "name": "already past the cap",
+      "code": "eq(power_up({'name': 'Eve', 'power': 120}), 'Eve reaches 100 power')",
+      "hidden": true
+    },
+    {
+      "name": "by zero changes nothing",
+      "code": "eq(power_up({'name': 'Eve', 'power': 50}, by=0), 'Eve reaches 50 power')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def power_up(hero, by=1, cap=100):\n    return f\"{hero['name']} reaches {hero['power'] + by} power\"\n",
+      "reason": "never applies the cap – 95 + 10 becomes 105"
+    },
+    {
+      "code": "def power_up(hero, by=1, cap=100):\n    return f\"{hero['name']} reaches {min(hero['power'] + 1, cap)} power\"\n",
+      "reason": "always adds 1 and ignores the by parameter"
+    },
+    {
+      "code": "def power_up(hero, by=1, cap=100):\n    return f\"{hero['name']} reaches {min(hero['power'] + by, 100)} power\"\n",
+      "reason": "uses the literal 100 instead of the cap parameter"
+    }
+  ]
+}

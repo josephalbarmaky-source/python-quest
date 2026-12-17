@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "vv-039",
+  "region": "variables-village",
+  "order": 39,
+  "kind": "quest",
+  "title": "Count the Vowels",
+  "concepts": ["string methods"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The village poet is paid by the vowel, which explains a great deal about village poetry. She drops a sack of words on your desk. \"No loops,\" she says, before you can object. \"The counter's abacus is broken and the loop inspector is at lunch. You have `count`. That is one letter at a time, and there are only five vowels worth caring about - six if you count y, and I do not, y is a consonant with ambition.\"\n\nShe taps the sack. \"Lowercase first. A vowel does not stop being a vowel because someone shouted it. Then count each one, add them up, and for the tally line, show me all five, even the zeros - especially the zeros. A poet needs to know what is missing.\"",
+  "brief": "Write three functions:\n\n- `count_letter(text, letter)` - how many times `letter` appears in `text`, ignoring case: `count_letter(\"Banana\", \"a\")` is `3` and `count_letter(\"Banana\", \"A\")` is also `3`.\n- `count_vowels(text)` - how many vowels (`a`, `e`, `i`, `o`, `u`) the text contains, ignoring case. `y` does not count here.\n- `vowel_tally(text)` - a line like `\"a=2 e=0 i=0 o=0 u=0\"`: all five counts, in that order, separated by single spaces, using the lowercase letters.\n\nExamples:\n\n```python\ncount_vowels(\"Hello\")    # 2\ncount_vowels(\"rhythm\")   # 0\nvowel_tally(\"queue\")     # \"a=0 e=2 i=0 o=0 u=2\"\n```\n\nUse `.lower()` once and then `.count()` for each vowel - no loops.",
+  "starter_code": "def count_letter(text, letter):\n    # TODO: count the letter, ignoring case.\n    return text.count(letter)\n\n\ndef count_vowels(text):\n    # TODO: count a, e, i, o and u, ignoring case, and add them up.\n    return text.count(\"a\")\n\n\ndef vowel_tally(text):\n    # TODO: all five counts in one line: a=... e=... i=... o=... u=...\n    return f\"a={text.count('a')}\"\n",
+  "hints": [
+    "Lowercase the text once, then every count is against lowercase letters: `lowered = text.lower()`.",
+    "`lowered.count(\"a\")` counts one vowel. There are five vowels, so there will be five counts - add them for the total, or drop them into an f-string for the tally.",
+    "For the tally, one f-string with five slots: `f\"a={a} e={e} i={i} o={o} u={u}\"`, where each name holds one count. The order matters, and the zeros must still appear."
+  ],
+  "solution": "def count_letter(text, letter):\n    return text.lower().count(letter.lower())\n\n\ndef count_vowels(text):\n    lowered = text.lower()\n    return (\n        lowered.count(\"a\")\n        + lowered.count(\"e\")\n        + lowered.count(\"i\")\n        + lowered.count(\"o\")\n        + lowered.count(\"u\")\n    )\n\n\ndef vowel_tally(text):\n    lowered = text.lower()\n    a = lowered.count(\"a\")\n    e = lowered.count(\"e\")\n    i = lowered.count(\"i\")\n    o = lowered.count(\"o\")\n    u = lowered.count(\"u\")\n    return f\"a={a} e={e} i={i} o={o} u={u}\"\n",
+  "tests": [
+    {
+      "name": "counts a letter",
+      "code": "eq(count_letter('Banana', 'a'), 3)"
+    },
+    {
+      "name": "letter counting ignores case",
+      "code": "eq(count_letter('Banana', 'A'), 3)"
+    },
+    {
+      "name": "counts the vowels",
+      "code": "eq(count_vowels('Hello'), 2)"
+    },
+    {
+      "name": "y is not a vowel here",
+      "code": "eq(count_vowels('rhythm'), 0)"
+    },
+    {
+      "name": "the tally lists every vowel",
+      "code": "eq(vowel_tally('queue'), 'a=0 e=2 i=0 o=0 u=2')"
+    },
+    {
+      "name": "empty text has no vowels",
+      "code": "eq(count_vowels(''), 0)",
+      "hidden": true
+    },
+    {
+      "name": "uppercase vowels count",
+      "code": "eq(count_vowels('AEIOU'), 5)",
+      "hidden": true
+    },
+    {
+      "name": "spaces are not vowels",
+      "code": "eq(count_vowels('a a'), 2)",
+      "hidden": true
+    },
+    {
+      "name": "the tally counts uppercase too",
+      "code": "eq(vowel_tally('Ada'), 'a=2 e=0 i=0 o=0 u=0')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def count_letter(text, letter):\n    return text.count(letter)\n\n\ndef count_vowels(text):\n    lowered = text.lower()\n    return (\n        lowered.count(\"a\")\n        + lowered.count(\"e\")\n        + lowered.count(\"i\")\n        + lowered.count(\"o\")\n        + lowered.count(\"u\")\n    )\n\n\ndef vowel_tally(text):\n    lowered = text.lower()\n    return f\"a={lowered.count('a')} e={lowered.count('e')} i={lowered.count('i')} o={lowered.count('o')} u={lowered.count('u')}\"\n",
+      "reason": "does not lowercase before counting, so a capital A is missed"
+    },
+    {
+      "code": "def count_letter(text, letter):\n    return text.lower().count(letter.lower())\n\n\ndef count_vowels(text):\n    lowered = text.lower()\n    return (\n        lowered.count(\"a\")\n        + lowered.count(\"e\")\n        + lowered.count(\"i\")\n        + lowered.count(\"o\")\n        + lowered.count(\"u\")\n        + lowered.count(\"y\")\n    )\n\n\ndef vowel_tally(text):\n    lowered = text.lower()\n    return f\"a={lowered.count('a')} e={lowered.count('e')} i={lowered.count('i')} o={lowered.count('o')} u={lowered.count('u')}\"\n",
+      "reason": "counts y as a vowel, so rhythm scores 1 instead of 0"
+    },
+    {
+      "code": "def count_letter(text, letter):\n    return text.lower().count(letter.lower())\n\n\ndef count_vowels(text):\n    lowered = text.lower()\n    return (\n        lowered.count(\"a\")\n        + lowered.count(\"e\")\n        + lowered.count(\"i\")\n        + lowered.count(\"o\")\n        + lowered.count(\"u\")\n    )\n\n\ndef vowel_tally(text):\n    lowered = text.lower()\n    return f\"a={lowered.count('a')} e={lowered.count('e')} i={lowered.count('i')} o={lowered.count('o')}\"\n",
+      "reason": "drops u from the tally line"
+    },
+    {
+      "code": "def count_letter(text, letter):\n    return text.lower().count(letter.lower())\n\n\ndef count_vowels(text):\n    return text.count(\"a\") + text.count(\"e\") + text.count(\"i\") + text.count(\"o\") + text.count(\"u\")\n\n\ndef vowel_tally(text):\n    lowered = text.lower()\n    return f\"a={lowered.count('a')} e={lowered.count('e')} i={lowered.count('i')} o={lowered.count('o')} u={lowered.count('u')}\"\n",
+      "reason": "counts only lowercase vowels, so AEIOU scores 0"
+    }
+  ]
+}

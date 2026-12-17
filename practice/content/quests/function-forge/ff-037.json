@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-037",
+  "region": "function-forge",
+  "order": 37,
+  "kind": "quest",
+  "title": "The Three Pegs",
+  "concepts": ["recursion", "lists"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "Three great pegs rise from the floor of the Forge, and on the first one leans a tower of wooden disks, biggest at the bottom. The old puzzle says: move the whole tower to the third peg, one disk at a time, never a big disk on a small one. \"People try to plan every move,\" says the smith. \"Recursion does not plan. It says: move the small tower out of the way, move the big disk, move the small tower back.\"\n\nShe hands you a slate. \"Write the moves down. All of them, in order – and let the disk numbers tell you which tower is which.\"",
+  "brief": "The old peg puzzle: move `n` disks from `source` to `target`, one disk at a time, never placing a bigger disk on a smaller one. Peg `spare` is there to help. Disks are numbered `1` (smallest) to `n` (largest), and all start stacked on `source` with the largest at the bottom.\n\nWrite `hanoi(n, source, target, spare)` that returns the list of moves in order. Each move is a tuple `(disk, from_peg, to_peg)`:\n\n```\nhanoi(1, \"A\", \"C\", \"B\") -> [(1, \"A\", \"C\")]\nhanoi(2, \"A\", \"C\", \"B\") -> [(1, \"A\", \"B\"), (2, \"A\", \"C\"), (1, \"B\", \"C\")]\n```\n\n`hanoi(0, ...)` returns `[]`. Peg names are strings; keep them exactly as given.",
+  "starter_code": "def hanoi(n, source, target, spare):\n    # TODO: no disks means no moves – return an empty list.\n    # TODO: move n-1 disks to the spare peg, move disk n to the target,\n    #       then move the n-1 disks from the spare to the target.\n    pass\n",
+  "hints": [
+    "Think of the biggest disk: before it can move to the target, the n-1 smaller disks must all be out of the way – stacked on the spare peg.",
+    "That gives three steps: `hanoi(n-1, source, spare, target)`, then move disk n, then `hanoi(n-1, spare, target, source)`. The peg arguments swap roles each time.",
+    "Join the three pieces with `+` on lists: `hanoi(...) + [(n, source, target)] + hanoi(...)`. Base case: `if n == 0: return []`."
+  ],
+  "solution": "def hanoi(n, source, target, spare):\n    if n == 0:\n        return []\n    return (hanoi(n - 1, source, spare, target)\n            + [(n, source, target)]\n            + hanoi(n - 1, spare, target, source))\n",
+  "tests": [
+    {
+      "name": "no disks, no moves",
+      "code": "eq(hanoi(0, 'A', 'C', 'B'), [])"
+    },
+    {
+      "name": "one disk goes straight across",
+      "code": "eq(hanoi(1, 'A', 'C', 'B'), [(1, 'A', 'C')])"
+    },
+    {
+      "name": "two disks take three moves",
+      "code": "eq(hanoi(2, 'A', 'C', 'B'), [(1, 'A', 'B'), (2, 'A', 'C'), (1, 'B', 'C')])"
+    },
+    {
+      "name": "three disks take seven moves",
+      "code": "eq(len(hanoi(3, 'A', 'C', 'B')), 7)"
+    },
+    {
+      "name": "four disks take fifteen moves",
+      "code": "eq(len(hanoi(4, 'A', 'C', 'B')), 15)",
+      "hidden": true
+    },
+    {
+      "name": "every move is legal and the tower arrives",
+      "code": "pegs = {'A': [3, 2, 1], 'B': [], 'C': []}\nfor disk, src, dst in hanoi(3, 'A', 'C', 'B'):\n    check(pegs[src], f'no disk left on peg {src}')\n    check(pegs[src][-1] == disk, f'disk {disk} is not on top of {src}')\n    check(not pegs[dst] or pegs[dst][-1] > disk, f'disk {disk} would land on a smaller disk')\n    pegs[dst].append(pegs[src].pop())\neq(pegs['C'], [3, 2, 1], 'all disks should end on the target peg')\neq(pegs['A'], [])\neq(pegs['B'], [])",
+      "hidden": true
+    },
+    {
+      "name": "the peg names are respected",
+      "code": "moves = hanoi(2, 'X', 'Y', 'Z')\neq(len(moves), 3)\nfor disk, src, dst in moves:\n    check(src in ('X', 'Y', 'Z') and dst in ('X', 'Y', 'Z'), 'use the peg names you were given')\ncheck((2, 'X', 'Y') in moves, 'the largest disk must end on the target')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def hanoi(n, source, target, spare):\n    return (hanoi(n - 1, source, spare, target)\n            + [(n, source, target)]\n            + hanoi(n - 1, spare, target, source))\n",
+      "reason": "no base case for zero disks – the recursion never bottoms out"
+    },
+    {
+      "code": "def hanoi(n, source, target, spare):\n    if n == 0:\n        return []\n    return (hanoi(n - 1, source, target, spare)\n            + [(n, source, target)]\n            + hanoi(n - 1, spare, target, source))\n",
+      "reason": "moves the smaller stack onto the target too early, so the big disk lands on top of it"
+    },
+    {
+      "code": "def hanoi(n, source, target, spare):\n    if n == 0:\n        return []\n    return (hanoi(n - 1, source, spare, target)\n            + hanoi(n - 1, spare, target, source))\n",
+      "reason": "moves the smaller disks twice but never moves disk n"
+    }
+  ]
+}

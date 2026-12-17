@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-024",
+  "region": "async-archipelago",
+  "order": 24,
+  "kind": "quest",
+  "title": "The Endless Tide",
+  "concepts": ["generators", "yield"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The tide does not stop, so the keeper's tide spell does not stop either: it yields one, two, four, eight - forever, doubling with every wave. \"A generator can be infinite,\" she says, \"and that is fine, as long as the thing that reads it knows when to stop. You are the thing that reads it.\"\n\nShe gives you a small cup and a rule: take exactly n waves, then break the loop. \"Never pour the ocean into a list. If you ask an endless tide for everything, you will be waiting when the lighthouse rusts.\"",
+  "brief": "Write:\n\n- `powers_of_two()` - an infinite generator yielding `1, 2, 4, 8, ...`.\n- `take(gen, n)` - pulls exactly `n` items from the generator with a `for` loop and a `break`, and returns them as a list. `n = 0` returns `[]` without consuming anything.\n\n```python\ntake(powers_of_two(), 5)   # [1, 2, 4, 8, 16]\n```\n\nNever call `list(gen)` on an endless generator.",
+  "starter_code": "def powers_of_two():\n    # TODO: yield forever, doubling\n    pass\n\n\ndef take(gen, n):\n    results = []\n    # TODO: pull at most n items with for + break\n    return results\n",
+  "hints": [
+    "An infinite generator is a `while True:` loop with a `yield` and an update - it pauses at the yield, so it never actually spins forever.",
+    "In `take`, append the item, then break when you have enough. Handle `n == 0` before the loop so you do not consume the first item.",
+    "A generator object remembers its position: two `take` calls on the same generator continue where the last one stopped."
+  ],
+  "solution": "def powers_of_two():\n    value = 1\n    while True:\n        yield value\n        value *= 2\n\n\ndef take(gen, n):\n    results = []\n    if n <= 0:\n        return results\n    for value in gen:\n        results.append(value)\n        if len(results) == n:\n            break\n    return results\n",
+  "tests": [
+    {
+      "name": "five powers",
+      "code": "eq(take(powers_of_two(), 5), [1, 2, 4, 8, 16])"
+    },
+    {
+      "name": "zero waves",
+      "code": "eq(take(powers_of_two(), 0), [])"
+    },
+    {
+      "name": "a shared generator resumes",
+      "code": "gen = powers_of_two()\neq(take(gen, 3), [1, 2, 4])\neq(take(gen, 2), [8, 16])"
+    },
+    {
+      "name": "the tide starts at one",
+      "code": "gen = powers_of_two()\neq([next(gen), next(gen), next(gen)], [1, 2, 4])",
+      "hidden": true
+    },
+    {
+      "name": "a short finite stream stops on its own",
+      "code": "eq(take(iter([1, 2]), 5), [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "take works with any iterable",
+      "code": "eq(take('abcdef', 3), ['a', 'b', 'c'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def powers_of_two():\n    value = 1\n    while True:\n        yield value\n        value *= 2\n\n\ndef take(gen, n):\n    return list(gen)[:n]\n",
+      "reason": "materialises the endless generator: it never returns (and defeats the whole point of laziness)"
+    },
+    {
+      "code": "def powers_of_two():\n    value = 1\n    while True:\n        yield value\n        value *= 2\n\n\ndef take(gen, n):\n    results = []\n    for value in gen:\n        if len(results) == n:\n            break\n        results.append(value)\n    return results\n",
+      "reason": "off by one for n = 0 (it consumes the first item before breaking) and takes one extra look at the stream"
+    },
+    {
+      "code": "def powers_of_two():\n    value = 2\n    while True:\n        yield value\n        value *= 2\n\n\ndef take(gen, n):\n    results = []\n    if n <= 0:\n        return results\n    for value in gen:\n        results.append(value)\n        if len(results) == n:\n            break\n    return results\n",
+      "reason": "the tide starts at two instead of one"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-049",
+  "region": "oop-castle",
+  "order": 49,
+  "kind": "quest",
+  "title": "Many Bloodlines",
+  "concepts": ["inheritance", "mro"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle's newest performer has two bloodlines: a family of singers and a family of dancers. Both families have a `perform` method, and neither will give it up, so the poor performer has to answer when asked - and the answer depends on which family the castle consults first.\n\n\"Python reads your parents left to right,\" the master of ceremonies explains. \"First parent wins. If you want the other, ask the other by name: `Dancer.perform(self)` is how you knock on a specific family's door.\" The performer clears her throat and prepares to do both.",
+  "brief": "Two mixin classes are given: `Singer.perform()` returns `\"sings\"`, `Dancer.perform()` returns `\"dances\"`.\n\n1. Fix `Performer(Singer, Dancer)` so its inherited `perform()` resolves to **Singer** (left to right).\n2. Write `both(performer)` returning the tuple `(Singer.perform(performer), Dancer.perform(performer))` - call each parent explicitly.\n\n```python\nPerformer().perform()   # 'sings'\nboth(Performer())       # ('sings', 'dances')\n```",
+  "starter_code": "class Singer:\n    def perform(self):\n        return \"sings\"\n\n\nclass Dancer:\n    def perform(self):\n        return \"dances\"\n\n\nclass Performer(Dancer, Singer):  # BUG: order decides the inherited answer\n    pass\n\n\ndef both(performer):\n    # TODO: call each parent explicitly\n    return ()\n",
+  "hints": [
+    "The first base class in the parentheses is consulted first: `class Performer(Singer, Dancer)`.",
+    "`Singer.perform(performer)` calls the unbound method with the instance as self - the explicit door-knock.",
+    "Return both answers in the order the brief gives: singer first, dancer second."
+  ],
+  "solution": "class Singer:\n    def perform(self):\n        return \"sings\"\n\n\nclass Dancer:\n    def perform(self):\n        return \"dances\"\n\n\nclass Performer(Singer, Dancer):\n    pass\n\n\ndef both(performer):\n    return (Singer.perform(performer), Dancer.perform(performer))\n",
+  "tests": [
+    {
+      "name": "the first parent wins",
+      "code": "eq(Performer().perform(), 'sings')"
+    },
+    {
+      "name": "both parents can be called",
+      "code": "eq(both(Performer()), ('sings', 'dances'))"
+    },
+    {
+      "name": "the mro starts with the declared order",
+      "code": "eq([klass.__name__ for klass in Performer.__mro__[:3]], ['Performer', 'Singer', 'Dancer'])"
+    },
+    {
+      "name": "reversing the bases reverses the answer",
+      "code": "class Flip(Dancer, Singer):\n    pass\neq(Flip().perform(), 'dances')",
+      "hidden": true
+    },
+    {
+      "name": "explicit calls ignore the mro",
+      "code": "class Flip(Dancer, Singer):\n    pass\neq(both(Flip()), ('sings', 'dances'))",
+      "hidden": true
+    },
+    {
+      "name": "flip's mro mirrors its declaration",
+      "code": "class Flip(Dancer, Singer):\n    pass\neq([klass.__name__ for klass in Flip.__mro__[:3]], ['Flip', 'Dancer', 'Singer'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Singer:\n    def perform(self):\n        return \"sings\"\n\n\nclass Dancer:\n    def perform(self):\n        return \"dances\"\n\n\nclass Performer(Dancer, Singer):\n    pass\n\n\ndef both(performer):\n    return (Singer.perform(performer), Dancer.perform(performer))\n",
+      "reason": "keeps the bases reversed, so the inherited perform dances"
+    },
+    {
+      "code": "class Singer:\n    def perform(self):\n        return \"sings\"\n\n\nclass Dancer:\n    def perform(self):\n        return \"dances\"\n\n\nclass Performer(Singer, Dancer):\n    pass\n\n\ndef both(performer):\n    return f\"{Singer.perform(performer)} and {Dancer.perform(performer)}\"\n",
+      "reason": "returns one combined string instead of a tuple of the two answers"
+    },
+    {
+      "code": "class Singer:\n    def perform(self):\n        return \"sings\"\n\n\nclass Dancer:\n    def perform(self):\n        return \"dances\"\n\n\nclass Performer(Singer, Dancer):\n    pass\n\n\ndef both(performer):\n    return (Dancer.perform(performer), Singer.perform(performer))\n",
+      "reason": "returns the answers in the wrong order"
+    }
+  ]
+}

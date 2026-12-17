@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "aa-055",
+  "region": "async-archipelago",
+  "order": 55,
+  "kind": "quest",
+  "title": "The Semaphore Lighthouse",
+  "concepts": [
+    "asyncio",
+    "await"
+  ],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The lighthouse has two lamps and five ships that all want to be lit at once. The keeper's rule is older than electricity: no more than two ships in the lamp room at a time. `asyncio.Semaphore` is the doorkeeper - `acquire` waits for a free lamp, `release` gives it back. The number inside is not a suggestion.\n\n\"Count the peak,\" she says. \"How many were in the room at the worst moment? With the semaphore: two. Without it: all five, and the room is on fire.\" She hands you a shared little dict to track who is inside right now and the highest it has ever been.",
+  "brief": "Write:\n\n- `async def limited(active, sem)` - `await sem.acquire()` then, in a `try`: increment `active[\"now\"]`, update `active[\"peak\"]` with the max so far, `await asyncio.sleep(0.002)`. In a `finally`: decrement `active[\"now\"]` and `sem.release()`.\n- `async def run_limited(n=5)` - a semaphore of 2, gather `n` limited tasks, return the peak.\n- `async def run_unlimited(n=5)` - the same but with a semaphore of `n` (nothing limited), return the peak.\n\n```python\nasyncio.run(run_limited(5))     # 2\nasyncio.run(run_unlimited(5))   # 5\n```",
+  "starter_code": "import asyncio\n\n\nasync def limited(active, sem):\n    await sem.acquire()\n    try:\n        # TODO: track now and peak, then sleep\n        pass\n    finally:\n        # TODO: leave the room and release the lamp\n        pass\n\n\nasync def run_limited(n=5):\n    sem = asyncio.Semaphore(2)\n    active = {\"now\": 0, \"peak\": 0}\n    # TODO: gather n tasks\n    return active[\"peak\"]\n\n\nasync def run_unlimited(n=5):\n    sem = asyncio.Semaphore(n)\n    active = {\"now\": 0, \"peak\": 0}\n    # TODO: same, unconstrained\n    return active[\"peak\"]\n",
+  "hints": [
+    "The semaphore only works if every acquire is matched by a release - put the release in `finally`.",
+    "`active[\"peak\"] = max(active[\"peak\"], active[\"now\"])` after incrementing now.",
+    "Gather the same `limited(active, sem)` coroutine n times: `asyncio.gather(*(limited(active, sem) for _ in range(n)))`."
+  ],
+  "solution": "import asyncio\n\n\nasync def limited(active, sem):\n    await sem.acquire()\n    try:\n        active[\"now\"] += 1\n        active[\"peak\"] = max(active[\"peak\"], active[\"now\"])\n        await asyncio.sleep(0.002)\n    finally:\n        active[\"now\"] -= 1\n        sem.release()\n\n\nasync def run_limited(n=5):\n    sem = asyncio.Semaphore(2)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n\n\nasync def run_unlimited(n=5):\n    sem = asyncio.Semaphore(n)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n",
+  "tests": [
+    {
+      "name": "two lamps, five ships",
+      "code": "import asyncio\neq(asyncio.run(run_limited(5)), 2)"
+    },
+    {
+      "name": "no limit, all five",
+      "code": "import asyncio\neq(asyncio.run(run_unlimited(5)), 5)"
+    },
+    {
+      "name": "one lamp, one ship at a time",
+      "code": "import asyncio\nasync def main():\n    sem = asyncio.Semaphore(1)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(3)))\n    return active[\"peak\"]\neq(asyncio.run(main()), 1)",
+      "hidden": true
+    },
+    {
+      "name": "the room empties afterwards",
+      "code": "import asyncio\nasync def main():\n    sem = asyncio.Semaphore(1)\n    active = {\"now\": 0, \"peak\": 0}\n    await limited(active, sem)\n    return active[\"now\"]\neq(asyncio.run(main()), 0, 'release in finally and decrement now')",
+      "hidden": true
+    },
+    {
+      "name": "a single ship has a peak of one",
+      "code": "import asyncio\neq(asyncio.run(run_limited(1)), 1)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def limited(active, sem):\n    await sem.acquire()\n    try:\n        active[\"now\"] += 1\n        active[\"peak\"] = max(active[\"peak\"], active[\"now\"])\n        await asyncio.sleep(0.002)\n    finally:\n        active[\"now\"] -= 1\n\n\nasync def run_limited(n=5):\n    sem = asyncio.Semaphore(2)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n\n\nasync def run_unlimited(n=5):\n    sem = asyncio.Semaphore(n)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n",
+      "reason": "never releases the semaphore, so the third task waits forever"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def limited(active, sem):\n    await sem.acquire()\n    try:\n        active[\"now\"] += 1\n        active[\"peak\"] = max(active[\"peak\"], active[\"now\"])\n        await asyncio.sleep(0.002)\n    finally:\n        active[\"now\"] -= 1\n        sem.release()\n\n\nasync def run_limited(n=5):\n    sem = asyncio.Semaphore(5)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n\n\nasync def run_unlimited(n=5):\n    sem = asyncio.Semaphore(n)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n",
+      "reason": "uses a semaphore of five in the limited run, so the peak is five"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def limited(active, sem):\n    await sem.acquire()\n    try:\n        active[\"now\"] += 1\n        active[\"peak\"] = max(active[\"peak\"], active[\"now\"])\n        await asyncio.sleep(0.002)\n    finally:\n        sem.release()\n\n\nasync def run_limited(n=5):\n    sem = asyncio.Semaphore(2)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n\n\nasync def run_unlimited(n=5):\n    sem = asyncio.Semaphore(n)\n    active = {\"now\": 0, \"peak\": 0}\n    await asyncio.gather(*(limited(active, sem) for _ in range(n)))\n    return active[\"peak\"]\n",
+      "reason": "never decrements now, so the peak climbs to five even with the semaphore"
+    }
+  ]
+}

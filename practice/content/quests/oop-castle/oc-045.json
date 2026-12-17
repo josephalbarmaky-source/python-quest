@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "oc-045",
+  "region": "oop-castle",
+  "order": 45,
+  "kind": "quest",
+  "title": "Three Generations",
+  "concepts": ["inheritance", "super"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle has a family tree with three names on it: Being, Noble, Duke. Being is everyone - it knows a name and how to introduce itself. Noble is a Being with a house. Duke is a Noble with a domain. Each one adds a single fact and politely asks the one above to do its part first.\n\nThe genealogist unrolls the parchment. \"When someone asks a Duke who its ancestors are, the answer is a list, in order: the Duke, then the Noble, then the Being, then the patient old object at the bottom. Python calls that list the MRO - method resolution order. Learn to read it and inheritance stops being a mystery.\"",
+  "brief": "Complete the three-generation family:\n\n- `Being.__init__(name)` sets `name`; `introduce()` returns `\"I am <name>, a being.\"`\n- `Noble.__init__(name, house)` calls the parent with `name`, then sets `house`.\n- `Duke.__init__(name, house, domain)` calls the parent with `name, house`, then sets `domain`.\n- `Being.lineage(self)` returns the class names from `type(self).__mro__`, e.g. `['Duke', 'Noble', 'Being', 'object']` for a Duke.\n\n```python\nduke = Duke('Ada', 'Lovelace', 'Computing')\n(duke.name, duke.house, duke.domain)   # ('Ada', 'Lovelace', 'Computing')\nduke.lineage()  # ['Duke', 'Noble', 'Being', 'object']\n```",
+  "starter_code": "class Being:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f\"I am {self.name}, a being.\"\n\n    def lineage(self):\n        # TODO: class names in method resolution order\n        return []\n\n\nclass Noble(Being):\n    def __init__(self, name, house):\n        # TODO: let Being set the name first\n        self.house = house\n\n\nclass Duke(Noble):\n    def __init__(self, name, house, domain):\n        # TODO: let Noble set the name and house first\n        self.domain = domain\n",
+  "hints": [
+    "Every `__init__` that adds a field should start by calling its parent's `__init__` with the fields the parent owns.",
+    "`type(self).__mro__` is the tuple of classes Python will search for a method, from most specific to `object`.",
+    "For `lineage`, a list comprehension over the mro: `[klass.__name__ for klass in type(self).__mro__]`."
+  ],
+  "solution": "class Being:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f\"I am {self.name}, a being.\"\n\n    def lineage(self):\n        return [klass.__name__ for klass in type(self).__mro__]\n\n\nclass Noble(Being):\n    def __init__(self, name, house):\n        super().__init__(name)\n        self.house = house\n\n\nclass Duke(Noble):\n    def __init__(self, name, house, domain):\n        super().__init__(name, house)\n        self.domain = domain\n",
+  "tests": [
+    {
+      "name": "the duke has all three fields",
+      "code": "duke = Duke('Ada', 'Lovelace', 'Computing')\neq((duke.name, duke.house, duke.domain), ('Ada', 'Lovelace', 'Computing'))"
+    },
+    {
+      "name": "the lineage is the mro",
+      "code": "eq(Duke('A', 'H', 'D').lineage(), ['Duke', 'Noble', 'Being', 'object'])"
+    },
+    {
+      "name": "the noble has two fields",
+      "code": "noble = Noble('Bo', 'House')\neq((noble.name, noble.house), ('Bo', 'House'))",
+      "hidden": true
+    },
+    {
+      "name": "the inherited introduction works",
+      "code": "eq(Duke('Ada', 'H', 'D').introduce(), 'I am Ada, a being.')",
+      "hidden": true
+    },
+    {
+      "name": "the family chain is real",
+      "code": "check(Duke.__mro__[1] is Noble and Duke.__mro__[2] is Being, 'Duke -> Noble -> Being')",
+      "hidden": true
+    },
+    {
+      "name": "a duke is both ancestors",
+      "code": "duke = Duke('A', 'H', 'D')\ncheck(isinstance(duke, Noble) and isinstance(duke, Being))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Being:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f\"I am {self.name}, a being.\"\n\n    def lineage(self):\n        return [klass.__name__ for klass in type(self).__mro__]\n\n\nclass Noble(Being):\n    def __init__(self, name, house):\n        self.house = house\n\n\nclass Duke(Noble):\n    def __init__(self, name, house, domain):\n        super().__init__(name, house)\n        self.domain = domain\n",
+      "reason": "Noble never calls Being, so a Noble (and a Duke) has no name"
+    },
+    {
+      "code": "class Being:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f\"I am {self.name}, a being.\"\n\n    def lineage(self):\n        return [klass.__name__ for klass in type(self).__mro__]\n\n\nclass Noble(Being):\n    def __init__(self, name, house):\n        super().__init__(name)\n        self.house = house\n\n\nclass Duke(Noble):\n    def __init__(self, name, house, domain):\n        self.domain = domain\n",
+      "reason": "Duke skips its parent, so house and name are missing"
+    },
+    {
+      "code": "class Being:\n    def __init__(self, name):\n        self.name = name\n\n    def introduce(self):\n        return f\"I am {self.name}, a being.\"\n\n    def lineage(self):\n        return [klass.__name__ for klass in type(self).__mro__][::-1]\n\n\nclass Noble(Being):\n    def __init__(self, name, house):\n        super().__init__(name)\n        self.house = house\n\n\nclass Duke(Noble):\n    def __init__(self, name, house, domain):\n        super().__init__(name, house)\n        self.domain = domain\n",
+      "reason": "reverses the mro: object to Duke instead of Duke to object"
+    }
+  ]
+}

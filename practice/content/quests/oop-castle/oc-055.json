@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-055",
+  "region": "oop-castle",
+  "order": 55,
+  "kind": "quest",
+  "title": "The Alternate Constructor",
+  "concepts": ["classmethod"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle clerks receive coordinates as text: `\"12,34\"`. The `Parsed` class wants two numbers, not one string, so someone wrote a helper that chops the text and builds a `Parsed` - and then a second helper for a special kind of coordinate, and a third, each one copy-pasting the chop. The head clerk is not amused.\n\n\"A `classmethod` gets the class itself as its first argument,\" she says, \"not the instance. So `Parsed.from_text` can build a `Parsed`, and `Special.from_text` - inherited, not rewritten - builds a `Special`. Same method, the actual class decides. That is what `cls` means.\"",
+  "brief": "Write an alternate constructor with a `classmethod`:\n\n- `Parsed(a, b)` stores both values.\n- `Parsed.from_text(text)` splits `\"12,34\"` on the comma, converts both parts to `int`, and builds an instance using **`cls`** (not the hardcoded class name).\n- `describe(self)` returns `\"<actual class name>: <a> and <b>\"` (use `type(self).__name__`).\n- `Special(Parsed)` inherits everything and must get a `Special` back from `from_text`.\n\n```python\nParsed.from_text('12,34').a     # 12\nSpecial.from_text('1,2')        # a Special, not a Parsed\n```",
+  "starter_code": "class Parsed:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    @staticmethod\n    def from_text(text):\n        # BUG: a staticmethod does not know the class, and this builds the base.\n        left, right = text.split(',')\n        return Parsed(int(left), int(right))\n\n    def describe(self):\n        # TODO: use the actual class name\n        return \"\"\n\n\nclass Special(Parsed):\n    pass\n",
+  "hints": [
+    "`@classmethod` passes the class as the first argument, conventionally named `cls`.",
+    "Build with `cls(...)` instead of `Parsed(...)` - then a subclass calling the inherited method builds a subclass.",
+    "`type(self).__name__` gives 'Parsed' or 'Special' depending on the instance."
+  ],
+  "solution": "class Parsed:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    @classmethod\n    def from_text(cls, text):\n        left, right = text.split(',')\n        return cls(int(left), int(right))\n\n    def describe(self):\n        return f\"{type(self).__name__}: {self.a} and {self.b}\"\n\n\nclass Special(Parsed):\n    pass\n",
+  "tests": [
+    {
+      "name": "text becomes two numbers",
+      "code": "parsed = Parsed.from_text('12,34')\neq((parsed.a, parsed.b), (12, 34))"
+    },
+    {
+      "name": "the base class builds itself",
+      "code": "check(isinstance(Parsed.from_text('1,2'), Parsed))"
+    },
+    {
+      "name": "a subclass builds a subclass",
+      "code": "special = Special.from_text('1,2')\ncheck(isinstance(special, Special), 'cls is Special when called on Special')"
+    },
+    {
+      "name": "the exact type is preserved",
+      "code": "check(type(Special.from_text('1,2')) is Special)",
+      "hidden": true
+    },
+    {
+      "name": "describe uses the actual class",
+      "code": "eq(Special(1, 2).describe(), 'Special: 1 and 2')\neq(Parsed(3, 4).describe(), 'Parsed: 3 and 4')",
+      "hidden": true
+    },
+    {
+      "name": "spaces around the numbers are fine",
+      "code": "parsed = Parsed.from_text(' 5 , 6 ')\neq((parsed.a, parsed.b), (5, 6))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Parsed:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    @staticmethod\n    def from_text(text):\n        left, right = text.split(',')\n        return Parsed(int(left), int(right))\n\n    def describe(self):\n        return f\"{type(self).__name__}: {self.a} and {self.b}\"\n\n\nclass Special(Parsed):\n    pass\n",
+      "reason": "a staticmethod hardcodes Parsed, so Special.from_text returns a Parsed"
+    },
+    {
+      "code": "class Parsed:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    def from_text(self, text):\n        left, right = text.split(',')\n        return type(self)(int(left), int(right))\n\n    def describe(self):\n        return f\"{type(self).__name__}: {self.a} and {self.b}\"\n\n\nclass Special(Parsed):\n    pass\n",
+      "reason": "a normal method, not a classmethod: Parsed.from_text('1,2') is a TypeError"
+    },
+    {
+      "code": "class Parsed:\n    def __init__(self, a, b):\n        self.a = a\n        self.b = b\n\n    @classmethod\n    def from_text(cls, text):\n        left, right = text.split(',')\n        return cls(left, right)\n\n    def describe(self):\n        return f\"{type(self).__name__}: {self.a} and {self.b}\"\n\n\nclass Special(Parsed):\n    pass\n",
+      "reason": "forgets the int conversion, so the fields are strings"
+    }
+  ]
+}

@@ -1,10 +1,13 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, test } from "vitest";
-import * as curriculumSchema from "../../src/curriculum/schema.js";
-import { concepts, profileFor } from "../../src/curriculum/concepts.js";
-import unit01 from "../../src/curriculum/units/unit-01-base-camp.js";
-import { validations as unit01Validations } from "../../src/curriculum/validations/unit-01.js";
+import * as curriculumSchema from "../../tests/fixtures/legacy/curriculum/schema.js";
+import {
+  concepts,
+  profileFor,
+} from "../../tests/fixtures/legacy/curriculum/concepts.js";
+import unit01 from "../../tests/fixtures/legacy/curriculum/units/unit-01-base-camp.js";
+import { validations as unit01Validations } from "../../tests/fixtures/legacy/curriculum/validations/unit-01.js";
 import { nearMisses as unit01NearMisses } from "../fixtures/near-misses/unit-01.js";
 
 const { MINUTES_BY_KIND, normalizeLevel, validateLevel, validateCurriculum } =
@@ -1894,8 +1897,8 @@ const UNIT_02_REFERENCE_SOLUTIONS = {
 async function loadUnit02Modules() {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-02-forked-path.js"),
-      import("../../src/curriculum/validations/unit-02.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-02-forked-path.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-02.js"),
       import("../fixtures/near-misses/unit-02.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -2501,8 +2504,8 @@ const UNIT_03_REFERENCE_SOLUTIONS = {
 async function loadUnit03Modules() {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-03-looping-trail.js"),
-      import("../../src/curriculum/validations/unit-03.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-03-looping-trail.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-03.js"),
       import("../fixtures/near-misses/unit-03.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -3326,8 +3329,8 @@ const UNIT_04_REFERENCE_SOLUTIONS = {
 async function loadUnit04Modules() {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-04-supply-pack.js"),
-      import("../../src/curriculum/validations/unit-04.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-04-supply-pack.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-04.js"),
       import("../fixtures/near-misses/unit-04.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -4188,8 +4191,8 @@ const UNIT_05_REFERENCE_SOLUTIONS = {
 async function loadUnit05Modules() {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-05-map-room.js"),
-      import("../../src/curriculum/validations/unit-05.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-05-map-room.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-05.js"),
       import("../fixtures/near-misses/unit-05.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -5301,8 +5304,8 @@ const UNIT_06_REFERENCE_SOLUTIONS = {
 async function loadUnit06Modules() {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-06-function-forge.js"),
-      import("../../src/curriculum/validations/unit-06.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-06-function-forge.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-06.js"),
       import("../fixtures/near-misses/unit-06.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -6627,8 +6630,8 @@ const UNIT_07_REFERENCE_SOLUTIONS = {
 const loadUnit07Modules = async () => {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-07-safety-cabin.js"),
-      import("../../src/curriculum/validations/unit-07.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-07-safety-cabin.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-07.js"),
       import("../fixtures/near-misses/unit-07.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -6637,8 +6640,8 @@ const loadUnit07Modules = async () => {
 describe("Unit 7 - Safety Cabin", () => {
   test("has the exact five learner records, concepts, boundaries, and badge", async () => {
     const [{ validateLevel }, { default: levels }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/units/unit-07-safety-cabin.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-07-safety-cabin.js"),
     ]);
 
     expect(levels).toEqual(UNIT_07_LEVELS);
@@ -6663,8 +6666,8 @@ describe("Unit 7 - Safety Cabin", () => {
 
   test("stores exact validations for targeted errors, files, and custom names", async () => {
     const [{ normalizeValidation }, { validations }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/validations/unit-07.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-07.js"),
     ]);
 
     expect(validations).toEqual(UNIT_07_VALIDATIONS);
@@ -6685,7 +6688,7 @@ describe("Unit 7 - Safety Cabin", () => {
 
   test("keeps targeted try and with-open relationships closed and typed", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const canonical = UNIT_07_VALIDATIONS[4];
 
     expect(normalizeValidation(canonical)).toEqual(canonical);
@@ -6735,7 +6738,7 @@ describe("Unit 7 - Safety Cabin", () => {
 
   test("couples the negative guard, read return, and line accumulator workflows", async () => {
     const { validations } =
-      await import("../../src/curriculum/validations/unit-07.js");
+      await import("../../tests/fixtures/legacy/curriculum/validations/unit-07.js");
 
     expect(validations[3].source.require).toEqual([
       {
@@ -6782,7 +6785,7 @@ describe("Unit 7 - Safety Cabin", () => {
 
   test("keeps all coupled workflow relationships closed and discriminated", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const relationships = [
       UNIT_07_VALIDATIONS[3].source.require[0],
       UNIT_07_VALIDATIONS[4].source.require[2],
@@ -6831,7 +6834,7 @@ describe("Unit 7 - Safety Cabin", () => {
 
   test("rejects unsafe authored seed, assertion, and literal-open paths", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const canonical = UNIT_07_VALIDATIONS[2];
 
     expect(() =>
@@ -6932,8 +6935,8 @@ const UNIT_08_REFERENCE_SOLUTIONS = {
 const loadUnit08Modules = async () => {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-08-module-observatory.js"),
-      import("../../src/curriculum/validations/unit-08.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-08-module-observatory.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-08.js"),
       import("../fixtures/near-misses/unit-08.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -6942,8 +6945,8 @@ const loadUnit08Modules = async () => {
 describe("Unit 8 - Module Observatory", () => {
   test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
     const [{ validateLevel }, { default: levels }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/units/unit-08-module-observatory.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-08-module-observatory.js"),
     ]);
 
     expect(
@@ -7096,8 +7099,8 @@ describe("Unit 8 - Module Observatory", () => {
 
   test("stores exact import policies, coupled module workflows, and trusted cases", async () => {
     const [{ normalizeValidation }, { validations }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/validations/unit-08.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-08.js"),
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
@@ -7222,9 +7225,9 @@ describe("Unit 8 - Module Observatory", () => {
 
   test("keeps Module Observatory relationships closed and discriminated", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const { validations } =
-      await import("../../src/curriculum/validations/unit-08.js");
+      await import("../../tests/fixtures/legacy/curriculum/validations/unit-08.js");
 
     expect(() =>
       normalizeValidation({
@@ -7317,8 +7320,8 @@ const UNIT_09_REFERENCE_SOLUTIONS = {
 const loadUnit09Modules = async () => {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-09-workshop.js"),
-      import("../../src/curriculum/validations/unit-09.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-09-workshop.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-09.js"),
       import("../fixtures/near-misses/unit-09.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -7327,8 +7330,8 @@ const loadUnit09Modules = async () => {
 describe("Unit 9 - Workshop", () => {
   test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
     const [{ validateLevel }, { default: levels }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/units/unit-09-workshop.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-09-workshop.js"),
     ]);
 
     const levelRecords = levels.map(
@@ -7480,8 +7483,8 @@ describe("Unit 9 - Workshop", () => {
 
   test("stores exact class contracts, constructor rules, and hidden behavior checks", async () => {
     const [{ normalizeValidation }, { validations }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/validations/unit-09.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-09.js"),
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
@@ -7643,9 +7646,9 @@ describe("Unit 9 - Workshop", () => {
 
   test("keeps Workshop assertions and relationships closed and discriminated", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const { validations } =
-      await import("../../src/curriculum/validations/unit-09.js");
+      await import("../../tests/fixtures/legacy/curriculum/validations/unit-09.js");
 
     expect(() =>
       normalizeValidation({
@@ -7755,8 +7758,8 @@ const UNIT_10_REFERENCE_SOLUTIONS = {
 const loadUnit10Modules = async () => {
   const [{ default: levels }, { validations }, { nearMisses }] =
     await Promise.all([
-      import("../../src/curriculum/units/unit-10-final-expedition.js"),
-      import("../../src/curriculum/validations/unit-10.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-10-final-expedition.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-10.js"),
       import("../fixtures/near-misses/unit-10.js"),
     ]);
   return { levels, validations, nearMisses };
@@ -7765,8 +7768,8 @@ const loadUnit10Modules = async () => {
 describe("Unit 10 - Final Expedition", () => {
   test("has the exact five learner record identities, unlocks, rewards, and copy", async () => {
     const [{ validateLevel }, { default: levels }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/units/unit-10-final-expedition.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/units/unit-10-final-expedition.js"),
     ]);
 
     const levelRecords = levels.map(
@@ -7940,8 +7943,8 @@ describe("Unit 10 - Final Expedition", () => {
 
   test("stores exact project validations and contracts", async () => {
     const [{ normalizeValidation }, { validations }] = await Promise.all([
-      import("../../src/curriculum/schema.js"),
-      import("../../src/curriculum/validations/unit-10.js"),
+      import("../../tests/fixtures/legacy/curriculum/schema.js"),
+      import("../../tests/fixtures/legacy/curriculum/validations/unit-10.js"),
     ]);
 
     expect(validations.map(({ id, policy }) => ({ id, policy }))).toEqual([
@@ -8051,9 +8054,9 @@ describe("Unit 10 - Final Expedition", () => {
 
   test("keeps project orchestration constraints and relationships closed and discriminated", async () => {
     const { normalizeValidation } =
-      await import("../../src/curriculum/schema.js");
+      await import("../../tests/fixtures/legacy/curriculum/schema.js");
     const { validations } =
-      await import("../../src/curriculum/validations/unit-10.js");
+      await import("../../tests/fixtures/legacy/curriculum/validations/unit-10.js");
     const reportWrite = validations[3].source.require.find(
       ({ type, function: functionName }) =>
         type === "withOpen" && functionName === "save_report",
@@ -8163,7 +8166,7 @@ describe("Unit 10 - Final Expedition", () => {
 describe("curriculum index", () => {
   test("aggregates complete curriculum records with complete contracts", async () => {
     const { levels, validations, getLevel, getValidation, getConceptProfile } =
-      await import("../../src/curriculum/index.js");
+      await import("../../tests/fixtures/legacy/curriculum/v2/catalog.js");
 
     expect(levels.map(({ id }) => id)).toEqual(
       Array.from({ length: 100 }, (_, index) => index + 1),

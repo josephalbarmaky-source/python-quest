@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-051",
+  "region": "loop-forest",
+  "order": 51,
+  "kind": "quest",
+  "title": "Build a String",
+  "concepts": ["for", "strings"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The Stitch Sisters keep every trail sign in Loop Forest, and their workshop is a clearing full of loose words. A sentence there is not written, it is woven: one word at a time, each one tied to the last.\n\n\"`\" \".join(words)` is the fast loom,\" says the elder Sister, handing you a basket of words. \"But first weave it by hand. You cannot trust a loom you have never seen work.\"",
+  "brief": "Write `stitch(words)`:\n\n- `words` is a list of non-empty strings.\n- Return one string with all the words in order, separated by exactly one space.\n- The empty list returns the empty string `\"\"`.\n- Build the result with a loop. (`\" \".join(words)` is the fast way and is allowed too, but you learn more doing it by hand.)\n\n```\nstitch([\"loop\", \"forest\"]) -> \"loop forest\"\nstitch([])                  -> \"\"\n```\n\nNo leading, trailing or double spaces.",
+  "starter_code": "def stitch(words):\n    \"\"\"Weave words into one sentence with single spaces.\n\n    stitch([\"loop\", \"forest\"]) -> \"loop forest\"\n    \"\"\"\n    result = \"\"\n    for word in words:\n        # TODO: add the word to result.\n        # The first word needs no space in front; every later one does.\n        pass\n    return result\n",
+  "hints": [
+    "You are growing one string, word by word. The only tricky part is the space: it goes between words, never before the first one.",
+    "Use `result += ...` inside the loop. An empty string is falsy, so `if result:` is true exactly when at least one word has already been added.",
+    "Order matters: first `if result: result += \" \"`, then `result += word`. The first word skips the space because `result` is still empty."
+  ],
+  "solution": "def stitch(words):\n    result = \"\"\n    for word in words:\n        if result:\n            result += \" \"\n        result += word\n    return result\n",
+  "tests": [
+    {
+      "name": "two words become one sentence",
+      "code": "eq(stitch(['loop', 'forest']), 'loop forest')"
+    },
+    {
+      "name": "a single word needs no space",
+      "code": "eq(stitch(['moss']), 'moss')"
+    },
+    {
+      "name": "no words, no sentence",
+      "code": "eq(stitch([]), '')"
+    },
+    {
+      "name": "three words keep their order",
+      "code": "eq(stitch(['a', 'b', 'c']), 'a b c')"
+    },
+    {
+      "name": "nothing trailing after the last word",
+      "code": "check(stitch(['a', 'b']).endswith('b'), 'the sentence should end with the last word, not a space')"
+    },
+    {
+      "name": "punctuation stays glued to its word",
+      "code": "eq(stitch(['hi,', 'there!']), 'hi, there!')",
+      "hidden": true
+    },
+    {
+      "name": "a phrase that is already one word stays whole",
+      "code": "eq(stitch(['loop forest']), 'loop forest')",
+      "hidden": true
+    },
+    {
+      "name": "many words still get single spaces",
+      "code": "eq(stitch(['w'] * 5), 'w w w w w')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def stitch(words):\n    result = \"\"\n    for word in words:\n        result += word\n    return result\n",
+      "reason": "glues the words together with no separator"
+    },
+    {
+      "code": "def stitch(words):\n    result = \"\"\n    for word in words:\n        result += \" \" + word\n    return result\n",
+      "reason": "puts a space in front of every word, including the first"
+    },
+    {
+      "code": "def stitch(words):\n    result = \"\"\n    for word in words:\n        result = word\n    return result\n",
+      "reason": "replaces the result each round instead of appending, so only the last word survives"
+    }
+  ]
+}

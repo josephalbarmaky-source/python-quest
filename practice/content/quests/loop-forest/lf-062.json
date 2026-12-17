@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "lf-062",
+  "region": "loop-forest",
+  "order": 62,
+  "kind": "quest",
+  "title": "The Nested Ledger",
+  "concepts": [
+    "nested loops",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The ledger of Loop Forest is not a book. It is a clearing of flat stones laid out in rows, and every stone has a number chiselled into it. The Keeper - a badger with ink on her paws - walks the rows each evening and mutters both margins at once: how much this row, how much this column. Rows are easy; you just keep walking. Columns are the trick: to read one you must step across every row, always landing on the same place.\n\n\"Two totals, one grid,\" she says, tapping the stones. \"And mind the short rows. Some stones were taken by the river. A column only adds what is actually there.\"",
+  "brief": "Write `ledger_totals(grid)`:\n\n- `grid` is a list of rows, each row a list of numbers. Rows may be different lengths (the river took some stones).\n- Return a tuple `(row_totals, column_totals)`:\n  - `row_totals[i]` is the sum of row `i`.\n  - `column_totals[j]` is the sum of every entry in column `j` - only from rows long enough to have one.\n- The number of columns is the length of the longest row.\n- An empty grid gives `([], [])`.\n- Do not change `grid`.\n\n```python\nledger_totals([[1, 2, 3], [4, 5, 6]]) -> ([6, 15], [5, 7, 9])\nledger_totals([[1, 2], [3]]) -> ([3, 3], [4, 2])\n```",
+  "starter_code": "def ledger_totals(grid):\n    \"\"\"Total each row and each column of a ledger.\n\n    ledger_totals([[1, 2], [3, 4]]) -> ([3, 7], [4, 6])\n    \"\"\"\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            # TODO: add value to this row's total.\n            pass\n        row_totals.append(total)\n\n    column_totals = []\n    # TODO: work out how wide the longest row is,\n    # then add every entry to its column's total.\n    return (row_totals, column_totals)\n",
+  "hints": [
+    "Two passes, two shapes. A row is easy because the data is already grouped. A column cuts across rows, so you need an index that stays the same while you walk the rows.",
+    "Rows: reset a total for each row, add every value, append it. Columns: first find the widest row, make a list of zeros that long, then for every row and every index add `row[index]` to `column_totals[index]`.",
+    "The column loop is `for row in grid:` then `for index in range(len(row)):`. `range(len(row))` never runs past the end of a short row, which is exactly what ragged rows need."
+  ],
+  "solution": "def ledger_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n\n    width = 0\n    for row in grid:\n        if len(row) > width:\n            width = len(row)\n\n    column_totals = [0] * width\n    for row in grid:\n        for index in range(len(row)):\n            column_totals[index] += row[index]\n\n    return (row_totals, column_totals)\n",
+  "tests": [
+    {
+      "name": "a two by three ledger",
+      "code": "eq(ledger_totals([[1, 2, 3], [4, 5, 6]]), ([6, 15], [5, 7, 9]))"
+    },
+    {
+      "name": "an empty ledger",
+      "code": "eq(ledger_totals([]), ([], []))"
+    },
+    {
+      "name": "one row",
+      "code": "eq(ledger_totals([[1, 2, 3]]), ([6], [1, 2, 3]))"
+    },
+    {
+      "name": "one column",
+      "code": "eq(ledger_totals([[1], [2], [3]]), ([1, 2, 3], [6]))"
+    },
+    {
+      "name": "negative numbers still add up",
+      "code": "eq(ledger_totals([[-1, 2], [-3, 4]]), ([1, 1], [-4, 6]))"
+    },
+    {
+      "name": "a single cell",
+      "code": "eq(ledger_totals([[7]]), ([7], [7]))"
+    },
+    {
+      "name": "short rows only fill the columns they reach",
+      "code": "eq(ledger_totals([[1, 2], [3], [4, 5, 6]]), ([3, 3, 15], [8, 7, 6]))",
+      "hidden": true
+    },
+    {
+      "name": "the ledger is not changed",
+      "code": "grid = [[1, 2], [3, 4]]\nledger_totals(grid)\neq(grid, [[1, 2], [3, 4]])",
+      "hidden": true
+    },
+    {
+      "name": "the answer is a tuple of two lists",
+      "code": "result = ledger_totals([[1]])\ncheck(isinstance(result, tuple) and len(result) == 2, 'return a (rows, columns) tuple')\ncheck(isinstance(result[0], list) and isinstance(result[1], list), 'both parts are lists')",
+      "hidden": true
+    },
+    {
+      "name": "a wide short row sets the column count",
+      "code": "eq(ledger_totals([[0, 0], [5]]), ([0, 5], [5, 0]))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def ledger_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n    width = len(grid[0]) if grid else 0\n    column_totals = [0] * width\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        for index in range(width):\n            column_totals[index] += total\n    return (row_totals, column_totals)\n",
+      "reason": "adds each whole row total to every column - it reuses the row sum where a single entry belongs"
+    },
+    {
+      "code": "def ledger_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n            row_totals.append(total)\n    width = len(grid[0]) if grid else 0\n    column_totals = [0] * width\n    for row in grid:\n        for index in range(len(row)):\n            column_totals[index] += row[index]\n    return (row_totals, column_totals)\n",
+      "reason": "appends a row total after every value, so one row becomes several partial totals"
+    },
+    {
+      "code": "def ledger_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n    column_totals = [0] * len(grid)\n    for row in grid:\n        for index in range(len(row)):\n            column_totals[index] += row[index]\n    return (row_totals, column_totals)\n",
+      "reason": "sizes the column totals by the number of rows instead of the widest row - it runs off the end of the list"
+    }
+  ]
+}

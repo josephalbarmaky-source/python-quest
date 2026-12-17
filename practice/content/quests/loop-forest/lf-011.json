@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "lf-011",
+  "region": "loop-forest",
+  "order": 11,
+  "kind": "quest",
+  "title": "Walking the Trail",
+  "concepts": ["for", "lists"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The ranger post at the edge of Loop Forest keeps its trail log on a scrap of bark, and the bark is almost full. Every stop on the path needs its own numbered line: the Gate, the Creek, the Ridge, all of it. The post's old keeper has been writing them by hand for forty years and is ready to hand the pen to someone who can walk a list without tripping.\n\n\"A list is just a trail laid out flat,\" she says, tapping the entries one by one. \"You don't jump to the end. You take the first, write it, take the next, write it. A for loop does the walking for you. You just have to keep the count straight.\"\n\nShe hands you the pen and a fresh strip of bark.",
+  "brief": "Write a function `trail_log(stops)`:\n\n- `stops` is a list of stop names (strings).\n- Return a **new list** of numbered lines, one per stop, starting at `1`.\n- Each line looks like `\"<number>. <stop>\"`.\n\n```python\ntrail_log([\"Gate\", \"Creek\"]) -> [\"1. Gate\", \"2. Creek\"]\ntrail_log([]) -> []\n```\n\nDo not change the `stops` list you were given.",
+  "starter_code": "def trail_log(stops):\n    \"\"\"Number every stop on the trail, starting at 1.\n\n    trail_log([\"Gate\", \"Creek\"]) -> [\"1. Gate\", \"2. Creek\"]\n    \"\"\"\n    lines = []\n    # TODO: walk over the stops with a for loop.\n    # TODO: build \"number. stop\" for each one and append it to lines.\n    return lines\n",
+  "hints": [
+    "You are walking a list, not counting to a number: for each stop in stops, produce exactly one line.",
+    "A for loop hands you the items one at a time: `for stop in stops:`. Keep a separate `step` variable for the number, and append to a list you made before the loop.",
+    "Inside the loop: `lines.append(f\"{step}. {stop}\")`, then `step = step + 1`. Start `step` at 1 and return `lines` after the loop ends."
+  ],
+  "solution": "def trail_log(stops):\n    lines = []\n    step = 1\n    for stop in stops:\n        lines.append(f\"{step}. {stop}\")\n        step = step + 1\n    return lines\n",
+  "tests": [
+    {
+      "name": "a single stop is numbered",
+      "code": "eq(trail_log(['Gate']), ['1. Gate'])"
+    },
+    {
+      "name": "each stop gets its own number",
+      "code": "eq(trail_log(['Gate', 'Creek', 'Ridge']), ['1. Gate', '2. Creek', '3. Ridge'])"
+    },
+    {
+      "name": "an empty trail logs nothing",
+      "code": "eq(trail_log([]), [])"
+    },
+    {
+      "name": "names with spaces stay intact",
+      "code": "eq(trail_log(['Old Oak Bridge']), ['1. Old Oak Bridge'])"
+    },
+    {
+      "name": "counting carries past nine",
+      "code": "stops = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l']\nlines = trail_log(stops)\neq(len(lines), 12)\neq(lines[-1], '12. l')",
+      "hidden": true
+    },
+    {
+      "name": "the input list is left alone",
+      "code": "stops = ['A', 'B']\ntrail_log(stops)\neq(stops, ['A', 'B'])",
+      "hidden": true
+    },
+    {
+      "name": "the log is a list of strings",
+      "code": "lines = trail_log(['x'])\ncheck(isinstance(lines, list))\ncheck(isinstance(lines[0], str))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def trail_log(stops):\n    lines = []\n    step = 1\n    for stop in stops:\n        lines.append(f\"{step}. {stop}\")\n        step = step + 1\n",
+      "reason": "the loop builds the lines but the function never returns them, so callers get None"
+    },
+    {
+      "code": "def trail_log(stops):\n    lines = []\n    step = 0\n    for stop in stops:\n        lines.append(f\"{step}. {stop}\")\n        step = step + 1\n    return lines\n",
+      "reason": "off-by-one: the first stop is numbered 0 instead of 1"
+    },
+    {
+      "code": "def trail_log(stops):\n    lines = []\n    step = 1\n    for stop in stops:\n        lines = [f\"{step}. {stop}\"]\n        step = step + 1\n    return lines\n",
+      "reason": "reassigns lines each iteration instead of appending, so only the last stop survives"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-055",
+  "region": "function-forge",
+  "order": 55,
+  "kind": "quest",
+  "title": "Speak Your Purpose",
+  "concepts": ["docstrings"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge's tools all talk to themselves at night - that is what the apprentices say. Really it is just that every tool carries a small note explaining what it is for, and the note is read aloud by a very tired librarian. A tool with no note is a mystery. A tool with a bad note is a hazard.\n\nYou are handed a triangle-sorting spell and a blank label. \"Write its purpose down,\" the librarian says. \"First line: what it does. Then: what each ingredient means. Then: what comes back. The next person to read it will be tired too.\"",
+  "brief": "Write `describe_triangle(a, b, c)`:\n\n- returns `\"equilateral\"` when all three sides are equal,\n- returns `\"isosceles\"` when exactly two sides are equal,\n- returns `\"scalene\"` when none are.\n\nAnd document it properly:\n\n- a one-line summary as the first line of the docstring,\n- an `Args:` section with an entry for `a:`, `b:` and `c:`,\n- a `Returns:` section describing the result.",
+  "starter_code": "def describe_triangle(a, b, c):\n    # TODO: write the docstring, then classify the triangle.\n    return \"\"\n",
+  "hints": [
+    "Equilateral means all three equal; isosceles means at least two; everything else is scalene. Check the strongest condition first.",
+    "A docstring is the first string inside a function: triple quotes, immediately after `def`. It is stored on the function as `__doc__`.",
+    "Shape the note like this: a summary line, a blank line, `Args:` with one indented line per parameter, a blank line, then `Returns:` and a sentence."
+  ],
+  "solution": "def describe_triangle(a, b, c):\n    \"\"\"Classify a triangle by the lengths of its sides.\n\n    Args:\n        a: the length of the first side.\n        b: the length of the second side.\n        c: the length of the third side.\n\n    Returns:\n        One of \"equilateral\", \"isosceles\" or \"scalene\".\n    \"\"\"\n    if a == b == c:\n        return \"equilateral\"\n    if a == b or b == c or a == c:\n        return \"isosceles\"\n    return \"scalene\"\n",
+  "tests": [
+    {
+      "name": "all sides equal",
+      "code": "eq(describe_triangle(3, 3, 3), 'equilateral')"
+    },
+    {
+      "name": "two sides equal",
+      "code": "eq(describe_triangle(3, 3, 4), 'isosceles')"
+    },
+    {
+      "name": "no sides equal",
+      "code": "eq(describe_triangle(3, 4, 5), 'scalene')"
+    },
+    {
+      "name": "the docstring starts with a summary",
+      "code": "doc = describe_triangle.__doc__.strip()\nlines = [line.strip() for line in doc.splitlines() if line.strip()]\ncheck(lines and not lines[0].startswith(('Args:', 'Returns:')), 'the first line should be a one-line summary')",
+      "hidden": true
+    },
+    {
+      "name": "Args names every parameter",
+      "code": "lines = [line.strip() for line in describe_triangle.__doc__.splitlines()]\ncheck('Args:' in describe_triangle.__doc__, 'add an Args: section')\nfor name in ('a:', 'b:', 'c:'):\n    check(any(line.startswith(name) for line in lines), f'Args should have an entry for {name}')",
+      "hidden": true
+    },
+    {
+      "name": "Returns has something to say",
+      "code": "lines = [line.strip() for line in describe_triangle.__doc__.splitlines()]\nindex = next((i for i, line in enumerate(lines) if line.startswith('Returns:')), None)\ncheck(index is not None, 'add a Returns: section')\ncheck(len(lines[index]) > len('Returns:') or index + 1 < len(lines), 'describe the returned value after Returns:')",
+      "hidden": true
+    },
+    {
+      "name": "two equal sides in any position",
+      "code": "eq(describe_triangle(4, 3, 3), 'isosceles')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def describe_triangle(a, b, c):\n    \"\"\"Classify a triangle.\n\n    Returns:\n        The triangle's name.\n    \"\"\"\n    if a == b == c:\n        return \"equilateral\"\n    if a == b or b == c or a == c:\n        return \"isosceles\"\n    return \"scalene\"\n",
+      "reason": "the docstring skips the Args section"
+    },
+    {
+      "code": "def describe_triangle(a, b, c):\n    \"\"\"Classify a triangle by the lengths of its sides.\n\n    Args:\n        a: the length of the first side.\n        b: the length of the second side.\n        c: the length of the third side.\n\n    Returns:\n        One of \"equilateral\", \"isosceles\" or \"scalene\".\n    \"\"\"\n    if a == b:\n        return \"isosceles\"\n    return \"scalene\"\n",
+      "reason": "misses the equilateral case and only compares a with b"
+    },
+    {
+      "code": "def describe_triangle(a, b, c):\n    \"\"\"Classify a triangle by the lengths of its sides.\n\n    Args:\n        a: the length of the first side.\n        b: the length of the second side.\n        c: the length of the third side.\n\n    Returns:\n        One of \"equilateral\", \"isosceles\" or \"scalene\".\n    \"\"\"\n    if a == b == c:\n        print(\"equilateral\")\n    elif a == b or b == c or a == c:\n        print(\"isosceles\")\n    else:\n        print(\"scalene\")\n",
+      "reason": "prints the classification instead of returning it"
+    }
+  ]
+}

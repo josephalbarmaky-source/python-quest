@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "ff-006",
+  "region": "function-forge",
+  "order": 6,
+  "kind": "quest",
+  "title": "Spells Calling Spells",
+  "concepts": [
+    "functions"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The smith holds up two nails and one hammer. \"You know how to square a number. Do you want to write the squaring all over again inside every spell that needs it? No. You write it once, give it a name, and call it.\"\n\nShe sets a longer task on the anvil: the sum of two squares. \"That is not a new kind of magic. It is the small spell, used twice, with a plus between.\"",
+  "brief": "Write two functions:\n\n1. `square(n)` – returns `n * n`.\n2. `sum_of_squares(a, b)` – returns `a² + b²`, and it must call `square` instead of multiplying by hand.\n\n```\nsquare(3)            -> 9\nsum_of_squares(3, 4) -> 25\n```",
+  "starter_code": "def square(n):\n    # TODO: return n times n.\n    pass\n\n\ndef sum_of_squares(a, b):\n    # TODO: call square twice and add the results.\n    pass\n",
+  "hints": [
+    "One small spell, then one bigger spell that uses it. Write `square` first and test it in your head with 3.",
+    "Inside `sum_of_squares`, `square(a)` is 9 for a=3 and `square(b)` is 16 for b=4. Add those two calls.",
+    "Inside `sum_of_squares`, call the helper you already wrote for each value and add the two results. No `*` needed in the second function."
+  ],
+  "solution": "def square(n):\n    return n * n\n\n\ndef sum_of_squares(a, b):\n    return square(a) + square(b)\n",
+  "tests": [
+    {
+      "name": "three squared",
+      "code": "eq(square(3), 9)"
+    },
+    {
+      "name": "a negative squared is positive",
+      "code": "eq(square(-4), 16)"
+    },
+    {
+      "name": "the classic triangle",
+      "code": "eq(sum_of_squares(3, 4), 25)"
+    },
+    {
+      "name": "one and one",
+      "code": "eq(sum_of_squares(1, 1), 2)"
+    },
+    {
+      "name": "mixed signs",
+      "code": "eq(sum_of_squares(-2, 3), 13)",
+      "hidden": true
+    },
+    {
+      "name": "another right triangle",
+      "code": "eq(sum_of_squares(5, 12), 169)",
+      "hidden": true
+    },
+    {
+      "name": "zero squared",
+      "code": "eq(square(0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "nothing plus nothing",
+      "code": "eq(sum_of_squares(0, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "sum_of_squares really uses square",
+      "code": "calls = []\noriginal = square\ndef spy(n):\n    calls.append(n)\n    return original(n)\nsquare = spy\nsum_of_squares(3, 4)\nsquare = original\neq(calls, [3, 4], 'sum_of_squares should call square for both values')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def square(n):\n    return n * n\n\n\ndef sum_of_squares(a, b):\n    return a + b\n",
+      "reason": "adds the numbers instead of adding their squares"
+    },
+    {
+      "code": "def square(n):\n    return n * 2\n\n\ndef sum_of_squares(a, b):\n    return square(a) + square(b)\n",
+      "reason": "square doubles instead of squaring"
+    },
+    {
+      "code": "def square(n):\n    return n * n\n\n\ndef sum_of_squares(a, b):\n    return (a + b) ** 2\n",
+      "reason": "squares the sum instead of summing the squares"
+    },
+    {
+      "code": "def square(n):\n    return n * n\n\n\ndef sum_of_squares(a, b):\n    return square(a) + b\n",
+      "reason": "only squares the first argument"
+    }
+  ]
+}

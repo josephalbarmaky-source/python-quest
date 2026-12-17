@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-025",
+  "region": "async-archipelago",
+  "order": 25,
+  "kind": "quest",
+  "title": "The Short Form",
+  "concepts": ["generators", "comprehensions"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The keeper writes a list comprehension on the sand: all the squares, all at once. Then she writes the same thing with parentheses instead of brackets: `(x * x for x in ...)`. \"The brackets build the whole list before anyone asks. The parentheses build one item at a time - a generator expression. Same words, different appetite.\"\n\nShe points at a function that takes the first good fish from a stream. \"With a list you must catch every fish to find the first. With a generator you catch until the first is good and stop. `next` is how you ask for one, and a default is how you survive an empty stream.\"",
+  "brief": "Use generator expressions:\n\n- `sum_squares(n)` returns `sum(x * x for x in range(n))`.\n- `first_over(limit, values)` returns the first value greater than `limit`, or `None` when there is none - use `next((...), None)`.\n\n```python\nsum_squares(4)              # 0 + 1 + 4 + 9 = 14\nfirst_over(3, [1, 5, 2])     # 5\nfirst_over(9, [1, 2])        # None\n```\n\nThe second function must stop at the first match (it must not read the whole stream).",
+  "starter_code": "def sum_squares(n):\n    # TODO: sum of squares with a generator expression\n    return 0\n\n\ndef first_over(limit, values):\n    # TODO: next(..., None)\n    return None\n",
+  "hints": [
+    "`sum(expr for x in ...)` feeds the generator expression straight into sum - no list is built.",
+    "`next(iterator, default)` returns the next item or the default when the iterator is exhausted.",
+    "The expression inside next is `(value for value in values if value > limit)`."
+  ],
+  "solution": "def sum_squares(n):\n    return sum(x * x for x in range(n))\n\n\ndef first_over(limit, values):\n    return next((value for value in values if value > limit), None)\n",
+  "tests": [
+    {
+      "name": "the sum of squares",
+      "code": "eq(sum_squares(4), 14)"
+    },
+    {
+      "name": "the first value over the limit",
+      "code": "eq(first_over(3, [1, 5, 2, 9]), 5)"
+    },
+    {
+      "name": "nothing over the limit",
+      "code": "eq(first_over(100, [1, 2]), None)"
+    },
+    {
+      "name": "no range, no squares",
+      "code": "eq(sum_squares(0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "it stops at the first match",
+      "code": "def source():\n    yield 5\n    raise AssertionError('should have stopped')\neq(first_over(1, source()), 5)",
+      "hidden": true
+    },
+    {
+      "name": "an empty stream has no first",
+      "code": "eq(first_over(0, []), None)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def sum_squares(n):\n    return sum([x * x for x in range(n)])\n\n\ndef first_over(limit, values):\n    return next((value for value in values if value > limit))\n",
+      "reason": "the first builds the whole list, and the second has no default - an empty match raises StopIteration"
+    },
+    {
+      "code": "def sum_squares(n):\n    return sum(x * x for x in range(n + 1))\n\n\ndef first_over(limit, values):\n    return next((value for value in values if value > limit), None)\n",
+      "reason": "range(n + 1) adds one extra square"
+    },
+    {
+      "code": "def sum_squares(n):\n    return sum(x * x for x in range(n))\n\n\ndef first_over(limit, values):\n    return next((index for index, value in enumerate(values) if value > limit), None)\n",
+      "reason": "returns the index of the first match instead of the value"
+    }
+  ]
+}

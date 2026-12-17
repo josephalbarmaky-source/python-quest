@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-056",
+  "region": "oop-castle",
+  "order": 56,
+  "kind": "quest",
+  "title": "The Utility Charm",
+  "concepts": ["staticmethod"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "Every spell in the castle carries a code, and every clerk has an opinion about which codes are valid. The Validator has no opinions and no state: it does not need a self (there is no validator object to speak of) and it does not need a cls (it is not building anything). It just needs the code.\n\n\"So why make it a method at all?\" the clerk asks. \"Because it belongs to the Validator - the name says where the rule lives. `@staticmethod` is a function that has joined a class for the address, not for the inheritance. Call it from the class, call it from an instance: same function, no first argument.\"\n\nHe hands you a list of codes. Some of them are very wrong.",
+  "brief": "Write `Validator.is_valid_code(code)` as a `@staticmethod`. A valid code is exactly five characters:\n\n- two uppercase letters (positions 0-1),\n- a dash (position 2),\n- two digits (positions 3-4).\n\n```python\nValidator.is_valid_code('OC-12')   # True\nValidator.is_valid_code('oc-12')   # False\nValidator().is_valid_code('OC-12') # True - instances work too\n```\n\nNo `self`, no `cls` - the method needs neither.",
+  "starter_code": "class Validator:\n    def is_valid_code(self, code):\n        # TODO: make this a staticmethod and check the code's shape\n        return False\n",
+  "hints": [
+    "Add `@staticmethod` above the method and drop the first parameter entirely: `def is_valid_code(code):`.",
+    "Check length and the dash position first, then letters and digits: `code[:2].isupper()`, `code[3:].isdigit()`.",
+    "`isupper()` on 'O1' is True (it has an uppercase letter), so combine it with `isalpha()` for the letter part."
+  ],
+  "solution": "class Validator:\n    @staticmethod\n    def is_valid_code(code):\n        if len(code) != 5 or code[2] != '-':\n            return False\n        return code[:2].isalpha() and code[:2].isupper() and code[3:].isdigit()\n",
+  "tests": [
+    {
+      "name": "a valid code",
+      "code": "eq(Validator.is_valid_code('OC-12'), True)"
+    },
+    {
+      "name": "lowercase is not valid",
+      "code": "eq(Validator.is_valid_code('oc-12'), False)"
+    },
+    {
+      "name": "an instance can call it too",
+      "code": "eq(Validator().is_valid_code('OC-12'), True)"
+    },
+    {
+      "name": "wrong lengths",
+      "code": "eq([Validator.is_valid_code(c) for c in ('OC-1', 'OC-123', '')], [False, False, False])",
+      "hidden": true
+    },
+    {
+      "name": "wrong shape",
+      "code": "eq([Validator.is_valid_code(c) for c in ('O1-12', 'OC12', 'OC-x2')], [False, False, False])",
+      "hidden": true
+    },
+    {
+      "name": "it is a staticmethod",
+      "code": "check(isinstance(vars(Validator)['is_valid_code'], staticmethod), 'use @staticmethod: it needs neither self nor cls')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Validator:\n    def is_valid_code(self, code):\n        if len(code) != 5 or code[2] != '-':\n            return False\n        return code[:2].isalpha() and code[:2].isupper() and code[3:].isdigit()\n",
+      "reason": "stays an instance method: Validator.is_valid_code('OC-12') raises TypeError"
+    },
+    {
+      "code": "class Validator:\n    @classmethod\n    def is_valid_code(cls, code):\n        if len(code) != 5 or code[2] != '-':\n            return False\n        return code[:2].isalpha() and code[:2].isupper() and code[3:].isdigit()\n",
+      "reason": "a classmethod works by luck here, but it asks for cls it never uses - the brief wants a staticmethod"
+    },
+    {
+      "code": "class Validator:\n    @staticmethod\n    def is_valid_code(code):\n        return code[:2].isupper() and code[2] == '-'\n",
+      "reason": "forgets the length and the digit checks"
+    }
+  ]
+}

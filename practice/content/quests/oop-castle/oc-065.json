@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "oc-065",
+  "region": "oop-castle",
+  "order": 65,
+  "kind": "boss",
+  "title": "The Diamond Duchess",
+  "concepts": [
+    "classes",
+    "inheritance",
+    "composition",
+    "dunder methods",
+    "abc",
+    "slots"
+  ],
+  "difficulty": 5,
+  "xp": 250,
+  "lore": "The Diamond Duchess rules the last tower, and her bloodline is a diamond: Pretender inherits Knight, Knight inherits Noble, Mage inherits Noble too, and the Duchess sits at the point where the paths meet. She has been claiming every title in the castle at once, and technically, through that diamond, she can prove most of them.\n\n\"You have built a vault, a knight, a ledger and a ghost of a blueprint,\" she says. \"Now build the archive that holds them together and the audit that exposes me. A diamond is not a cheat - it is a shape. But a shape must be read in order, or it becomes a lie.\"\n\nShe opens the treasury, the charter and the guard roster. \"Report everything. Headcount, wings, gold, my lineage, the guard's lean bones, and whether two nobles with the same name are truly equal. Get one field wrong and the diamond closes on your answer.\"",
+  "brief": "The finale object model of OOP Castle.\n\nBuild the castle archive report from six pieces:\n\n1. **`Resident(ABC)`** - abstract method `name()`; it cannot be instantiated.\n2. **`Charter`** - a dataclass with `title: str` and `residents: list = field(default_factory=list)`; `add(resident)` appends and returns `self`; the `headcount` property returns the number of residents.\n3. **`Wing(Enum)`** - `NORTH = 1`, `SOUTH = 2`, `EAST = 3`, `WEST = 4`.\n4. **`Treasury`** - private `_gold`; `deposit(amount)` refuses amounts `<= 0` (returns `False`) and otherwise adds and returns `True`; the `gold` property is read-only.\n5. **`Noble(Resident)`** - stores a name and a wing; `name()` returns the name; `str(noble)` is `\"<name> of <WING NAME>\"`; `__eq__` compares name and wing; `__hash__` agrees with it. `Knight(Noble)`, `Mage(Noble)` and the diamond `Pretender(Knight, Mage)` are already declared.\n6. **`Guard`** - `__slots__ = (\"name\", \"post\")`, so instances have no `__dict__` and refuse unknown attributes.\n7. **`castle_report(charter, treasury, pretender)`** returns:\n   - `\"headcount\"`: the charter's headcount,\n   - `\"wings\"`: `{wing name: resident count}` for every wing (zeros included),\n   - `\"gold\"`: the treasury's gold,\n   - `\"is_knight\"` / `\"is_mage\"`: `isinstance(pretender, Knight/Mage)`,\n   - `\"mro\"`: `[klass.__name__ for klass in type(pretender).__mro__]`,\n   - `\"slots\"`: `tuple(Guard.__slots__)`,\n   - `\"equal\"`: whether two `Noble(\"Ada\", Wing.NORTH)` objects compare equal.\n\nThe Duchess attacks with diamond inheritance; the MRO and the isinstance audit are how you expose her. Everything is stdlib, no exceptions raised by your own code (the guards return values).",
+  "starter_code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        # TODO: append and return self\n        return self\n\n    @property\n    def headcount(self):\n        # TODO\n        return 0\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        # TODO: refuse amount <= 0\n        return False\n\n    @property\n    def gold(self):\n        # TODO\n        return 0\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        # TODO\n        return \"\"\n\n    def __str__(self):\n        # TODO: '<name> of <WING>'\n        return \"\"\n\n    def __eq__(self, other):\n        # TODO: compare name and wing\n        return False\n\n    def __hash__(self):\n        # TODO: consistent with __eq__\n        return 0\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight, Mage):\n    pass\n\n\nclass Guard:\n    # TODO: __slots__ = (\"name\", \"post\") and __init__\n\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    # TODO: build the full report\n    return {}\n",
+  "hints": [
+    "Six small pieces, not one big one: the abstract name, the charter, the enum, the treasury, the noble family (including the diamond), and the slots guard. Finish them in that order and test each mentally.",
+    "The diamond is `Pretender(Knight, Mage)` - both parents already inherit Noble, which is exactly why the MRO visits Knight before Mage. `__slots__` is a class-level tuple; the guard then refuses anything not listed.",
+    "In castle_report: build `{wing.name: 0 for wing in Wing}` first so empty wings survive, count residents by `resident.wing.name`, and fill the remaining keys with isinstance checks, `type(pretender).__mro__`, `tuple(Guard.__slots__)` and a Noble equality check."
+  ],
+  "solution": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        self.residents.append(resident)\n        return self\n\n    @property\n    def headcount(self):\n        return len(self.residents)\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self._gold += amount\n        return True\n\n    @property\n    def gold(self):\n        return self._gold\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        return self._name\n\n    def __str__(self):\n        return f\"{self._name} of {self.wing.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Noble):\n            return NotImplemented\n        return (self._name, self.wing) == (other._name, other.wing)\n\n    def __hash__(self):\n        return hash((self._name, self.wing))\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight, Mage):\n    pass\n\n\nclass Guard:\n    __slots__ = (\"name\", \"post\")\n\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    wings = {wing.name: 0 for wing in Wing}\n    for resident in charter.residents:\n        wings[resident.wing.name] += 1\n    return {\n        \"headcount\": charter.headcount,\n        \"wings\": wings,\n        \"gold\": treasury.gold,\n        \"is_knight\": isinstance(pretender, Knight),\n        \"is_mage\": isinstance(pretender, Mage),\n        \"mro\": [klass.__name__ for klass in type(pretender).__mro__],\n        \"slots\": tuple(Guard.__slots__),\n        \"equal\": Noble(\"Ada\", Wing.NORTH) == Noble(\"Ada\", Wing.NORTH),\n    }\n",
+  "tests": [
+    {
+      "name": "a noble knows its name",
+      "code": "noble = Noble('Ada', Wing.NORTH)\neq(noble.name(), 'Ada')\neq(str(noble), 'Ada of NORTH')"
+    },
+    {
+      "name": "the charter is fluent and counts",
+      "code": "charter = Charter('Court')\ncheck(charter.add(Noble('A', Wing.NORTH)) is charter, 'add returns self')\ncharter.add(Noble('B', Wing.SOUTH))\neq(charter.headcount, 2)"
+    },
+    {
+      "name": "the treasury guards its gold",
+      "code": "treasury = Treasury()\neq([treasury.deposit(5), treasury.deposit(0), treasury.deposit(-2)], [True, False, False])\neq(treasury.gold, 5)"
+    },
+    {
+      "name": "gold is read-only",
+      "code": "treasury = Treasury()\nraises(AttributeError, setattr, treasury, 'gold', 1)"
+    },
+    {
+      "name": "the pretender is everything at once",
+      "code": "pretender = Pretender('Dee', Wing.EAST)\ncheck(isinstance(pretender, Knight) and isinstance(pretender, Mage) and isinstance(pretender, Noble) and isinstance(pretender, Resident))"
+    },
+    {
+      "name": "the mro exposes the diamond",
+      "code": "pretender = Pretender('Dee', Wing.EAST)\neq([klass.__name__ for klass in type(pretender).__mro__], ['Pretender', 'Knight', 'Mage', 'Noble', 'Resident', 'ABC', 'object'])"
+    },
+    {
+      "name": "the guard roster is lean",
+      "code": "eq(tuple(Guard.__slots__), ('name', 'post'))\nguard = Guard('A', 'gate')\neq((guard.name, guard.post), ('A', 'gate'))"
+    },
+    {
+      "name": "equality and hashing agree",
+      "code": "eq(Noble('A', Wing.NORTH), Noble('A', Wing.NORTH))\nne(Noble('A', Wing.NORTH), Noble('A', Wing.SOUTH))\neq(len({Noble('A', Wing.NORTH), Noble('A', Wing.NORTH)}), 1)\neq(len({Noble('A', Wing.NORTH), Noble('A', Wing.SOUTH)}), 2)"
+    },
+    {
+      "name": "the full report",
+      "code": "charter = Charter('Court').add(Noble('Ada', Wing.NORTH)).add(Noble('Bo', Wing.SOUTH))\ntreasury = Treasury()\ntreasury.deposit(5)\npretender = Pretender('Dee', Wing.EAST)\neq(castle_report(charter, treasury, pretender), {\n    'headcount': 2,\n    'wings': {'NORTH': 1, 'SOUTH': 1, 'EAST': 0, 'WEST': 0},\n    'gold': 5,\n    'is_knight': True,\n    'is_mage': True,\n    'mro': ['Pretender', 'Knight', 'Mage', 'Noble', 'Resident', 'ABC', 'object'],\n    'slots': ('name', 'post'),\n    'equal': True,\n})"
+    },
+    {
+      "name": "the resident blueprint cannot be built",
+      "code": "raises(TypeError, Resident)",
+      "hidden": true
+    },
+    {
+      "name": "an empty charter still reports every wing",
+      "code": "report = castle_report(Charter('Empty'), Treasury(), Pretender('D', Wing.WEST))\neq(report['wings'], {'NORTH': 0, 'SOUTH': 0, 'EAST': 0, 'WEST': 0})",
+      "hidden": true
+    },
+    {
+      "name": "the guard refuses unknown attributes",
+      "code": "guard = Guard('A', 'gate')\ntry:\n    guard.extra = 1\n    refused = False\nexcept AttributeError:\n    refused = True\ncheck(refused, '__slots__ refuses undeclared attributes')",
+      "hidden": true
+    },
+    {
+      "name": "the pretender inherits the noble display",
+      "code": "eq(str(Pretender('Dee', Wing.EAST)), 'Dee of EAST')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        self.residents.append(resident)\n        return self\n\n    @property\n    def headcount(self):\n        return len(self.residents)\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self._gold += amount\n        return True\n\n    @property\n    def gold(self):\n        return self._gold\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        return self._name\n\n    def __str__(self):\n        return f\"{self._name} of {self.wing.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Noble):\n            return NotImplemented\n        return (self._name, self.wing) == (other._name, other.wing)\n\n    def __hash__(self):\n        return hash((self._name, self.wing))\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight):\n    pass\n\n\nclass Guard:\n    __slots__ = (\"name\", \"post\")\n\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    wings = {wing.name: 0 for wing in Wing}\n    for resident in charter.residents:\n        wings[resident.wing.name] += 1\n    return {\n        \"headcount\": charter.headcount,\n        \"wings\": wings,\n        \"gold\": treasury.gold,\n        \"is_knight\": isinstance(pretender, Knight),\n        \"is_mage\": isinstance(pretender, Mage),\n        \"mro\": [klass.__name__ for klass in type(pretender).__mro__],\n        \"slots\": tuple(Guard.__slots__),\n        \"equal\": Noble(\"Ada\", Wing.NORTH) == Noble(\"Ada\", Wing.NORTH),\n    }\n",
+      "reason": "the pretender only inherits Knight, so the diamond collapses and the MRO audit is short"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        self.residents.append(resident)\n        return self\n\n    @property\n    def headcount(self):\n        return len(self.residents)\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self._gold += amount\n        return True\n\n    @property\n    def gold(self):\n        return self._gold\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        return self._name\n\n    def __str__(self):\n        return f\"{self._name} of {self.wing.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Noble):\n            return NotImplemented\n        return self._name == other._name\n\n    def __hash__(self):\n        return hash((self._name, self.wing))\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight, Mage):\n    pass\n\n\nclass Guard:\n    __slots__ = (\"name\", \"post\")\n\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    wings = {wing.name: 0 for wing in Wing}\n    for resident in charter.residents:\n        wings[resident.wing.name] += 1\n    return {\n        \"headcount\": charter.headcount,\n        \"wings\": wings,\n        \"gold\": treasury.gold,\n        \"is_knight\": isinstance(pretender, Knight),\n        \"is_mage\": isinstance(pretender, Mage),\n        \"mro\": [klass.__name__ for klass in type(pretender).__mro__],\n        \"slots\": tuple(Guard.__slots__),\n        \"equal\": Noble(\"Ada\", Wing.NORTH) == Noble(\"Ada\", Wing.NORTH),\n    }\n",
+      "reason": "equality ignores the wing, so nobles of different wings collapse in a set"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        self.residents.append(resident)\n        return self\n\n    @property\n    def headcount(self):\n        return len(self.residents)\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        if amount == 0:\n            return False\n        self._gold += amount\n        return True\n\n    @property\n    def gold(self):\n        return self._gold\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        return self._name\n\n    def __str__(self):\n        return f\"{self._name} of {self.wing.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Noble):\n            return NotImplemented\n        return (self._name, self.wing) == (other._name, other.wing)\n\n    def __hash__(self):\n        return hash((self._name, self.wing))\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight, Mage):\n    pass\n\n\nclass Guard:\n    __slots__ = (\"name\", \"post\")\n\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    wings = {wing.name: 0 for wing in Wing}\n    for resident in charter.residents:\n        wings[resident.wing.name] += 1\n    return {\n        \"headcount\": charter.headcount,\n        \"wings\": wings,\n        \"gold\": treasury.gold,\n        \"is_knight\": isinstance(pretender, Knight),\n        \"is_mage\": isinstance(pretender, Mage),\n        \"mro\": [klass.__name__ for klass in type(pretender).__mro__],\n        \"slots\": tuple(Guard.__slots__),\n        \"equal\": Noble(\"Ada\", Wing.NORTH) == Noble(\"Ada\", Wing.NORTH),\n    }\n",
+      "reason": "the treasury accepts negative deposits, so gold can shrink through the front door"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\nfrom dataclasses import dataclass, field\nfrom enum import Enum\n\n\nclass Resident(ABC):\n    @abstractmethod\n    def name(self):\n        ...\n\n\n@dataclass\nclass Charter:\n    title: str\n    residents: list = field(default_factory=list)\n\n    def add(self, resident):\n        self.residents.append(resident)\n        return self\n\n    @property\n    def headcount(self):\n        return len(self.residents)\n\n\nclass Wing(Enum):\n    NORTH = 1\n    SOUTH = 2\n    EAST = 3\n    WEST = 4\n\n\nclass Treasury:\n    def __init__(self):\n        self._gold = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self._gold += amount\n        return True\n\n    @property\n    def gold(self):\n        return self._gold\n\n\nclass Noble(Resident):\n    def __init__(self, name, wing):\n        self._name = name\n        self.wing = wing\n\n    def name(self):\n        return self._name\n\n    def __str__(self):\n        return f\"{self._name} of {self.wing.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Noble):\n            return NotImplemented\n        return (self._name, self.wing) == (other._name, other.wing)\n\n    def __hash__(self):\n        return hash((self._name, self.wing))\n\n\nclass Knight(Noble):\n    pass\n\n\nclass Mage(Noble):\n    pass\n\n\nclass Pretender(Knight, Mage):\n    pass\n\n\nclass Guard:\n    def __init__(self, name, post):\n        self.name = name\n        self.post = post\n\n\ndef castle_report(charter, treasury, pretender):\n    wings = {wing.name: 0 for wing in Wing}\n    for resident in charter.residents:\n        wings[resident.wing.name] += 1\n    return {\n        \"headcount\": charter.headcount,\n        \"wings\": wings,\n        \"gold\": treasury.gold,\n        \"is_knight\": isinstance(pretender, Knight),\n        \"is_mage\": isinstance(pretender, Mage),\n        \"mro\": [klass.__name__ for klass in type(pretender).__mro__],\n        \"slots\": tuple(Guard.__slots__),\n        \"equal\": Noble(\"Ada\", Wing.NORTH) == Noble(\"Ada\", Wing.NORTH),\n    }\n",
+      "reason": "the guard has no __slots__, so it carries a __dict__ and accepts any attribute"
+    }
+  ],
+  "reward_item": "castle-badge"
+}

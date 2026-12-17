@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-056",
+  "region": "async-archipelago",
+  "order": 56,
+  "kind": "quest",
+  "title": "The Event Beacon",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The beacon on the cliff is either lit or dark, and ships wait for it. `asyncio.Event` is that beacon: `wait()` pauses until it is lit, `set()` lights it for everyone waiting, and once lit it stays lit - the next `wait()` walks straight through. No count, no queue: one flag, many waiters.\n\nThe keeper hands you a lantern and a match. \"One ship waits, one keeper fires the beacon a moment later, and the log should read: waiting, firing, through. If the ship reads 'through' before the keeper fires, the ship never waited. If the keeper forgets the match, everyone waits forever.\"",
+  "brief": "Write:\n\n- `async def waiter(events, event)` - append `\"waiting\"`, `await event.wait()`, append `\"through\"`.\n- `async def fire(events, event, delay)` - sleep `delay`, append `\"firing\"`, `event.set()`.\n- `async def rendezvous()` - create an `asyncio.Event`, gather one waiter and one fire with a 1 ms delay, return the events.\n\n```python\nasyncio.run(rendezvous())   # ['waiting', 'firing', 'through']\n```\n\nOnce the event is set, a later `wait()` returns immediately.",
+  "starter_code": "import asyncio\n\n\nasync def waiter(events, event):\n    events.append(\"waiting\")\n    # TODO: wait for the beacon\n    events.append(\"through\")\n\n\nasync def fire(events, event, delay):\n    await asyncio.sleep(delay)\n    # TODO: log the firing and light the beacon\n\n\nasync def rendezvous():\n    events = []\n    event = asyncio.Event()\n    # TODO: gather the waiter and the fire\n    return events\n",
+  "hints": [
+    "`await event.wait()` blocks until someone calls `event.set()`.",
+    "`fire` logs and sets after its sleep - the sleep is what creates the waiting gap.",
+    "`await asyncio.gather(waiter(events, event), fire(events, event, 0.001))` runs both at once."
+  ],
+  "solution": "import asyncio\n\n\nasync def waiter(events, event):\n    events.append(\"waiting\")\n    await event.wait()\n    events.append(\"through\")\n\n\nasync def fire(events, event, delay):\n    await asyncio.sleep(delay)\n    events.append(\"firing\")\n    event.set()\n\n\nasync def rendezvous():\n    events = []\n    event = asyncio.Event()\n    await asyncio.gather(waiter(events, event), fire(events, event, 0.001))\n    return events\n",
+  "tests": [
+    {
+      "name": "waiting, firing, through",
+      "code": "import asyncio\neq(asyncio.run(rendezvous()), ['waiting', 'firing', 'through'])"
+    },
+    {
+      "name": "an already-lit beacon does not block",
+      "code": "import asyncio\nasync def main():\n    events = []\n    event = asyncio.Event()\n    event.set()\n    await asyncio.wait_for(waiter(events, event), 0.05)\n    return events\neq(asyncio.run(main()), ['waiting', 'through'])"
+    },
+    {
+      "name": "firing lights the beacon",
+      "code": "import asyncio\nasync def main():\n    event = asyncio.Event()\n    await fire([], event, 0)\n    return event.is_set()\ncheck(asyncio.run(main()))",
+      "hidden": true
+    },
+    {
+      "name": "many ships, one beacon",
+      "code": "import asyncio\nasync def main():\n    events = []\n    event = asyncio.Event()\n    await asyncio.gather(waiter(events, event), waiter(events, event), fire(events, event, 0.001))\n    return events.count('through')\neq(asyncio.run(main()), 2)",
+      "hidden": true
+    },
+    {
+      "name": "rendezvous returns a list",
+      "code": "import asyncio\ncheck(isinstance(asyncio.run(rendezvous()), list))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def waiter(events, event):\n    events.append(\"waiting\")\n    events.append(\"through\")\n\n\nasync def fire(events, event, delay):\n    await asyncio.sleep(delay)\n    events.append(\"firing\")\n    event.set()\n\n\nasync def rendezvous():\n    events = []\n    event = asyncio.Event()\n    await asyncio.gather(waiter(events, event), fire(events, event, 0.001))\n    return events\n",
+      "reason": "never waits: 'through' is logged before the beacon is fired"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def waiter(events, event):\n    events.append(\"waiting\")\n    await event.wait()\n    events.append(\"through\")\n\n\nasync def fire(events, event, delay):\n    await asyncio.sleep(delay)\n    events.append(\"firing\")\n\n\nasync def rendezvous():\n    events = []\n    event = asyncio.Event()\n    await asyncio.gather(waiter(events, event), fire(events, event, 0.001))\n    return events\n",
+      "reason": "the keeper never lights the beacon, so the waiter waits forever"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def waiter(events, event):\n    events.append(\"waiting\")\n    await event.wait()\n    events.append(\"through\")\n\n\nasync def fire(events, event, delay):\n    await asyncio.sleep(delay)\n    events.append(\"firing\")\n    event.set()\n\n\nasync def rendezvous():\n    events = []\n    event = asyncio.Event()\n    await fire(events, event, 0.001)\n    await waiter(events, event)\n    return events\n",
+      "reason": "runs the fire before the waiter, so the order is firing, waiting, through"
+    }
+  ]
+}

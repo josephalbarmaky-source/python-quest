@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "vv-030",
+  "region": "variables-village",
+  "order": 30,
+  "kind": "boss",
+  "title": "The Fraction Fiend",
+  "concepts": ["arithmetic", "floats"],
+  "difficulty": 2,
+  "xp": 100,
+  "lore": "In the cellar under the mint, something has been eating the crumbs. Every division in Variables Village leaves a remainder, and every remainder has been disappearing into a heap of wobbling digits that calls itself the Fraction Fiend. It has seventeen coins and five hungry heroes, and it refuses to split them fairly because \"fair\" is a fraction it cannot swallow.\n\nThe Coin Counter hands you the ledger and a lantern. \"Audit it,\" she says. \"Whole shares, leftover coins, the exact share as a decimal, the rounded share, and proof that nothing vanished. If the ledger balances, the Fiend has nowhere to hide. Oh - and it keeps a fee. A nasty little sum with a minus sign in it.\"",
+  "brief": "The Fiend's ledger is short and spiteful. Given:\n\n```python\ncoins = 17\nheroes = 5\n```\n\nCompute:\n\n- `share` - whole coins per hero (`//`)\n- `remainder` - coins left over (`%`)\n- `exact_share` - `coins / heroes` as a float\n- `rounded_share` - `exact_share` rounded to 2 decimals\n- `recovered` - `share * heroes + remainder` (should be all the coins back)\n- `is_balanced` - whether `recovered` equals `coins`\n- `fee` - `abs(-2.5)` plus `round(3.6)`\n- `fiend_power` - `remainder` squared\n\nEvery value must come from an expression - no hardcoded answers.",
+  "starter_code": "coins = 17\nheroes = 5\n\n# TODO: whole coins per hero.\nshare = 0\n\n# TODO: coins that cannot be shared evenly.\nremainder = 0\n\n# TODO: the exact share as a decimal.\nexact_share = 0.0\n\n# TODO: the exact share rounded to 2 decimals.\nrounded_share = 0.0\n\n# TODO: put the split back together: share * heroes + remainder.\nrecovered = 0\n\n# TODO: does the recovered pile equal the original coins?\nis_balanced = False\n\n# TODO: the Fiend's fee: abs(-2.5) + round(3.6).\nfee = 0.0\n\n# TODO: the Fiend's power: the remainder squared.\nfiend_power = 0\n",
+  "hints": [
+    "Two divisions, two jobs: `//` keeps the whole shares, `/` keeps the decimals, and `%` gives what could not be shared.",
+    "With 17 coins and 5 heroes, `17 // 5` is 3 and `17 % 5` is 2, because 3 * 5 + 2 = 17. The remainder is always smaller than the number you divide by.",
+    "For the fee, watch the order: `abs(-2.5)` is 2.5 but `round(3.6)` is 4 - add the two results, do not round their sum."
+  ],
+  "solution": "coins = 17\nheroes = 5\n\nshare = coins // heroes\nremainder = coins % heroes\nexact_share = coins / heroes\nrounded_share = round(exact_share, 2)\nrecovered = share * heroes + remainder\nis_balanced = recovered == coins\nfee = abs(-2.5) + round(3.6)\nfiend_power = remainder ** 2\n",
+  "tests": [
+    {
+      "name": "each hero gets 3 whole coins",
+      "code": "eq(share, 3, '17 // 5 is 3')"
+    },
+    {
+      "name": "2 coins are left over",
+      "code": "eq(remainder, 2, '17 % 5 is 2')"
+    },
+    {
+      "name": "the exact share is 3.4",
+      "code": "approx(exact_share, 3.4, tolerance=1e-9, message='17 / 5 is 3.4')"
+    },
+    {
+      "name": "the rounded share is still 3.4",
+      "code": "eq(rounded_share, 3.4, 'round(3.4, 2) is 3.4')"
+    },
+    {
+      "name": "the split recovers all 17 coins",
+      "code": "eq(recovered, 17, '3 * 5 + 2 is 17')"
+    },
+    {
+      "name": "the ledger balances",
+      "code": "eq(is_balanced, True, 'recovered equals coins')"
+    },
+    {
+      "name": "the fee is 6.5",
+      "code": "eq(fee, 6.5, '2.5 + 4 is 6.5')"
+    },
+    {
+      "name": "the Fiend's power is 4",
+      "code": "eq(fiend_power, 4, 'the remainder squared: 2 ** 2')",
+      "hidden": true
+    },
+    {
+      "name": "shares and remainders are ints",
+      "code": "check(isinstance(share, int) and isinstance(remainder, int), '// and % on ints return ints')",
+      "hidden": true
+    },
+    {
+      "name": "the remainder is smaller than the heroes",
+      "code": "check(remainder < heroes, 'you cannot have more leftovers than people to share among')",
+      "hidden": true
+    },
+    {
+      "name": "the exact share matches share plus remainder over heroes",
+      "code": "approx(exact_share, share + remainder / heroes, tolerance=1e-9, message='3 + 2/5 is 3.4')",
+      "hidden": true
+    },
+    {
+      "name": "is_balanced is a real boolean",
+      "code": "check(is_balanced is True, 'compare with == and keep the boolean')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "coins = 17\nheroes = 5\n\nshare = coins / heroes\nremainder = coins % heroes\nexact_share = coins / heroes\nrounded_share = round(exact_share, 2)\nrecovered = share * heroes + remainder\nis_balanced = recovered == coins\nfee = abs(-2.5) + round(3.6)\nfiend_power = remainder ** 2\n",
+      "reason": "uses true division for the whole share: 3.4 coins per hero is not a whole number of coins"
+    },
+    {
+      "code": "coins = 17\nheroes = 5\n\nshare = coins // heroes\nremainder = heroes % coins\nexact_share = coins / heroes\nrounded_share = round(exact_share, 2)\nrecovered = share * heroes + remainder\nis_balanced = recovered == coins\nfee = abs(-2.5) + round(3.6)\nfiend_power = remainder ** 2\n",
+      "reason": "swaps the operands of %: 5 % 17 is 5, not the 2 coins left from 17 % 5"
+    },
+    {
+      "code": "coins = 17\nheroes = 5\n\nshare = coins // heroes\nremainder = coins % heroes\nexact_share = coins / heroes\nrounded_share = round(exact_share, 2)\nrecovered = share * heroes + remainder\nis_balanced = recovered != coins\nfee = abs(-2.5) + round(3.6)\nfiend_power = remainder ** 2\n",
+      "reason": "inverts the balance check: the ledger should say the split is fair, not unfair"
+    },
+    {
+      "code": "coins = 17\nheroes = 5\n\nshare = coins // heroes\nremainder = coins % heroes\nexact_share = coins / heroes\nrounded_share = round(exact_share, 2)\nrecovered = share * heroes + remainder\nis_balanced = recovered == coins\nfee = round(-2.5 + 3.6, 2)\nfiend_power = remainder ** 2\n",
+      "reason": "rounds the sum instead of adding the absolute value and the rounded value"
+    }
+  ],
+  "reward_item": "integer-ember"
+}

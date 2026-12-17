@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-039",
+  "region": "function-forge",
+  "order": 39,
+  "kind": "quest",
+  "title": "The Cost of Mirrors",
+  "concepts": ["recursion", "complexity"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The last room in the Forge's mirror wing is full of cost ledgers. An engraver shows you the naive Fibonacci spell: it calls itself twice, and each of those calls calls itself twice, and the number of mirrors multiplies like rabbits. \"fib(10) is only 55,\" she says, \"but the spell runs 177 times to get there. fib(20)? Twenty-one thousand calls and change. The answer grows slowly; the work grows like a storm.\"\n\nShe gives you two tasks: write the naive fib, and write the counter that measures its cost. \"Feel the gap. That feeling is called exponential complexity.\"",
+  "brief": "The Mirror Hall has two lessons left.\n\n1. `fib(n)` – the naive Fibonacci spell, which calls itself twice: `fib(0)` is `0`, `fib(1)` is `1`, otherwise `fib(n - 1) + fib(n - 2)`.\n2. `count_calls(n)` – how many times `fib(n)` runs in total if you count every call, including the outermost one. It follows the same shape: one call for `n < 2`; otherwise the current call plus the calls from both branches.\n\n```\nfib(10)        -> 55\ncount_calls(4) -> 9\n```\n\n`count_calls(10)` is 177 while `fib(10)` is only 55 – that gap is the exponential cost you can now feel.",
+  "starter_code": "def fib(n):\n    # TODO: base cases – fib(0) is 0 and fib(1) is 1.\n    # TODO: otherwise fib(n - 1) + fib(n - 2).\n    pass\n\n\ndef count_calls(n):\n    # TODO: one call for n < 2.\n    # TODO: otherwise 1 (this call) + both branches.\n    pass\n",
+  "hints": [
+    "Draw fib(4) as a tree: fib(4) calls fib(3) and fib(2); fib(3) calls fib(2) and fib(1)... the same values are computed again and again.",
+    "count_calls is the same recursion without the arithmetic: `1 + count_calls(n - 1) + count_calls(n - 2)`. The 1 is the call you are in right now.",
+    "Base for both: `if n < 2: return n` for fib, `if n < 2: return 1` for count_calls. Then the two recursive terms."
+  ],
+  "solution": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\n\ndef count_calls(n):\n    if n < 2:\n        return 1\n    return 1 + count_calls(n - 1) + count_calls(n - 2)\n",
+  "tests": [
+    {
+      "name": "fib starts at zero and one",
+      "code": "eq(fib(0), 0)\neq(fib(1), 1)"
+    },
+    {
+      "name": "fib of ten",
+      "code": "eq(fib(10), 55)"
+    },
+    {
+      "name": "fib of twelve",
+      "code": "eq(fib(12), 144)"
+    },
+    {
+      "name": "the smallest fib is one call",
+      "code": "eq(count_calls(0), 1)\neq(count_calls(1), 1)"
+    },
+    {
+      "name": "four calls nine times",
+      "code": "eq(count_calls(4), 9)"
+    },
+    {
+      "name": "the cost of ten",
+      "code": "eq(count_calls(10), 177)",
+      "hidden": true
+    },
+    {
+      "name": "fib of fifteen",
+      "code": "eq(fib(15), 610)",
+      "hidden": true
+    },
+    {
+      "name": "the cost of five",
+      "code": "eq(count_calls(5), 15)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\n\ndef count_calls(n):\n    if n < 2:\n        return 1\n    return count_calls(n - 1) + count_calls(n - 2)\n",
+      "reason": "count_calls misses the +1 for the current call, so it undercounts (5 instead of 9 for n=4)"
+    },
+    {
+      "code": "def fib(n):\n    if n == 0:\n        return 1\n    if n == 1:\n        return 1\n    return fib(n - 1) + fib(n - 2)\n\n\ndef count_calls(n):\n    if n < 2:\n        return 1\n    return 1 + count_calls(n - 1) + count_calls(n - 2)\n",
+      "reason": "fib(0) should be 0, not 1 – the sequence starts 0, 1, 1, 2..."
+    },
+    {
+      "code": "def fib(n):\n    if n < 2:\n        return n\n    return fib(n - 1) + fib(n - 2)\n\n\ndef count_calls(n):\n    return n\n",
+      "reason": "confuses the number of calls with the input – fib(4) makes 9 calls, not 4"
+    }
+  ]
+}

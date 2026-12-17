@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "lf-002",
+  "region": "loop-forest",
+  "order": 2,
+  "kind": "quest",
+  "title": "More Than Two Roads",
+  "concepts": [
+    "elif"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "Past the first fork, the path stops being polite. It splits three ways, then four, and each road has its own opinion about who belongs on it. You find a wooden ledger nailed to a post, sorting travellers by the coins in their purse: debtors to the west, empty purses to the east, wanderers up the hill, merchants to the market, and nobles to the mossy gate.\n\nThe ledger-keeper is a squirrel with a quill and no patience. \"One question, five answers,\" she tells you. \"A single if will not do. Write the chain, and mind the order: the widest bucket must come last, or it swallows everyone before they are sorted.\"",
+  "brief": "Write a function `classify_traveller(coins)` that sorts a traveller into exactly one bucket:\n\n- `coins` below 0 -> `\"debtor\"`\n- exactly 0 -> `\"empty-handed\"`\n- 1 to 9 -> `\"wanderer\"`\n- 10 to 99 -> `\"merchant\"`\n- 100 or more -> `\"noble\"`\n\nUse an `if` / `elif` / `else` chain. The conditions are checked top to bottom and the first match wins, so keep the narrow buckets above the wide ones.",
+  "starter_code": "def classify_traveller(coins):\n    # TODO: the narrowest bucket comes first: a debt is below zero.\n    if coins < 0:\n        return \"debtor\"\n    # TODO: keep the chain going with elif for an empty purse,\n    # then wanderer (under 10), merchant (under 100), and noble.\n    return \"unknown\"\n",
+  "hints": [
+    "A chain of `elif` checks is read top to bottom and the first match wins. Sort the narrow buckets before the wide ones.",
+    "Start each branch with the condition that only covers what the branches above it did not: `elif coins == 0:`, then `elif coins < 10:`, then `elif coins < 100:`.",
+    "The last branch can be a plain `else` – anything that survived the chain is 100 or more: `else: return \"noble\"`."
+  ],
+  "solution": "def classify_traveller(coins):\n    if coins < 0:\n        return \"debtor\"\n    elif coins == 0:\n        return \"empty-handed\"\n    elif coins < 10:\n        return \"wanderer\"\n    elif coins < 100:\n        return \"merchant\"\n    else:\n        return \"noble\"\n",
+  "tests": [
+    {
+      "name": "an empty purse is sorted first",
+      "code": "eq(classify_traveller(0), 'empty-handed')"
+    },
+    {
+      "name": "a few coins make a wanderer",
+      "code": "eq(classify_traveller(3), 'wanderer')"
+    },
+    {
+      "name": "ten coins make a merchant",
+      "code": "eq(classify_traveller(10), 'merchant')"
+    },
+    {
+      "name": "a hundred coins make a noble",
+      "code": "eq(classify_traveller(100), 'noble')"
+    },
+    {
+      "name": "debts come before everything",
+      "code": "eq(classify_traveller(-1), 'debtor')",
+      "hidden": true
+    },
+    {
+      "name": "nine is still a wanderer",
+      "code": "eq(classify_traveller(9), 'wanderer')",
+      "hidden": true
+    },
+    {
+      "name": "ninety-nine is still a merchant",
+      "code": "eq(classify_traveller(99), 'merchant')",
+      "hidden": true
+    },
+    {
+      "name": "a fortune is still a noble",
+      "code": "eq(classify_traveller(1000), 'noble')",
+      "hidden": true
+    },
+    {
+      "name": "every bucket answers with a string",
+      "code": "check(isinstance(classify_traveller(50), str), 'each branch should return a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def classify_traveller(coins):\n    if coins < 100:\n        return \"merchant\"\n    elif coins < 10:\n        return \"wanderer\"\n    elif coins == 0:\n        return \"empty-handed\"\n    elif coins < 0:\n        return \"debtor\"\n    else:\n        return \"noble\"\n",
+      "reason": "the wide bucket is checked first, so everyone under 100 is called a merchant"
+    },
+    {
+      "code": "def classify_traveller(coins):\n    if coins < 0:\n        return \"debtor\"\n    elif coins == 0:\n        return \"empty-handed\"\n    elif coins < 10:\n        return \"wanderer\"\n    elif coins < 100:\n        return \"merchant\"\n",
+      "reason": "nothing handles the noble case, so a rich traveller gets None"
+    },
+    {
+      "code": "def classify_traveller(coins):\n    if coins < 0:\n        return \"debtor\"\n    elif coins == 0:\n        return \"empty-handed\"\n    elif coins <= 10:\n        return \"wanderer\"\n    elif coins < 100:\n        return \"merchant\"\n    else:\n        return \"noble\"\n",
+      "reason": "`<=` puts exactly ten coins in the wanderer bucket"
+    }
+  ]
+}

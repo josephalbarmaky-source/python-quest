@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-036",
+  "region": "async-archipelago",
+  "order": 36,
+  "kind": "quest",
+  "title": "The Safety Net",
+  "concepts": ["context managers", "try/except"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "The keeper runs the island's morning errands as a list of little spells, and one of them is always broken. In the old days the first broken spell stopped the whole morning: no bread, no lanterns, no mail. The keeper has hung a net under the tightrope instead. Each spell gets its own net; a fall is written in the ledger and the next spell still walks.\n\n\"Catch `Exception`,\" she says, \"and write down the kind and the words. And do not catch what is not an Exception - if the rope itself is cut, I want to hear about it.\"",
+  "brief": "Write:\n\n- `@contextmanager def collect_errors(errors)` - catches `Exception` inside the with body and appends a formatted string `\"<TypeName>: <message>\"` to `errors` (e.g. `\"ValueError: bad\"`). Anything that is not an `Exception` (like `KeyboardInterrupt`) must propagate.\n- `run_steps(steps)` - for each zero-argument function in steps, run it in its own `collect_errors` block, then return the collected errors. Every step runs, even after earlier failures.\n\n```python\ndef bad():\n    raise ValueError('bad')\nrun_steps([bad, lambda: None, bad])   # ['ValueError: bad', 'ValueError: bad']\n```",
+  "starter_code": "from contextlib import contextmanager\n\n\n@contextmanager\ndef collect_errors(errors):\n    # TODO: try/yield/except Exception, appending a formatted message\n    yield\n\n\ndef run_steps(steps):\n    errors = []\n    # TODO: one net per step\n    return errors\n",
+  "hints": [
+    "A contextmanager body is `try: yield` then `except ...` - the with body runs at the yield.",
+    "`type(error).__name__` is the class name; `str(error)` is the message.",
+    "In run_steps, put the `with collect_errors(errors):` inside the loop so each step gets its own net."
+  ],
+  "solution": "from contextlib import contextmanager\n\n\n@contextmanager\ndef collect_errors(errors):\n    try:\n        yield\n    except Exception as error:\n        errors.append(f\"{type(error).__name__}: {error}\")\n\n\ndef run_steps(steps):\n    errors = []\n    for step in steps:\n        with collect_errors(errors):\n            step()\n    return errors\n",
+  "tests": [
+    {
+      "name": "all the errors are collected and later steps still run",
+      "code": "ran = []\ndef good():\n    ran.append('good')\ndef bad_one():\n    raise ValueError('one')\ndef bad_two():\n    raise RuntimeError('two')\nerrors = run_steps([bad_one, good, bad_two])\neq(errors, ['ValueError: one', 'RuntimeError: two'])\neq(ran, ['good'])"
+    },
+    {
+      "name": "no errors, empty list",
+      "code": "eq(run_steps([lambda: None, lambda: 1 + 1]), [])"
+    },
+    {
+      "name": "base exceptions are not caught",
+      "code": "class Weird(BaseException):\n    pass\ndef weird():\n    raise Weird('nope')\nraises(Weird, run_steps, [weird])",
+      "hidden": true
+    },
+    {
+      "name": "the message includes the type and the text",
+      "code": "def bad():\n    raise KeyError('missing')\nerrors = run_steps([bad])\neq(len(errors), 1)\ncheck(errors[0].startswith('KeyError:'), 'lead with the exception name')",
+      "hidden": true
+    },
+    {
+      "name": "the net writes into the given list",
+      "code": "existing = ['old']\nwith collect_errors(existing):\n    raise ValueError('x')\neq(existing, ['old', 'ValueError: x'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from contextlib import contextmanager\n\n\n@contextmanager\ndef collect_errors(errors):\n    try:\n        yield\n    except BaseException as error:\n        errors.append(f\"{type(error).__name__}: {error}\")\n\n\ndef run_steps(steps):\n    errors = []\n    for step in steps:\n        with collect_errors(errors):\n            step()\n    return errors\n",
+      "reason": "catches BaseException, so even the cut rope is quietly logged"
+    },
+    {
+      "code": "from contextlib import contextmanager\n\n\n@contextmanager\ndef collect_errors(errors):\n    yield\n\n\ndef run_steps(steps):\n    errors = []\n    for step in steps:\n        with collect_errors(errors):\n            step()\n    return errors\n",
+      "reason": "no except at all: the first failing step aborts the whole run"
+    },
+    {
+      "code": "from contextlib import contextmanager\n\n\n@contextmanager\ndef collect_errors(errors):\n    try:\n        yield\n    except Exception as error:\n        errors.insert(0, f\"{type(error).__name__}: {error}\")\n\n\ndef run_steps(steps):\n    errors = []\n    for step in steps:\n        with collect_errors(errors):\n            step()\n    return errors\n",
+      "reason": "inserts at the front, reversing the order the errors happened in"
+    }
+  ]
+}

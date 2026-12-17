@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "vv-008",
+  "region": "variables-village",
+  "order": 8,
+  "kind": "quest",
+  "title": "Casting Between Shapes",
+  "concepts": [
+    "type conversion"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village mender can change a thing's shape without changing its soul. \"A number wearing quotes is still a number underneath,\" she says, snipping at a length of `\"42\"`. \"int(), float() and str() are the changing rooms. Clothes off, clothes on, same traveller.\"\n\nShe piles three scraps on the counter: a whole number dressed as text, a decimal dressed as text, and a plain integer. \"Match each one to the shape my ledger expects,\" she says, \"and then do some arithmetic to prove the change took.\"",
+  "brief": "Three scraps are on the counter:\n\n```python\nnumber_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n```\n\nCreate these variables:\n\n- `number` = `number_scrap` converted to an `int`\n- `price` = `price_scrap` converted to a `float`\n- `level_text` = `level` converted to a `str`\n- `total` = `number` plus `8` (the arithmetic only works after the conversion)\n\nKeep the original scraps as they are; only the new variables should change shape.",
+  "starter_code": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\n# TODO: turn each scrap into the shape the mender asks for.\nnumber = number_scrap\nprice = price_scrap\nlevel_text = level\n\n# TODO: now add 8 to the converted number.\ntotal = 0\n",
+  "hints": [
+    "The scraps are strings: the quotes are part of them. `number_scrap + 8` would complain, because Python will not add text to a number.",
+    "Use the converter named after the target shape: `int(\"42\")` is `42`, `float(\"3.5\")` is `3.5`, and `str(7)` is `\"7\"`. Each one returns a new value.",
+    "Convert first, then compute: `number = int(number_scrap)` and after that `total = number + 8`. Note that `int(\"3.5\")` fails, because 3.5 is not a whole number."
+  ],
+  "solution": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\nnumber = int(number_scrap)\nprice = float(price_scrap)\nlevel_text = str(level)\ntotal = number + 8\n",
+  "tests": [
+    {
+      "name": "the number scrap becomes 42",
+      "code": "eq(number, 42, 'int(\"42\") should give the integer 42')"
+    },
+    {
+      "name": "the price scrap becomes 3.5",
+      "code": "eq(price, 3.5, 'float(\"3.5\") should give 3.5')"
+    },
+    {
+      "name": "the level becomes text",
+      "code": "eq(level_text, '7', 'str(7) should give the string \"7\"')"
+    },
+    {
+      "name": "arithmetic works after converting",
+      "code": "eq(total, 50, '42 + 8 is 50')"
+    },
+    {
+      "name": "the number is a real int",
+      "code": "check(isinstance(number, int) and not isinstance(number, bool), 'number should be an int')",
+      "hidden": true
+    },
+    {
+      "name": "the price is a real float",
+      "code": "check(isinstance(price, float), 'price should be a float')",
+      "hidden": true
+    },
+    {
+      "name": "the level text is a real str",
+      "code": "check(isinstance(level_text, str), 'level_text should be a string')",
+      "hidden": true
+    },
+    {
+      "name": "the converted numbers combine",
+      "code": "eq(number + price, 45.5, 'an int and a float add up to 45.5')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\nnumber = number_scrap\nprice = price_scrap\nlevel_text = level\ntotal = int(number_scrap) + 8\n",
+      "reason": "the scraps were never converted; total only works because it converts again"
+    },
+    {
+      "code": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\nnumber = int(number_scrap)\nprice = int(price_scrap)\nlevel_text = str(level)\ntotal = number + 8\n",
+      "reason": "int() cannot digest \"3.5\"; a decimal scrap needs float()"
+    },
+    {
+      "code": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\nnumber = int(number_scrap)\nprice = float(price_scrap)\nlevel_text = level\ntotal = number + 8\n",
+      "reason": "level_text is still the int 7, not the string \"7\""
+    },
+    {
+      "code": "number_scrap = \"42\"\nprice_scrap = \"3.5\"\nlevel = 7\n\nnumber = float(number_scrap)\nprice = float(price_scrap)\nlevel_text = str(level)\ntotal = number + 8\n",
+      "reason": "float(\"42\") is 42.0: the value looks right but the shape is wrong, the mender asked for an int"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ab-003",
+  "region": "algorithms-abyss",
+  "order": 3,
+  "kind": "quest",
+  "title": "Drop the Constants",
+  "concepts": ["complexity"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "The counter of the staircase has a rule she refuses to explain twice: \"When the stairs get tall, nobody cares whether you took five steps or six per stair. Nobody cares about the little flat landing either. What survives is the shape of the climb.\"\n\nShe writes operation counts on scraps - `5n + 12`, `n²/2 + 3n`, `7` - and tosses them in the fire. \"Give me the shape. The coefficient is decoration. The smaller term is decoration on the decoration.\"",
+  "brief": "An operation count is given as a list of terms: each term is `(coefficient, power)`, meaning `coefficient * n ** power`.\n\n```python\n[(5, 1), (12, 0)]   # 5n + 12\n[(0.5, 2), (3, 1)]  # n²/2 + 3n\n[(7, 0)]           # 7\n```\n\nWrite `simplify(terms)` that returns the big-O label of the fastest-growing term:\n\n- ignore coefficients entirely (even huge ones),\n- ignore every term except the one with the largest **power** whose coefficient is not zero,\n- label it: power 0 → `\"O(1)\"`, 1 → `\"O(n)\"`, 2 → `\"O(n²)\"`, 3 → `\"O(n³)\"` (use the superscript characters).\n- An empty list, or only zero coefficients, means constant work: `\"O(1)\"`.\n\n```python\nsimplify([(5, 1), (12, 0)])  -> 'O(n)'\nsimplify([(7, 0)])          -> 'O(1)'\n```",
+  "starter_code": "LABELS = {0: \"O(1)\", 1: \"O(n)\", 2: \"O(n²)\", 3: \"O(n³)\"}\n\n\ndef simplify(terms):\n    # TODO: find the largest power with a non-zero coefficient.\n    # TODO: return its label (and O(1) when there is nothing to keep).\n    return \"\"\n",
+  "hints": [
+    "Walk the terms and remember the best power so far - but only consider a term if its coefficient is not zero.",
+    "A term like `(0, 3)` contributes nothing: zero times anything is zero. Skip it.",
+    "Start with `best = 0`, update `best` when `power > best and coefficient != 0`, then return `LABELS[best]`."
+  ],
+  "solution": "LABELS = {0: \"O(1)\", 1: \"O(n)\", 2: \"O(n²)\", 3: \"O(n³)\"}\n\n\ndef simplify(terms):\n    best = 0\n    for coefficient, power in terms:\n        if coefficient != 0 and power > best:\n            best = power\n    return LABELS[best]\n",
+  "tests": [
+    {
+      "name": "linear plus a constant",
+      "code": "eq(simplify([(5, 1), (12, 0)]), 'O(n)')"
+    },
+    {
+      "name": "quadratic plus linear",
+      "code": "eq(simplify([(0.5, 2), (3, 1)]), 'O(n²)')"
+    },
+    {
+      "name": "a lone constant",
+      "code": "eq(simplify([(7, 0)]), 'O(1)')"
+    },
+    {
+      "name": "an empty count is constant",
+      "code": "eq(simplify([]), 'O(1)')",
+      "hidden": true
+    },
+    {
+      "name": "zero coefficients do not count",
+      "code": "eq(simplify([(0, 3), (2, 1)]), 'O(n)', '0 * n³ is nothing')",
+      "hidden": true
+    },
+    {
+      "name": "the coefficient never wins",
+      "code": "eq(simplify([(1000, 1), (1, 2)]), 'O(n²)', 'a big coefficient does not beat a bigger power')",
+      "hidden": true
+    },
+    {
+      "name": "all zero coefficients are constant",
+      "code": "eq(simplify([(0, 3), (0, 2)]), 'O(1)')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "LABELS = {0: \"O(1)\", 1: \"O(n)\", 2: \"O(n²)\", 3: \"O(n³)\"}\n\n\ndef simplify(terms):\n    return LABELS[len(terms)]\n",
+      "reason": "confuses the number of terms with the highest power"
+    },
+    {
+      "code": "LABELS = {0: \"O(1)\", 1: \"O(n)\", 2: \"O(n²)\", 3: \"O(n³)\"}\n\n\ndef simplify(terms):\n    best = 0\n    for coefficient, power in terms:\n        if power > best:\n            best = power\n    return LABELS[best]\n",
+      "reason": "does not skip zero coefficients, so a dead n³ term wins"
+    },
+    {
+      "code": "LABELS = {0: \"O(1)\", 1: \"O(n)\", 2: \"O(n²)\", 3: \"O(n³)\"}\n\n\ndef simplify(terms):\n    best = 0\n    for coefficient, power in terms:\n        if coefficient != 0 and power > best:\n            best = power\n    return best\n",
+      "reason": "returns the raw power number instead of its big-O label"
+    }
+  ]
+}

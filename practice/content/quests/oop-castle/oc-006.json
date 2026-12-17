@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "oc-006",
+  "region": "oop-castle",
+  "order": 6,
+  "kind": "quest",
+  "title": "The Keeper's Ledger",
+  "concepts": [
+    "attributes"
+  ],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The keeper of the hall keeps one ledger and one room, and both are a mess. \"Guests come, torches burn, locks turn,\" he sighs. \"An object is not a statue, child. Its attributes are meant to change. The trick is to change the room itself and then write down what it became.\"\n\nHe slides the ledger across. \"Two torches more. Flip the lock. Welcome Mira. And bring me back the summary - name, torches, lock, guests - so I know it really happened.\"",
+  "brief": "The keeper hands you one room and a ledger. Update the room in place:\n\n- add 2 torches,\n- toggle `locked` (True becomes False, False becomes True),\n- add the guest `\"Mira\"` to the room's `guests` list.\n\nThen return a summary dict with exactly these keys:\n\n```python\n{\"name\": room.name, \"torches\": room.torches, \"locked\": room.locked, \"guests\": room.guests}\n```\n\n`Room` is already outlined for you: `__init__(self, name, torches=0, locked=False)` must also give every room its **own** empty `guests` list. Write `keeper_shift(room)` as well.",
+  "starter_code": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n        # TODO: every room needs its own empty guest list.\n\n\ndef keeper_shift(room):\n    # TODO: add two torches, toggle the lock, welcome Mira, return the summary.\n    return {}\n",
+  "hints": [
+    "The room is the thing that changes: mutate its attributes first, then describe what it became.",
+    "`room.torches += 2` adds; `room.locked = not room.locked` flips a boolean; `room.guests.append(\"Mira\")` grows the list in place.",
+    "Put `self.guests = []` inside `__init__` so each room gets its own list, then return a dict with the four keys built from the room's current values."
+  ],
+  "solution": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n        self.guests = []\n\n\ndef keeper_shift(room):\n    room.torches += 2\n    room.locked = not room.locked\n    room.guests.append(\"Mira\")\n    return {\n        \"name\": room.name,\n        \"torches\": room.torches,\n        \"locked\": room.locked,\n        \"guests\": room.guests,\n    }\n",
+  "tests": [
+    {
+      "name": "two torches are added",
+      "code": "room = Room('Hall', 3)\neq(keeper_shift(room)['torches'], 5)"
+    },
+    {
+      "name": "the lock toggles on",
+      "code": "eq(keeper_shift(Room('Hall'))['locked'], True)"
+    },
+    {
+      "name": "Mira is welcomed",
+      "code": "eq(keeper_shift(Room('Hall'))['guests'], ['Mira'])"
+    },
+    {
+      "name": "the room itself changed",
+      "code": "room = Room('Hall')\nkeeper_shift(room)\neq((room.torches, room.locked, room.guests), (2, True, ['Mira']), 'update the room, not a copy')"
+    },
+    {
+      "name": "the lock toggles back",
+      "code": "room = Room('Hall', 0, True)\neq(keeper_shift(room)['locked'], False)",
+      "hidden": true
+    },
+    {
+      "name": "guests are not shared between rooms",
+      "code": "a = Room('A')\nb = Room('B')\na.guests.append('Tuck')\neq(b.guests, [], 'each room owns its guest list')",
+      "hidden": true
+    },
+    {
+      "name": "two shifts pile up",
+      "code": "room = Room('Hall')\nkeeper_shift(room)\nreport = keeper_shift(room)\neq((report['torches'], report['locked'], report['guests']), (4, False, ['Mira', 'Mira']))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    guests = []\n\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n\n\ndef keeper_shift(room):\n    room.torches += 2\n    room.locked = not room.locked\n    room.guests.append(\"Mira\")\n    return {\"name\": room.name, \"torches\": room.torches, \"locked\": room.locked, \"guests\": room.guests}\n",
+      "reason": "guests lives on the class, so every room shares one list"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n        self.guests = []\n\n\ndef keeper_shift(room):\n    room.torches += 2\n    room.locked = True\n    room.guests.append(\"Mira\")\n    return {\"name\": room.name, \"torches\": room.torches, \"locked\": room.locked, \"guests\": room.guests}\n",
+      "reason": "forces the lock shut instead of toggling it"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n        self.guests = []\n\n\ndef keeper_shift(room):\n    return {\n        \"name\": room.name,\n        \"torches\": room.torches + 2,\n        \"locked\": not room.locked,\n        \"guests\": room.guests + [\"Mira\"],\n    }\n",
+      "reason": "returns a tidy summary but never updates the room itself"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-026",
+  "region": "oop-castle",
+  "order": 26,
+  "kind": "quest",
+  "title": "Who Is Older?",
+  "concepts": ["dunder methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle has a line of petitioners and no one agrees on its order. The oldest insists on going first (respect), the youngest insists on going first (urgency), and the guards sort them by name every morning, which pleases nobody. Today the line must be sorted by age, youngest first, and the guards have been handed a new rulebook with exactly one rule in it: less-than.\n\n\"Sorting does not know about ages,\" the captain explains. \"It only knows how to ask 'is this one less than that one?' Teach your character to answer that, and the whole line falls into place.\"",
+  "brief": "The `Character` class stores `name` and `age`. Add `__lt__(self, other)` so that characters compare by **age** (a younger character is \"less than\" an older one). Then `sorted()` orders a line youngest-first.\n\n```python\nCharacter('a', 10) < Character('b', 40)   # True\nsorted([Character('b', 30), Character('a', 10), Character('c', 20)])\n# a (10), c (20), b (30)\n```\n\nReturn a real boolean, and equal ages are not less-than each other.",
+  "starter_code": "class Character:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    # TODO: add __lt__ comparing ages\n",
+  "hints": [
+    "`__lt__` is what `<` calls, and `sorted` uses `<` under the hood.",
+    "Compare `self.age` with `other.age` - not the names.",
+    "Return `self.age < other.age`. Using `<=` would make equal ages count as less, which breaks sorting's expectations."
+  ],
+  "solution": "class Character:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __lt__(self, other):\n        return self.age < other.age\n",
+  "tests": [
+    {
+      "name": "younger is less",
+      "code": "eq(Character('young', 10) < Character('old', 40), True)"
+    },
+    {
+      "name": "older is not less",
+      "code": "eq(Character('old', 40) < Character('young', 10), False)"
+    },
+    {
+      "name": "sorted puts the youngest first",
+      "code": "line = [Character('b', 30), Character('a', 10), Character('c', 20)]\neq([c.name for c in sorted(line)], ['a', 'c', 'b'])"
+    },
+    {
+      "name": "equal ages are not less-than each other",
+      "code": "check(not (Character('a', 10) < Character('b', 10)), 'strictly less, not less-or-equal')",
+      "hidden": true
+    },
+    {
+      "name": "reverse sorting works",
+      "code": "line = [Character('b', 30), Character('a', 10), Character('c', 20)]\neq([c.name for c in sorted(line, reverse=True)], ['b', 'c', 'a'])",
+      "hidden": true
+    },
+    {
+      "name": "it returns a real boolean",
+      "code": "result = Character('a', 1) < Character('b', 2)\ncheck(isinstance(result, bool), '__lt__ should return a bool')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Character:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __lt__(self, other):\n        return self.name < other.name\n",
+      "reason": "compares names instead of ages"
+    },
+    {
+      "code": "class Character:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __lt__(self, other):\n        self.age < other.age\n",
+      "reason": "computes the comparison but never returns it (result is None)"
+    },
+    {
+      "code": "class Character:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\n    def __lt__(self, other):\n        return self.age <= other.age\n",
+      "reason": "uses <= so equal ages count as less, which breaks sorting's contract"
+    }
+  ]
+}

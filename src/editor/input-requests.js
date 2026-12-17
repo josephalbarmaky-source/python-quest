@@ -1,4 +1,5 @@
 import { pythonLanguage } from "@codemirror/lang-python";
+import { MAX_INPUT_VALUES } from "../runtime/protocol.js";
 
 function children(node) {
   const result = [];
@@ -110,8 +111,10 @@ function collectInputCalls(code) {
 }
 
 export function describeInputRequests(code, count) {
-  if (!Number.isInteger(count) || count < 0 || count > 8) {
-    throw new TypeError("count must be an integer between 0 and 8");
+  if (!Number.isInteger(count) || count < 0 || count > MAX_INPUT_VALUES) {
+    throw new TypeError(
+      `count must be an integer between 0 and ${MAX_INPUT_VALUES}`,
+    );
   }
   const source = typeof code === "string" ? code : "";
   const calls = collectInputCalls(source);

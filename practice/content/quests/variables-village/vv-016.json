@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "vv-016",
+  "region": "variables-village",
+  "order": 16,
+  "kind": "quest",
+  "title": "A Row of Values",
+  "concepts": ["lists", "indexing"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "Everything in Variables Village lives on a shelf: potions next to rope, rope next to lamp, and a suspiciously old loaf of bread at the end. A shelf in Python is a list, and every item on it has a position.\n\nThe keeper counts from zero, mutters something about negative positions being \"from the other end\", and hands you a duster.",
+  "brief": "Build one shelf and read it four ways.\n\n```python\nshelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\n```\n\nThen create:\n\n- `first_thing` - the item at position `0`\n- `last_thing` - the last item, using a negative index\n- `middle_things` - a slice with positions 1, 2 and 3 (remember the stop is exclusive)\n- `shelf_length` - the number of items, with `len()`\n\nDo not print anything.",
+  "starter_code": "# Build the shelf: five items, in this order.\nshelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\n\n# TODO: index the first item and the last item.\nfirst_thing = shelf\nlast_thing = shelf\n\n# TODO: slice out the three middle items (positions 1, 2 and 3).\nmiddle_things = shelf\n\n# TODO: count the items.\nshelf_length = 0\n",
+  "hints": [
+    "Indexing a list looks like indexing a string: square brackets with a position inside. Position 0 is the first item; -1 is the last.",
+    "A slice is `shelf[start:stop]`, and `stop` is exclusive: `shelf[1:4]` gives positions 1, 2 and 3. `len(shelf)` counts the items.",
+    "Check each piece by hand: `shelf[0]` is \"scroll\" and `shelf[-1]` is \"bread\". For the middle, find the stop value that includes position 3 but not 4. And `len` wants the whole list, not the slice."
+  ],
+  "solution": "shelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\nfirst_thing = shelf[0]\nlast_thing = shelf[-1]\nmiddle_things = shelf[1:4]\nshelf_length = len(shelf)\n",
+  "tests": [
+    {
+      "name": "the shelf holds five things",
+      "code": "eq(shelf, [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"])"
+    },
+    {
+      "name": "first thing",
+      "code": "eq(first_thing, \"scroll\")"
+    },
+    {
+      "name": "last thing",
+      "code": "eq(last_thing, \"bread\")"
+    },
+    {
+      "name": "middle slice",
+      "code": "eq(middle_things, [\"potion\", \"rope\", \"lamp\"])"
+    },
+    {
+      "name": "shelf length",
+      "code": "eq(shelf_length, 5)"
+    },
+    {
+      "name": "shelf and slice are lists",
+      "code": "check(isinstance(shelf, list), \"shelf should be a list\")\ncheck(isinstance(middle_things, list), \"middle_things should be a list\")",
+      "hidden": true
+    },
+    {
+      "name": "a slice is a copy",
+      "code": "eq(middle_things, [\"potion\", \"rope\", \"lamp\"])\nmiddle_things.append(\"ghost\")\neq(shelf, [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"], \"changing the slice must not change the shelf\")",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"this quest only assigns variables, it should not print\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "shelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\nfirst_thing = shelf[0]\nlast_thing = shelf[-1]\nmiddle_things = shelf[1:3]\nshelf_length = len(shelf)\n",
+      "reason": "the slice stop is exclusive: shelf[1:3] gives positions 1 and 2 only"
+    },
+    {
+      "code": "shelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\nfirst_thing = shelf[0]\nlast_thing = shelf[len(shelf)]\nmiddle_things = shelf[1:4]\nshelf_length = len(shelf)\n",
+      "reason": "index len(shelf) is one past the end and raises IndexError; the last index is len(shelf) - 1, or simply -1"
+    },
+    {
+      "code": "shelf = [\"scroll\", \"potion\", \"rope\", \"lamp\", \"bread\"]\nfirst_thing = shelf[0]\nlast_thing = shelf[-1]\nmiddle_things = shelf[1:4]\nshelf_length = len(middle_things)\n",
+      "reason": "len(middle_things) counts the slice (3), not the whole shelf"
+    }
+  ]
+}

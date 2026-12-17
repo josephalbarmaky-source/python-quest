@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-033",
+  "region": "async-archipelago",
+  "order": 33,
+  "kind": "quest",
+  "title": "The Gate That Swallows",
+  "concepts": ["context managers", "exceptions"],
+  "difficulty": 5,
+  "xp": 50,
+  "lore": "The keeper's gate has learned to swallow - but only one flavour. If a ValueError wanders in, the gate eats it and the hallway continues as if nothing happened. If anything else wanders in, the gate steps aside and lets it through to the keeper's desk, because a gate that eats everything is not a gate, it is a hole.\n\n\"Write it as a context manager,\" she says. \"`__exit__` receives the flavour of the trouble. Return True to swallow, False to let it pass. And then build a small spell on top: turn text into a number, or give back a default if the text was nonsense.\"",
+  "brief": "Write:\n\n- `SuppressValueError` - a context manager whose `__exit__` returns `True` **only** when `exc_type is ValueError`, and `False` otherwise (including when nothing went wrong).\n- `safe_int(text, default)` - uses it: returns `int(text)` when that works, or `default` when the ValueError was swallowed.\n\n```python\nsafe_int('12', 0)   # 12\nsafe_int('x', -1)   # -1\n```\n\nA `ZeroDivisionError` inside the gate must still escape.",
+  "starter_code": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO: swallow only ValueError\n        return True\n\n\ndef safe_int(text, default):\n    # TODO: use the gate\n    return int(text)\n",
+  "hints": [
+    "`exc_type` is the class of the exception (or None when the body was clean). Compare it: `exc_type is ValueError`.",
+    "Returning a truthy value from `__exit__` suppresses the exception; returning False lets it continue.",
+    "In `safe_int`, put `return int(text)` inside the with and `return default` after it - the after-line only runs if the exception was swallowed."
+  ],
+  "solution": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        return exc_type is ValueError\n\n\ndef safe_int(text, default):\n    with SuppressValueError():\n        return int(text)\n    return default\n",
+  "tests": [
+    {
+      "name": "a number passes through",
+      "code": "eq(safe_int('12', 0), 12)"
+    },
+    {
+      "name": "nonsense gets the default",
+      "code": "eq(safe_int('x', -1), -1)"
+    },
+    {
+      "name": "other exceptions still escape",
+      "code": "def divide():\n    with SuppressValueError():\n        1 / 0\nraises(ZeroDivisionError, divide)"
+    },
+    {
+      "name": "exit answers only for ValueError",
+      "code": "gate = SuppressValueError()\neq(gate.__exit__(ValueError, ValueError('x'), None), True)\neq(gate.__exit__(TypeError, TypeError('x'), None), False)\neq(gate.__exit__(None, None, None), False)",
+      "hidden": true
+    },
+    {
+      "name": "a float string is not an int",
+      "code": "eq(safe_int('3.5', 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "the default can be None",
+      "code": "eq(safe_int('nope', None), None)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        return True\n\n\ndef safe_int(text, default):\n    with SuppressValueError():\n        return int(text)\n    return default\n",
+      "reason": "swallows every exception, so even ZeroDivisionError disappears"
+    },
+    {
+      "code": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        return exc_type is ValueError\n\n\ndef safe_int(text, default):\n    return 0\n",
+      "reason": "safe_int ignores both the text and the default"
+    },
+    {
+      "code": "class SuppressValueError:\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        return exc_type is not None\n\n\ndef safe_int(text, default):\n    with SuppressValueError():\n        return int(text)\n    return default\n",
+      "reason": "swallows every exception type, not just ValueError"
+    }
+  ]
+}

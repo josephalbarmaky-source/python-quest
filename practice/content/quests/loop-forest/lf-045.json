@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-045",
+  "region": "loop-forest",
+  "order": 45,
+  "kind": "quest",
+  "title": "Word by Word",
+  "concepts": ["strings", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The woodwind choir of Loop Forest sings in words, not songs, and it has terrible posture: extra spaces lean against each other, the ends of the line sag, and every word is mumbled in lowercase. The conductor taps her baton on a stump. She wants the line shouted back, clean, one space between words, no space at either end.\n\n\"Split the line into words first,\" she says. \"Then visit them one by one, make each one loud, and join them back with a single space. The split does the tidying for you - it eats every run of whitespace and every edge. The join puts back exactly one space between neighbours. In between, the loop is yours.\"",
+  "brief": "Write `shout(sentence)`:\n\n- Return the words of `sentence` uppercased, joined by **single spaces**.\n- Runs of whitespace between words collapse to one space, and leading/trailing whitespace disappears.\n- An empty or whitespace-only sentence returns `\"\"`.\n\n```python\nshout(\"the forest is loud\") -> \"THE FOREST IS LOUD\"\nshout(\"  oak   fern \")    -> \"OAK FERN\"\n```",
+  "starter_code": "def shout(sentence):\n    \"\"\"Uppercase every word and glue them back with single spaces.\n\n    shout(\"  oak   fern \") -> \"OAK FERN\"\n    \"\"\"\n    words = sentence.split()\n    loud = []\n    # TODO: visit each word, make it loud, and keep it in the list.\n    # TODO: join the loud words with a single space and return the result.\n    return \"\"\n",
+  "hints": [
+    "`split()` with no argument already gives you a clean list of words - no empties, no edge spaces. Your job starts after that: change each word, then put the list back together.",
+    "`word.upper()` changes one word. `\" \".join(some_list)` glues a whole list with one space between neighbours - the string before the dot is the glue.",
+    "Fill `loud` in a loop: `for word in words: loud.append(word.upper())`. Then return `\" \".join(loud)`. The join is the step that puts the spaces back."
+  ],
+  "solution": "def shout(sentence):\n    words = sentence.split()\n    loud = []\n    for word in words:\n        loud.append(word.upper())\n    return \" \".join(loud)\n",
+  "tests": [
+    {
+      "name": "every word is shouted",
+      "code": "eq(shout('the forest is loud'), 'THE FOREST IS LOUD')"
+    },
+    {
+      "name": "nothing to shout",
+      "code": "eq(shout(''), '')"
+    },
+    {
+      "name": "spaces only",
+      "code": "eq(shout('   '), '')"
+    },
+    {
+      "name": "one word",
+      "code": "eq(shout('oak'), 'OAK')"
+    },
+    {
+      "name": "extra spaces collapse",
+      "code": "eq(shout('  oak   fern '), 'OAK FERN')"
+    },
+    {
+      "name": "tabs and newlines are whitespace too",
+      "code": "eq(shout('a\\tb\\nc'), 'A B C')",
+      "hidden": true
+    },
+    {
+      "name": "already loud stays loud",
+      "code": "eq(shout('HI there'), 'HI THERE')",
+      "hidden": true
+    },
+    {
+      "name": "punctuation stays attached",
+      "code": "eq(shout('hi, ho!'), 'HI, HO!')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def shout(sentence):\n    return sentence.upper()\n",
+      "reason": "uppercases the whole line but never rebuilds it - extra spaces and edge spaces survive"
+    },
+    {
+      "code": "def shout(sentence):\n    return \" \".join(sentence.split())\n",
+      "reason": "tidies the spacing but forgets to uppercase the words"
+    },
+    {
+      "code": "def shout(sentence):\n    words = sentence.split()\n    loud = []\n    for word in words:\n        loud.append(word.upper())\n    return \"\".join(loud)\n",
+      "reason": "joins with an empty glue, so the words fuse together"
+    },
+    {
+      "code": "def shout(sentence):\n    return \" \".join(sentence.split(\" \")).upper()\n",
+      "reason": "splitting on a literal single space keeps the empty strings from runs of spaces, so the gaps survive"
+    }
+  ]
+}

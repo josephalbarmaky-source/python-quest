@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-022",
+  "region": "oop-castle",
+  "order": 22,
+  "kind": "quest",
+  "title": "The Debugger's Eye",
+  "concepts": ["dunder methods"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The record keeper is back, and this time she is debugging. \"The player-facing print is lovely now,\" she says. \"But when a seal is hiding inside a list, or a dict, or an error message, the castle does not ask it politely - it asks for the developer's view. And the developer's view should be something you can paste back into code.\"\n\nShe taps a page where a list of seals reads as a wall of addresses. \"Give me the exact recipe to rebuild each seal: its class, its parentheses, its word in quotes. Then I can read my own logs without crying.\"",
+  "brief": "The `Sigil` class already has `__str__`. Add:\n\n- `__repr__(self)` returning exactly `Sigil('<name>')` - class name, parentheses, the name in **single quotes**: `Sigil('moon')`.\n- `inspect_sigil(sigil)` returning the tuple `(str(sigil), repr(sigil))`.\n\n```python\nrepr(Sigil('moon'))             # \"Sigil('moon')\"\ninspect_sigil(Sigil('moon'))    # ('Sigil of the moon', \"Sigil('moon')\")\n```\n\n`__repr__` is what containers and tracebacks use; `__str__` is for people.",
+  "starter_code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    # TODO: add __repr__\n\n\ndef inspect_sigil(sigil):\n    # TODO: return (str, repr)\n    return (\"\", \"\")\n",
+  "hints": [
+    "`repr()` and `str()` are different questions: repr should look like the code that built the object.",
+    "Inside `__repr__`, `self.name` is already a string - wrap it in single quotes in the f-string: `f\"Sigil('{self.name}')\"`.",
+    "`inspect_sigil` is one line: return both views in a tuple, in the order the brief asks."
+  ],
+  "solution": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __repr__(self):\n        return f\"Sigil('{self.name}')\"\n\n\ndef inspect_sigil(sigil):\n    return (str(sigil), repr(sigil))\n",
+  "tests": [
+    {
+      "name": "repr is code-shaped",
+      "code": "eq(repr(Sigil('moon')), \"Sigil('moon')\")"
+    },
+    {
+      "name": "inspect returns both views",
+      "code": "eq(inspect_sigil(Sigil('moon')), ('Sigil of the moon', \"Sigil('moon')\"))"
+    },
+    {
+      "name": "containers use repr",
+      "code": "eq(repr([Sigil('moon')]), \"[Sigil('moon')]\")",
+      "hidden": true
+    },
+    {
+      "name": "the two views differ",
+      "code": "sigil = Sigil('moon')\nne(str(sigil), repr(sigil), 'str is for people, repr is for developers')",
+      "hidden": true
+    },
+    {
+      "name": "another name",
+      "code": "eq(repr(Sigil('sun')), \"Sigil('sun')\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __repr__(self):\n        return f\"Sigil of the {self.name}\"\n\n\ndef inspect_sigil(sigil):\n    return (str(sigil), repr(sigil))\n",
+      "reason": "repr just repeats str; it should show how to rebuild the object"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __repr__(self):\n        return f\"Sigil({self.name})\"\n\n\ndef inspect_sigil(sigil):\n    return (str(sigil), repr(sigil))\n",
+      "reason": "the name is missing its quotes, so the repr is not valid Python"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __repr__(self):\n        return f\"Sigil('{self.name}')\"\n\n\ndef inspect_sigil(sigil):\n    return (repr(sigil), str(sigil))\n",
+      "reason": "the pair is in the wrong order: the brief asks for (str, repr)"
+    }
+  ]
+}

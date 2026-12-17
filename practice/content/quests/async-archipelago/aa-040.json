@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "aa-040",
+  "region": "async-archipelago",
+  "order": 40,
+  "kind": "boss",
+  "title": "The Barnacle Gatekeeper",
+  "concepts": ["context managers", "generators", "exceptions", "files"],
+  "difficulty": 5,
+  "xp": 170,
+  "lore": "The Barnacle Gatekeeper is a door with a shell on it, and the shell has opinions. It opens a book for writing, and it closes the book no matter what - that part is non-negotiable. But it has one strange rule: if the trouble inside is a TideError, the gate swallows it and keeps going; if it is anything else, the gate steps aside and lets it out into the corridor.\n\n\"Nesting,\" it gurgles. \"Every action gets its own little chamber inside my gate. Log the chamber, log the gate, log what was swallowed. And when you leave, leave with the book closed.\"\n\nYou will need a class with two dunders, a `@contextmanager` generator, and a loop with enough backbone to keep going after a suppressed wave.",
+  "brief": "Build the gate:\n\n**`TideGate(filename, events)`** - class context manager:\n- `__enter__` appends `\"gate enter\"` to events, opens the file in append mode (`\"a\"`), stores it as `self.handle`, returns the handle.\n- `__exit__` closes the handle (if open), appends `\"gate exit\"`, then: if the exception is a `TideError`, appends `\"suppressed <message>\"` and returns `True`; otherwise returns `False`.\n\n**`section(name, events)`** - `@contextlib.contextmanager`:\n- appends `\"section <name> enter\"`, yields the name, and appends `\"section <name> exit\"` in a `finally`.\n\n**`process(filename, actions)`** - each action is `{\"name\": ..., \"kind\": ..., \"text\": ...}`:\n- for every action, open a `TideGate` around a `section` of that name,\n- `\"write\"` writes `text + \"\\n\"` to the handle and adds the text to `written`,\n- `\"tide\"` raises `TideError(text)` (the gate swallows it),\n- any other kind raises `ValueError(text)` (the gate lets it out and the whole `process` stops),\n- returns `{\"written\": [...], \"events\": [...], \"suppressed\": <count of suppressed events>}`.\n\n```python\nprocess('out.txt', [{'name': 'a', 'kind': 'write', 'text': 'hi'}])\n# events: ['gate enter', 'section a enter', 'section a exit', 'gate exit']\n```",
+  "starter_code": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        # TODO: log, open in append mode, return the handle\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO: close, log the exit, suppress only TideError\n        self.handle.close()\n        return False\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    # TODO: log enter, yield, log exit in finally\n    yield name\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    suppressed = sum(1 for event in events if event.startswith(\"suppressed\"))\n    return {\"written\": written, \"events\": events, \"suppressed\": suppressed}\n",
+  "hints": [
+    "TideGate.__exit__: close first, then log, then decide. `return exc_type is TideError` would suppress exactly the right thing (and False when clean).",
+    "section: the exit log must be in a finally, or a TideError tears through without logging.",
+    "process already loops once per action: each action is a fresh gate and a fresh section. Count the suppressed entries in the events list at the end."
+  ],
+  "solution": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        self.events.append(\"gate enter\")\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if self.handle is not None:\n            self.handle.close()\n        self.events.append(\"gate exit\")\n        if exc_type is TideError:\n            self.events.append(f\"suppressed {exc_value}\")\n            return True\n        return False\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    events.append(f\"section {name} enter\")\n    try:\n        yield name\n    finally:\n        events.append(f\"section {name} exit\")\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    suppressed = sum(1 for event in events if event.startswith(\"suppressed\"))\n    return {\"written\": written, \"events\": events, \"suppressed\": suppressed}\n",
+  "tests": [
+    {
+      "name": "a survivor is written and logged",
+      "code": "import os\nresult = process('out.txt', [{'name': 'a', 'kind': 'write', 'text': 'hi'}])\neq(result['written'], ['hi'])\neq(result['events'], ['gate enter', 'section a enter', 'section a exit', 'gate exit'])\nwith open('out.txt') as handle:\n    eq(handle.read(), 'hi\\n')\nos.remove('out.txt')"
+    },
+    {
+      "name": "a tide error is swallowed and counted",
+      "code": "import os\nresult = process('out.txt', [{'name': 'w', 'kind': 'tide', 'text': 'wave'}, {'name': 'a', 'kind': 'write', 'text': 'after'}])\neq(result['suppressed'], 1)\neq(result['written'], ['after'])\neq(result['events'][:5], ['gate enter', 'section w enter', 'section w exit', 'gate exit', 'suppressed wave'])\nos.remove('out.txt')"
+    },
+    {
+      "name": "two tides are two suppressions",
+      "code": "import os\nresult = process('out.txt', [{'name': 'a', 'kind': 'tide', 'text': 'one'}, {'name': 'b', 'kind': 'tide', 'text': 'two'}])\neq(result['suppressed'], 2)\nos.remove('out.txt')"
+    },
+    {
+      "name": "a value error escapes the gate",
+      "code": "import os\nraises(ValueError, process, 'out.txt', [{'name': 'bad', 'kind': 'value', 'text': 'boom'}])\nos.remove('out.txt')"
+    },
+    {
+      "name": "the file is closed even on a value error",
+      "code": "import os\nevents = []\ngate = TideGate('out.txt', events)\ntry:\n    with gate as handle:\n        raise ValueError('x')\nexcept ValueError:\n    pass\ncheck(gate.handle.closed, 'the handle must be closed on the error path')\neq(events, ['gate enter', 'gate exit'])\nos.remove('out.txt')",
+      "hidden": true
+    },
+    {
+      "name": "sections nest",
+      "code": "events = []\nwith section('a', events):\n    with section('b', events):\n        pass\neq(events, ['section a enter', 'section b enter', 'section b exit', 'section a exit'])",
+      "hidden": true
+    },
+    {
+      "name": "the gate suppresses exactly TideError",
+      "code": "import os\nevents = []\ngate = TideGate('out.txt', events)\nwith gate:\n    raise TideError('swallowed')\neq(events[-1], 'suppressed swallowed')\ncheck(gate.handle.closed, 'closed before returning True')\nos.remove('out.txt')",
+      "hidden": true
+    },
+    {
+      "name": "written text accumulates across actions",
+      "code": "import os\nresult = process('out.txt', [{'name': 'a', 'kind': 'write', 'text': 'one'}, {'name': 'b', 'kind': 'write', 'text': 'two'}])\nwith open('out.txt') as handle:\n    eq(handle.read(), 'one\\ntwo\\n')\nos.remove('out.txt')",
+      "hidden": true
+    },
+    {
+      "name": "an empty action list",
+      "code": "import os\nopen('out.txt', 'w').close()\neq(process('out.txt', []), {'written': [], 'events': [], 'suppressed': 0})\nos.remove('out.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        self.events.append(\"gate enter\")\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.handle.close()\n        self.events.append(\"gate exit\")\n        return True\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    events.append(f\"section {name} enter\")\n    try:\n        yield name\n    finally:\n        events.append(f\"section {name} exit\")\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    suppressed = sum(1 for event in events if event.startswith(\"suppressed\"))\n    return {\"written\": written, \"events\": events, \"suppressed\": suppressed}\n",
+      "reason": "swallows every exception instead of only TideError"
+    },
+    {
+      "code": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        self.events.append(\"gate enter\")\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.events.append(\"gate exit\")\n        if exc_type is TideError:\n            self.events.append(f\"suppressed {exc_value}\")\n            return True\n        return False\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    events.append(f\"section {name} enter\")\n    try:\n        yield name\n    finally:\n        events.append(f\"section {name} exit\")\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    suppressed = sum(1 for event in events if event.startswith(\"suppressed\"))\n    return {\"written\": written, \"events\": events, \"suppressed\": suppressed}\n",
+      "reason": "never closes the file handle"
+    },
+    {
+      "code": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        self.events.append(\"gate enter\")\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if self.handle is not None:\n            self.handle.close()\n        self.events.append(\"gate exit\")\n        if exc_type is TideError:\n            self.events.append(f\"suppressed {exc_value}\")\n            return True\n        return False\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    events.append(f\"section {name} enter\")\n    yield name\n    events.append(f\"section {name} exit\")\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    suppressed = sum(1 for event in events if event.startswith(\"suppressed\"))\n    return {\"written\": written, \"events\": events, \"suppressed\": suppressed}\n",
+      "reason": "no finally in section, so a TideError escapes without logging the section exit"
+    },
+    {
+      "code": "import contextlib\n\n\nclass TideError(Exception):\n    pass\n\n\nclass TideGate:\n    def __init__(self, filename, events):\n        self.filename = filename\n        self.events = events\n        self.handle = None\n\n    def __enter__(self):\n        self.events.append(\"gate enter\")\n        self.handle = open(self.filename, \"a\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if self.handle is not None:\n            self.handle.close()\n        self.events.append(\"gate exit\")\n        if exc_type is TideError:\n            self.events.append(f\"suppressed {exc_value}\")\n            return True\n        return False\n\n\n@contextlib.contextmanager\ndef section(name, events):\n    events.append(f\"section {name} enter\")\n    try:\n        yield name\n    finally:\n        events.append(f\"section {name} exit\")\n\n\ndef process(filename, actions):\n    events = []\n    written = []\n    for action in actions:\n        with TideGate(filename, events) as handle:\n            with section(action[\"name\"], events):\n                if action[\"kind\"] == \"write\":\n                    handle.write(action[\"text\"] + \"\\n\")\n                    written.append(action[\"text\"])\n                elif action[\"kind\"] == \"tide\":\n                    raise TideError(action[\"text\"])\n                else:\n                    raise ValueError(action[\"text\"])\n    return {\"written\": written, \"events\": events, \"suppressed\": 0}\n",
+      "reason": "hardcodes suppressed to zero instead of counting what the gate swallowed"
+    }
+  ],
+  "reward_item": "context-conch"
+}

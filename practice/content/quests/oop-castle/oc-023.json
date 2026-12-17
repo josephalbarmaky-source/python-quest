@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-023",
+  "region": "oop-castle",
+  "order": 23,
+  "kind": "quest",
+  "title": "Two Faces, One Object",
+  "concepts": ["dunder methods"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "A seal has two faces, the old engraver says: the one it shows the court, and the one it shows the workshop. The court wants poetry - 'a moon sigil, glowing softly' - because courtiers are people. The workshop wants measurements - the class, the field, the exact value - because workshops are not.\n\n\"Do not make one face do both jobs,\" he warns. \"A seal that is poetic in a traceback wastes an hour. A seal that is technical on a banner wastes a festival. Give each audience what it came for.\"",
+  "brief": "The `Sigil` class stores a name. Implement both faces:\n\n- `__str__(self)` - for players: `\"A <name> sigil, glowing softly\"`.\n- `__repr__(self)` - for developers: `\"Sigil(name='<name>')\"`.\n- `faces(self)` - a module-level function taking a sigil and returning `(str(sigil), repr(sigil))`.\n\n```python\nstr(Sigil('moon'))      # 'A moon sigil, glowing softly'\nrepr(Sigil('moon'))     # \"Sigil(name='moon')\"\n```",
+  "starter_code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    # TODO: __str__ and __repr__\n\n\ndef faces(sigil):\n    # TODO: both views, in order\n    return (\"\", \"\")\n",
+  "hints": [
+    "Two dunder methods, two styles: the str is a sentence, the repr looks like a constructor call.",
+    "In `__repr__`, keep the field name too: `Sigil(name='moon')`, not just the value.",
+    "`faces` returns a tuple: the friendly string first, the technical one second."
+  ],
+  "solution": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"A {self.name} sigil, glowing softly\"\n\n    def __repr__(self):\n        return f\"Sigil(name='{self.name}')\"\n\n\ndef faces(sigil):\n    return (str(sigil), repr(sigil))\n",
+  "tests": [
+    {
+      "name": "the player-facing face",
+      "code": "eq(str(Sigil('moon')), 'A moon sigil, glowing softly')"
+    },
+    {
+      "name": "the developer-facing face",
+      "code": "eq(repr(Sigil('moon')), \"Sigil(name='moon')\")"
+    },
+    {
+      "name": "both faces at once",
+      "code": "eq(faces(Sigil('sun')), ('A sun sigil, glowing softly', \"Sigil(name='sun')\"))"
+    },
+    {
+      "name": "containers show the technical face",
+      "code": "eq(repr([Sigil('moon')]), \"[Sigil(name='moon')]\")",
+      "hidden": true
+    },
+    {
+      "name": "the faces are different",
+      "code": "sigil = Sigil('moon')\nne(str(sigil), repr(sigil))",
+      "hidden": true
+    },
+    {
+      "name": "multi-word names",
+      "code": "sigil = Sigil('full moon')\neq(str(sigil), 'A full moon sigil, glowing softly')\neq(repr(sigil), \"Sigil(name='full moon')\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil(name='{self.name}')\"\n\n    def __repr__(self):\n        return f\"Sigil(name='{self.name}')\"\n\n\ndef faces(sigil):\n    return (str(sigil), repr(sigil))\n",
+      "reason": "both faces are technical: players get a constructor call instead of a sentence"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"A {self.name} sigil, glowing softly\"\n\n    def __repr__(self):\n        return f\"Sigil({self.name})\"\n\n\ndef faces(sigil):\n    return (str(sigil), repr(sigil))\n",
+      "reason": "the repr drops the field name and the quotes"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"{self.name} sigil\"\n\n    def __repr__(self):\n        return f\"Sigil(name='{self.name}')\"\n\n\ndef faces(sigil):\n    return (str(sigil), repr(sigil))\n",
+      "reason": "the friendly face is missing 'A ' and 'glowing softly'"
+    }
+  ]
+}

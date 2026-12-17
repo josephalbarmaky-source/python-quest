@@ -412,3 +412,42 @@ test("keeps runtime errors out of the console and reveals technical details once
   expect(elements.feedbackHost.textContent).toContain("Technical details");
   expect(elements.feedbackHost.textContent).toContain("Traceback details");
 });
+
+test("supports exactly sixteen input answers and rejects a seventeenth", () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const received = [];
+  const dialog = openInputDialog(host, {
+    count: 16,
+    onSubmit: (inputs) => received.push(inputs),
+  });
+  expect(dialog.fields).toHaveLength(16);
+  dialog.fields.forEach((field, index) => {
+    field.value = String(index + 1);
+  });
+  dialog.confirmButton.click();
+  expect(received[0]).toHaveLength(16);
+  expect(received[0][15]).toBe("16");
+  expect(() => openInputDialog(host, { count: 17 })).toThrow(/16/);
+  host.remove();
+});
+test("practice success offers the next stage without implying mission completion", () => {
+  const host = document.createElement("div");
+  renderFeedback(host, {
+    status: "passed",
+    message: "Practice complete.",
+    canAdvance: false,
+  });
+  expect(host.textContent).toContain("Practice complete.");
+  expect(host.textContent).not.toContain("Choose Next");
+});
+test("edited code labels a previous passing run as stale", () => {
+  const host = document.createElement("div");
+  renderFeedback(host, {
+    status: "passed",
+    codeChanged: true,
+    canAdvance: false,
+  });
+  expect(host.textContent).toContain("Your code has changed; run it again");
+  expect(host.textContent).toContain("All checks passed");
+});

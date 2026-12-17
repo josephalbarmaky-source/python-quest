@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "aa-046",
+  "region": "async-archipelago",
+  "order": 46,
+  "kind": "quest",
+  "title": "The Timeout Reef",
+  "concepts": ["asyncio", "try/except"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "Some spells in the archipelago are slower than the tide, and the keeper has no patience for a wave that never lands. She hands you a reef with a lantern on it: `asyncio.wait_for` wraps a coroutine and a number of seconds, and if the coroutine has not finished by then it is cancelled and the reef raises `TimeoutError`.\n\n\"Catch exactly that,\" she says. \"Not everything - if the spell inside breaks with a ValueError, that is a real problem and I want to hear it. A timeout is just the sea being slow; a ValueError is the sea being wrong.\"",
+  "brief": "Write `async def with_timeout(coro, seconds)`:\n\n- `return await asyncio.wait_for(coro, seconds)`,\n- if it times out (`asyncio.TimeoutError`), return the string `\"timed out\"` instead.\n- any other exception from inside must propagate.\n\n```python\nasyncio.run(with_timeout(fast(), 1))    # the fast result\nasyncio.run(with_timeout(slow(), 0.001))  # 'timed out'\n```",
+  "starter_code": "import asyncio\n\n\nasync def with_timeout(coro, seconds):\n    # TODO: wait_for, catching only the timeout\n    return await asyncio.wait_for(coro, seconds)\n",
+  "hints": [
+    "`asyncio.wait_for(coro, seconds)` awaits the coroutine but gives up after the time limit, raising TimeoutError.",
+    "Wrap it in try/except asyncio.TimeoutError and return the string in the except branch.",
+    "Do not catch Exception - the ValueError from inside must keep travelling."
+  ],
+  "solution": "import asyncio\n\n\nasync def with_timeout(coro, seconds):\n    try:\n        return await asyncio.wait_for(coro, seconds)\n    except asyncio.TimeoutError:\n        return \"timed out\"\n",
+  "tests": [
+    {
+      "name": "a fast spell succeeds",
+      "code": "import asyncio\nasync def fast():\n    return 5\neq(asyncio.run(with_timeout(fast(), 1)), 5)"
+    },
+    {
+      "name": "a slow spell times out",
+      "code": "import asyncio\nasync def slow():\n    await asyncio.sleep(0.01)\n    return 'late'\neq(asyncio.run(with_timeout(slow(), 0.001)), 'timed out')"
+    },
+    {
+      "name": "a real error still escapes",
+      "code": "import asyncio\nasync def boom():\n    raise ValueError('kraken')\nraises(ValueError, asyncio.run, with_timeout(boom(), 1))"
+    },
+    {
+      "name": "the timeout answer is a string, not an exception",
+      "code": "import asyncio\nasync def slow():\n    await asyncio.sleep(0.01)\nresult = asyncio.run(with_timeout(slow(), 0.001))\ncheck(result == 'timed out' and isinstance(result, str))",
+      "hidden": true
+    },
+    {
+      "name": "a zero timeout on a sleeper",
+      "code": "import asyncio\nasync def slow():\n    await asyncio.sleep(0.01)\neq(asyncio.run(with_timeout(slow(), 0)), 'timed out')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def with_timeout(coro, seconds):\n    try:\n        return await asyncio.wait_for(coro, seconds)\n    except Exception:\n        return \"timed out\"\n",
+      "reason": "catches everything, so a ValueError from inside is reported as a timeout"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def with_timeout(coro, seconds):\n    try:\n        return asyncio.wait_for(coro, seconds)\n    except asyncio.TimeoutError:\n        return \"timed out\"\n",
+      "reason": "never awaits wait_for, so the caller gets the pending future instead of the result"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def with_timeout(coro, seconds):\n    try:\n        return await asyncio.wait_for(coro, seconds)\n    except asyncio.TimeoutError:\n        return None\n",
+      "reason": "returns None on timeout instead of the string the brief asks for"
+    }
+  ]
+}

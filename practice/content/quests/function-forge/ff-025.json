@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-025",
+  "region": "function-forge",
+  "order": 25,
+  "kind": "quest",
+  "title": "The Closure Counter",
+  "concepts": ["closures", "scope"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "Some spells need to remember a number that changes. A plain local would forget it the moment the function returns; a global would be shouted across the whole Forge. There is a third way, a small locked drawer inside the closure: `nonlocal`.\n\nThe smith hands you a clicker with no buttons yet. \"Build the drawer, put a zero in it, and make the inner spell open it, add one, and show you the total. The drawer belongs to the outer workshop – say `nonlocal` and it will let you write in it.\"",
+  "brief": "Write two factories.\n\n1. `make_clicker()` → returns `click()`. Every call adds 1 to a count kept in the closure and returns the new count: 1, 2, 3, ...\n2. `make_tally(step)` → returns `tally()`. Every call adds `step` to a closure total and returns the new total: for `step=5` → 5, 10, 15, ...\n\n```\nc = make_clicker(); c(); c(); c()   -> 1, then 2, then 3\nt = make_tally(5);  t(); t()        -> 5, then 10\n```\n\nThe count must live in the closure, not at module level. Use `nonlocal` inside the inner function.",
+  "starter_code": "def make_clicker():\n    count = 0\n\n    def click():\n        # TODO: add one to count (nonlocal!) and return it.\n        return 0\n\n    return click\n\n\ndef make_tally(step):\n    total = 0\n\n    def tally():\n        # TODO: add step to total (nonlocal!) and return it.\n        return total\n\n    return tally\n",
+  "hints": [
+    "`count = count + 1` inside `click` creates a new local unless you tell Python otherwise – the same wall as before, one level in.",
+    "`nonlocal count` says: the `count` I mean is the one in the enclosing function, not a new one here. Then `count += 1` writes to the closure's drawer.",
+    "Put `nonlocal count` as the first line of `click`, then `count += 1` and `return count`. Same shape in `tally`, with `nonlocal total` and `total += step`."
+  ],
+  "solution": "def make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef make_tally(step):\n    total = 0\n\n    def tally():\n        nonlocal total\n        total += step\n        return total\n\n    return tally\n",
+  "tests": [
+    {
+      "name": "the clicker counts",
+      "code": "c = make_clicker()\neq(c(), 1)\neq(c(), 2)\neq(c(), 3)"
+    },
+    {
+      "name": "the tally steps",
+      "code": "t = make_tally(5)\neq(t(), 5)\neq(t(), 10)"
+    },
+    {
+      "name": "a fresh clicker starts over",
+      "code": "c1 = make_clicker()\nc1()\nc2 = make_clicker()\neq(c2(), 1)"
+    },
+    {
+      "name": "negative steps work",
+      "code": "t = make_tally(-2)\neq(t(), -2)\neq(t(), -4)"
+    },
+    {
+      "name": "ten clicks",
+      "code": "c = make_clicker()\nfor _ in range(10):\n    c()\neq(c(), 11)",
+      "hidden": true
+    },
+    {
+      "name": "the count is not a global",
+      "code": "count = 0\nc = make_clicker()\neq(c(), 1)\neq(count, 0, 'the counter must live in the closure, not at module level')",
+      "hidden": true
+    },
+    {
+      "name": "the tally remembers its step",
+      "code": "t = make_tally(3)\neq(t(), 3)\neq(t(), 6)\neq(t(), 9)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_clicker():\n    count = 0\n\n    def click():\n        count = count + 1\n        return count\n\n    return click\n\n\ndef make_tally(step):\n    total = 0\n\n    def tally():\n        nonlocal total\n        total += step\n        return total\n\n    return tally\n",
+      "reason": "assigns to count without nonlocal, so it is a local and raises UnboundLocalError"
+    },
+    {
+      "code": "def make_clicker():\n    def click():\n        count = 0\n        count += 1\n        return count\n\n    return click\n\n\ndef make_tally(step):\n    def tally():\n        total = 0\n        total += step\n        return total\n\n    return tally\n",
+      "reason": "creates a fresh count on every call, so the clicker always returns 1"
+    },
+    {
+      "code": "count = 0\n\n\ndef make_clicker():\n    def click():\n        global count\n        count += 1\n        return count\n\n    return click\n\n\ndef make_tally(step):\n    total = 0\n\n    def tally():\n        nonlocal total\n        total += step\n        return total\n\n    return tally\n",
+      "reason": "uses the module-level count, so every clicker shares one counter"
+    },
+    {
+      "code": "def make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef make_tally(step):\n    total = 0\n\n    def tally():\n        nonlocal total\n        before = total\n        total += step\n        return before\n\n    return tally\n",
+      "reason": "returns the total before adding the step – the caller sees the old value"
+    }
+  ]
+}

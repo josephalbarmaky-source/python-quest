@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "oc-010",
+  "region": "oop-castle",
+  "order": 10,
+  "kind": "boss",
+  "title": "The Hollow Herald",
+  "concepts": [
+    "classes",
+    "__init__",
+    "attributes",
+    "default arguments"
+  ],
+  "difficulty": 3,
+  "xp": 170,
+  "lore": "The great hall of OOP Castle is set for a banquet, and every chair wears a mask. The Hollow Herald glides between the tables handing out identical blank masks - duchess and dish-scrubber alike - and the seating chart has dissolved into a heap of unlabelled paper. \"A mask for everyone,\" it whispers, \"so no one has to be anyone.\" The steward, who has counted the seats three times and got three answers, begs you to take the ledger.\n\nThe Herald's weakness is old and simple: it cannot tell an instance from its class. Give each guest their own mask - their own rank, their own seats, their own little corner of memory - and the hollow thing has nothing left to hand out. Fill the ledger: the roster, the seats, and the true vip list.",
+  "brief": "Build the banquet ledger.\n\n**1. `Guest`** - `__init__(self, name, rank=\"commoner\", seats=1)` stores `name`, `rank` and `seats` on the instance. No mask is shared: two guests must never share their values by accident.\n\n**2. `build_roster(rows)`** - each row is a tuple: `(name,)`, `(name, rank)` or `(name, rank, seats)`. Missing pieces use the defaults. Return a list of `Guest` objects in row order.\n\n**3. `banquet_report(rows)`** - returns exactly:\n\n```python\n{\"guests\": [...], \"total_seats\": n, \"vip\": [...]}\n```\n\n- `guests` is the roster from `build_roster`,\n- `total_seats` is the sum of every guest's seats,\n- `vip` is the list of guest names whose rank is **not** `\"commoner\"`, in banquet order.\n\nFor example:\n\n```python\nbanquet_report([(\"Mira\", \"duchess\", 2), (\"Bram\",)])\n# guests: Mira (duchess, 2) and Bram (commoner, 1)\n# total_seats: 3, vip: [\"Mira\"]\n```\n\nAn empty list of rows gives `{\"guests\": [], \"total_seats\": 0, \"vip\": []}`.",
+  "starter_code": "class Guest:\n    def __init__(self, name, rank=\"commoner\", seats=1):\n        # TODO: the Herald gives every guest the same blank mask. Store the real values.\n        self.name = name\n        self.rank = \"commoner\"\n        self.seats = 1\n\n\ndef build_roster(rows):\n    # TODO: turn each row into a Guest, honouring the defaults.\n    return []\n\n\ndef banquet_report(rows):\n    # TODO: assemble guests, total seats and the vip list.\n    return {}\n",
+  "hints": [
+    "The Herald's masks are class attributes: every guest shares them. Real masks are instance attributes, set in `__init__` from the arguments.",
+    "Defaults belong in the signature: `def __init__(self, name, rank=\"commoner\", seats=1)`. A row like `(\"Bram\",)` is just a shorter tuple - use `len(row)` to decide whether `row[1]` or `row[2]` exist.",
+    "Build the roster first, then derive the rest from it: add each guest's `seats` for the total, and collect `guest.name` when `guest.rank != \"commoner\"`. The dict should hold the actual Guest objects."
+  ],
+  "solution": "class Guest:\n    def __init__(self, name, rank=\"commoner\", seats=1):\n        self.name = name\n        self.rank = rank\n        self.seats = seats\n\n\ndef build_roster(rows):\n    guests = []\n    for row in rows:\n        name = row[0]\n        rank = row[1] if len(row) > 1 else \"commoner\"\n        seats = row[2] if len(row) > 2 else 1\n        guests.append(Guest(name, rank, seats))\n    return guests\n\n\ndef banquet_report(rows):\n    guests = build_roster(rows)\n    total_seats = 0\n    for guest in guests:\n        total_seats += guest.seats\n    vip = [guest.name for guest in guests if guest.rank != \"commoner\"]\n    return {\"guests\": guests, \"total_seats\": total_seats, \"vip\": vip}\n",
+  "tests": [
+    {
+      "name": "a guest keeps their name",
+      "code": "eq(Guest('Mira').name, 'Mira')"
+    },
+    {
+      "name": "rank defaults to commoner",
+      "code": "eq(Guest('Mira').rank, 'commoner')"
+    },
+    {
+      "name": "seats default to one",
+      "code": "eq(Guest('Mira').seats, 1)"
+    },
+    {
+      "name": "a full guest keeps everything",
+      "code": "guest = Guest('Mira', 'duchess', 3)\neq((guest.name, guest.rank, guest.seats), ('Mira', 'duchess', 3), 'the Herald must not overwrite the real values')"
+    },
+    {
+      "name": "rows become guests in order",
+      "code": "report = banquet_report([('Mira', 'duchess', 2), ('Bram',)])\neq([g.name for g in report['guests']], ['Mira', 'Bram'])"
+    },
+    {
+      "name": "total seats adds up",
+      "code": "eq(banquet_report([('Mira', 'duchess', 2), ('Bram',)])['total_seats'], 3)"
+    },
+    {
+      "name": "vips are the non-commoners",
+      "code": "eq(banquet_report([('Mira', 'duchess', 2), ('Bram',)])['vip'], ['Mira'])"
+    },
+    {
+      "name": "an empty banquet",
+      "code": "eq(banquet_report([]), {'guests': [], 'total_seats': 0, 'vip': []})"
+    },
+    {
+      "name": "each guest owns their mask",
+      "code": "a = Guest('A')\nb = Guest('B')\na.rank = 'duchess'\na.seats = 5\neq((b.rank, b.seats), ('commoner', 1), 'instances must not share rank or seats')",
+      "hidden": true
+    },
+    {
+      "name": "short rows fall back to the defaults",
+      "code": "rows = [('Tuck',), ('Mira', 'knight')]\neq([(g.rank, g.seats) for g in banquet_report(rows)['guests']], [('commoner', 1), ('knight', 1)])",
+      "hidden": true
+    },
+    {
+      "name": "vip keeps banquet order",
+      "code": "rows = [('A', 'commoner', 1), ('B', 'duke', 2), ('C', 'commoner', 1), ('D', 'lady', 3)]\neq(banquet_report(rows)['vip'], ['B', 'D'])",
+      "hidden": true
+    },
+    {
+      "name": "total seats counts every guest",
+      "code": "rows = [('A', 'commoner', 4), ('B', 'duke', 0), ('C', 'commoner', 2)]\neq(banquet_report(rows)['total_seats'], 6)",
+      "hidden": true
+    },
+    {
+      "name": "the report holds real Guest objects",
+      "code": "guests = banquet_report([('A',), ('B',)])['guests']\neq(len(guests), 2)\ncheck(all(isinstance(g, Guest) for g in guests), 'guests should be Guest instances')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Guest:\n    rank = \"commoner\"\n    seats = 1\n\n    def __init__(self, name):\n        self.name = name\n\n\ndef build_roster(rows):\n    return [Guest(row[0]) for row in rows]\n\n\ndef banquet_report(rows):\n    guests = build_roster(rows)\n    total_seats = sum(guest.seats for guest in guests)\n    vip = [guest.name for guest in guests if guest.rank != \"commoner\"]\n    return {\"guests\": guests, \"total_seats\": total_seats, \"vip\": vip}\n",
+      "reason": "gives every guest the same class-level mask and ignores the extra arguments"
+    },
+    {
+      "code": "class Guest:\n    def __init__(self, name, rank=\"commoner\", seats=1):\n        self.name = name\n        self.rank = \"commoner\"\n        self.seats = seats\n\n\ndef build_roster(rows):\n    guests = []\n    for row in rows:\n        name = row[0]\n        rank = row[1] if len(row) > 1 else \"commoner\"\n        seats = row[2] if len(row) > 2 else 1\n        guests.append(Guest(name, rank, seats))\n    return guests\n\n\ndef banquet_report(rows):\n    guests = build_roster(rows)\n    total_seats = 0\n    for guest in guests:\n        total_seats += guest.seats\n    vip = [guest.name for guest in guests if guest.rank != \"commoner\"]\n    return {\"guests\": guests, \"total_seats\": total_seats, \"vip\": vip}\n",
+      "reason": "stores 'commoner' for every rank, so nobody is ever a vip"
+    },
+    {
+      "code": "class Guest:\n    def __init__(self, name, rank=\"commoner\", seats=1):\n        self.name = name\n        self.rank = rank\n        self.seats = seats\n\n\ndef build_roster(rows):\n    guests = []\n    for row in rows:\n        name = row[0]\n        rank = row[1] if len(row) > 1 else \"commoner\"\n        seats = row[2] if len(row) > 2 else 1\n        guests.append(Guest(name, rank, seats))\n    return guests\n\n\ndef banquet_report(rows):\n    guests = build_roster(rows)\n    return {\n        \"guests\": guests,\n        \"total_seats\": len(guests),\n        \"vip\": [guest.name for guest in guests if guest.rank != \"commoner\"],\n    }\n",
+      "reason": "counts guests instead of adding up their seats"
+    },
+    {
+      "code": "class Guest:\n    def __init__(self, name, rank=\"commoner\", seats=1):\n        self.name = name\n        self.rank = rank\n        self.seats = seats\n\n\ndef build_roster(rows):\n    return [Guest(row[0], row[1], row[2]) for row in rows]\n\n\ndef banquet_report(rows):\n    guests = build_roster(rows)\n    total_seats = sum(guest.seats for guest in guests)\n    vip = [guest.name for guest in guests if guest.rank != \"commoner\"]\n    return {\"guests\": guests, \"total_seats\": total_seats, \"vip\": vip}\n",
+      "reason": "unpacks every row as three items, so a short row crashes"
+    }
+  ],
+  "reward_item": "class-crown"
+}

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-038",
+  "region": "loop-forest",
+  "order": 38,
+  "kind": "quest",
+  "title": "The Concise Grove",
+  "concepts": ["lists", "comprehensions"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Deep in the grove the fireflies gather in glades, and at dusk every glade doubles its lights - each firefly brings a twin. The old way to write it is a loop: an empty list, an append, a return. The grove finds this embarrassing. It has a shorter way, and it writes it in brackets.\n\n\"A comprehension is a loop that already knows it is building a list,\" the grove whispers. \"Say what you want in front, say where it comes from behind, and the brackets do the walking. Same result. Fewer lines. Once you see it, you cannot unsee it.\"",
+  "brief": "Write `twinkle(counts)`:\n\n- `counts` is a list of ints (fireflies per glade).\n- Return a **new list** where every count is doubled, using a **list comprehension**.\n- Return `[]` for an empty list.\n- Do not change `counts`.\n\n```python\ntwinkle([1, 2, 3]) -> [2, 4, 6]\n```\n\nThe long way:\n```python\ndoubled = []\nfor count in counts:\n    doubled.append(count * 2)\n```\nThe grove wants the same thing in one bracketed line.",
+  "starter_code": "def twinkle(counts):\n    \"\"\"Double every firefly count with a list comprehension.\n\n    twinkle([1, 2, 3]) -> [2, 4, 6]\n    \"\"\"\n    # TODO: this visits every count but forgets to double it.\n    return [count for count in counts]\n",
+  "hints": [
+    "A comprehension still visits every item - it just builds the result list for you, so there is no empty list and no append.",
+    "Shape: `[<expression> for <item> in <items>]`. The `for` part is exactly your old loop header; the expression is what you used to append.",
+    "Write the brackets first: `[ ... for count in counts ]`, then fill the front with the doubled count. Return the whole bracket expression directly."
+  ],
+  "solution": "def twinkle(counts):\n    return [count * 2 for count in counts]\n",
+  "tests": [
+    {
+      "name": "each glade doubles",
+      "code": "eq(twinkle([1, 2, 3]), [2, 4, 6])"
+    },
+    {
+      "name": "no fireflies, no glow",
+      "code": "eq(twinkle([]), [])"
+    },
+    {
+      "name": "one glade",
+      "code": "eq(twinkle([7]), [14])"
+    },
+    {
+      "name": "zeros stay dark",
+      "code": "eq(twinkle([0, 3]), [0, 6])"
+    },
+    {
+      "name": "order is preserved",
+      "code": "eq(twinkle([3, 1, 2]), [6, 2, 4])"
+    },
+    {
+      "name": "negative counts are doubled too",
+      "code": "eq(twinkle([-2, 5]), [-4, 10])",
+      "hidden": true
+    },
+    {
+      "name": "the counts are not changed",
+      "code": "counts = [1, 2]\ntwinkle(counts)\neq(counts, [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "the result is a new list",
+      "code": "result = twinkle([1])\ncheck(isinstance(result, list))\neq(len(result), 1)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def twinkle(counts):\n    return [counts.append(count * 2) for count in list(counts)]\n",
+      "reason": "uses append as the expression, so the result is a list of None and the input gets mutated"
+    },
+    {
+      "code": "def twinkle(counts):\n    return [count * 2 for count in counts if count]\n",
+      "reason": "adds an if that drops zero counts - a zero firefly glade should still appear as 0"
+    },
+    {
+      "code": "def twinkle(counts):\n    doubled = []\n    for count in counts:\n        doubled = [count * 2]\n    return doubled\n",
+      "reason": "reassigns the list each round instead of appending, so only the last glade survives"
+    }
+  ]
+}

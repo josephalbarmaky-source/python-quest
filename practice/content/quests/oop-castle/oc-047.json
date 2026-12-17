@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "oc-047",
+  "region": "oop-castle",
+  "order": 47,
+  "kind": "quest",
+  "title": "The Shapes of the Court",
+  "concepts": ["polymorphism"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The court artist has a problem with the royal carpet: it is covered in shapes, and the shapes are of every kind - circles, squares, rectangles - and the artist needs to know how much paint to buy. The obvious solution is to ask each shape what kind it is and then remember the formula. The artist has forgotten the formula for circles three times this week.\n\n\"Ask them how much area they have,\" the court mathematician suggests. \"A circle knows its own formula. A square knows its. You should not have to keep a catalogue of formulas in your head. That is what the shapes are for.\"",
+  "brief": "Build the shape court:\n\n- `Shape.area()` returns `0` (the base class knows nothing).\n- `Circle(radius).area()` returns `math.pi * radius ** 2`.\n- `Square(side).area()` returns `side ** 2`.\n- `Rectangle(width, height).area()` returns `width * height`.\n- `total_area(shapes)` returns the sum of `shape.area()` for every shape - no `isinstance`, no type checks.\n\n```python\nround(total_area([Circle(1), Square(2), Rectangle(2, 3)]), 3)   # 13.142\n```",
+  "starter_code": "import math\n\n\nclass Shape:\n    def area(self):\n        return 0\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        self.radius = radius\n\n    def area(self):\n        # TODO: pi * r * r\n        return 0\n\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        # TODO\n        return 0\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        # TODO\n        return 0\n\n\ndef total_area(shapes):\n    # TODO: add up everyone's area\n    return 0\n",
+  "hints": [
+    "Each subclass overrides `area` with its own formula - the caller never needs to know which is which.",
+    "`total_area` is a loop with an accumulator: for each shape, add `shape.area()`.",
+    "An empty list of shapes should give 0 - starting the accumulator at 0 handles that for free."
+  ],
+  "solution": "import math\n\n\nclass Shape:\n    def area(self):\n        return 0\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        self.radius = radius\n\n    def area(self):\n        return math.pi * self.radius ** 2\n\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side ** 2\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\ndef total_area(shapes):\n    total = 0\n    for shape in shapes:\n        total += shape.area()\n    return total\n",
+  "tests": [
+    {
+      "name": "a circle",
+      "code": "approx(Circle(1).area(), 3.141592653589793)"
+    },
+    {
+      "name": "a square",
+      "code": "eq(Square(3).area(), 9)"
+    },
+    {
+      "name": "a rectangle",
+      "code": "eq(Rectangle(2, 5).area(), 10)"
+    },
+    {
+      "name": "the total of a mixed pile",
+      "code": "shapes = [Circle(1), Square(2), Rectangle(2, 3)]\napprox(total_area(shapes), 3.141592653589793 + 4 + 6)"
+    },
+    {
+      "name": "an empty pile",
+      "code": "eq(total_area([]), 0)",
+      "hidden": true
+    },
+    {
+      "name": "any shape with area is welcome",
+      "code": "class Triangle:\n    def area(self):\n        return 6\neq(total_area([Triangle(), Square(1)]), 7)",
+      "hidden": true
+    },
+    {
+      "name": "the base shape knows nothing",
+      "code": "eq(Shape().area(), 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import math\n\n\nclass Shape:\n    def area(self):\n        return 0\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        self.radius = radius\n\n    def area(self):\n        return math.pi * self.radius ** 2\n\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side ** 2\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\ndef total_area(shapes):\n    total = 0\n    for shape in shapes:\n        if isinstance(shape, Circle):\n            total += shape.area()\n        elif isinstance(shape, Square):\n            total += shape.area()\n        else:\n            total += 0\n    return total\n",
+      "reason": "branches on the class: rectangles are silently ignored (and a future shape would be too)"
+    },
+    {
+      "code": "import math\n\n\nclass Shape:\n    def area(self):\n        return 0\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        self.radius = radius\n\n    def area(self):\n        return 2 * math.pi * self.radius\n\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side ** 2\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\ndef total_area(shapes):\n    total = 0\n    for shape in shapes:\n        total += shape.area()\n    return total\n",
+      "reason": "the circle computes its circumference, not its area"
+    },
+    {
+      "code": "import math\n\n\nclass Shape:\n    def area(self):\n        return 0\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        self.radius = radius\n\n    def area(self):\n        return math.pi * self.radius ** 2\n\n\nclass Square(Shape):\n    def __init__(self, side):\n        self.side = side\n\n    def area(self):\n        return self.side ** 2\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\ndef total_area(shapes):\n    return [shape.area() for shape in shapes]\n",
+      "reason": "returns a list of areas instead of their sum"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "id": "vv-044",
+  "region": "variables-village",
+  "order": 44,
+  "kind": "quest",
+  "title": "Missing Keys",
+  "concepts": [
+    "hash maps"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The lost-and-found ledger of Variables Village has more gaps than entries. Travellers arrive all day asking for things that may or may not be on its pages, and the clerk has learned the hard way that a square-bracket lookup on a missing key is an explosion, not an answer.\n\nShe hands you the ledger and a softer approach: ask politely whether a key is there, fall back to a default when it is not, and when someone wants the whole story, hand over the pairs exactly as the ledger keeps them.",
+  "brief": "Write three small helpers for the lost-and-found ledger. It is an ordinary dict, but it may be missing any key.\n\n- `lookup(ledger, key, fallback='missing')` returns the value when the key is present, and `fallback` otherwise. It must never raise for a missing key.\n- `is_listed(ledger, key)` returns `True` when the key is a **key** of the ledger, `False` otherwise (values do not count).\n- `entries(ledger)` returns the ledger's `(key, value)` pairs as a list, in the ledger's own order.\n\nUse the dict tools you have: `get`, `in` and `items`. Do not print anything.",
+  "starter_code": "def lookup(ledger, key, fallback='missing'):\n    # TODO: use .get so a missing key returns fallback instead of raising.\n    return ledger[key]\n\n\ndef is_listed(ledger, key):\n    # TODO: ask the dict whether the key is present.\n    return False\n\n\ndef entries(ledger):\n    # TODO: return the ledger's (key, value) pairs as a list.\n    return list(ledger.keys())\n",
+  "hints": [
+    "There is a dict method that does a lookup and a fallback in one step, and an operator that answers yes or no about a key.",
+    "`ledger.get(key, fallback)` returns the value if the key exists and `fallback` if it does not. `key in ledger` checks keys, never values.",
+    "`ledger.items()` gives `(key, value)` pairs. Wrap it in `list(...)` if the brief asks for a list rather than a view."
+  ],
+  "solution": "def lookup(ledger, key, fallback='missing'):\n    return ledger.get(key, fallback)\n\n\ndef is_listed(ledger, key):\n    return key in ledger\n\n\ndef entries(ledger):\n    return list(ledger.items())\n",
+  "tests": [
+    {
+      "name": "lookup finds a key that is present",
+      "code": "eq(lookup({'apple': 3}, 'apple'), 3)"
+    },
+    {
+      "name": "lookup returns the fallback for a missing key",
+      "code": "eq(lookup({'apple': 3}, 'pear'), 'missing')"
+    },
+    {
+      "name": "lookup accepts a custom fallback",
+      "code": "eq(lookup({}, 'pear', 0), 0)"
+    },
+    {
+      "name": "is_listed finds a key",
+      "code": "check(is_listed({'apple': 3}, 'apple'), 'apple is a key of the ledger')"
+    },
+    {
+      "name": "is_listed says no for an absent key",
+      "code": "check(not is_listed({'apple': 3}, 'pear'), 'pear is not in the ledger')"
+    },
+    {
+      "name": "entries returns the pairs",
+      "code": "eq(entries({'a': 1, 'b': 2}), [('a', 1), ('b', 2)])"
+    },
+    {
+      "name": "lookup does not add the key",
+      "code": "ledger = {'apple': 3}\nlookup(ledger, 'pear')\neq(ledger, {'apple': 3})",
+      "hidden": true
+    },
+    {
+      "name": "is_listed checks keys, not values",
+      "code": "check(not is_listed({'apple': 3}, 3), '3 is a value, not a key')",
+      "hidden": true
+    },
+    {
+      "name": "entries of an empty ledger",
+      "code": "eq(entries({}), [])",
+      "hidden": true
+    },
+    {
+      "name": "entries keeps the ledger order",
+      "code": "eq(entries({'z': 1, 'a': 2, 'm': 3}), [('z', 1), ('a', 2), ('m', 3)])",
+      "hidden": true
+    },
+    {
+      "name": "a present key with a falsy value is still present",
+      "code": "eq(lookup({'count': 0, 'empty': ''}, 'count'), 0, 'get(key) or fallback would lose the 0')\neq(lookup({'nothing': None}, 'nothing', 'missing'), None, 'None is a value too')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def lookup(ledger, key, fallback='missing'):\n    return ledger[key]\n\n\ndef is_listed(ledger, key):\n    return key in ledger\n\n\ndef entries(ledger):\n    return list(ledger.items())\n",
+      "reason": "square brackets raise KeyError for a missing key instead of returning the fallback"
+    },
+    {
+      "code": "def lookup(ledger, key, fallback='missing'):\n    return ledger.get(key, fallback)\n\n\ndef is_listed(ledger, key):\n    return key in ledger.values()\n\n\ndef entries(ledger):\n    return list(ledger.items())\n",
+      "reason": "checks the values instead of the keys - 'in' on a dict already checks its keys"
+    },
+    {
+      "code": "def lookup(ledger, key, fallback='missing'):\n    return ledger.get(key, fallback)\n\n\ndef is_listed(ledger, key):\n    return key in ledger\n\n\ndef entries(ledger):\n    return list(ledger)\n",
+      "reason": "list(ledger) gives only the keys, not the (key, value) pairs"
+    },
+    {
+      "code": "def lookup(ledger, key, fallback='missing'):\n    return ledger.get(key) or fallback\n\n\ndef is_listed(ledger, key):\n    return key in ledger\n\n\ndef entries(ledger):\n    return list(ledger.items())\n",
+      "reason": "get(key) or fallback treats a present falsy value as missing"
+    }
+  ]
+}

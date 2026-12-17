@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "vv-005",
+  "region": "variables-village",
+  "order": 5,
+  "kind": "quest",
+  "title": "Two Coins of Truth",
+  "concepts": ["booleans", "comparison"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "At the village market a two-faced coin decides every bargain: heads is True, tails is False. The coin-keeper is a magpie named Pip, and she will not take your word for anything. \"Is it cheaper? Say it as a comparison. Is it the same word? Prove it.\" She taps the counter with her beak. \"And mind your capitals. The coin has no sense of humour.\"\n\nEvery answer you give her must come out as a boolean: True or False, never a number and never a shrug.",
+  "brief": "The market stall has these values:\n\n```python\ncoins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n```\n\nFill in each answer using a comparison:\n\n- `can_buy` = whether `coins` is greater than `cost`\n- `is_broke` = whether `coins` is equal to `0`\n- `words_match` = whether `word_a` is equal to `word_b`\n- `words_differ` = whether `word_a` is not equal to `word_b`\n- `cost_is_lower` = whether `cost` is less than `coins`\n\nEach variable must hold a real boolean (`True` or `False`), and you must not change `coins`, `cost`, `word_a` or `word_b`.",
+  "starter_code": "coins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n\n# TODO: replace each False with a comparison using ==, !=, < or >.\ncan_buy = False\nis_broke = False\nwords_match = False\nwords_differ = False\ncost_is_lower = False\n",
+  "hints": [
+    "A comparison is a question Python answers with True or False: `3 > 2` is True, `3 == 2` is False. You need one question per variable.",
+    "`==` asks \"are these equal?\", `!=` asks \"are these different?\", `<` and `>` ask which side is smaller or larger. Note that `=` assigns, while `==` compares.",
+    "For the words, Python compares strings exactly, character by character: `\"moon\" == \"Moon\"` is False because `m` and `M` are different characters. That should decide both word variables."
+  ],
+  "solution": "coins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n\ncan_buy = coins > cost\nis_broke = coins == 0\nwords_match = word_a == word_b\nwords_differ = word_a != word_b\ncost_is_lower = cost < coins\n",
+  "tests": [
+    {
+      "name": "you can afford it",
+      "code": "check(can_buy is True, 'can_buy should be the boolean True')"
+    },
+    {
+      "name": "you are not broke",
+      "code": "check(is_broke is False, 'is_broke should be the boolean False')"
+    },
+    {
+      "name": "the words do not match",
+      "code": "check(words_match is False, 'moon and Moon are different strings')"
+    },
+    {
+      "name": "the words differ",
+      "code": "check(words_differ is True, 'words_differ should be the boolean True')"
+    },
+    {
+      "name": "the cost is lower than the coins",
+      "code": "check(cost_is_lower is True, 'cost_is_lower should be the boolean True')"
+    },
+    {
+      "name": "the answers are booleans, not numbers",
+      "code": "check(isinstance(can_buy, bool) and isinstance(is_broke, bool) and isinstance(words_match, bool) and isinstance(words_differ, bool) and isinstance(cost_is_lower, bool), 'use comparisons, not 1, 0 or strings')",
+      "hidden": true
+    },
+    {
+      "name": "comparing changed nothing",
+      "code": "eq((coins, cost, word_a, word_b), (12, 5, 'moon', 'Moon'), 'comparisons read values, they do not reassign them')",
+      "hidden": true
+    },
+    {
+      "name": "the word answers agree with each other",
+      "code": "check(words_match is not words_differ, 'two strings either match or they differ, never neither and never both')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "coins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n\ncan_buy = coins < cost\nis_broke = coins == 0\nwords_match = word_a == word_b\nwords_differ = word_a != word_b\ncost_is_lower = cost < coins\n",
+      "reason": "the comparison is backwards: 12 < 5 is False"
+    },
+    {
+      "code": "coins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n\ncan_buy = coins > cost\nis_broke = coins == 0\nwords_match = word_a != word_b\nwords_differ = word_a == word_b\ncost_is_lower = cost < coins\n",
+      "reason": "== asks \"same?\" and != asks \"different?\" — they were swapped"
+    },
+    {
+      "code": "coins = 12\ncost = 5\nword_a = \"moon\"\nword_b = \"Moon\"\n\ncan_buy = coins > cost\nis_broke = coins = 0\nwords_match = word_a == word_b\nwords_differ = word_a != word_b\ncost_is_lower = cost < coins\n",
+      "reason": "a single = assigns instead of comparing; it also overwrites coins with 0"
+    }
+  ],
+  "reward_item": "boolean-coin"
+}

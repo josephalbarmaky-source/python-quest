@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "id": "vv-020",
+  "region": "variables-village",
+  "order": 20,
+  "kind": "boss",
+  "title": "The Type Warden",
+  "concepts": ["types", "collections"],
+  "difficulty": 2,
+  "xp": 100,
+  "lore": "The road out of Variables Village crosses one last bridge, and the bridge is guarded by the Type Warden: a tall figure in a coat of labels, each label naming something that a value could be. The Nameless Gate let you into the village. The Warden decides whether you leave it.\n\n\"Every value must declare itself!\" it booms. \"And every traveller must leave with a proper profile - not a bundle of raw strings.\" It plants its staff. Two tasks, then. Classify what you carry, and forge who you are.",
+  "brief": "The Warden asks two things.\n\n**1. `classify(value)`** - return the *type object* of `value`: `int` for `3`, `str` for `\"3\"`, `bool` for `True`, and so on for lists, tuples and dicts. Do not return the type's name as text.\n\n**2. `forge_profile(raw)`** - `raw` is a tuple of four strings `(name, level, coins, titles)`. Return a dictionary with exactly these keys:\n\n- `\"name\"` - `name` with surrounding whitespace removed and title-cased,\n- `\"level\"` - the level converted to an `int`,\n- `\"coins\"` - the coins converted to a `float`,\n- `\"titles\"` - the titles split into a list of words,\n- `\"veteran\"` - `True` when the converted level is 10 or more, else `False`.\n\n```python\nforge_profile((\" ada \", \"3\", \"12.5\", \"witch of loops\"))\n# {\"name\": \"Ada\", \"level\": 3, \"coins\": 12.5,\n#  \"titles\": [\"witch\", \"of\", \"loops\"], \"veteran\": False}\n```\n\nDo not print anything - return the type and the profile.",
+  "starter_code": "def classify(value):\n    \"\"\"Return the type of value: int for 3, str for \"3\".\"\"\"\n    # TODO: ask the value for its type.\n    return str\n\n\ndef forge_profile(raw):\n    \"\"\"Turn a (name, level, coins, titles) bundle of strings into a clean profile dict.\n\n    forge_profile((\" ada \", \"3\", \"12.5\", \"witch of loops\"))\n    -> {\"name\": \"Ada\", \"level\": 3, \"coins\": 12.5,\n        \"titles\": [\"witch\", \"of\", \"loops\"], \"veteran\": False}\n    \"\"\"\n    # TODO: unpack raw, convert level and coins, tidy the name,\n    # split the titles, and work out veteran = level >= 10.\n    return {}\n",
+  "hints": [
+    "classify needs no chain of comparisons - every Python value already knows its type. Ask it, and hand the answer back.",
+    "`type(3)` gives the type object `int`. In `forge_profile`, unpack the bundle first: `name, level_text, coins_text, titles_text = raw`.",
+    "Convert before comparing: `level = int(level_text)`, then `level >= 10` is a real boolean. Build the dict with braces and one `\"key\": value,` per line, and `titles_text.split()` gives the list of titles."
+  ],
+  "solution": "def classify(value):\n    return type(value)\n\n\ndef forge_profile(raw):\n    name, level_text, coins_text, titles_text = raw\n    level = int(level_text)\n    return {\n        \"name\": name.strip().title(),\n        \"level\": level,\n        \"coins\": float(coins_text),\n        \"titles\": titles_text.split(),\n        \"veteran\": level >= 10,\n    }\n",
+  "tests": [
+    {
+      "name": "classify whole numbers",
+      "code": "check(classify(3) is int, \"classify(3) should be the int type\")"
+    },
+    {
+      "name": "classify text",
+      "code": "check(classify(\"3\") is str, \"classify(\\\"3\\\") should be the str type\")"
+    },
+    {
+      "name": "classify decimals",
+      "code": "check(classify(2.5) is float, \"classify(2.5) should be the float type\")"
+    },
+    {
+      "name": "classify booleans",
+      "code": "check(classify(True) is bool, \"True is a bool; do not lump it in with int\")",
+      "hidden": true
+    },
+    {
+      "name": "classify collections",
+      "code": "check(classify([1, 2]) is list, \"a list should classify as list\")\ncheck(classify((1, 2)) is tuple, \"a tuple should classify as tuple\")\ncheck(classify({\"a\": 1}) is dict, \"a dict should classify as dict\")",
+      "hidden": true
+    },
+    {
+      "name": "profile name is tidied",
+      "code": "eq(forge_profile((\" ada lovelace \", \"3\", \"12.5\", \"countess of numbers\"))[\"name\"], \"Ada Lovelace\")"
+    },
+    {
+      "name": "profile level is an int",
+      "code": "profile = forge_profile((\"Ada\", \"3\", \"12.5\", \"witch\"))\neq(profile[\"level\"], 3)\ncheck(isinstance(profile[\"level\"], int), \"level should be converted to int\")"
+    },
+    {
+      "name": "profile coins are a float",
+      "code": "profile = forge_profile((\"Ada\", \"3\", \"12.5\", \"witch\"))\napprox(profile[\"coins\"], 12.5)\ncheck(isinstance(profile[\"coins\"], float), \"coins should be converted to float\")"
+    },
+    {
+      "name": "titles become a list",
+      "code": "eq(forge_profile((\"Ada\", \"3\", \"12.5\", \"witch of loops\"))[\"titles\"], [\"witch\", \"of\", \"loops\"])"
+    },
+    {
+      "name": "veteran is false below ten",
+      "code": "check(forge_profile((\"Ada\", \"9\", \"0\", \"x\"))[\"veteran\"] is False, \"level 9 is one short of a veteran\")\ncheck(forge_profile((\"Ada\", \"3\", \"0\", \"x\"))[\"veteran\"] is False, \"level 3 is not a veteran\")",
+      "hidden": true
+    },
+    {
+      "name": "veteran is true at ten or more",
+      "code": "check(forge_profile((\"Bo\", \"10\", \"0\", \"x\"))[\"veteran\"] is True, \"level 10 is a veteran\")\ncheck(forge_profile((\"Bo\", \"12\", \"0\", \"x\"))[\"veteran\"] is True, \"level 12 is a veteran\")",
+      "hidden": true
+    },
+    {
+      "name": "the profile has exactly five keys",
+      "code": "eq(sorted(forge_profile((\"Ada\", \"3\", \"1\", \"x\")).keys()), [\"coins\", \"level\", \"name\", \"titles\", \"veteran\"])",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"the Warden wants values returned, not printed\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def classify(value):\n    return str(type(value))\n\n\ndef forge_profile(raw):\n    name, level_text, coins_text, titles_text = raw\n    level = int(level_text)\n    return {\n        \"name\": name.strip().title(),\n        \"level\": level,\n        \"coins\": float(coins_text),\n        \"titles\": titles_text.split(),\n        \"veteran\": level >= 10,\n    }\n",
+      "reason": "str(type(3)) is the text \"<class 'int'>\"; return the type object itself"
+    },
+    {
+      "code": "def classify(value):\n    return type(value)\n\n\ndef forge_profile(raw):\n    name, level_text, coins_text, titles_text = raw\n    return {\n        \"name\": name.strip().title(),\n        \"level\": level_text,\n        \"coins\": float(coins_text),\n        \"titles\": titles_text.split(),\n        \"veteran\": int(level_text) >= 10,\n    }\n",
+      "reason": "level arrives as a string; store the converted int, not the raw text"
+    },
+    {
+      "code": "def classify(value):\n    return type(value)\n\n\ndef forge_profile(raw):\n    name, level_text, coins_text, titles_text = raw\n    level = int(level_text)\n    return {\n        \"name\": name,\n        \"level\": level,\n        \"coins\": float(coins_text),\n        \"titles\": titles_text.split(),\n        \"veteran\": level >= 10,\n    }\n",
+      "reason": "the name still has its spaces and lowercase letters; strip and title it"
+    },
+    {
+      "code": "def classify(value):\n    return type(value)\n\n\ndef forge_profile(raw):\n    name, level_text, coins_text, titles_text = raw\n    level = int(level_text)\n    return {\n        \"name\": name.strip().title(),\n        \"level\": level,\n        \"coins\": float(coins_text),\n        \"titles\": titles_text.split(),\n        \"veteran\": level_text >= \"10\",\n    }\n",
+      "reason": "'3' >= '10' is True because text is compared character by character; convert to int first"
+    }
+  ],
+  "reward_item": "string-scroll"
+}

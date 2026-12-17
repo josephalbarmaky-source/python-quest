@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "vv-032",
+  "region": "variables-village",
+  "order": 32,
+  "kind": "quest",
+  "title": "The Three-Line Scroll",
+  "concepts": ["strings"],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The village archivist is copying an old scroll onto a new one, and she is losing the war against line breaks. \"A string that spans a page needs quotes that span a page,\" she mutters. \"Triple quotes. Three of them, opening and closing, and everything between - every line, every apostrophe, every stray double quote - is just text.\"\n\nShe hands you a blank scroll and a pen. \"Write me three lines. Then an epitaph with an apostrophe in it, and don't you dare escape it. Inside triple quotes an apostrophe is only an apostrophe.\"",
+  "brief": "Create two strings using triple quotes:\n\n- `scroll` - exactly these three lines, with **no trailing newline**:\n\n```\nLine one\nLine two\nLine three\n```\n\n- `epitaph` - exactly these two lines:\n\n```\nThe hero's rest:\nHere lies Ada.\n```\n\nThe apostrophe in `hero's` must be a plain apostrophe - no escaping needed inside triple quotes.",
+  "starter_code": "# TODO: three lines, and no extra newline at the end.\nscroll = \"\"\"TODO\"\"\"\n\n# TODO: two lines: the hero's rest, then Here lies Ada.\nepitaph = \"\"\"TODO\"\"\"\n",
+  "hints": [
+    "Triple quotes let a string run across several lines: everything between the opening and closing triple quotes is part of it, including the line breaks.",
+    "The newline before the closing triple quote is part of the string too. If the closing quotes sit on their own line, you add one extra newline.",
+    "Inside triple quotes both `'` and `\"` are ordinary characters, so the apostrophe in hero's needs no escape at all."
+  ],
+  "solution": "scroll = \"\"\"Line one\nLine two\nLine three\"\"\"\n\nepitaph = \"\"\"The hero's rest:\nHere lies Ada.\"\"\"\n",
+  "tests": [
+    {
+      "name": "scroll is three lines",
+      "code": "eq(scroll.splitlines(), ['Line one', 'Line two', 'Line three'], 'the exact three lines from the brief')"
+    },
+    {
+      "name": "scroll has two line breaks",
+      "code": "eq(scroll.count('\\n'), 2, 'three lines are separated by two newlines')"
+    },
+    {
+      "name": "scroll starts with the first line",
+      "code": "check(scroll.startswith('Line one\\n'), 'the first line is followed by a newline')"
+    },
+    {
+      "name": "epitaph has the apostrophe",
+      "code": "eq(epitaph.splitlines(), [\"The hero's rest:\", 'Here lies Ada.'], 'keep the apostrophe in hero\\'s')"
+    },
+    {
+      "name": "scroll has no trailing newline",
+      "code": "check(not scroll.endswith('\\n'), 'put the closing triple quotes right after Line three')",
+      "hidden": true
+    },
+    {
+      "name": "scroll is exactly 28 characters",
+      "code": "eq(len(scroll), 28, '8 + 1 + 8 + 1 + 10')",
+      "hidden": true
+    },
+    {
+      "name": "epitaph is exactly two lines",
+      "code": "eq(len(epitaph.splitlines()), 2, 'one line for the rest, one for Ada')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "scroll = \"\"\"Line one\nLine two\nLine three\n\"\"\"\n\nepitaph = \"\"\"The hero's rest:\nHere lies Ada.\"\"\"\n",
+      "reason": "closing the triple quotes on their own line adds a third, trailing newline"
+    },
+    {
+      "code": "scroll = \"\"\"Line one\nLine two\"\"\"\n\nepitaph = \"\"\"The hero's rest:\nHere lies Ada.\"\"\"\n",
+      "reason": "drops the third line of the scroll"
+    },
+    {
+      "code": "scroll = \"\"\"Line one\nLine two\nLine three\"\"\"\n\nepitaph = \"\"\"The heros rest:\nHere lies Ada.\"\"\"\n",
+      "reason": "loses the apostrophe in hero's"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-035",
+  "region": "async-archipelago",
+  "order": 35,
+  "kind": "quest",
+  "title": "The Generator Gate",
+  "concepts": ["context managers", "generators"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "The keeper has a short way to write a door: write a generator that opens the gate, `yield`s while the visitor is inside, and closes the gate afterwards. The `contextmanager` spell turns that generator into a full `with` object - the part before the yield is `__enter__`, the part after is `__exit__`.\n\n\"One warning,\" she says. \"If the visitor leaves in a hurry - an exception - the code after the yield must still run. Put the closing in a `finally`, or the gate stays open with the tide coming in.\"",
+  "brief": "Write `@contextlib.contextmanager def tag(name, events)`:\n\n- append `\"<name>\"` to events,\n- `yield` the events list,\n- append `\"</name>\"` in a `finally` block (so it happens even when the body raises).\n\nThen `render(name, actions, events)` uses `with tag(name, events):`, appends each action inside, and returns events.\n\n```python\nrender('p', ['a'], [])   # ['<p>', 'a', '</p>']\n```",
+  "starter_code": "import contextlib\n\n\n@contextlib.contextmanager\ndef tag(name, events):\n    events.append(f\"<{name}>\")\n    # TODO: yield, and close the tag even on errors\n    yield events\n\n\ndef render(name, actions, events):\n    # TODO: use the tag\n    return events\n",
+  "hints": [
+    "`@contextlib.contextmanager` turns a generator with exactly one yield into a context manager.",
+    "Everything before the yield runs on enter; everything after runs on exit.",
+    "A raising body throws the exception back into the generator at the yield - `finally:` guarantees the closing tag still runs."
+  ],
+  "solution": "import contextlib\n\n\n@contextlib.contextmanager\ndef tag(name, events):\n    events.append(f\"<{name}>\")\n    try:\n        yield events\n    finally:\n        events.append(f\"</{name}>\")\n\n\ndef render(name, actions, events):\n    with tag(name, events):\n        for action in actions:\n            events.append(action)\n    return events\n",
+  "tests": [
+    {
+      "name": "a normal block",
+      "code": "eq(render('p', ['a'], []), ['<p>', 'a', '</p>'])"
+    },
+    {
+      "name": "a raising block still closes the tag",
+      "code": "events = []\ntry:\n    with tag('p', events):\n        events.append('x')\n        raise ValueError('boom')\nexcept ValueError:\n    pass\neq(events, ['<p>', 'x', '</p>'])"
+    },
+    {
+      "name": "an empty block",
+      "code": "eq(render('div', [], []), ['<div>', '</div>'])",
+      "hidden": true
+    },
+    {
+      "name": "the yielded value is the list",
+      "code": "events = []\nwith tag('p', events) as inner:\n    check(inner is events, 'yield the events list itself')",
+      "hidden": true
+    },
+    {
+      "name": "nested tags close inside-out",
+      "code": "events = []\nwith tag('a', events):\n    with tag('b', events):\n        pass\neq(events, ['<a>', '<b>', '</b>', '</a>'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef tag(name, events):\n    events.append(f\"<{name}>\")\n    yield events\n    events.append(f\"</{name}>\")\n\n\ndef render(name, actions, events):\n    with tag(name, events):\n        for action in actions:\n            events.append(action)\n    return events\n",
+      "reason": "no try/finally: when the body raises, the closing tag is never appended"
+    },
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef tag(name, events):\n    events.append(f\"</{name}>\")\n    try:\n        yield events\n    finally:\n        events.append(f\"<{name}>\")\n\n\ndef render(name, actions, events):\n    with tag(name, events):\n        for action in actions:\n            events.append(action)\n    return events\n",
+      "reason": "the opening and closing tags are swapped"
+    },
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef tag(name, events):\n    events.append(f\"<{name}>\")\n    try:\n        yield events\n    finally:\n        events.append(f\"</{name}>\")\n\n\ndef render(name, actions, events):\n    with tag(name, events):\n        for action in actions:\n            events.append(action)\n    return f\"{name}: {events}\"\n",
+      "reason": "returns a formatted string instead of the events list"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-007",
+  "region": "loop-forest",
+  "order": 7,
+  "kind": "quest",
+  "title": "The Lantern Keeper",
+  "concepts": [
+    "while"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The Lantern Keeper lives where the canopy gets thin, in a hut full of lamps that are all slightly different shades of warm. Each lamp burns three drops of oil an hour – not two, not four, and the Keeper will correct you.\n\n\"People ask me, 'is there oil left?'\" she says, trimming a wick. \"That is the wrong question. The right one is: is there enough for one more hour? Leftover drops are just a puddle. The lamp goes dark when it cannot finish an hour, not when the last drop is gone.\"",
+  "brief": "Write `lantern_hours(oil)` that returns how many **full hours** a lantern will burn.\n\n- every full hour burns exactly 3 drops\n- an hour only counts if at least 3 drops remain at its start\n- `oil` of 0, 2 or less returns 0\n- use a `while` loop whose condition changes as the oil burns\n\nFor 10 drops you get 3 hours and 1 drop left over.",
+  "starter_code": "def lantern_hours(oil):\n    hours = 0\n    while oil > 0:\n        oil = oil - 3\n        hours += 1\n    return hours\n",
+  "hints": [
+    "The question is not 'is there any oil left' but 'is there enough for one more full hour'.",
+    "Ask whether a full hour is still possible, not whether any oil remains. Each hour burns three drops, and the loop condition is re-checked against the smaller amount.",
+    "Leftover oil under three never lights another hour: for 10 drops you get hours 1 (7 left), 2 (4 left), 3 (1 left) – then the condition is false."
+  ],
+  "solution": "def lantern_hours(oil):\n    hours = 0\n    while oil >= 3:\n        oil -= 3\n        hours += 1\n    return hours\n",
+  "tests": [
+    {
+      "name": "no oil, no light",
+      "code": "eq(lantern_hours(0), 0)"
+    },
+    {
+      "name": "three drops, one hour",
+      "code": "eq(lantern_hours(3), 1)"
+    },
+    {
+      "name": "nine drops, three hours",
+      "code": "eq(lantern_hours(9), 3)"
+    },
+    {
+      "name": "ten drops still only three hours",
+      "code": "eq(lantern_hours(10), 3)",
+      "hidden": true
+    },
+    {
+      "name": "two drops are not an hour",
+      "code": "eq(lantern_hours(2), 0)",
+      "hidden": true
+    },
+    {
+      "name": "one hundred drops",
+      "code": "eq(lantern_hours(100), 33)",
+      "hidden": true
+    },
+    {
+      "name": "negative oil is no light",
+      "code": "eq(lantern_hours(-5), 0)",
+      "hidden": true
+    },
+    {
+      "name": "returns a whole number",
+      "code": "check(isinstance(lantern_hours(7), int), 'hours should be an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def lantern_hours(oil):\n    hours = 0\n    while oil > 0:\n        oil -= 3\n        hours += 1\n    return hours\n",
+      "reason": "counts a partial last hour: 10 drops gives 4 hours, but the fourth hour cannot finish"
+    },
+    {
+      "code": "def lantern_hours(oil):\n    hours = 0\n    while oil >= 2:\n        oil -= 2\n        hours += 1\n    return hours\n",
+      "reason": "burns two drops an hour instead of three"
+    },
+    {
+      "code": "def lantern_hours(oil):\n    hours = 0\n    while oil > 3:\n        oil -= 3\n        hours += 1\n    return hours\n",
+      "reason": "`> 3` refuses to burn when exactly three drops are left, so one full hour is lost"
+    }
+  ]
+}

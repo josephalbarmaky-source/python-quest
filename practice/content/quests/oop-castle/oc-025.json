@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "oc-025",
+  "region": "oop-castle",
+  "order": 25,
+  "kind": "quest",
+  "title": "Equality, Carefully",
+  "concepts": ["dunder methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The seal now compares itself by name, which is wonderful until someone compares it to a string. Then the castle falls over: `AttributeError: 'str' object has no attribute 'name'`. The engraver picks the seal up and sighs.\n\n\"Equality is a conversation, not an ambush,\" she says. \"If the other thing is not a seal, do not grab its collar. Say 'I cannot answer that' and let Python handle the rest politely. `NotImplemented` is not an error - it is manners.\"",
+  "brief": "The `Sigil.__eq__` below crashes when compared to anything that is not a Sigil. Make it safe:\n\n- return `NotImplemented` (or `False`) when `other` is not a `Sigil`,\n- keep comparing by `name` for two Sigils.\n\n```python\nSigil('moon') == Sigil('moon')   # True\nSigil('moon') == 'moon'          # False - not an AttributeError\n```",
+  "starter_code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        # BUG: assumes the other object has a name.\n        return self.name == other.name\n",
+  "hints": [
+    "Guard first: is `other` actually a Sigil? `isinstance(other, Sigil)` answers that.",
+    "When it is not, `return NotImplemented`. Python then tries the other side and finally falls back to False.",
+    "When it is, compare the names. Do not return the string comparison's raw result if you want a guaranteed boolean - but `==` on two strings is already a bool."
+  ],
+  "solution": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        if not isinstance(other, Sigil):\n            return NotImplemented\n        return self.name == other.name\n",
+  "tests": [
+    {
+      "name": "seals still compare by name",
+      "code": "eq(Sigil('moon'), Sigil('moon'))\nne(Sigil('moon'), Sigil('sun'))"
+    },
+    {
+      "name": "comparing to a string is False, not a crash",
+      "code": "check((Sigil('moon') == 'moon') is False, 'a seal is not its name')"
+    },
+    {
+      "name": "the reversed comparison is safe too",
+      "code": "check(('moon' == Sigil('moon')) is False)",
+      "hidden": true
+    },
+    {
+      "name": "comparing to an unrelated object is safe",
+      "code": "class Other:\n    pass\ncheck(Sigil('x') != Other())",
+      "hidden": true
+    },
+    {
+      "name": "not-equal still works between seals",
+      "code": "check(Sigil('a') != Sigil('b'))",
+      "hidden": true
+    },
+    {
+      "name": "a seal is still equal to itself",
+      "code": "sigil = Sigil('moon')\neq(sigil, sigil)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        return self.name == other.name\n",
+      "reason": "the original bug: it grabs other.name without checking that other has a name"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        return self.name == other\n",
+      "reason": "compares the seal's name to the other object, so Sigil('moon') == 'moon' wrongly returns True"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __eq__(self, other):\n        return NotImplemented\n",
+      "reason": "always delegates, so even two identical seals fall back to identity and compare unequal"
+    }
+  ]
+}

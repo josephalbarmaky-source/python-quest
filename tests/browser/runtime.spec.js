@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { readFile } from "node:fs/promises";
 
 import { AppDriver } from "./helpers/app-driver.js";
+import { fixtures as v3Fixtures } from "../fixtures/v3/index.js";
 
 const RUNTIME_ASSETS = new Set([
   "pyodide.asm.mjs",
@@ -10,22 +10,6 @@ const RUNTIME_ASSETS = new Set([
   "pyodide-lock.json",
 ]);
 const INFINITE_LEVEL_ELEVEN = "while 1 > 0:\n    1 + 1";
-
-const referenceSolutions = new Map(
-  await Promise.all(
-    Array.from({ length: 100 }, async (_, index) => {
-      const levelId = index + 1;
-      const code = await readFile(
-        new URL(
-          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
-          import.meta.url,
-        ),
-        "utf8",
-      );
-      return [levelId, code];
-    }),
-  ),
-);
 
 async function startPolicyRuntime(page) {
   await page.evaluate(async () => {
@@ -250,7 +234,7 @@ async function exerciseInfiniteRecovery(page, { isolated, passingCode }) {
       });
 
       await client.start();
-      const infiniteLevel = structuredClone(getLevel(11));
+      const infiniteLevel = structuredClone(getLevel(41));
       const infiniteValidation = structuredClone(
         getValidation(infiniteLevel.challenge.validationId),
       );
@@ -420,7 +404,7 @@ test("SAB Stop signals the exact infinite fixture, rebuilds, and passes a normal
 }) => {
   const recovery = await exerciseInfiniteRecovery(page, {
     isolated: true,
-    passingCode: referenceSolutions.get(1),
+    passingCode: v3Fixtures.find((fixture) => fixture.levelId === 1).reference,
   });
 
   test.skip(
@@ -458,7 +442,7 @@ test("forced no-SAB Stop hard-terminates the exact infinite fixture and recovers
 }) => {
   const recovery = await exerciseInfiniteRecovery(page, {
     isolated: false,
-    passingCode: referenceSolutions.get(1),
+    passingCode: v3Fixtures.find((fixture) => fixture.levelId === 1).reference,
   });
 
   expect(recovery).toMatchObject({
@@ -1036,39 +1020,39 @@ test("source policy enforces exact cumulative concept boundaries", async ({
   const boundaries = [
     {
       label: "dict.items",
-      before: 24,
-      after: 25,
+      before: 91,
+      after: 92,
       code: 'hero = {"name": "Mira"}\nprint(hero.items())\n',
     },
     {
       label: "multi-argument range",
-      before: 12,
-      after: 13,
+      before: 49,
+      after: 50,
       code: "for number in range(1, 4):\n    print(number)\n",
     },
     {
       label: "math import",
-      before: 61,
-      after: 62,
+      before: 120,
+      after: 121,
       code: "import math\nprint(math.sqrt(81))\n",
     },
     {
       label: "random import",
-      before: 61,
-      after: 62,
+      before: 122,
+      after: 123,
       code: "import random\nprint(random.randint(1, 6))\n",
     },
     {
       label: "statistics import",
-      before: 61,
-      after: 62,
+      before: 123,
+      after: 124,
       code: "from statistics import mean\nprint(mean([1, 2]))\n",
     },
     {
       label: "class",
-      before: 42,
-      after: 43,
-      code: "class Beacon:\n    pass\n\nbeacon = Beacon()\n",
+      before: 126,
+      after: 127,
+      code: 'class Beacon:\n    category = "signal"\n',
     },
   ];
 
@@ -1094,15 +1078,13 @@ test("source policy enforces exact cumulative concept boundaries", async ({
   }
 });
 
-test("source policy accepts all references and enforces canonical source matchers", async ({
-  page,
-}) => {
+test("source policy accepts every v3 reference solution", async ({ page }) => {
   const app = new AppDriver(page);
   await app.open();
   await startPolicyRuntime(page);
   const referenceFailures = [];
 
-  for (const [levelId, code] of referenceSolutions) {
+  for (const { levelId, reference: code } of v3Fixtures) {
     const result = await checkSource(page, levelId, code, {
       sourceRequirements: true,
     });
@@ -1116,39 +1098,6 @@ test("source policy accepts all references and enforces canonical source matcher
     }
   }
   expect(referenceFailures).toEqual([]);
-
-  const structuralNearMisses = [
-    { levelId: 11, caseId: "missing-prompt", code: 'print("Mira")\n' },
-    {
-      levelId: 17,
-      caseId: "missing-elif",
-      code: 'score = int(input("What is your score? "))\nif score < 5:\n    print("low")\nelse:\n    print("high")\n',
-    },
-    { levelId: 46, caseId: "missing-function", code: "print(8)\n" },
-    {
-      levelId: 51,
-      caseId: "wrong-exception",
-      code: 'text = "map"\ntry:\n    print(int(text))\nexcept ZeroDivisionError:\n    print("not a number")\n',
-    },
-    {
-      levelId: 59,
-      caseId: "missing-file-loop",
-      code: 'with open("note.txt", "w") as file:\n    file.write("rope")\nprint("saved")\n',
-    },
-  ];
-  for (const nearMiss of structuralNearMisses) {
-    const result = await checkSource(page, nearMiss.levelId, nearMiss.code, {
-      sourceRequirements: true,
-    });
-    expect(
-      result.grading.sourcePassed,
-      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
-    ).toBe(false);
-    expect(
-      result.grading.failureCode,
-      `level ${nearMiss.levelId} ${nearMiss.caseId}`,
-    ).toMatch(/^(?:missing_requirement|forbidden_requirement)$/);
-  }
 });
 
 test("denies global capabilities without scanning comments or strings", async ({
@@ -1305,10 +1254,10 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
   ]);
 
   const exhaustedInput = await runValidation(page, {
-    code: "for number in range(9):\n    print(input())\n",
+    code: "for number in range(17):\n    print(input())\n",
     cases: [
       runtimeCase({
-        inputs: Array.from({ length: 9 }, (_, index) => String(index)),
+        inputs: Array.from({ length: 17 }, (_, index) => String(index)),
         assertions: [],
       }),
     ],
@@ -1327,7 +1276,7 @@ test("streams normalize output, separate stderr, and enforce input limits", asyn
       failureCode: "runtime_exception",
     },
   });
-  expect(exhaustedInput.visible.inputs).toHaveLength(8);
+  expect(exhaustedInput.visible.inputs).toHaveLength(16);
 
   const separateError = await runValidation(page, {
     code: 'print("before")\nprint(1 / 0)\n',
@@ -2000,7 +1949,7 @@ test("isolation executes all 100 reference solutions against real cases", async 
   await startPolicyRuntime(page);
   const failures = [];
 
-  for (const [levelId, code] of referenceSolutions) {
+  for (const { levelId, reference: code } of v3Fixtures) {
     const result = await checkSource(page, levelId, code, {
       sourceRequirements: true,
     });

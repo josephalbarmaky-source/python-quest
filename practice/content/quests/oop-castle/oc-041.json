@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-041",
+  "region": "oop-castle",
+  "order": 41,
+  "kind": "quest",
+  "title": "The First Heir",
+  "concepts": ["inheritance"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle has a family of heroes, and the family has a very stubborn youngest member: the Knight. The Hero class already knows how to be introduced and how to carry a name and a health total. The Knight has decided to rewrite all of it from scratch, badly, in a tiny notebook.\n\nThe old hero looks at the notebook, then at the Knight. \"You are one of us,\" she says. \"You do not have to re-learn how to have a name. Put the notebook down. Keep the bloodline. An empty knight is a complete knight if the family is complete.\"\n\nThat is inheritance: the child class says `(Hero)` and gets the parent's methods for free.",
+  "brief": "`Hero` already has `__init__(self, name, hp)` and `greet(self)`.\n\n`Knight` currently overrides `__init__` badly. Make it inherit everything by giving it an **empty body**:\n\n```python\nclass Knight(Hero):\n    pass\n```\n\n```python\nknight = Knight('Ada', 10)\nknight.name    # 'Ada'\nknight.hp      # 10\nknight.greet() # 'I am Ada, hero of the castle.'\n```\n\nDo not copy the methods into Knight - inherit them.",
+  "starter_code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    # BUG: this throws away the family's __init__.\n    def __init__(self):\n        self.name = \"Knight\"\n",
+  "hints": [
+    "A subclass with no methods of its own inherits everything: `class Knight(Hero): pass`.",
+    "The parent's `__init__` is only called automatically if you do not override it. Delete the bad override.",
+    "If you ever do need your own `__init__`, call `super().__init__(...)` - but here the answer is an empty body."
+  ],
+  "solution": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    pass\n",
+  "tests": [
+    {
+      "name": "the name is inherited",
+      "code": "eq(Knight('Ada', 10).name, 'Ada')"
+    },
+    {
+      "name": "the health is inherited",
+      "code": "eq(Knight('Ada', 10).hp, 10)"
+    },
+    {
+      "name": "the greeting is inherited",
+      "code": "eq(Knight('Ada', 10).greet(), 'I am Ada, hero of the castle.')"
+    },
+    {
+      "name": "a knight is a hero",
+      "code": "check(isinstance(Knight('A', 1), Hero), 'Knight should be a subclass of Hero')",
+      "hidden": true
+    },
+    {
+      "name": "the method really comes from Hero",
+      "code": "check(Knight.greet is Hero.greet, 'do not copy or override greet - inherit it')",
+      "hidden": true
+    },
+    {
+      "name": "the constructor comes from Hero",
+      "code": "check(Knight.__init__ is Hero.__init__, 'an empty body inherits __init__ too')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self):\n        self.name = \"Knight\"\n",
+      "reason": "keeps the bad override, so a Knight has no hp and accepts no arguments"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n",
+      "reason": "works, but copies the parent's methods instead of inheriting them"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight:\n    pass\n",
+      "reason": "Knight is not a subclass at all: it inherits nothing"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-018",
+  "region": "loop-forest",
+  "order": 18,
+  "kind": "quest",
+  "title": "Index and Value",
+  "concepts": [
+    "for",
+    "lists",
+    "enumerate"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The herb shelves of Loop Forest are long, and the labels have been falling off for years. A healer needs to know not just that a herb is on the shelf, but exactly where - the third jar from the left, the eleventh, every single one - because a shelf position is how you actually find the thing again.\n\nA hedge-witch with spectacles on her forehead and another pair in her hand explains it to you. \"A for loop usually gives you the herb and hides the shelf number. But some days you need both at once: the number and the thing wearing it.\" She taps a jar. \"Python has a charm for this. It is called enumerate, and it hands you a pair on every step: index, then item.\"\n\nShe gives you a list of shelf contents and a herb to hunt for.",
+  "brief": "Write a function `find_all(items, target)`:\n\n- Return a list of **every index** where `target` appears in `items`, in order.\n- If `target` appears nowhere (or the list is empty), return `[]`.\n\n```python\nfind_all([\"a\", \"b\", \"a\"], \"a\") -> [0, 2]\nfind_all([\"a\", \"b\"], \"z\") -> []\n```\n\nUse `for index, item in enumerate(items):` so you have the position and the value at the same time.",
+  "starter_code": "def find_all(items, target):\n    \"\"\"Return every index where target appears.\n\n    find_all([\"a\", \"b\", \"a\"], \"a\") -> [0, 2]\n    \"\"\"\n    positions = []\n    # TODO: enumerate(items) gives (index, item) pairs.\n    # TODO: append the index when item == target.\n    return positions\n",
+  "hints": [
+    "You need two things from each step of the loop: where you are and what is there. A plain `for item in items` throws the where away.",
+    "`enumerate(items)` yields `(0, items[0])`, `(1, items[1])`, ... so `for index, item in enumerate(items):` unpacks both in one line.",
+    "```\nfor index, item in enumerate(items):\n    if item == target:\n        positions.append(index)\n```\nAppend the index, not the item - the healer already knows which herb it is; she needs the shelf number."
+  ],
+  "solution": "def find_all(items, target):\n    positions = []\n    for index, item in enumerate(items):\n        if item == target:\n            positions.append(index)\n    return positions\n",
+  "tests": [
+    {
+      "name": "two jars of the same herb",
+      "code": "eq(find_all(['a', 'b', 'a'], 'a'), [0, 2])"
+    },
+    {
+      "name": "no such herb on the shelf",
+      "code": "eq(find_all(['a', 'b'], 'z'), [])"
+    },
+    {
+      "name": "an empty shelf",
+      "code": "eq(find_all([], 'a'), [])"
+    },
+    {
+      "name": "the position is returned, not the herb",
+      "code": "eq(find_all(['a', 'b'], 'b'), [1])"
+    },
+    {
+      "name": "every jar matches",
+      "code": "eq(find_all(['x', 'x', 'x'], 'x'), [0, 1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "numbers work the same way",
+      "code": "eq(find_all([5, 1, 5], 5), [0, 2])",
+      "hidden": true
+    },
+    {
+      "name": "the shelf is not rearranged",
+      "code": "items = ['a', 'b', 'a']\nfind_all(items, 'a')\neq(items, ['a', 'b', 'a'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def find_all(items, target):\n    positions = []\n    for index, item in enumerate(items):\n        if item == target:\n            positions.append(item)\n    return positions\n",
+      "reason": "appends the item instead of its index"
+    },
+    {
+      "code": "def find_all(items, target):\n    positions = []\n    for index, item in enumerate(items):\n        if item == target:\n            positions.append(index + 1)\n    return positions\n",
+      "reason": "off-by-one: enumerate already counts from 0, so +1 shifts every shelf number"
+    },
+    {
+      "code": "def find_all(items, target):\n    positions = []\n    for index, item in enumerate(items):\n        if item == target:\n            positions.append(index)\n            break\n    return positions\n",
+      "reason": "stops at the first match, so later jars of the same herb are missed"
+    }
+  ]
+}

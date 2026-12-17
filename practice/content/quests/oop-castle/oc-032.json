@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-032",
+  "region": "oop-castle",
+  "order": 32,
+  "kind": "quest",
+  "title": "The Secret Name",
+  "concepts": ["encapsulation"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The vault keeper has a secret, and she has written it with two underscores, which she believes makes it invisible. A passing compiler disagrees. \"It is not invisible,\" the compiler says. \"It is *renamed*. Your `__secret` becomes `_Vault__secret` - the class name in front, like a family name on a school uniform. Anyone who knows the convention can say it out loud.\"\n\nThe keeper is horrified. You are delighted. \"Show me,\" she says. \"Show me both names - the one I think I have, and the one that is actually there.\"",
+  "brief": "Inside `class Vault`, the attribute `self.__secret` is stored as `_Vault__secret` (name mangling). Write `peek(vault)` returning the tuple:\n\n```python\n(hasattr(vault, \"__secret\"), vault._Vault__secret)\n```\n\nSo for `Vault('gold')` it returns `(False, 'gold')`: the double-underscore name is not really there, but the mangled one is.\n\n```python\npeek(Vault('gold'))   # (False, 'gold')\n```",
+  "starter_code": "class Vault:\n    def __init__(self, secret):\n        self.__secret = secret\n\n    def reveal(self):\n        return self.__secret\n\n\ndef peek(vault):\n    # TODO: show the truth about name mangling\n    return (False, None)\n",
+  "hints": [
+    "From outside the class, `vault.__secret` does not exist - the name was mangled with the class name.",
+    "The mangled form is `_Vault__secret`: one underscore, the class name, then the attribute name.",
+    "`hasattr(vault, \"__secret\")` is the honest first element; `vault._Vault__secret` is the honest second."
+  ],
+  "solution": "class Vault:\n    def __init__(self, secret):\n        self.__secret = secret\n\n    def reveal(self):\n        return self.__secret\n\n\ndef peek(vault):\n    return (hasattr(vault, \"__secret\"), vault._Vault__secret)\n",
+  "tests": [
+    {
+      "name": "the double-underscore name is a fiction",
+      "code": "eq(peek(Vault('gold')), (False, 'gold'))"
+    },
+    {
+      "name": "the method still sees the secret",
+      "code": "eq(Vault('gold').reveal(), 'gold')"
+    },
+    {
+      "name": "the mangled name is really there",
+      "code": "check(hasattr(Vault('gold'), '_Vault__secret'), 'the attribute lives under _Vault__secret')",
+      "hidden": true
+    },
+    {
+      "name": "writing the mangled name changes the secret",
+      "code": "vault = Vault('gold')\nvault._Vault__secret = 'iron'\neq(vault.reveal(), 'iron')",
+      "hidden": true
+    },
+    {
+      "name": "peek sees the current value",
+      "code": "vault = Vault('moon')\nvault._Vault__secret = 'sun'\neq(peek(vault), (False, 'sun'))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Vault:\n    def __init__(self, secret):\n        self.__secret = secret\n\n    def reveal(self):\n        return self.__secret\n\n\ndef peek(vault):\n    return (hasattr(vault, '_Vault__secret'), vault._Vault__secret)\n",
+      "reason": "the first element asks about the mangled name, so it is True - the brief asks about the double-underscore name"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, secret):\n        self.__secret = secret\n\n    def reveal(self):\n        return self.__secret\n\n\ndef peek(vault):\n    return (hasattr(vault, '__secret'), vault.__secret)\n",
+      "reason": "reads vault.__secret from outside the class, which raises AttributeError"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, secret):\n        self.__secret = secret\n\n    def reveal(self):\n        return self.__secret\n\n\ndef peek(vault):\n    return (False, None)\n",
+      "reason": "never looks at the vault at all"
+    }
+  ]
+}

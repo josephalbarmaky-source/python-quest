@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-052",
+  "region": "loop-forest",
+  "order": 52,
+  "kind": "quest",
+  "title": "The Grid Walker",
+  "concepts": ["lists", "nested loops"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "West of the Stitch Sisters' clearing, the forest floor is laid out in tidy rows of mossy stones. Each stone carries a small number, and the Grid Walker - a heron with very long legs - refuses to cross unless you can tell it two things at once: the weight of every row and the weight of every column.\n\n\"Rows are easy,\" it says, tapping one long toe after another. \"You walk them. Columns are the trick: you stand still and let the rows walk past you, always taking the same stone from each one. Do both, and I will carry you over.\"",
+  "brief": "Write `grid_totals(grid)` that returns a tuple `(row_totals, col_totals)`:\n\n- `grid` is a list of rows; each row is a list of integers and all rows have the same length.\n- `row_totals` is a list with the sum of each row, in order.\n- `col_totals` is a list with the sum of each column, in order.\n- An empty grid gives `([], [])`.\n\n```\ngrid_totals([[1, 2, 3], [4, 5, 6]]) -> ([6, 15], [5, 7, 9])\n```\n\nUse nested loops: one pass for the rows and one for the columns.",
+  "starter_code": "def grid_totals(grid):\n    \"\"\"Add up every row and every column of a grid.\n\n    grid_totals([[1, 2], [3, 4]]) -> ([3, 7], [4, 6])\n    \"\"\"\n    row_totals = []\n    for row in grid:\n        # TODO: add up the values in this row and append the total.\n        pass\n    col_totals = []\n    # TODO: for each column index, walk every row and add up row[index].\n    return row_totals, col_totals\n",
+  "hints": [
+    "Rows and columns are the same problem seen from two angles. For a row you walk the values; for a column you walk the rows, always picking the same position.",
+    "Columns are driven by an index: `for col in range(len(grid[0]))` gives one number per column, and the inner `for row in grid:` adds `row[col]`.",
+    "Create a fresh `total = 0` at the top of every row and every column. A total created outside both loops keeps growing across them."
+  ],
+  "solution": "def grid_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n\n    col_totals = []\n    if grid:\n        for col in range(len(grid[0])):\n            total = 0\n            for row in grid:\n                total += row[col]\n            col_totals.append(total)\n    return row_totals, col_totals\n",
+  "tests": [
+    {
+      "name": "a two by three grid",
+      "code": "eq(grid_totals([[1, 2, 3], [4, 5, 6]]), ([6, 15], [5, 7, 9]))"
+    },
+    {
+      "name": "one row",
+      "code": "eq(grid_totals([[1, 2, 3]]), ([6], [1, 2, 3]))"
+    },
+    {
+      "name": "one column",
+      "code": "eq(grid_totals([[1], [2], [3]]), ([1, 2, 3], [6]))"
+    },
+    {
+      "name": "an empty grid",
+      "code": "eq(grid_totals([]), ([], []))"
+    },
+    {
+      "name": "a single stone",
+      "code": "eq(grid_totals([[7]]), ([7], [7]))"
+    },
+    {
+      "name": "negatives cancel",
+      "code": "eq(grid_totals([[-1, 1], [-2, 2]]), ([0, 0], [-3, 3]))",
+      "hidden": true
+    },
+    {
+      "name": "a longer than wide grid",
+      "code": "eq(grid_totals([[1, 2], [3, 4], [5, 6]]), ([3, 7, 11], [9, 12]))",
+      "hidden": true
+    },
+    {
+      "name": "all zeros stay zero",
+      "code": "eq(grid_totals([[0, 0], [0, 0]]), ([0, 0], [0, 0]))",
+      "hidden": true
+    },
+    {
+      "name": "rows and columns really differ",
+      "code": "eq(grid_totals([[1, 1, 1], [2, 2, 2], [3, 3, 3]]), ([3, 6, 9], [6, 6, 6]))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def grid_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n    col_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        col_totals.append(total)\n    return row_totals, col_totals\n",
+      "reason": "computes each column as if it were a row"
+    },
+    {
+      "code": "def grid_totals(grid):\n    row_totals = []\n    total = 0\n    for row in grid:\n        for value in row:\n            total += value\n        row_totals.append(total)\n    col_totals = []\n    if grid:\n        for col in range(len(grid[0])):\n            total = 0\n            for row in grid:\n                total += row[col]\n            col_totals.append(total)\n    return row_totals, col_totals\n",
+      "reason": "the row total is never reset between rows, so each row sum includes every row before it"
+    },
+    {
+      "code": "def grid_totals(grid):\n    row_totals = []\n    for row in grid:\n        total = 0\n        for value in row:\n            total += value\n        row_totals.append(total)\n    col_totals = []\n    if grid:\n        for col in range(len(grid[0])):\n            total = 0\n            for row in grid:\n                total += row[col]\n            col_totals.append(total)\n    return col_totals, row_totals\n",
+      "reason": "returns the column totals first and the row totals second"
+    }
+  ]
+}

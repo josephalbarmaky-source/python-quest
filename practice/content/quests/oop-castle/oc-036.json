@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-036",
+  "region": "oop-castle",
+  "order": 36,
+  "kind": "quest",
+  "title": "The Derived Property",
+  "concepts": ["properties"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle census keeps a card for every resident: first name, last name, age. Everything else on the card is a consequence. The full name is the two names with a space; adulthood is a question about the age. The clerk used to write all five fields by hand, and the cards disagreed with themselves constantly - one resident was listed as an adult at age twelve because nobody updated the second field when they fixed the first.\n\n\"Do not store consequences,\" the clerk says. \"Derive them. When the parts change, the whole should change with them, without anyone remembering to update anything.\"",
+  "brief": "The `Person` class stores `first`, `last` and `age`. Add two read-only properties:\n\n- `full_name` - `\"<first> <last>\"`,\n- `is_adult` - `True` when `age >= 18`, else `False`.\n\n```python\nperson = Person('Ada', 'Lovelace', 36)\nperson.full_name   # 'Ada Lovelace'\nperson.is_adult    # True\nperson.age = 10\nperson.is_adult    # False\n```\n\nBoth are computed from the current fields every time - no stored copies.",
+  "starter_code": "class Person:\n    def __init__(self, first, last, age):\n        self.first = first\n        self.last = last\n        self.age = age\n\n    # TODO: full_name property\n    # TODO: is_adult property\n",
+  "hints": [
+    "Each property is a method decorated with `@property` that returns an expression built from the current fields.",
+    "`full_name` is an f-string joining the two parts with a space; `is_adult` is a comparison.",
+    "Do not set `self.full_name` in `__init__` - that would freeze it. Compute it in the getter."
+  ],
+  "solution": "class Person:\n    def __init__(self, first, last, age):\n        self.first = first\n        self.last = last\n        self.age = age\n\n    @property\n    def full_name(self):\n        return f\"{self.first} {self.last}\"\n\n    @property\n    def is_adult(self):\n        return self.age >= 18\n",
+  "tests": [
+    {
+      "name": "the full name",
+      "code": "eq(Person('Ada', 'Lovelace', 36).full_name, 'Ada Lovelace')"
+    },
+    {
+      "name": "renaming a part updates the whole",
+      "code": "person = Person('Ada', 'Lovelace', 36)\nperson.first = 'Grace'\neq(person.full_name, 'Grace Lovelace')"
+    },
+    {
+      "name": "adulthood is a question about age",
+      "code": "eq((Person('Kid', 'Small', 10).is_adult, Person('Grown', 'Tall', 30).is_adult), (False, True))"
+    },
+    {
+      "name": "the boundary is eighteen",
+      "code": "eq((Person('A', 'B', 17).is_adult, Person('A', 'B', 18).is_adult), (False, True))",
+      "hidden": true
+    },
+    {
+      "name": "aging flips the property",
+      "code": "person = Person('A', 'B', 17)\nperson.age = 18\neq(person.is_adult, True)",
+      "hidden": true
+    },
+    {
+      "name": "the properties are read-only",
+      "code": "person = Person('A', 'B', 10)\nraises(AttributeError, setattr, person, 'full_name', 'X')\nraises(AttributeError, setattr, person, 'is_adult', True)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Person:\n    def __init__(self, first, last, age):\n        self.first = first\n        self.last = last\n        self.age = age\n        self.full_name = f\"{first} {last}\"\n        self.is_adult = age >= 18\n",
+      "reason": "stores the consequences once, so they go stale when a field changes"
+    },
+    {
+      "code": "class Person:\n    def __init__(self, first, last, age):\n        self.first = first\n        self.last = last\n        self.age = age\n\n    @property\n    def full_name(self):\n        return f\"{self.first} {self.last}\"\n\n    @property\n    def is_adult(self):\n        return self.age > 18\n",
+      "reason": "off by one: an eighteen-year-old is already an adult"
+    },
+    {
+      "code": "class Person:\n    def __init__(self, first, last, age):\n        self.first = first\n        self.last = last\n        self.age = age\n\n    @property\n    def full_name(self):\n        return self.first\n\n    @property\n    def is_adult(self):\n        return self.age >= 18\n",
+      "reason": "the full name forgets the last name"
+    }
+  ]
+}

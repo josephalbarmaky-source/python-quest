@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "vv-045",
+  "region": "variables-village",
+  "order": 45,
+  "kind": "quest",
+  "title": "Sets of Strange Stones",
+  "concepts": [
+    "sets"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The quarry north of Variables Village is full of strange stones. Some are identical twins, some share a vein of colour, and some refuse to appear together at all. The stonekeeper used to sort them into lists, but lists keep every duplicate and remember every arrival.\n\nA set is different: it keeps each stone once and forgets the order entirely. The stonekeeper hands you a basket and asks for four answers - what is unique, what is in both piles, what is in either, and what is only here.",
+  "brief": "Write four helpers for the stonekeeper. Each one takes collections (lists or sets) and returns a `set`.\n\n- `unique(items)` - the distinct items, repeats counted once.\n- `together(a, b)` - every item from both collections (union).\n- `shared(a, b)` - only the items in both (intersection).\n- `only(a, b)` - items in `a` that are not in `b` (difference).\n\nExample: `unique(['ruby', 'ruby', 'opal'])` is `{'ruby', 'opal'}`.\n\nDo not print anything.",
+  "starter_code": "def unique(items):\n    # TODO: return a set, so repeats collapse.\n    return list(items)\n\n\ndef together(a, b):\n    # TODO: keep every stone from both collections.\n    return set(a) & set(b)\n\n\ndef shared(a, b):\n    # TODO: keep only the stones in both collections.\n    return set(a) | set(b)\n\n\ndef only(a, b):\n    # TODO: keep the stones in a that are not in b.\n    return set(b) - set(a)\n",
+  "hints": [
+    "Sets ignore order and duplicates. Which set operator means both, which means either, and which means one but not the other?",
+    "`a | b` is union, `a & b` is intersection, `a - b` is difference. `set(items)` turns any collection into a set.",
+    "For `only(a, b)` the order matters: `set(a) - set(b)` keeps what is in `a` but not `b`, while `set(b) - set(a)` is the opposite."
+  ],
+  "solution": "def unique(items):\n    return set(items)\n\n\ndef together(a, b):\n    return set(a) | set(b)\n\n\ndef shared(a, b):\n    return set(a) & set(b)\n\n\ndef only(a, b):\n    return set(a) - set(b)\n",
+  "tests": [
+    {
+      "name": "unique collapses repeats",
+      "code": "eq(unique(['ruby', 'ruby', 'opal']), {'ruby', 'opal'})"
+    },
+    {
+      "name": "unique returns a set",
+      "code": "check(isinstance(unique(['a']), set), 'unique should return a set')"
+    },
+    {
+      "name": "together merges both piles",
+      "code": "eq(together({'a'}, {'b', 'a'}), {'a', 'b'})"
+    },
+    {
+      "name": "shared keeps the common stones",
+      "code": "eq(shared({'ruby', 'opal', 'jade'}, {'opal', 'jade', 'amber'}), {'opal', 'jade'})"
+    },
+    {
+      "name": "shared accepts lists too",
+      "code": "eq(shared(['a', 'b'], ['b', 'c']), {'b'})",
+      "hidden": true
+    },
+    {
+      "name": "only keeps the difference",
+      "code": "eq(only({'a', 'b'}, {'b', 'c'}), {'a'})"
+    },
+    {
+      "name": "only is not symmetric",
+      "code": "eq(only({'b', 'c'}, {'a', 'b'}), {'c'})",
+      "hidden": true
+    },
+    {
+      "name": "empty collections behave",
+      "code": "eq(shared(set(), {'a'}), set())\neq(together(set(), {'a'}), {'a'})",
+      "hidden": true
+    },
+    {
+      "name": "duplicates count once",
+      "code": "eq(len(unique([1, 1, 1])), 1)",
+      "hidden": true
+    },
+    {
+      "name": "order does not matter",
+      "code": "eq(unique(['b', 'a', 'b']), {'a', 'b'})"
+    },
+    {
+      "name": "together accepts lists",
+      "code": "eq(together(['a'], ['b']), {'a', 'b'})",
+      "hidden": true
+    },
+    {
+      "name": "only accepts lists",
+      "code": "eq(only([1, 2, 3], [2]), {1, 3})",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def unique(items):\n    return list(items)\n\n\ndef together(a, b):\n    return set(a) | set(b)\n\n\ndef shared(a, b):\n    return set(a) & set(b)\n\n\ndef only(a, b):\n    return set(a) - set(b)\n",
+      "reason": "returns a list, so repeats survive and the result is not a set"
+    },
+    {
+      "code": "def unique(items):\n    return set(items)\n\n\ndef together(a, b):\n    return set(a) | set(b)\n\n\ndef shared(a, b):\n    return set(a) | set(b)\n\n\ndef only(a, b):\n    return set(a) - set(b)\n",
+      "reason": "uses union for shared - intersection keeps only what appears in both piles"
+    },
+    {
+      "code": "def unique(items):\n    return set(items)\n\n\ndef together(a, b):\n    return set(a) | set(b)\n\n\ndef shared(a, b):\n    return set(a) & set(b)\n\n\ndef only(a, b):\n    return set(b) - set(a)\n",
+      "reason": "swaps the operands of the difference, so it returns what is only in b"
+    }
+  ]
+}

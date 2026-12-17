@@ -51,19 +51,6 @@ export function resolveStarterCode(
   return `${upstreamCode}${starter.append}`;
 }
 
-const EXAMPLE_INPUTS = Object.freeze({
-  11: ["east"],
-  12: ["Ari"],
-  13: ["7"],
-  14: ["green"],
-  15: [],
-  16: ["yes"],
-  17: ["15"],
-  18: ["Noa", "3"],
-});
-
-const EXAMPLE_SEED_FILES = Object.freeze({});
-
 export function buildProgressThrough(levelId, referenceSolutions = new Map()) {
   const highestUnlockedLevelId = Math.min(Math.max(levelId, 1), levels.length);
   const completed = {};
@@ -165,8 +152,6 @@ export async function runCodeWithPolicy(
       useSourceRequirements,
       visibleOnlyRequested,
       useExampleValidation,
-      exampleInputsByLevel = {},
-      exampleSeedFilesByLevel = {},
     }) => {
       const initialize = async () => {
         if (globalThis.__pythonQuestCurriculumPolicyClient) {
@@ -190,52 +175,8 @@ export async function runCodeWithPolicy(
       const sourceValidation = structuredClone(
         getValidation(level.challenge.validationId),
       );
-      const normalizeStdout = (value = "") =>
-        String(value).replace(/\r\n/g, "\n");
-      const buildExampleValidation = (levelArg, validation) => {
-        const exampleStdout = normalizeStdout(
-          levelArg?.lesson?.example?.stdout ?? "",
-        );
-        const explicitInputs = exampleInputsByLevel[levelArg?.id];
-        const authoredInputs = validation.cases.find(
-          (testCase) => testCase.visibility === "visible",
-        )?.inputs;
-        const inheritedInputs = Array.isArray(explicitInputs)
-          ? explicitInputs
-          : Array.isArray(authoredInputs)
-            ? authoredInputs
-            : [];
-        const explicitSeedFiles = exampleSeedFilesByLevel[levelArg?.id];
-        const inheritedSeedFiles = explicitSeedFiles
-          ? structuredClone(explicitSeedFiles)
-          : {};
-        return {
-          id: `${validation.id}-example`,
-          policy: structuredClone(validation.policy),
-          source: { require: [], forbid: [] },
-          cases: [
-            {
-              id: "visible",
-              visibility: "visible",
-              inputs: inheritedInputs,
-              seedFiles: inheritedSeedFiles,
-              setup: [],
-              assertions: [
-                {
-                  type: "inputsConsumed",
-                  count: inheritedInputs.length,
-                },
-                {
-                  type: "stdoutExact",
-                  value: exampleStdout,
-                },
-              ],
-            },
-          ],
-        };
-      };
       const validation = useExampleValidation
-        ? buildExampleValidation(level, sourceValidation)
+        ? structuredClone(getValidation(level.lesson.validationId))
         : sourceValidation;
       if (!useSourceRequirements) {
         validation.source = { require: [], forbid: [] };
@@ -266,8 +207,6 @@ export async function runCodeWithPolicy(
       useSourceRequirements: sourceRequirements,
       visibleOnlyRequested: visibleOnly,
       useExampleValidation: forExample,
-      exampleInputsByLevel: EXAMPLE_INPUTS,
-      exampleSeedFilesByLevel: EXAMPLE_SEED_FILES,
     },
   );
 }

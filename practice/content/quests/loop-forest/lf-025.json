@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-025",
+  "region": "loop-forest",
+  "order": 25,
+  "kind": "quest",
+  "title": "The Collatz Path",
+  "concepts": ["while", "arithmetic"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "There is a path behind the grove that nobody has ever fully mapped. Step onto an even stone and it halves under you. Step onto an odd one and it throws you forward: three times as far, plus one. Every traveller who has tried it has eventually arrived at the stone marked 1, where the path politely stops. Nobody can prove it always will. The forest finds this hilarious.",
+  "brief": "Write `collatz_steps(n)` that counts how many steps it takes to reach 1 starting from `n`:\n\n- if `n` is even, the next value is `n // 2`\n- if `n` is odd (and greater than 1), the next value is `3 * n + 1`\n- count every transformation, and stop when `n == 1`\n- if `n < 1`, return `0`\n\n```\ncollatz_steps(1) -> 0\ncollatz_steps(6) -> 8     # 6, 3, 10, 5, 16, 8, 4, 2, 1\n```\n\nUse a `while` loop and `%` to decide even or odd.",
+  "starter_code": "def collatz_steps(n):\n    \"\"\"Count the steps from n to 1 on the Collatz path.\n\n    collatz_steps(6) -> 8\n    \"\"\"\n    steps = 0\n    while n > 1:\n        # TODO: halve n when it is even, otherwise use 3 * n + 1.\n        n = n // 2\n        # TODO: count the step you just took.\n    return steps\n",
+  "hints": [
+    "Keep two things: the current stone `n` and a tally of how many times you have moved.",
+    "`n % 2 == 0` tells you the stone is even. `n // 2` is integer halving - `n / 2` would leave a float behind.",
+    "`while n > 1:` pick the next `n`, then `steps += 1` at the end of every round. The loop ends by itself at 1."
+  ],
+  "solution": "def collatz_steps(n):\n    steps = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        steps += 1\n    return steps\n",
+  "tests": [
+    {
+      "name": "one is already home",
+      "code": "eq(collatz_steps(1), 0)"
+    },
+    {
+      "name": "six takes eight steps",
+      "code": "eq(collatz_steps(6), 8)"
+    },
+    {
+      "name": "two takes one step",
+      "code": "eq(collatz_steps(2), 1)"
+    },
+    {
+      "name": "four takes two steps",
+      "code": "eq(collatz_steps(4), 2)"
+    },
+    {
+      "name": "three takes seven steps",
+      "code": "eq(collatz_steps(3), 7)",
+      "hidden": true
+    },
+    {
+      "name": "twenty-seven is a long path",
+      "code": "eq(collatz_steps(27), 111)",
+      "hidden": true
+    },
+    {
+      "name": "zero and negatives do nothing",
+      "code": "eq(collatz_steps(0), 0)\neq(collatz_steps(-5), 0)",
+      "hidden": true
+    },
+    {
+      "name": "returns a whole number",
+      "code": "check(isinstance(collatz_steps(10), int), 'count steps with an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def collatz_steps(n):\n    steps = 1\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n        steps += 1\n    return steps\n",
+      "reason": "starts the count at 1, so reaching 1 already counts as a step"
+    },
+    {
+      "code": "def collatz_steps(n):\n    steps = 0\n    while n > 1 and n % 2 == 0:\n        n = n // 2\n        steps += 1\n    return steps\n",
+      "reason": "only follows even numbers - an odd stone should jump to 3n+1, not stop the walk"
+    },
+    {
+      "code": "def collatz_steps(n):\n    steps = 0\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = n - 1\n        steps += 1\n    return steps\n",
+      "reason": "odd numbers should jump to 3n+1, not step down by one"
+    },
+    {
+      "code": "def collatz_steps(n):\n    while n > 1:\n        if n % 2 == 0:\n            n = n // 2\n        else:\n            n = 3 * n + 1\n    return n\n",
+      "reason": "returns the final value (always 1) instead of the number of steps"
+    }
+  ]
+}

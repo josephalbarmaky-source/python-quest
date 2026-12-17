@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "lf-013",
+  "region": "loop-forest",
+  "order": 13,
+  "kind": "quest",
+  "title": "Range with a Start",
+  "concepts": ["for", "range"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The old road through Loop Forest is measured in milestones: stone 0, stone 1, stone 2, and onward until the road forgets to exist. Two rangers share each stretch of it. One walks from the first stone of the stretch; the other takes over at the finish stone. The handover is strict. The finish stone belongs to the next ranger, not to you.\n\nA young ranger is drawing up the day's patrol and getting it wrong in the most human way: she keeps claiming the finish stone too. \"But I walked to it,\" she protests. \"You walked up to it,\" says the older ranger. \"There is a difference, and the difference is one stone.\"\n\nShe hands you the map and asks you to list the stones that belong to a stretch.",
+  "brief": "Write a function `stones_on_path(start, finish)`:\n\n- Return the list of stone numbers you pass on a stretch that begins at `start` and ends at the milestone `finish`.\n- `finish` is **exclusive**: the stone numbered `finish` belongs to the next ranger.\n- If `start` is not less than `finish`, the stretch is empty: return `[]`.\n\n```python\nstones_on_path(3, 6) -> [3, 4, 5]\nstones_on_path(4, 4) -> []\n```\n\n`range(start, finish)` already knows this rule - use it.",
+  "starter_code": "def stones_on_path(start, finish):\n    \"\"\"Return the stone numbers from start up to (not including) finish.\n\n    stones_on_path(3, 6) -> [3, 4, 5]\n    \"\"\"\n    stones = []\n    # TODO: loop with range(start, finish).\n    # TODO: append each number to stones.\n    return stones\n",
+  "hints": [
+    "Think of a stretch of path: you step onto the start stone, and you stop *before* the finish stone because someone else is standing on it.",
+    "`range(start, finish)` is exactly that walk. It begins at `start` and stops one short of `finish` - always.",
+    "`for number in range(start, finish): stones.append(number)`. Notice that `range(4, 4)` produces nothing at all, and `range(7, 3)` also produces nothing, so the empty cases take care of themselves."
+  ],
+  "solution": "def stones_on_path(start, finish):\n    stones = []\n    for number in range(start, finish):\n        stones.append(number)\n    return stones\n",
+  "tests": [
+    {
+      "name": "a stretch from 0 to 3",
+      "code": "eq(stones_on_path(0, 3), [0, 1, 2])"
+    },
+    {
+      "name": "the finish stone belongs to the next ranger",
+      "code": "eq(stones_on_path(5, 8), [5, 6, 7])"
+    },
+    {
+      "name": "an empty stretch has no stones",
+      "code": "eq(stones_on_path(4, 4), [])"
+    },
+    {
+      "name": "a one-step stretch is a single stone",
+      "code": "eq(stones_on_path(5, 6), [5])",
+      "hidden": true
+    },
+    {
+      "name": "the road can start below zero",
+      "code": "eq(stones_on_path(-2, 1), [-2, -1, 0])",
+      "hidden": true
+    },
+    {
+      "name": "walking backwards finds nothing",
+      "code": "eq(stones_on_path(7, 3), [])",
+      "hidden": true
+    },
+    {
+      "name": "every stone is a whole number",
+      "code": "stones = stones_on_path(2, 5)\neq(len(stones), 3)\ncheck(isinstance(stones[0], int))"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def stones_on_path(start, finish):\n    stones = []\n    for number in range(start, finish + 1):\n        stones.append(number)\n    return stones\n",
+      "reason": "claims the finish stone too: range already stops before finish, so +1 is one stone too many"
+    },
+    {
+      "code": "def stones_on_path(start, finish):\n    stones = []\n    for number in range(start, finish - 1):\n        stones.append(number)\n    return stones\n",
+      "reason": "drops the last stone of the stretch: range(start, finish) was already exclusive"
+    },
+    {
+      "code": "def stones_on_path(start, finish):\n    stones = []\n    for number in range(finish):\n        stones.append(number)\n    return stones\n",
+      "reason": "ignores start entirely and walks from 0"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "ff-033",
+  "region": "function-forge",
+  "order": 33,
+  "kind": "quest",
+  "title": "The Factorial Forge",
+  "concepts": ["recursion", "functions"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Factorial Forge is the loudest room in the region: hammers multiplying, plates stacking into towers whose size is 1 × 2 × 3 × ... The smith shouts over the din that a factorial is just a product that keeps asking a smaller version of itself for help. \"Five plates? Take five, times the four-plate tower. Four? Four times three. And the one-plate tower is just one plate – that is where it stops.\"\n\nShe hands you a blank order slip. The Forge will stamp whatever you return, but it checks every plate.",
+  "brief": "Write `factorial(n)` that returns `n! = n * (n-1) * ... * 1`, using recursion. By convention `0!` and `1!` are both `1`, so the base case is `n <= 1`. Assume `n >= 0`.\n\n```\nfactorial(0) -> 1\nfactorial(5) -> 120\n```",
+  "starter_code": "def factorial(n):\n    # TODO: base case – 0 and 1 both have factorial 1.\n    # TODO: recursive case – n times factorial(n - 1).\n    pass\n",
+  "hints": [
+    "Each factorial contains the one before it: 5! = 5 * 4!. The function is allowed to use itself on a smaller number.",
+    "Every recursion needs a wall: `if n <= 1: return 1`. Without it the chain of calls never ends.",
+    "After the base case: `return n * factorial(n - 1)`. One line – the multiplication happens as the calls unwind."
+  ],
+  "solution": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n",
+  "tests": [
+    {
+      "name": "zero is one",
+      "code": "eq(factorial(0), 1, '0! is 1 by convention')"
+    },
+    {
+      "name": "one is one",
+      "code": "eq(factorial(1), 1)"
+    },
+    {
+      "name": "five is one hundred twenty",
+      "code": "eq(factorial(5), 120)"
+    },
+    {
+      "name": "ten is big",
+      "code": "eq(factorial(10), 3628800)"
+    },
+    {
+      "name": "four is twenty-four",
+      "code": "value = factorial(4)\neq(value, 24)\ncheck(isinstance(value, int), 'factorial should return a whole number')",
+      "hidden": true
+    },
+    {
+      "name": "seven is five thousand forty",
+      "code": "eq(factorial(7), 5040)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def factorial(n):\n    return n * factorial(n - 1)\n",
+      "reason": "no base case, so the calls never stop (RecursionError)"
+    },
+    {
+      "code": "def factorial(n):\n    if n == 0:\n        return 0\n    return n * factorial(n - 1)\n",
+      "reason": "returns 0 for 0! – and that zero poisons every other result, but 0! is 1"
+    },
+    {
+      "code": "def factorial(n):\n    total = 1\n    for i in range(1, n):\n        total *= i\n    return total\n",
+      "reason": "range stops before n, so it computes (n-1)! instead of n!"
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "lf-010",
+  "region": "loop-forest",
+  "order": 10,
+  "kind": "boss",
+  "title": "The Rootbound Sentinel",
+  "concepts": [
+    "if",
+    "while",
+    "break",
+    "continue"
+  ],
+  "difficulty": 3,
+  "xp": 110,
+  "lore": "The first ring of Loop Forest has a gate made of roots, and the roots have a guard. The Rootbound Sentinel is older than the trail signs and twice as stubborn. It has no eyes, but it hears every command you give it, and it reacts: it steps, it backs away, it rests, and when it has heard enough nonsense it simply stops.\n\nTravellers who rush it find it three strikes deep and going nowhere. Travellers who listen learn the shape of it: one command at a time, a position that never goes below the gate, and a walk that ends when the Sentinel decides it ends. The loop vine around its wrist grows in circles – but always terminates.",
+  "brief": "Write `sentinel_walk(commands)` that simulates the Sentinel and returns a tuple `(position, strikes)`.\n\nStart with `position = 0` and `strikes = 0`. Read the commands one at a time with a `while` loop:\n\n- `\"step\"` – move forward: `position += 1`\n- `\"back\"` – move back, but **never below 0**: at the gate it stays at 0\n- `\"rest\"` – do nothing else this round, then move on to the next command (`continue`)\n- `\"halt\"` – stop reading commands entirely (`break`)\n- **any other word** – add a strike. When `strikes` reaches 3, stop the walk (`break`)\n\n```\nsentinel_walk(['step', 'step', 'back'])               ->  (1, 0)\nsentinel_walk(['mumble', 'mumble', 'mumble', 'step']) ->  (0, 3)\n```",
+  "starter_code": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    # TODO: walk the commands with a while loop.\n    #   \"halt\" -> break        \"rest\" -> continue\n    #   \"step\" -> forward      \"back\" -> back, but never below 0\n    #   anything else -> a strike; three strikes end the walk\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        # TODO: react to the command here.\n        pass\n    return (position, strikes)\n",
+  "hints": [
+    "You are the Sentinel: keep a position, a strike count and an index, and read exactly one command per turn.",
+    "\"break\" leaves the whole loop; \"continue\" skips to the next round. Which command should do which? \"halt\" means never again, \"rest\" means not this time.",
+    "After `index += 1`, handle `\"halt\"` first (break), then `\"rest\"` (continue). Only then the movement branches.",
+    "For `\"back\"`, the clamp is an `if` inside the branch: only subtract when `position > 0`. For unknown words, add a strike and break immediately when it reaches 3."
+  ],
+  "solution": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        if command == \"halt\":\n            break\n        if command == \"rest\":\n            continue\n        if command == \"step\":\n            position += 1\n        elif command == \"back\":\n            if position > 0:\n                position -= 1\n        else:\n            strikes += 1\n            if strikes == 3:\n                break\n    return (position, strikes)\n",
+  "tests": [
+    {
+      "name": "nothing to do",
+      "code": "eq(sentinel_walk([]), (0, 0))"
+    },
+    {
+      "name": "steps forward",
+      "code": "eq(sentinel_walk(['step', 'step', 'step']), (3, 0))"
+    },
+    {
+      "name": "back never leaves the gate",
+      "code": "eq(sentinel_walk(['back', 'back']), (0, 0))"
+    },
+    {
+      "name": "steps and backs cancel",
+      "code": "eq(sentinel_walk(['step', 'step', 'back']), (1, 0))"
+    },
+    {
+      "name": "halt ends the walk",
+      "code": "eq(sentinel_walk(['step', 'halt', 'step', 'step']), (1, 0))"
+    },
+    {
+      "name": "unknown words are strikes",
+      "code": "eq(sentinel_walk(['mumble', 'step']), (1, 1))"
+    },
+    {
+      "name": "rest is neither a step nor a strike",
+      "code": "eq(sentinel_walk(['rest', 'rest', 'step']), (1, 0))",
+      "hidden": true
+    },
+    {
+      "name": "three strikes stop the walk",
+      "code": "eq(sentinel_walk(['mumble', 'mumble', 'mumble', 'step']), (0, 3))",
+      "hidden": true
+    },
+    {
+      "name": "halt before any move",
+      "code": "eq(sentinel_walk(['halt', 'step']), (0, 0))",
+      "hidden": true
+    },
+    {
+      "name": "a mixed walk",
+      "code": "eq(sentinel_walk(['step', 'mumble', 'step', 'halt', 'back']), (2, 1))",
+      "hidden": true
+    },
+    {
+      "name": "back at the gate with a strike",
+      "code": "eq(sentinel_walk(['back', 'mumble', 'back']), (0, 1))",
+      "hidden": true
+    },
+    {
+      "name": "two strikes then a halt",
+      "code": "eq(sentinel_walk(['mumble', 'mumble', 'halt', 'mumble']), (0, 2))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        if command == \"halt\":\n            break\n        if command == \"rest\":\n            break\n        if command == \"step\":\n            position += 1\n        elif command == \"back\":\n            if position > 0:\n                position -= 1\n        else:\n            strikes += 1\n            if strikes == 3:\n                break\n    return (position, strikes)\n",
+      "reason": "rest should skip one round with continue, not end the whole walk"
+    },
+    {
+      "code": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        if command == \"halt\":\n            break\n        if command == \"rest\":\n            continue\n        if command == \"step\":\n            position += 1\n        elif command == \"back\":\n            position -= 1\n        else:\n            strikes += 1\n            if strikes == 3:\n                break\n    return (position, strikes)\n",
+      "reason": "back can walk below the gate – the position needs a floor at 0"
+    },
+    {
+      "code": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        if command == \"halt\":\n            break\n        if command == \"rest\":\n            continue\n        if command == \"step\":\n            position += 1\n        elif command == \"back\":\n            if position > 0:\n                position -= 1\n        else:\n            strikes += 1\n    return (position, strikes)\n",
+      "reason": "three strikes should end the walk, but the loop keeps reading"
+    },
+    {
+      "code": "def sentinel_walk(commands):\n    position = 0\n    strikes = 0\n    index = 0\n    while index < len(commands):\n        command = commands[index]\n        index += 1\n        if command == \"rest\":\n            continue\n        if command == \"step\":\n            position += 1\n        elif command == \"back\":\n            if position > 0:\n                position -= 1\n        else:\n            strikes += 1\n            if strikes == 3:\n                break\n    return (position, strikes)\n",
+      "reason": "halt falls through to the strike branch instead of stopping the walk"
+    }
+  ],
+  "reward_item": "loop-vine"
+}

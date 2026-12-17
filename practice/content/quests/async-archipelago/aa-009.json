@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-009",
+  "region": "async-archipelago",
+  "order": 9,
+  "kind": "quest",
+  "title": "The Chain of Blame",
+  "concepts": ["exceptions", "try/except"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The lighthouse keeper's logbook has one page nobody can read. It is full of settings - numbers, mostly - and every so often a line that is not a number at all. When a bad line is read, the old keeper doesn't just complain; she writes down what she was doing, pins the original complaint behind it, and signs both. \"A blame with no chain is just a mood,\" she says. \"I want to see the cause. The real one, in its own handwriting.\"\n\nShe hands you the book. The rule is simple: when you re-raise, raise your own `BadSetting` - and use `from err` so the original `ValueError` stays attached as the cause.",
+  "brief": "Define `class BadSetting(Exception)` and write `load_setting(text)`:\n\n- convert `text` with `int(text)` and return the result;\n- if that raises `ValueError`, raise `BadSetting(f\"bad setting: {text!r}\")` **from** the original error.\n\nThe `!r` matters: `\"nope\"` is shown with its quotes, so the message reads `bad setting: 'nope'`.\n\nThen write `explain(text)`:\n\n- call `load_setting(text)`;\n- if it raises `BadSetting`, return a tuple `(str(err), type(err.__cause__).__name__)`;\n- if it succeeds, return `(str(value), \"ok\")`.",
+  "starter_code": "class BadSetting(Exception):\n    \"\"\"A setting that cannot be read.\"\"\"\n    pass\n\n\ndef load_setting(text):\n    \"\"\"Convert text to an int, or raise BadSetting.\"\"\"\n    # TODO: catch the ValueError and re-raise BadSetting from it.\n    return int(text)\n\n\ndef explain(text):\n    \"\"\"Describe what happened: (message, cause type) or (value, \"ok\").\"\"\"\n    # TODO: call load_setting and describe the chain.\n    return (text, \"ok\")\n",
+  "hints": [
+    "`raise NewError(...) from err` links the new exception to the old one. The old one becomes `__cause__`.",
+    "`f\"{text!r}\"` is `repr(text)`: it keeps the quotes around a string. `f\"{text}\"` would drop them.",
+    "In `load_setting`: `try: return int(text)` / `except ValueError as err: raise BadSetting(...) from err`. In `explain`: catch `BadSetting as err` and return `(str(err), type(err.__cause__).__name__)`."
+  ],
+  "solution": "class BadSetting(Exception):\n    \"\"\"A setting that cannot be read.\"\"\"\n\n\ndef load_setting(text):\n    \"\"\"Convert text to an int, or raise BadSetting.\"\"\"\n    try:\n        return int(text)\n    except ValueError as err:\n        raise BadSetting(f\"bad setting: {text!r}\") from err\n\n\ndef explain(text):\n    \"\"\"Describe what happened: (message, cause type) or (value, \"ok\").\"\"\"\n    try:\n        value = load_setting(text)\n    except BadSetting as err:\n        return (str(err), type(err.__cause__).__name__)\n    return (str(value), \"ok\")\n",
+  "tests": [
+    {
+      "name": "a number loads",
+      "code": "eq(load_setting('12'), 12)"
+    },
+    {
+      "name": "spaces are fine for int",
+      "code": "eq(load_setting(' 8 '), 8)"
+    },
+    {
+      "name": "bad text raises BadSetting",
+      "code": "err = raises(BadSetting, load_setting, 'nope')\neq(str(err), \"bad setting: 'nope'\")"
+    },
+    {
+      "name": "the cause survives",
+      "code": "err = raises(BadSetting, load_setting, 'nope')\ncheck(isinstance(err.__cause__, ValueError), 'the original ValueError should stay attached with from')"
+    },
+    {
+      "name": "explain names message and cause",
+      "code": "eq(explain('nope'), (\"bad setting: 'nope'\", 'ValueError'))"
+    },
+    {
+      "name": "a decimal is a bad setting too",
+      "code": "eq(explain('1.5'), (\"bad setting: '1.5'\", 'ValueError'))",
+      "hidden": true
+    },
+    {
+      "name": "a good setting explains itself",
+      "code": "eq(explain('12'), ('12', 'ok'))",
+      "hidden": true
+    },
+    {
+      "name": "BadSetting is an exception",
+      "code": "check(issubclass(BadSetting, Exception), 'BadSetting should inherit from Exception')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class BadSetting(Exception):\n    pass\n\n\ndef load_setting(text):\n    try:\n        return int(text)\n    except ValueError:\n        raise BadSetting(f\"bad setting: {text!r}\")\n\n\ndef explain(text):\n    try:\n        value = load_setting(text)\n    except BadSetting as err:\n        return (str(err), type(err.__cause__).__name__)\n    return (str(value), \"ok\")\n",
+      "reason": "without from err, __cause__ is None and explain reports NoneType"
+    },
+    {
+      "code": "class BadSetting(Exception):\n    pass\n\n\ndef load_setting(text):\n    try:\n        return int(text)\n    except ValueError as err:\n        raise BadSetting(f\"bad setting: {text}\") from err\n\n\ndef explain(text):\n    try:\n        value = load_setting(text)\n    except BadSetting as err:\n        return (str(err), type(err.__cause__).__name__)\n    return (str(value), \"ok\")\n",
+      "reason": "drops the !r, so the quotes around the bad text disappear"
+    },
+    {
+      "code": "class BadSetting(Exception):\n    pass\n\n\ndef load_setting(text):\n    try:\n        return int(text)\n    except ValueError as err:\n        raise BadSetting(f\"bad setting: {text!r}\") from err\n\n\ndef explain(text):\n    try:\n        value = load_setting(text)\n    except BadSetting as err:\n        return (str(err), type(err).__name__)\n    return (str(value), \"ok\")\n",
+      "reason": "reports BadSetting instead of its cause - the chain is the point"
+    }
+  ]
+}

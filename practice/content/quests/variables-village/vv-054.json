@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "id": "vv-054",
+  "region": "variables-village",
+  "order": 54,
+  "kind": "quest",
+  "title": "What Shape Are You?",
+  "concepts": [
+    "type conversion"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "At the edge of the fairground stands a booth with a crooked sign: WHAT SHAPE ARE YOU? Inside, a clerk with too many spectacles pushes a mirror toward you. \"Hold up a value,\" she says. \"The mirror tells us what it really is. Not what it looks like. What it is.\"\n\nYou hold up `3`. The mirror says `int`. You hold up `\"3\"`. It says `str`, and the clerk nods wisely. You hold up `True`, and the mirror hesitates - because `True` is a boolean, but it is also, technically, an integer wearing a hat. Your job is to make the mirror honest.",
+  "brief": "Write three little inspectors:\n\n- `shape_of(value)` returns the short type name as a string: `bool`, `int`, `float`, `str`, `list`, `tuple`, `dict`, `set`, `none` (for `None`) or `unknown` for anything else. Use a dictionary from type to name - no `if` needed.\n- `is_number(value)` returns `True` only for real numbers: an `int` or a `float`, but **not** a `bool`.\n- `convert(value, target)` looks up `target` in the given `CONVERTERS` dictionary and calls that converter on `value`, e.g. `convert(\"42\", \"int\")` returns `42`.\n\nStick to the tools you have: dictionary lookup, `.get`, `isinstance`, and `and` / `not`.\n\nAn unknown `target` should raise `KeyError` (index the `CONVERTERS` dictionary; do not silently fall back to another converter).",
+  "starter_code": "SHAPE_NAMES = {}\n\nCONVERTERS = {\n    \"int\": int,\n    \"float\": float,\n    \"str\": str,\n    \"list\": list,\n    \"tuple\": tuple,\n    \"set\": set,\n}\n\n\ndef shape_of(value):\n    # TODO: fill SHAPE_NAMES with type -> short name pairs, then look up type(value).\n    # Tip: SHAPE_NAMES.get(type(value), \"unknown\") handles the fallback.\n    return \"unknown\"\n\n\ndef is_number(value):\n    # TODO: int or float -- but True is technically an int, so exclude bools.\n    return False\n\n\ndef convert(value, target):\n    # TODO: find the converter named target in CONVERTERS and call it on value.\n    return value\n",
+  "hints": [
+    "The mirror asks three different questions: what type is this (exactly), is it a number (carefully), and can I turn it into another type (on request). Read each function's line in the brief as its own tiny task.",
+    "`type(value)` gives the exact type, and types can be dictionary keys: `{int: \"int\", str: \"str\"}`. `isinstance(value, (int, float))` asks whether a value is one of several types - but `isinstance(True, int)` is True, so you must also check `not isinstance(value, bool)`. `CONVERTERS[target]` is a function; call it with `(value)`.",
+    "For `shape_of`: put every type you know in `SHAPE_NAMES`, including `type(None)`, then `return SHAPE_NAMES.get(type(value), \"unknown\")`. For `is_number`: combine the isinstance check with `and not ...`. For `convert`: one lookup followed by one call, `CONVERTERS[target](value)`."
+  ],
+  "solution": "SHAPE_NAMES = {\n    bool: \"bool\",\n    int: \"int\",\n    float: \"float\",\n    str: \"str\",\n    list: \"list\",\n    tuple: \"tuple\",\n    dict: \"dict\",\n    set: \"set\",\n    type(None): \"none\",\n}\n\nCONVERTERS = {\n    \"int\": int,\n    \"float\": float,\n    \"str\": str,\n    \"list\": list,\n    \"tuple\": tuple,\n    \"set\": set,\n}\n\n\ndef shape_of(value):\n    return SHAPE_NAMES.get(type(value), \"unknown\")\n\n\ndef is_number(value):\n    return isinstance(value, (int, float)) and not isinstance(value, bool)\n\n\ndef convert(value, target):\n    return CONVERTERS[target](value)\n",
+  "tests": [
+    {
+      "name": "knows an int",
+      "code": "eq(shape_of(3), 'int')"
+    },
+    {
+      "name": "knows a string",
+      "code": "eq(shape_of('hi'), 'str')"
+    },
+    {
+      "name": "bool is not just an int",
+      "code": "eq(shape_of(True), 'bool', 'True is a bool, even though isinstance(True, int) is True')"
+    },
+    {
+      "name": "a bool is not a number",
+      "code": "check(is_number(True) is False, 'is_number(True) should be False')"
+    },
+    {
+      "name": "real numbers count",
+      "code": "check(is_number(3.5) is True, 'is_number(3.5) should be True')"
+    },
+    {
+      "name": "converts text to int",
+      "code": "eq(convert('42', 'int'), 42)"
+    },
+    {
+      "name": "None has a shape too",
+      "code": "eq(shape_of(None), 'none', 'None should be reported as none')",
+      "hidden": true
+    },
+    {
+      "name": "collections keep their shape",
+      "code": "eq(shape_of([]), 'list')",
+      "hidden": true
+    },
+    {
+      "name": "converts text to a list of characters",
+      "code": "eq(convert('abc', 'list'), ['a', 'b', 'c'])",
+      "hidden": true
+    },
+    {
+      "name": "unknown targets raise",
+      "code": "raises(KeyError, convert, 1, 'dragon')",
+      "hidden": true
+    },
+    {
+      "name": "every collection keeps its shape",
+      "code": "eq((shape_of(1.5), shape_of((1,)), shape_of({}), shape_of({1})), ('float', 'tuple', 'dict', 'set'))",
+      "hidden": true
+    },
+    {
+      "name": "unknown objects are unknown",
+      "code": "eq(shape_of(object()), 'unknown')",
+      "hidden": true
+    },
+    {
+      "name": "plain ints are numbers, text is not",
+      "code": "check(is_number(3) is True and is_number('3') is False, 'is_number accepts int/float but not bool or str')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "SHAPE_NAMES = {\n    int: \"int\",\n    float: \"float\",\n    str: \"str\",\n    list: \"list\",\n    tuple: \"tuple\",\n    dict: \"dict\",\n    set: \"set\",\n    type(None): \"none\",\n}\n\nCONVERTERS = {\"int\": int, \"float\": float, \"str\": str, \"list\": list, \"tuple\": tuple, \"set\": set}\n\n\ndef shape_of(value):\n    return SHAPE_NAMES.get(type(value), \"unknown\")\n\n\ndef is_number(value):\n    return isinstance(value, (int, float)) and not isinstance(value, bool)\n\n\ndef convert(value, target):\n    return CONVERTERS[target](value)\n",
+      "reason": "forgot that bool is a subclass of int: without a bool entry, True is reported as an int"
+    },
+    {
+      "code": "SHAPE_NAMES = {\n    bool: \"bool\",\n    int: \"int\",\n    float: \"float\",\n    str: \"str\",\n    list: \"list\",\n    tuple: \"tuple\",\n    dict: \"dict\",\n    set: \"set\",\n    type(None): \"none\",\n}\n\nCONVERTERS = {\"int\": int, \"float\": float, \"str\": str, \"list\": list, \"tuple\": tuple, \"set\": set}\n\n\ndef shape_of(value):\n    return SHAPE_NAMES.get(type(value), \"unknown\")\n\n\ndef is_number(value):\n    return isinstance(value, (int, float))\n\n\ndef convert(value, target):\n    return CONVERTERS[target](value)\n",
+      "reason": "isinstance(True, int) is True: booleans count as numbers unless you exclude them"
+    },
+    {
+      "code": "SHAPE_NAMES = {\n    bool: \"bool\",\n    int: \"int\",\n    float: \"float\",\n    str: \"str\",\n    list: \"list\",\n    tuple: \"tuple\",\n    dict: \"dict\",\n    set: \"set\",\n    type(None): \"none\",\n}\n\nCONVERTERS = {\"int\": int, \"float\": float, \"str\": str, \"list\": list, \"tuple\": tuple, \"set\": set}\n\n\ndef shape_of(value):\n    return SHAPE_NAMES.get(type(value), \"unknown\")\n\n\ndef is_number(value):\n    return isinstance(value, (int, float)) and not isinstance(value, bool)\n\n\ndef convert(value, target):\n    return str(value)\n",
+      "reason": "turned everything into text instead of using the requested target converter"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "ff-064",
+  "region": "function-forge",
+  "order": 64,
+  "kind": "quest",
+  "title": "The Final Trail",
+  "concepts": ["functions", "lists", "sorting", "higher-order functions"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The last trail before the Sovereign's hall is lined with signposts, and every signpost is one small spell you already know: tidy the words, throw away the noise, measure what is left, put the best first, carve the final sign. No single sign is clever. Together they are a road.\n\nThe ranger at the trailhead hands you a blank board. \"Build the road out of small pieces,\" she says. \"A forge that does five things in one breath is a forge you cannot repair.\"",
+  "brief": "Build the word forge out of six small functions:\n\n- `normalise(text)` - lowercase the text and split it into a list of words (`text.lower().split()`).\n- `meaningful(words)` - keep only words that are not in `STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}`.\n- `lengths(words)` - turn each word into a `(word, len(word))` pair, in order.\n- `top(entries, n)` - sort pairs by length **descending**, then alphabetically by word, and take the first `n`.\n- `render(entries)` - join the pairs as `\"word(length)\"`, separated by `\", \"`. An empty list renders as `\"\"`.\n- `word_forge(text, n=3)` - compose all five: normalise → meaningful → lengths → top → render.\n\n```python\nword_forge('the quick brown fox and the lazy dog', 3)\n# 'brown(5), quick(5), lazy(4)'\n```",
+  "starter_code": "STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}\n\n\ndef normalise(text):\n    # TODO: lowercase and split into words.\n    return text.split()\n\n\ndef meaningful(words):\n    # TODO: drop the stopwords.\n    return words\n\n\ndef lengths(words):\n    # TODO: (word, length) pairs.\n    return [(word, 0) for word in words]\n\n\ndef top(entries, n):\n    # TODO: longest first, ties alphabetical, keep n.\n    return entries[:n]\n\n\ndef render(entries):\n    # TODO: 'word(length), ...'\n    return \"\"\n\n\ndef word_forge(text, n=3):\n    # TODO: chain the five helpers.\n    return \"\"\n",
+  "hints": [
+    "Each helper is tiny on its own. Write and trust them one at a time: list comprehension for `lengths`, a filtered list for `meaningful`.",
+    "For `top`, `sorted` accepts a tuple key: sort by `(-length, word)` so longer words come first and ties fall alphabetically. Remember `sorted` returns a new list.",
+    "`render` is a `', '.join(...)` of f-strings. `word_forge` is one nested call - or a few named intermediate variables if that reads better."
+  ],
+  "solution": "STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}\n\n\ndef normalise(text):\n    return text.lower().split()\n\n\ndef meaningful(words):\n    return [word for word in words if word not in STOPWORDS]\n\n\ndef lengths(words):\n    return [(word, len(word)) for word in words]\n\n\ndef top(entries, n):\n    return sorted(entries, key=lambda pair: (-pair[1], pair[0]))[:n]\n\n\ndef render(entries):\n    return \", \".join(f\"{word}({length})\" for word, length in entries)\n\n\ndef word_forge(text, n=3):\n    return render(top(lengths(meaningful(normalise(text))), n))\n",
+  "tests": [
+    {
+      "name": "normalise tidies and splits",
+      "code": "eq(normalise('The Cat and the HAT'), ['the', 'cat', 'and', 'the', 'hat'])"
+    },
+    {
+      "name": "meaningful drops stopwords",
+      "code": "eq(meaningful(['the', 'cat', 'of', 'hat']), ['cat', 'hat'])"
+    },
+    {
+      "name": "lengths pairs words with their size",
+      "code": "eq(lengths(['ab', 'c']), [('ab', 2), ('c', 1)])"
+    },
+    {
+      "name": "top is longest first, ties alphabetical",
+      "code": "eq(top([('a', 1), ('b', 3), ('c', 3)], 2), [('b', 3), ('c', 3)])"
+    },
+    {
+      "name": "render carves the sign",
+      "code": "eq(render([('ab', 2), ('c', 1)]), 'ab(2), c(1)')"
+    },
+    {
+      "name": "the whole forge",
+      "code": "eq(word_forge('the quick brown fox and the lazy dog', 3), 'brown(5), quick(5), lazy(4)')"
+    },
+    {
+      "name": "an empty sign renders empty",
+      "code": "eq(render([]), '')",
+      "hidden": true
+    },
+    {
+      "name": "the forge survives an empty text",
+      "code": "eq(word_forge(''), '')",
+      "hidden": true
+    },
+    {
+      "name": "asking for more than there is",
+      "code": "eq(word_forge('one two', 10), 'one(3), two(3)')",
+      "hidden": true
+    },
+    {
+      "name": "duplicate words are counted separately",
+      "code": "eq(word_forge('echo echo echo', 2), 'echo(4), echo(4)')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}\n\n\ndef normalise(text):\n    return text.lower().split()\n\n\ndef meaningful(words):\n    return [word for word in words if word not in STOPWORDS]\n\n\ndef lengths(words):\n    return [(word, len(word)) for word in words]\n\n\ndef top(entries, n):\n    return sorted(entries, key=lambda pair: pair[1])[:n]\n\n\ndef render(entries):\n    return \", \".join(f\"{word}({length})\" for word, length in entries)\n\n\ndef word_forge(text, n=3):\n    return render(top(lengths(meaningful(normalise(text))), n))\n",
+      "reason": "top sorts shortest first: the sign leads with the least important words"
+    },
+    {
+      "code": "STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}\n\n\ndef normalise(text):\n    return text.split()\n\n\ndef meaningful(words):\n    return [word for word in words if word not in STOPWORDS]\n\n\ndef lengths(words):\n    return [(word, len(word)) for word in words]\n\n\ndef top(entries, n):\n    return sorted(entries, key=lambda pair: (-pair[1], pair[0]))[:n]\n\n\ndef render(entries):\n    return \", \".join(f\"{word}({length})\" for word, length in entries)\n\n\ndef word_forge(text, n=3):\n    return render(top(lengths(meaningful(normalise(text))), n))\n",
+      "reason": "normalise forgets to lowercase, so 'The' is not recognised as a stopword"
+    },
+    {
+      "code": "STOPWORDS = {\"the\", \"a\", \"an\", \"and\", \"of\", \"to\"}\n\n\ndef normalise(text):\n    return text.lower().split()\n\n\ndef meaningful(words):\n    return [word for word in words if word not in STOPWORDS]\n\n\ndef lengths(words):\n    return [(word, len(word)) for word in words]\n\n\ndef top(entries, n):\n    return sorted(entries, key=lambda pair: (-pair[1], pair[0]))[:n]\n\n\ndef render(entries):\n    return \" \".join(f\"{word}: {length}\" for word, length in entries)\n\n\ndef word_forge(text, n=3):\n    return render(top(lengths(meaningful(normalise(text))), n))\n",
+      "reason": "render uses the wrong separator and format: the brief asks for word(length) joined by a comma and a space"
+    }
+  ]
+}

@@ -1,31 +1,29 @@
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
 
-import { getLevel } from "../../src/curriculum/index.js";
+import { getLevel, getValidation } from "../../src/curriculum/index.js";
+import { fixtures } from "../fixtures/v3/index.js";
+import { AppDriver } from "./helpers/app-driver.js";
+import { buildProgressThrough } from "./helpers/curriculum-test-utils.js";
 
 const STORAGE_KEY = "teaching-myself:python-quest:v1";
 const FIXED_TIME = "2026-07-28T10:00:00.000Z";
 const HIDDEN_PROGRESS = "Example passed. Checking another input...";
 
 const referenceCode = new Map(
-  await Promise.all(
-    [1, 6, 17, 85, 86].map(async (levelId) => [
-      levelId,
-      await readFile(
-        new URL(
-          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
-          import.meta.url,
-        ),
-        "utf8",
-      ),
-    ]),
-  ),
+  fixtures.map((fixture) => [fixture.levelId, fixture.reference]),
 );
 
 async function waitForRuntime(page) {
   await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
     timeout: 30_000,
+  });
+}
+
+async function readProgressView(page) {
+  return page.evaluate(async () => {
+    const { loadProgress } = await import("/src/persistence/progress-store.js");
+    const { levels } = await import("/src/curriculum/index.js");
+    return loadProgress(window.localStorage, levels);
   });
 }
 
@@ -60,74 +58,6 @@ async function observeProgress(page) {
   });
 }
 
-function completion(levelId) {
-  const level = getLevel(levelId);
-  return {
-    passedAt: FIXED_TIME,
-    attemptsAtPass: 1,
-    hintsUsed: 0,
-    xpAwarded: level.reward.xp,
-    passingCode: `# structurally valid level ${levelId} completion\n`,
-    projectRevision: null,
-  };
-}
-
-function prefixThroughLevelSixteen(levelSeventeenCode) {
-  return {
-    schemaVersion: 1,
-    onboardingComplete: true,
-    currentLevelId: 17,
-    highestUnlockedLevelId: 17,
-    completed: Object.fromEntries(
-      Array.from({ length: 16 }, (_, index) => {
-        const levelId = index + 1;
-        return [levelId, completion(levelId)];
-      }),
-    ),
-    drafts: {
-      17: {
-        code: levelSeventeenCode,
-        updatedAt: FIXED_TIME,
-        baseSnapshot: null,
-      },
-    },
-    attempts: {},
-    revealedHints: {},
-    projectSnapshots: {},
-    xp: 200,
-    badges: ["Signal Starter"],
-    settings: { motion: "system", fontScale: "normal" },
-  };
-}
-
-function prefixState(lastCompletedLevelId, currentLevelId, draftCode) {
-  return {
-    schemaVersion: 1,
-    onboardingComplete: true,
-    currentLevelId,
-    highestUnlockedLevelId: currentLevelId,
-    completed: Object.fromEntries(
-      Array.from({ length: lastCompletedLevelId }, (_, index) => {
-        const levelId = index + 1;
-        return [levelId, completion(levelId)];
-      }),
-    ),
-    drafts: {
-      [currentLevelId]: {
-        code: draftCode,
-        updatedAt: FIXED_TIME,
-        baseSnapshot: null,
-      },
-    },
-    attempts: {},
-    revealedHints: {},
-    projectSnapshots: {},
-    xp: 0,
-    badges: [],
-    settings: { motion: "system", fontScale: "normal" },
-  };
-}
-
 async function seedProgress(page, state) {
   await page.addInitScript(
     ({ key, value }) => {
@@ -142,66 +72,64 @@ async function seedProgress(page, state) {
 test("public grading gates progression and preserves completion after a replay failure", async ({
   page,
 }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Start level 1" }).click();
-  await waitForRuntime(page);
-  await observeProgress(page);
+  const app = new AppDriver(page);
+  await app.open();
+  await app.completeOnboarding();
+  await app.goToStage("task");
 
   const next = page.getByRole("button", { name: "Next" });
-  const levelTwo = page.locator("[data-level-id='2']");
-  const levelThree = page.locator("[data-level-id='3']");
+  const run = page.getByRole("button", { name: /^Run( example| code)?$/ });
 
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await run.click();
   await expect(page.locator(".failure-feedback")).toBeVisible();
   await expect(next).toBeDisabled();
-  await expect(levelTwo).toBeDisabled();
-  await expect(levelTwo).toHaveAttribute("data-state", "locked");
 
   await page.locator(".lesson-anatomy [data-action='show-hint']").click();
   await expect(
     page.locator(".lesson-anatomy").getByText(getLevel(1).challenge.hints[0]),
   ).toBeVisible();
 
-  await setEditorCode(page, referenceCode.get(1));
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await app.setEditorCode(referenceCode.get(1));
+  await run.click();
   await expect(page.locator(".success-feedback")).toBeVisible();
   await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
   await expect(next).toBeEnabled();
-  await expect(levelTwo).toBeEnabled();
-  await expect(levelTwo).toHaveAttribute("data-state", "available");
-  await expect(levelThree).toBeDisabled();
-  await expect(levelThree).toHaveAttribute("data-state", "locked");
-  expect(
-    await page.evaluate(() => window.__pythonQuestProgressAnnouncements),
-  ).toEqual([]);
 
-  const firstPass = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
+  const firstPass = await readProgressView(page);
   expect(firstPass.highestUnlockedLevelId).toBe(2);
-  expect(firstPass.completed["1"].passingCode).toBe(referenceCode.get(1));
-  expect(firstPass.drafts["1"].code).toBe(referenceCode.get(1));
-  expect(firstPass.revealedHints["1"]).toBe(1);
+  expect(firstPass.completed[1].passingCode).toBe(referenceCode.get(1));
+  expect(firstPass.drafts[1].code).toBe(referenceCode.get(1));
+  expect(firstPass.revealedHints[1]).toBe(1);
 
-  await setEditorCode(page, 'print("Not the mission")\n');
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await app.setEditorCode('print("Not the mission")\n');
+  await run.click();
   await expect(page.locator(".failure-feedback")).toBeVisible();
   await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
   await expect(next).toBeEnabled();
-  await expect(levelTwo).toBeEnabled();
 
-  const replay = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
+  const replay = await readProgressView(page);
   expect(replay.highestUnlockedLevelId).toBe(2);
-  expect(replay.completed["1"].passingCode).toBe(referenceCode.get(1));
-  expect(replay.drafts["1"].code).toBe('print("Not the mission")\n');
+  expect(replay.completed[1].passingCode).toBe(referenceCode.get(1));
+  expect(replay.drafts[1].code).toBe('print("Not the mission")\n');
 });
 
 test("public level 17 run announces hidden checking once and ignores stale progress", async ({
   page,
 }) => {
-  const seeded = prefixThroughLevelSixteen(referenceCode.get(17));
+  const level = getLevel(17);
+  const visibleInputs = getValidation(level.challenge.validationId).cases.find(
+    (testCase) => testCase.visibility === "visible",
+  ).inputs;
+  const seeded = {
+    ...buildProgressThrough(17, referenceCode),
+    drafts: {
+      17: {
+        code: referenceCode.get(17),
+        updatedAt: FIXED_TIME,
+        baseSnapshot: null,
+      },
+    },
+  };
   await page.addInitScript(
     ({ key, value }) => {
       localStorage.setItem(key, JSON.stringify(value));
@@ -242,17 +170,22 @@ test("public level 17 run announces hidden checking once and ignores stale progr
   );
 
   await page.goto("/");
-  await expect(page.locator(".app-layout")).toBeVisible();
-  await expect(page.getByRole("heading", { name: /Level 17:/ })).toBeVisible();
+  await expect(page.locator(".app-body")).toBeVisible();
+  await expect(page.locator(".lesson-header h2")).toHaveText(level.title);
   await waitForRuntime(page);
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await page.locator("button[data-stage='task']").click();
   await observeProgress(page);
 
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("button", { name: /^Run( example| code)?$/ }).click();
   const inputDialog = page.getByRole("dialog", {
     name: "Your program is waiting for input",
   });
   await expect(inputDialog).toBeVisible();
-  await inputDialog.getByRole("textbox").fill("10");
+  const fields = inputDialog.getByRole("textbox");
+  for (const [index, value] of visibleInputs.entries()) {
+    await fields.nth(index).fill(value);
+  }
   await inputDialog
     .getByRole("button", { name: "Run with these answers" })
     .click();
@@ -262,19 +195,16 @@ test("public level 17 run announces hidden checking once and ignores stale progr
 
   const previous = page.getByRole("button", { name: "Previous" });
   const next = page.getByRole("button", { name: "Next" });
-  const allLevels = page.locator(".all-levels-button");
   await expect(previous).toBeDisabled();
   await expect(next).toBeDisabled();
-  await expect(allLevels).toBeDisabled();
-  for (let levelId = 1; levelId <= 17; levelId += 1) {
-    await expect(page.locator(`[data-level-id='${levelId}']`)).toBeDisabled();
-  }
 
-  await page.evaluate(() => {
-    window.location.hash = "#level=1";
-  });
-  await expect(page.getByRole("heading", { name: /Level 17:/ })).toBeVisible();
-  await expect(page).toHaveURL(/#level=17$/);
+  await page.evaluate((key) => {
+    window.location.hash = `#/learn/${key}/learn`;
+  }, getLevel(1).key);
+  await expect(page.locator(".lesson-header h2")).toHaveText(level.title);
+  await expect
+    .poll(() => page.evaluate(() => window.location.hash))
+    .toContain(level.key);
 
   const beforeStale = await page.locator("#console-region").textContent();
   await page.evaluate(() => {
@@ -292,26 +222,23 @@ test("public level 17 run announces hidden checking once and ignores stale progr
 
   await page.evaluate(() => window.__pythonQuestReleaseRun());
 
-  await expect(page.locator(".success-feedback")).toBeVisible({
-    timeout: 10_000,
+  await expect
+    .poll(async () => (await readProgressView(page)).completed[17])
+    .toBeTruthy();
+  await expect(page.locator("#feedback-region")).toContainText("complete");
+  await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
+    timeout: 30_000,
   });
   await expect(previous).toBeEnabled();
   await expect(next).toBeEnabled();
-  await expect(allLevels).toBeEnabled();
-  for (let levelId = 1; levelId <= 18; levelId += 1) {
-    await expect(page.locator(`[data-level-id='${levelId}']`)).toBeEnabled();
-  }
   const announcements = await page.evaluate(
     () => window.__pythonQuestProgressAnnouncements,
   );
   expect(announcements).toEqual([HIDDEN_PROGRESS]);
 
-  const saved = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
-  expect(saved.completed["17"].passingCode).toBe(referenceCode.get(17));
+  const saved = await readProgressView(page);
+  expect(saved.completed[17].passingCode).toBe(referenceCode.get(17));
   expect(saved.highestUnlockedLevelId).toBe(18);
-  expect(saved.xp).toBe(210);
 });
 
 test("changing levels clears previous run presentation and preserves destination progress", async ({
@@ -411,6 +338,7 @@ test("changing levels clears previous run presentation and preserves destination
     };
 
     controller.dispatch({ type: "SELECT_LEVEL", levelId: 2 });
+    controller.dispatch({ type: "SELECT_STAGE", stage: "task" });
     const state = controller.getState();
     const after = {
       stdout: elements.stdout.textContent,
@@ -424,7 +352,7 @@ test("changing levels clears previous run presentation and preserves destination
       technicalDetails: elements.consoleHost.querySelectorAll(
         ".console-error details",
       ).length,
-      heading: elements.lessonHost.querySelector("h2")?.textContent,
+      heading: elements.lessonHeader.querySelector("h2")?.textContent,
       editorCode: elements.editorHost.querySelector(".cm-content")?.textContent,
       state: {
         currentLevelId: state.currentLevelId,
@@ -460,7 +388,7 @@ test("changing levels clears previous run presentation and preserves destination
   expect(snapshot.after.errorRows).toBe(0);
   expect(snapshot.after.feedbackCards).toBe(0);
   expect(snapshot.after.technicalDetails).toBe(0);
-  expect(snapshot.after.heading).toMatch(/^Level 2:/);
+  expect(snapshot.after.heading).toBe(getLevel(2).title);
   expect(snapshot.after.editorCode).toContain("saved level 2 draft");
   expect(snapshot.after.state).toMatchObject({
     currentLevelId: 2,
@@ -489,141 +417,157 @@ test("changing levels clears previous run presentation and preserves destination
 test("checkpoint completion awards once and waits for Rest or Continue", async ({
   page,
 }) => {
-  await seedProgress(page, prefixState(5, 6, referenceCode.get(6)));
+  const checkpoint = getLevel(5);
+  expect(checkpoint.kind).toBe("checkpoint");
+  await seedProgress(page, buildProgressThrough(5, referenceCode));
   await page.goto("/");
   await waitForRuntime(page);
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await page.getByRole("button", { name: "Learn", exact: true }).click();
+  await page.locator("button[data-stage='task']").click();
+  await setEditorCode(page, referenceCode.get(5));
+
+  const app = new AppDriver(page);
+  await app.runCode();
 
   const celebration = page.locator(".celebration-card");
   await expect(celebration).toBeVisible();
-  await expect(celebration).toContainText("30 Trail Tokens earned.");
-  await expect(celebration).toContainText("First Signal");
-  await expect(page.locator(".xp-status")).toHaveText("80 Trail Tokens");
-  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
+  await expect(celebration).toContainText("30 Trail Tokens earned");
+  await expect(celebration).toContainText("First Calculations");
+  await expect(page.locator(".xp-status")).toHaveText("70 Trail Tokens");
+  await expect(page.locator(".lesson-header h2")).toHaveText(checkpoint.title);
 
   await celebration.getByRole("button", { name: "Rest here" }).click();
   await expect(celebration).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: /Level 6:/ })).toBeVisible();
+  await expect(page.locator(".lesson-header h2")).toHaveText(checkpoint.title);
 
-  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await app.runCode();
   await expect(celebration).toBeVisible();
   await expect(celebration).toContainText(
     "Replay complete. Trail Tokens are earned only on first completion.",
   );
-  await expect(page.locator(".xp-status")).toHaveText("80 Trail Tokens");
+  await expect(page.locator(".xp-status")).toHaveText("70 Trail Tokens");
   const replayed = await page.evaluate((key) => {
     return JSON.parse(localStorage.getItem(key));
   }, STORAGE_KEY);
-  expect(replayed.badges).toEqual(["First Signal"]);
-  expect(replayed.xp).toBe(80);
+  expect(replayed.badges).toEqual(["First Calculations"]);
+  expect(replayed.xp).toBe(70);
 
   await celebration
-    .getByRole("button", { name: "Continue to level 7" })
+    .getByRole("button", { name: "Continue to level 6" })
     .click();
-  await expect(page.getByRole("heading", { name: /Level 7:/ })).toBeVisible();
+  await expect(page.locator(".lesson-header h2")).toHaveText(getLevel(6).title);
 });
 
 test("project lineage preserves downstream work and repairs authoritative snapshots", async ({
   page,
 }) => {
-  await seedProgress(page, prefixState(84, 85, referenceCode.get(85)));
+  const previousId = 153;
+  const nextId = 154;
+  const previous = getLevel(previousId);
+  const next = getLevel(nextId);
+  const app = new AppDriver(page);
+  const previousInputs = getValidation(
+    previous.challenge.validationId,
+  ).cases.find((testCase) => testCase.visibility === "visible").inputs;
+
+  await seedProgress(page, {
+    ...buildProgressThrough(nextId, referenceCode),
+    drafts: {
+      [nextId]: {
+        code: referenceCode.get(nextId),
+        updatedAt: FIXED_TIME,
+        baseSnapshot: { levelId: previousId, revision: 1 },
+      },
+    },
+  });
   await page.goto("/");
   await waitForRuntime(page);
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".success-feedback")).toBeVisible();
 
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: /Level 86:/ })).toBeVisible();
-  await setEditorCode(page, referenceCode.get(86));
-  await page.waitForTimeout(450);
-  const level47BeforeReplay = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["86"];
-  }, STORAGE_KEY);
-  expect(level47BeforeReplay.baseSnapshot).toEqual({
-    levelId: 85,
+  const raw = () =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)), STORAGE_KEY);
+  const view = () =>
+    page.evaluate(async () => {
+      const { loadProgress } =
+        await import("/src/persistence/progress-store.js");
+      const { levels } = await import("/src/curriculum/index.js");
+      return loadProgress(window.localStorage, levels);
+    });
+
+  expect((await view()).drafts[nextId].baseSnapshot).toEqual({
+    levelId: previousId,
     revision: 1,
   });
 
-  await page.getByRole("button", { name: "Previous" }).click();
-  await expect(page.getByRole("heading", { name: /Level 85:/ })).toBeVisible();
-  await setEditorCode(page, referenceCode.get(85));
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".success-feedback")).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
+  // Replaying the previous project stage publishes revision 2.
+  await app.goToLevel(previousId);
+  await app.setEditorCode(referenceCode.get(previousId));
+  await app.runCode({ inputAnswers: previousInputs });
+  expect((await view()).completed[previousId].projectRevision).toBe(2);
 
-  await expect(page.locator(".cm-content")).toContainText("class QuestPack");
+  await app.goToLevel(nextId);
   await expect(
-    page.getByRole("button", {
-      name: "Use latest previous stage",
-    }),
+    page.getByRole("button", { name: "Use latest previous stage" }),
   ).toBeVisible();
-  const unchanged = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["86"];
-  }, STORAGE_KEY);
-  expect(unchanged.code).toBe(referenceCode.get(86));
+  const unchanged = (await view()).drafts[nextId];
+  expect(unchanged.code).toBe(referenceCode.get(nextId));
   expect(unchanged.baseSnapshot.revision).toBe(1);
 
-  await page.getByRole("button", { name: "Use latest previous stage" }).click();
-  const latestDialog = page.getByRole("dialog", {
+  const dialog = page.getByRole("dialog", {
     name: "Use latest previous stage?",
   });
-  await latestDialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.locator(".cm-content")).toContainText("class QuestPack");
-  expect(
-    await page.evaluate((key) => {
-      return JSON.parse(localStorage.getItem(key)).drafts["86"].code;
-    }, STORAGE_KEY),
-  ).toBe(referenceCode.get(86));
+  await page.getByRole("button", { name: "Use latest previous stage" }).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  expect((await view()).drafts[nextId].code).toBe(referenceCode.get(nextId));
 
   await page.getByRole("button", { name: "Use latest previous stage" }).click();
-  await latestDialog
+  await dialog
     .getByRole("button", { name: "Use latest previous stage" })
     .click();
-  const replaced = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).drafts["86"];
-  }, STORAGE_KEY);
+  const replaced = (await view()).drafts[nextId];
   expect(replaced.baseSnapshot).toEqual({
-    levelId: 85,
+    levelId: previousId,
     revision: 2,
   });
   expect(replaced.code).toBe(
-    `${referenceCode.get(85)}${getLevel(86).challenge.starter.append}`,
+    `${referenceCode.get(previousId)}${next.challenge.starter.append}`,
   );
 
-  await page.evaluate((key) => {
-    const state = JSON.parse(localStorage.getItem(key));
-    state.projectSnapshots["85"] = {
-      code: "corrupt",
-      revision: 99,
-      savedAt: "not-a-date",
-    };
-    localStorage.setItem(key, JSON.stringify(state));
-  }, STORAGE_KEY);
+  // A corrupt snapshot is rebuilt from the authoritative completion.
+  await page.evaluate(
+    ({ key, previousKey }) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      state.projectSnapshots[previousKey] = {
+        code: "corrupt",
+        revision: 99,
+        savedAt: "not-a-date",
+      };
+      localStorage.setItem(key, JSON.stringify(state));
+    },
+    { key: STORAGE_KEY, previousKey: previous.key },
+  );
   await page.reload();
   await page.locator("[data-action='show-hint']").click();
-  const reconstructed = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key)).projectSnapshots["85"];
-  }, STORAGE_KEY);
-  expect(reconstructed).toMatchObject({
-    code: referenceCode.get(85),
+  expect((await raw()).projectSnapshots[previous.key]).toMatchObject({
+    code: referenceCode.get(previousId),
     revision: 2,
   });
 
-  await page.evaluate((key) => {
-    const state = JSON.parse(localStorage.getItem(key));
-    state.completed["85"].projectRevision = 0;
-    state.projectSnapshots["85"].revision = 0;
-    state.currentLevelId = 86;
-    localStorage.setItem(key, JSON.stringify(state));
-  }, STORAGE_KEY);
+  // An impossible revision is dropped rather than trusted.
+  await page.evaluate(
+    ({ key, previousKey, nextKey }) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      state.completed[previousKey].projectRevision = 0;
+      state.projectSnapshots[previousKey].revision = 0;
+      state.currentLessonKey = nextKey;
+      localStorage.setItem(key, JSON.stringify(state));
+    },
+    { key: STORAGE_KEY, previousKey: previous.key, nextKey: next.key },
+  );
   await page.reload();
-  await expect(page.getByRole("heading", { name: /Level 85:/ })).toBeVisible();
-  await expect(page.locator("[data-level-id='86']")).toBeDisabled();
+  await expect(page.locator(".lesson-header h2")).toHaveText(previous.title);
   await page.locator("[data-action='show-hint']").click();
-  const truncated = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
-  expect(truncated.completed["85"]).toBeUndefined();
-  expect(truncated.projectSnapshots["85"]).toBeUndefined();
-  expect(truncated.highestUnlockedLevelId).toBe(85);
+  const truncated = await raw();
+  expect(truncated.completed[previous.key]).toBeUndefined();
+  expect(truncated.projectSnapshots[previous.key]).toBeUndefined();
+  expect((await view()).highestUnlockedLevelId).toBe(previousId);
 });

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-009",
+  "region": "variables-village",
+  "order": 9,
+  "kind": "quest",
+  "title": "Ask the Gatekeeper",
+  "concepts": [
+    "input",
+    "print"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The gate has no eyes, only questions. It asks every traveller two things: who are you, and how many winters have you seen? Answer politely and it does the arithmetic for you. \"Next season,\" it booms, \"you will be one level older. The gate knows. The gate counts.\"\n\nIts voice comes out of a brass funnel, and its hearing is a stone bowl. Speak clearly, answer twice, and it will announce your welcome to the whole village.",
+  "brief": "Write a function called `gatekeeper_greeting()` that:\n\n1. reads a name with `input()` (no prompt),\n2. reads a level with `input()` and converts it to an integer,\n3. prints exactly one line:\n\n```\nWelcome, <name>! Next season you will be level <level + 1>.\n```\n\nFor example, if the answers are `Ada` and `3`, it prints:\n\n```\nWelcome, Ada! Next season you will be level 4.\n```\n\nThe function takes no arguments and needs no `return`; it prints its line.\n\nFunctions get their full story in Function Forge; for now, just fill in the body of this one.",
+  "starter_code": "def gatekeeper_greeting():\n    # TODO: read a name and a level with input().\n    name = \"traveller\"\n    level = 0\n    # TODO: print the welcome line, one level higher than the answer.\n    print(f\"Welcome, {name}! Next season you will be level {level + 1}.\")\n",
+  "hints": [
+    "The gate speaks first and listens second: `input()` waits for one answer and hands it back as a string. You need it twice, once for the name and once for the level.",
+    "The level arrives as text, so `level + 1` would fail. Wrap it: `int(input())` gives you a number you can add to.",
+    "Keep two separate calls: `name = input()` and `level = int(input())`. Then the f-string can use `{name}` and `{level + 1}`. No prompt text inside input()."
+  ],
+  "solution": "def gatekeeper_greeting():\n    name = input()\n    level = int(input())\n    print(f\"Welcome, {name}! Next season you will be level {level + 1}.\")\n",
+  "tests": [
+    {
+      "name": "greets Ada one level up",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Ada', '3'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Ada! Next season you will be level 4.')"
+    },
+    {
+      "name": "works for level zero",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Mira', '0'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Mira! Next season you will be level 1.')"
+    },
+    {
+      "name": "works for a two-digit level",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Bob', '10'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Bob! Next season you will be level 11.')"
+    },
+    {
+      "name": "the level is converted to a number",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Ada', '007'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Ada! Next season you will be level 8.', 'int(\"007\") is 7, so next season is 8')",
+      "hidden": true
+    },
+    {
+      "name": "names with spaces survive",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Ada Lovelace', '2'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Ada Lovelace! Next season you will be level 3.')",
+      "hidden": true
+    },
+    {
+      "name": "negative levels still go up by one",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Grim', '-2'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(out.getvalue().strip(), 'Welcome, Grim! Next season you will be level -1.')",
+      "hidden": true
+    },
+    {
+      "name": "prints exactly one line",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith fake_input('Ada', '3'):\n    with contextlib.redirect_stdout(out):\n        gatekeeper_greeting()\neq(len(out.getvalue().strip().splitlines()), 1, 'one welcome line only, no extra prints')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def gatekeeper_greeting():\n    name = input()\n    level = input()\n    print(f\"Welcome, {name}! Next season you will be level {level + 1}.\")\n",
+      "reason": "input() returns text; adding 1 to it raises TypeError unless you convert with int()"
+    },
+    {
+      "code": "def gatekeeper_greeting():\n    name = input()\n    level = int(input())\n    print(f\"Welcome, {name}! Next season you will be level {level}.\")\n",
+      "reason": "the gate promised one level more: it prints level, not level + 1"
+    },
+    {
+      "code": "def gatekeeper_greeting():\n    name = input()\n    level = int(input())\n    print(f\"Welcome, {name}! Next season you will be level {level + 1}\")\n",
+      "reason": "the final period is missing, and the gate compares the whole line"
+    },
+    {
+      "code": "def gatekeeper_greeting():\n    name = input()\n    level = int(input())\n    print(level + 1)\n    print(f\"Welcome, {name}! Next season you will be level {level + 1}.\")\n",
+      "reason": "a leftover debug print: the gate wants exactly one line"
+    }
+  ]
+}

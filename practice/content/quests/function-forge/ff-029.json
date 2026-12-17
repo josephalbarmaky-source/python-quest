@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "ff-029",
+  "region": "function-forge",
+  "order": 29,
+  "kind": "quest",
+  "title": "Two Counters, Two Realms",
+  "concepts": ["closures"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Two apprentice counters sit on the bench, identical in every way, both built from the same spell. Poke one and the other does not move. \"Each casting makes its own realm,\" the smith says. \"The factory is the plan; every call builds a new room with a new drawer. Two rooms, two drawers, two counts.\"\n\nShe hands you a pair of levers. \"Build a factory that returns both the lever that counts and the lever that resets. Inside one realm they share the drawer. Across realms they have never met.\"",
+  "brief": "Write `make_counter()` that returns a pair of functions `(increment, reset)`:\n\n- `increment()` adds 1 to this counter's count and returns the new value.\n- `reset()` sets this counter's count to 0 and returns 0.\n- Both functions share the same closure cell inside one call to `make_counter`.\n- Two calls to `make_counter()` produce two independent realms.\n\n```\ninc, rst = make_counter()\ninc(); inc(); rst(); inc()   -> 1, 2, 0, 1\nother_inc, other_rst = make_counter()\nother_inc()                 -> 1\n```",
+  "starter_code": "def make_counter():\n    count = 0\n\n    def increment():\n        # TODO: nonlocal count, add one, return it.\n        return 0\n\n    def reset():\n        # TODO: nonlocal count, set it to zero, return it.\n        return count\n\n    return increment, reset\n",
+  "hints": [
+    "Both inner functions must agree on one drawer. The drawer is `count` in the enclosing call – `nonlocal` is how each inner function reaches it.",
+    "`increment` needs `nonlocal count` before `count += 1`. `reset` needs the same line before `count = 0`. Without it, each function makes its own local and the pair stops agreeing.",
+    "Return the functions, not their results: `return increment, reset`. Then call one of them twice and watch the number climb."
+  ],
+  "solution": "def make_counter():\n    count = 0\n\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n\n    def reset():\n        nonlocal count\n        count = 0\n        return count\n\n    return increment, reset\n",
+  "tests": [
+    {
+      "name": "the counter counts",
+      "code": "inc, rst = make_counter()\neq(inc(), 1)\neq(inc(), 2)\neq(inc(), 3)"
+    },
+    {
+      "name": "reset zeroes it",
+      "code": "inc, rst = make_counter()\ninc()\ninc()\neq(rst(), 0)\neq(inc(), 1)"
+    },
+    {
+      "name": "two realms are independent",
+      "code": "a_inc, a_rst = make_counter()\nb_inc, b_rst = make_counter()\neq(a_inc(), 1)\neq(b_inc(), 1)\neq(a_inc(), 2)"
+    },
+    {
+      "name": "reset stays in its realm",
+      "code": "a_inc, a_rst = make_counter()\nb_inc, b_rst = make_counter()\na_inc()\nb_inc()\na_rst()\neq(b_inc(), 2)"
+    },
+    {
+      "name": "increment and reset share a cell",
+      "code": "inc, rst = make_counter()\neq(inc(), 1)\nrst()\neq(inc(), 1)",
+      "hidden": true
+    },
+    {
+      "name": "many realms",
+      "code": "counters = [make_counter() for _ in range(3)]\neq(counters[0][0](), 1)\neq(counters[1][0](), 1)\neq(counters[2][0](), 1)\neq(counters[0][0](), 2)",
+      "hidden": true
+    },
+    {
+      "name": "a fresh counter starts at one",
+      "code": "inc, rst = make_counter()\neq(inc(), 1)",
+      "hidden": true
+    },
+    {
+      "name": "reset returns zero",
+      "code": "inc, rst = make_counter()\ninc()\ncheck(rst() == 0, 'reset should return 0')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_counter():\n    count = 0\n\n    def increment():\n        count += 1\n        return count\n\n    def reset():\n        nonlocal count\n        count = 0\n        return count\n\n    return increment, reset\n",
+      "reason": "increment assigns without nonlocal, so it raises UnboundLocalError"
+    },
+    {
+      "code": "count = 0\n\n\ndef make_counter():\n    def increment():\n        global count\n        count += 1\n        return count\n\n    def reset():\n        global count\n        count = 0\n        return count\n\n    return increment, reset\n",
+      "reason": "uses one module-level count, so all realms share a single counter"
+    },
+    {
+      "code": "def make_counter():\n    count = 0\n\n    def increment():\n        nonlocal count\n        count += 1\n        return count\n\n    def reset():\n        count = 0\n        return count\n\n    return increment, reset\n",
+      "reason": "reset makes a local count instead of clearing the shared drawer – the next increment keeps climbing"
+    },
+    {
+      "code": "def make_counter():\n    count = 0\n\n    def increment():\n        nonlocal count\n        before = count\n        count += 1\n        return before\n\n    def reset():\n        nonlocal count\n        count = 0\n        return count\n\n    return increment, reset\n",
+      "reason": "returns the count before incrementing, so the first call gives 0 instead of 1"
+    }
+  ]
+}

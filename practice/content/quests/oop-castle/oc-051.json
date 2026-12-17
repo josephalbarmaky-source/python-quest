@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-051",
+  "region": "oop-castle",
+  "order": 51,
+  "kind": "quest",
+  "title": "Has-a, Not Is-a",
+  "concepts": ["composition"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle has a new carriage, and the coachwright is arguing with the court philosopher. \"A carriage is not an engine,\" says the coachwright. \"It *has* an engine. When the engine is tired, I take it out and put in another one. When you inherit from an engine, you cannot take the engine out without taking the carriage apart.\"\n\nThe philosopher opens his mouth. The coachwright hands him a wrench. \"Composition,\" she says. \"A field, not a parent. The carriage asks the engine to start, and if the engine changes, the carriage does not need a new identity.\"",
+  "brief": "Build the carriage:\n\n- `Engine(power)` with `start()` returning `\"Engine roars with <power> power.\"`.\n- `Car(engine)` stores the engine as `self.engine`, has `start()` that **delegates** to `self.engine.start()`, and `swap(new_engine)` that replaces the engine.\n\n```python\ncar = Car(Engine(10))\ncar.start()          # 'Engine roars with 10 power.'\ncar.swap(Engine(20))\ncar.start()          # 'Engine roars with 20 power.'\n```\n\nA car *has* an engine - it is not one.",
+  "starter_code": "class Engine:\n    def __init__(self, power):\n        self.power = power\n\n    def start(self):\n        return f\"Engine roars with {self.power} power.\"\n\n\nclass Car:\n    def __init__(self, engine):\n        self.engine = engine\n\n    def start(self):\n        # TODO: delegate to the engine\n        return \"Car starts.\"\n\n    def swap(self, new_engine):\n        # TODO: replace the engine\n        pass\n",
+  "hints": [
+    "Delegation is just a method call on a field: `return self.engine.start()`.",
+    "`swap` is one assignment: `self.engine = new_engine`.",
+    "Do not make Car inherit from Engine - the whole point is that the engine is a part you can replace."
+  ],
+  "solution": "class Engine:\n    def __init__(self, power):\n        self.power = power\n\n    def start(self):\n        return f\"Engine roars with {self.power} power.\"\n\n\nclass Car:\n    def __init__(self, engine):\n        self.engine = engine\n\n    def start(self):\n        return self.engine.start()\n\n    def swap(self, new_engine):\n        self.engine = new_engine\n",
+  "tests": [
+    {
+      "name": "the car delegates to its engine",
+      "code": "eq(Car(Engine(10)).start(), 'Engine roars with 10 power.')"
+    },
+    {
+      "name": "the engine can be swapped",
+      "code": "car = Car(Engine(10))\ncar.swap(Engine(20))\neq(car.start(), 'Engine roars with 20 power.')"
+    },
+    {
+      "name": "the engine is a field",
+      "code": "car = Car(Engine(7))\neq(car.engine.power, 7)"
+    },
+    {
+      "name": "a car is not an engine",
+      "code": "check(not isinstance(Car(Engine(1)), Engine), 'composition is has-a, not is-a')",
+      "hidden": true
+    },
+    {
+      "name": "any engine-shaped part works",
+      "code": "class MagicEngine:\n    def start(self):\n        return 'sparkles'\neq(Car(MagicEngine()).start(), 'sparkles')",
+      "hidden": true
+    },
+    {
+      "name": "swapping keeps the car",
+      "code": "car = Car(Engine(1))\nfirst = car.engine\ncar.swap(Engine(2))\ncheck(car.engine is not first, 'the field points at the new engine')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Engine:\n    def __init__(self, power):\n        self.power = power\n\n    def start(self):\n        return f\"Engine roars with {self.power} power.\"\n\n\nclass Car:\n    def __init__(self, engine):\n        self.engine = engine\n\n    def start(self):\n        return \"Car starts.\"\n\n    def swap(self, new_engine):\n        self.engine = new_engine\n",
+      "reason": "does not delegate: the car ignores its engine when starting"
+    },
+    {
+      "code": "class Engine:\n    def __init__(self, power):\n        self.power = power\n\n    def start(self):\n        return f\"Engine roars with {self.power} power.\"\n\n\nclass Car(Engine):\n    def __init__(self, engine):\n        self.engine = engine\n\n    def start(self):\n        return self.engine.start()\n\n    def swap(self, new_engine):\n        self.engine = new_engine\n",
+      "reason": "inherits from Engine as well as holding one - the is-a relationship is wrong"
+    },
+    {
+      "code": "class Engine:\n    def __init__(self, power):\n        self.power = power\n\n    def start(self):\n        return f\"Engine roars with {self.power} power.\"\n\n\nclass Car:\n    def __init__(self, engine):\n        self.engine = engine\n        self.original = engine\n\n    def start(self):\n        return self.original.start()\n\n    def swap(self, new_engine):\n        self.engine = new_engine\n",
+      "reason": "start keeps using the original engine, so swapping does nothing"
+    }
+  ]
+}

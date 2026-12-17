@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-036",
+  "region": "function-forge",
+  "order": 36,
+  "kind": "quest",
+  "title": "The Digits Within",
+  "concepts": ["recursion", "arithmetic"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The abacus room in the Forge is quiet except for the click of beads. An old reckoner shows you a number written in ink: 4729. \"Its digit sum is 4 + 7 + 2 + 9,\" she says. \"You could add them by hand. Or you could notice that the last digit is `n % 10`, the rest is `n // 10`, and the rest is a smaller version of the same problem.\"\n\nShe slides one bead off the right. \"When only one bead is left, the sum is that bead. That is your wall.\"",
+  "brief": "Write `digit_sum(n)` that returns the sum of the decimal digits of `n`, recursively, for `n >= 0`. A single digit is already its own sum – that is the base case. Otherwise peel off the last digit with `n % 10` and recurse on the rest with `n // 10`.\n\n```\ndigit_sum(0)    -> 0\ndigit_sum(123)  -> 6\ndigit_sum(9999) -> 36\n```\n\nDo not convert the number to a string.",
+  "starter_code": "def digit_sum(n):\n    # TODO: base case – a single digit (n < 10) is its own sum.\n    # TODO: recursive case – n % 10 plus digit_sum(n // 10).\n    pass\n",
+  "hints": [
+    "Two operations split a number: `n % 10` is the last digit, `n // 10` is everything else. Recursion handles 'everything else'.",
+    "Base case: `if n < 10: return n`. A one-digit number needs no more peeling.",
+    "Then `return n % 10 + digit_sum(n // 10)`. Check 123: 3 + digit_sum(12) = 3 + 2 + digit_sum(1) = 3 + 2 + 1."
+  ],
+  "solution": "def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 10)\n",
+  "tests": [
+    {
+      "name": "zero is zero",
+      "code": "eq(digit_sum(0), 0)"
+    },
+    {
+      "name": "a single digit is itself",
+      "code": "eq(digit_sum(7), 7)"
+    },
+    {
+      "name": "one two three",
+      "code": "eq(digit_sum(123), 6)"
+    },
+    {
+      "name": "four nines",
+      "code": "eq(digit_sum(9999), 36)"
+    },
+    {
+      "name": "zeros inside do not add",
+      "code": "eq(digit_sum(1000), 1)",
+      "hidden": true
+    },
+    {
+      "name": "a zero in the middle",
+      "code": "eq(digit_sum(405), 9)",
+      "hidden": true
+    },
+    {
+      "name": "ten is one plus zero",
+      "code": "eq(digit_sum(10), 1)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def digit_sum(n):\n    return n % 10 + digit_sum(n // 10)\n",
+      "reason": "no base case – 0 // 10 is 0, so it calls itself forever"
+    },
+    {
+      "code": "def digit_sum(n):\n    if n < 10:\n        return 0\n    return n % 10 + digit_sum(n // 10)\n",
+      "reason": "drops the final digit – digit_sum(7) comes out 0"
+    },
+    {
+      "code": "def digit_sum(n):\n    if n < 10:\n        return n\n    return n % 10 + digit_sum(n // 100)\n",
+      "reason": "divides by 100, so every second digit is skipped"
+    }
+  ]
+}

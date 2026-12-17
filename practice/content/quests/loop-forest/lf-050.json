@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "lf-050",
+  "region": "loop-forest",
+  "order": 50,
+  "kind": "boss",
+  "title": "The Hollow Choir",
+  "concepts": [
+    "hash maps",
+    "sets",
+    "for",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 150,
+  "lore": "Beyond the Mirror Stag's pool the trees grow into arches, and the arches grow into one listening shape. That is the Hollow Choir. It has no body - only voices, dozens of them, each singing the name of a forest creature over and over in no order at all. The Stag showed you what was there. The Choir wants you to show it what it means.\n\n\"It will not stop for a sword,\" the rangers whisper. \"It stops when someone can tell it its own song: how many verses, how many voices, which voice sang loudest, and which sang only once. Get it wrong and it simply starts again, a verse louder.\"\n\nYou have walked every loop in this forest to reach this clearing. Now the loop is a chorus, and the chorus is a dict waiting to be filled. The seed in the Choir's hollow heart is nested - a seed inside a seed inside a seed - and it will only open for someone who can hold a whole song in their head at once.",
+  "brief": "Write `analyse_chorus(verses)`:\n\n- `verses` is a list of strings, one voice per verse.\n- Return a dict with **exactly** these keys:\n  - `\"total\"` - how many verses were sung.\n  - `\"distinct\"` - how many different voices appear.\n  - `\"counts\"` - a dict mapping each voice to how many verses it sang.\n  - `\"loudest\"` - the voice with the most verses; on a tie, the one heard **first**; `None` when there are no verses.\n  - `\"once\"` - a **sorted list** of the voices heard exactly once.\n- The empty song is `{\"total\": 0, \"distinct\": 0, \"counts\": {}, \"loudest\": None, \"once\": []}`.\n\n```python\nanalyse_chorus([\"moth\", \"fern\", \"moth\", \"ivy\", \"moth\", \"fern\"])\n-> {\"total\": 6, \"distinct\": 3,\n    \"counts\": {\"moth\": 3, \"fern\": 2, \"ivy\": 1},\n    \"loudest\": \"moth\", \"once\": [\"ivy\"]}\n```",
+  "starter_code": "def analyse_chorus(verses):\n    \"\"\"Summarise the Hollow Choir's song.\n\n    analyse_chorus([\"a\", \"b\", \"a\"]) ->\n        {\"total\": 3, \"distinct\": 2, \"counts\": {\"a\": 2, \"b\": 1},\n         \"loudest\": \"a\", \"once\": [\"b\"]}\n    \"\"\"\n    counts = {}\n    # TODO: tally every verse into counts.\n    # TODO: find the loudest voice - the first heard wins a tie.\n    # TODO: collect the voices heard exactly once, then sort them.\n    return {\n        \"total\": 0,\n        \"distinct\": 0,\n        \"counts\": counts,\n        \"loudest\": None,\n        \"once\": [],\n    }\n",
+  "hints": [
+    "Three passes over the same song: first tally the voices, then find the loudest using the tallies, then collect the ones heard once. The counts dict is the material for the last two passes - build it well and they are easy.",
+    "Tally with `counts[voice] = counts.get(voice, 0) + 1`. `distinct` is just `len(counts)`, and `total` is `len(verses)` - no second loop needed for either.",
+    "For the loudest, walk the voices and keep a best count and a best voice. Use strict `>` so an equal count never replaces the earlier voice: dicts remember insertion order, which is first-heard order. For `once`, keep the keys whose count is exactly 1, then `sorted(...)` them.",
+    "Do not build the summary until the three passes are done. A dict literal at the end - one key per line - is easier to get right than filling the same dict little by little."
+  ],
+  "solution": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n\n    return {\n        \"total\": len(verses),\n        \"distinct\": len(counts),\n        \"counts\": counts,\n        \"loudest\": loudest,\n        \"once\": sorted(once),\n    }\n",
+  "tests": [
+    {
+      "name": "the whole song is summarised",
+      "code": "eq(analyse_chorus(['moth', 'fern', 'moth', 'ivy', 'moth', 'fern']), {'total': 6, 'distinct': 3, 'counts': {'moth': 3, 'fern': 2, 'ivy': 1}, 'loudest': 'moth', 'once': ['ivy']})"
+    },
+    {
+      "name": "an empty choir",
+      "code": "eq(analyse_chorus([]), {'total': 0, 'distinct': 0, 'counts': {}, 'loudest': None, 'once': []})"
+    },
+    {
+      "name": "one voice sings alone",
+      "code": "eq(analyse_chorus(['a']), {'total': 1, 'distinct': 1, 'counts': {'a': 1}, 'loudest': 'a', 'once': ['a']})"
+    },
+    {
+      "name": "the counts are tallied",
+      "code": "result = analyse_chorus(['a', 'b', 'a'])\neq(result['counts'], {'a': 2, 'b': 1})"
+    },
+    {
+      "name": "the summary has exactly the promised keys",
+      "code": "result = analyse_chorus(['a'])\neq(sorted(result.keys()), ['counts', 'distinct', 'loudest', 'once', 'total'])"
+    },
+    {
+      "name": "a tie goes to the first heard",
+      "code": "eq(analyse_chorus(['x', 'y'])['loudest'], 'x')"
+    },
+    {
+      "name": "a tie deeper in the song still keeps the first",
+      "code": "eq(analyse_chorus(['b', 'a', 'a', 'b', 'c'])['loudest'], 'b')",
+      "hidden": true
+    },
+    {
+      "name": "once is sorted, not first-heard",
+      "code": "eq(analyse_chorus(['z', 'y', 'x', 'z'])['once'], ['x', 'y'])",
+      "hidden": true
+    },
+    {
+      "name": "distinct is not total",
+      "code": "result = analyse_chorus(['a', 'a', 'a'])\neq(result['distinct'], 1)\neq(result['total'], 3)",
+      "hidden": true
+    },
+    {
+      "name": "everything repeated leaves once empty",
+      "code": "eq(analyse_chorus(['a', 'b', 'a', 'b'])['once'], [])",
+      "hidden": true
+    },
+    {
+      "name": "every voice has a count",
+      "code": "eq(analyse_chorus(['m', 'f', 'm', 'i', 'm', 'f'])['counts'], {'m': 3, 'f': 2, 'i': 1})",
+      "hidden": true
+    },
+    {
+      "name": "a repeated voice is loudest",
+      "code": "eq(analyse_chorus(['a', 'a'])['loudest'], 'a')"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] >= best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(counts),\n        'counts': counts,\n        'loudest': loudest,\n        'once': sorted(once),\n    }\n",
+      "reason": "uses >= when finding the loudest, so a later voice steals a tie from the first heard"
+    },
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(counts),\n        'counts': counts,\n        'loudest': loudest,\n        'once': sorted(once),\n    }\n",
+      "reason": "resets each tally to 1, so every voice looks like it sang once"
+    },
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(verses),\n        'counts': counts,\n        'loudest': loudest,\n        'once': sorted(once),\n    }\n",
+      "reason": "uses the number of verses as the number of distinct voices"
+    },
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] >= 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(counts),\n        'counts': counts,\n        'loudest': loudest,\n        'once': sorted(once),\n    }\n",
+      "reason": "collects every voice into once instead of only the ones heard exactly once"
+    },
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(counts),\n        'counts': counts,\n        'loudest': max(counts),\n        'once': sorted(once),\n    }\n",
+      "reason": "picks the alphabetically greatest voice instead of the one with the most verses"
+    },
+    {
+      "code": "def analyse_chorus(verses):\n    counts = {}\n    for voice in verses:\n        counts[voice] = counts.get(voice, 0) + 1\n    loudest = None\n    best = 0\n    for voice in counts:\n        if counts[voice] > best:\n            best = counts[voice]\n            loudest = voice\n    once = []\n    for voice in counts:\n        if counts[voice] == 1:\n            once.append(voice)\n    return {\n        'total': len(verses),\n        'distinct': len(counts),\n        'counts': counts,\n        'loudest': loudest,\n        'once': once,\n    }\n",
+      "reason": "returns the once voices in first-heard order instead of sorted order"
+    }
+  ],
+  "reward_item": "nested-seed"
+}

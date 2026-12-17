@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "lf-040",
+  "region": "loop-forest",
+  "order": 40,
+  "kind": "boss",
+  "title": "The Mirror Stag",
+  "concepts": [
+    "lists",
+    "for",
+    "range",
+    "if"
+  ],
+  "difficulty": 3,
+  "xp": 140,
+  "lore": "At the far end of the second ring stands a pool so still it could be glass, and at its edge stands the Mirror Stag. Its antlers carry lanterns - some bright, some dim, some burning cold in the negative - and every step you take toward the water dims each lantern by one, as if the pool were drinking the light. When you stop, the pool shows you what is left: the row of lights, and beside it, its perfect reflection.\n\n\"The Stag does not fight,\" the rangers say. \"It reflects. Walk your lights toward the pool one round at a time, and when you are done, lay the row against the water and let it answer. Get the reflection wrong and you will be arguing with yourself for hours. Get it right and the Stag steps aside - it has no interest in someone who cannot mirror.\"\n\nThe cloak on its antler is green, and it skips what it does not need. It is looking for a new owner.",
+  "brief": "Write `mirror_walk(lights, steps)`:\n\n- `lights` is a list of ints. `steps` is an int.\n- Each **round**, every light moves one unit toward zero: a positive light loses 1, a negative light gains 1, and 0 stays 0.\n- Do `steps` rounds (`steps <= 0` means no rounds).\n- Then return the mirrored row: the final lights followed by the same lights in reverse.\n- Return a new list; do not change `lights`.\n- An empty list stays empty.\n\n```python\nmirror_walk([3, -2, 0], 1) -> [2, -1, 0, 0, -1, 2]\nmirror_walk([1, 2], 0) -> [1, 2, 2, 1]\n```",
+  "starter_code": "def mirror_walk(lights, steps):\n    \"\"\"Dim every light toward zero for steps rounds, then mirror the row.\n\n    mirror_walk([3, -2, 0], 1) -> [2, -1, 0, 0, -1, 2]\n    \"\"\"\n    current = list(lights)\n    # TODO: for each round in range(steps), build the next row:\n    #   positive -> one less, negative -> one more, zero -> stays zero.\n    # TODO: mirror the final row (the row plus its reverse).\n    return current\n",
+  "hints": [
+    "Two jobs in sequence: first walk every light toward the pool `steps` times, then mirror the finished row. Do not try to do both in one pass.",
+    "One round is a loop inside a loop: for each light, decide its next value with if/elif/else - positive shrinks, negative grows, zero stays - and append it to a fresh list. Then `current = fresh`.",
+    "Repeat the rounds with `for _ in range(steps):`. When steps is 0 or negative, range is empty and the lights do not move - exactly what the brief asks.",
+    "The mirror is a backwards walk over the finished row: `for index in range(len(current) - 1, -1, -1):` appending `current[index]`. Then return `current + mirror`."
+  ],
+  "solution": "def mirror_walk(lights, steps):\n    current = list(lights)\n    for _ in range(steps):\n        drifted = []\n        for value in current:\n            if value > 0:\n                drifted.append(value - 1)\n            elif value < 0:\n                drifted.append(value + 1)\n            else:\n                drifted.append(0)\n        current = drifted\n    mirror = []\n    for index in range(len(current) - 1, -1, -1):\n        mirror.append(current[index])\n    return current + mirror\n",
+  "tests": [
+    {
+      "name": "no steps, just the mirror",
+      "code": "eq(mirror_walk([1, 2], 0), [1, 2, 2, 1])"
+    },
+    {
+      "name": "one step dims and mirrors",
+      "code": "eq(mirror_walk([3, -2, 0], 1), [2, -1, 0, 0, -1, 2])"
+    },
+    {
+      "name": "two lights drift together",
+      "code": "eq(mirror_walk([2, 2], 1), [1, 1, 1, 1])"
+    },
+    {
+      "name": "an empty hall is empty",
+      "code": "eq(mirror_walk([], 3), [])"
+    },
+    {
+      "name": "the row is symmetric",
+      "code": "result = mirror_walk([4, -4, 2], 2)\neq(result, result[::-1])"
+    },
+    {
+      "name": "it returns a list",
+      "code": "result = mirror_walk([1], 1)\ncheck(isinstance(result, list))"
+    },
+    {
+      "name": "enough steps reach zero",
+      "code": "eq(mirror_walk([0, 4], 10), [0, 0, 0, 0])",
+      "hidden": true
+    },
+    {
+      "name": "negative steps mean no rounds",
+      "code": "eq(mirror_walk([5], -1), [5, 5])",
+      "hidden": true
+    },
+    {
+      "name": "a single light burns out",
+      "code": "eq(mirror_walk([1], 5), [0, 0])",
+      "hidden": true
+    },
+    {
+      "name": "negatives climb toward zero",
+      "code": "eq(mirror_walk([-5], 2), [-3, -3])",
+      "hidden": true
+    },
+    {
+      "name": "the original lights are untouched",
+      "code": "lights = [2, -1]\nmirror_walk(lights, 1)\neq(lights, [2, -1])",
+      "hidden": true
+    },
+    {
+      "name": "the reflection doubles the row",
+      "code": "result = mirror_walk([1, 2, 3], 0)\neq(len(result), 6)\neq(result[:3], [1, 2, 3])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def mirror_walk(lights, steps):\n    mirror = []\n    for index in range(len(lights) - 1, -1, -1):\n        mirror.append(lights[index])\n    return lights + mirror\n",
+      "reason": "ignores steps entirely - the lights never drift toward the pool"
+    },
+    {
+      "code": "def mirror_walk(lights, steps):\n    current = list(lights)\n    for _ in range(steps):\n        drifted = []\n        for value in current:\n            if value > 0:\n                drifted.append(value - 1)\n            elif value < 0:\n                drifted.append(value + 1)\n            else:\n                drifted.append(0)\n        current = drifted\n    return current + current\n",
+      "reason": "doubles the row instead of reversing it - the reflection is the same lights backwards"
+    },
+    {
+      "code": "def mirror_walk(lights, steps):\n    current = list(lights)\n    for _ in range(steps + 1):\n        drifted = []\n        for value in current:\n            if value > 0:\n                drifted.append(value - 1)\n            elif value < 0:\n                drifted.append(value + 1)\n            else:\n                drifted.append(0)\n        current = drifted\n    mirror = []\n    for index in range(len(current) - 1, -1, -1):\n        mirror.append(current[index])\n    return current + mirror\n",
+      "reason": "off-by-one in the rounds: range(steps + 1) takes one step too many"
+    },
+    {
+      "code": "def mirror_walk(lights, steps):\n    current = lights\n    for _ in range(steps):\n        for index in range(len(current)):\n            value = current[index]\n            if value > 0:\n                current[index] = value - 1\n            elif value < 0:\n                current[index] = value + 1\n    mirror = []\n    for index in range(len(current) - 1, -1, -1):\n        mirror.append(current[index])\n    return current + mirror\n",
+      "reason": "edits the caller's list in place instead of working on a copy"
+    },
+    {
+      "code": "def mirror_walk(lights, steps):\n    current = list(lights)\n    for _ in range(steps):\n        drifted = []\n        for value in current:\n            if value > 0:\n                drifted.append(value + 1)\n            elif value < 0:\n                drifted.append(value - 1)\n            else:\n                drifted.append(0)\n        current = drifted\n    mirror = []\n    for index in range(len(current) - 1, -1, -1):\n        mirror.append(current[index])\n    return current + mirror\n",
+      "reason": "drifts away from zero: positive lights grow and negative lights shrink"
+    }
+  ],
+  "reward_item": "continue-cloak"
+}

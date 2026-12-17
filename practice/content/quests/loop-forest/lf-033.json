@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-033",
+  "region": "loop-forest",
+  "order": 33,
+  "kind": "quest",
+  "title": "Transform the Herd",
+  "concepts": ["for", "lists", "strings"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "At dusk the herder stands at the edge of the glade and calls the herd home. Not the names as they were given - the loud versions, the ones the valley can hear: every name in capitals, every name with a shout on the end. A name is a small thing. A call is what you make of it.\n\n\"A herd is a list and a call is a list,\" the herder says, which sounds like nonsense until you see the deer filing in, one call per name, in the same order they left. \"Same length. Same order. Different items. That is a transformation, and you can do it one at a time.\"",
+  "brief": "Write `herd_call(names)`:\n\n- `names` is a list of strings (the herd, in order).\n- Return a **new list** with one call per name: the name in uppercase, with `!` at the end.\n- Return `[]` for an empty herd.\n- Do not change `names`.\n\n```python\nherd_call([\"stag\", \"doe\"]) -> [\"STAG!\", \"DOE!\"]\n```",
+  "starter_code": "def herd_call(names):\n    \"\"\"Call every name back in capitals, with a shout.\n\n    herd_call([\"stag\", \"doe\"]) -> [\"STAG!\", \"DOE!\"]\n    \"\"\"\n    calls = []\n    for name in names:\n        # TODO: build the loud call and append it to calls.\n        pass\n    return calls\n",
+  "hints": [
+    "The output has exactly the same shape as the input - one item in, one item out - so the loop can be a simple walk with no decisions.",
+    "Inside the loop, build the call from the name: `name.upper()` makes the capitals, and `+ \"!\"` adds the shout. Append the result to a list you made before the loop.",
+    "`calls.append(name.upper() + \"!\")` for every name, then `return calls`. Keep the herd itself untouched - read from it, write to the new list."
+  ],
+  "solution": "def herd_call(names):\n    calls = []\n    for name in names:\n        calls.append(name.upper() + \"!\")\n    return calls\n",
+  "tests": [
+    {
+      "name": "one name, one call",
+      "code": "eq(herd_call(['stag']), ['STAG!'])"
+    },
+    {
+      "name": "the whole herd is called in order",
+      "code": "eq(herd_call(['stag', 'doe', 'fawn']), ['STAG!', 'DOE!', 'FAWN!'])"
+    },
+    {
+      "name": "an empty herd is silent",
+      "code": "eq(herd_call([]), [])"
+    },
+    {
+      "name": "names with spaces keep their shape",
+      "code": "eq(herd_call(['old stag']), ['OLD STAG!'])"
+    },
+    {
+      "name": "mixed case is normalised",
+      "code": "eq(herd_call(['StAg']), ['STAG!'])"
+    },
+    {
+      "name": "already-loud names are not double-shouted",
+      "code": "eq(herd_call(['OWL']), ['OWL!'])",
+      "hidden": true
+    },
+    {
+      "name": "the original names are untouched",
+      "code": "names = ['stag', 'doe']\nherd_call(names)\neq(names, ['stag', 'doe'])",
+      "hidden": true
+    },
+    {
+      "name": "one string call per name",
+      "code": "calls = herd_call(['a', 'b', 'c'])\neq(len(calls), 3)\ncheck(isinstance(calls[-1], str))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def herd_call(names):\n    calls = []\n    for name in names:\n        calls.append(name + \"!\")\n    return calls\n",
+      "reason": "shouts the name without uppercasing it first"
+    },
+    {
+      "code": "def herd_call(names):\n    calls = []\n    for name in names:\n        calls.append(name.upper())\n    return calls\n",
+      "reason": "uppercases but forgets the exclamation mark"
+    },
+    {
+      "code": "def herd_call(names):\n    for index in range(len(names)):\n        names[index] = names[index].upper() + \"!\"\n    return names\n",
+      "reason": "edits the herd list in place instead of building a new list - the caller's names are destroyed"
+    }
+  ]
+}

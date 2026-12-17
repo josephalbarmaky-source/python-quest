@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-038",
+  "region": "async-archipelago",
+  "order": 38,
+  "kind": "quest",
+  "title": "The Cleanup Crew",
+  "concepts": ["context managers", "files"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "The keeper has a rule about messes: whoever opens it, closes it - even when the evening goes wrong. The old crews used to open the file, read happily, and wander off, leaving the door to the tide. The new crew is a single class with two jobs: hand out the open file on the way in, and on the way out, close it and write one word in the log: closed.\n\n\"No matter what happened inside,\" she says. \"Especially if something happened inside.\"",
+  "brief": "Write:\n\n- `ManagedFile(filename, log)` - a context manager that opens the file for reading in `__enter__` (returning the handle), and in `__exit__` closes it and appends `\"closed\"` to the log, returning `False`.\n- `count_lines(filename, log)` - uses it to count the lines of the file and returns the count.\n\n```python\nlog = []\ncount_lines('book.txt', log)   # number of lines\nlog                           # ['closed']\n```\n\nThe file must be closed after both a clean block and a raising one.",
+  "starter_code": "class ManagedFile:\n    def __init__(self, filename, log):\n        self.filename = filename\n        self.log = log\n        self.handle = None\n\n    def __enter__(self):\n        # TODO: open and return the handle\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO: close, log, do not swallow\n        return True\n\n\ndef count_lines(filename, log):\n    # TODO: use the manager\n    return 0\n",
+  "hints": [
+    "`__enter__` opens the file and returns the handle - not the manager itself.",
+    "`__exit__` runs on every way out of the with block, including exceptions: close there, log there.",
+    "Return False from `__exit__` so a real error keeps its voice. In `count_lines`, count inside the with block."
+  ],
+  "solution": "class ManagedFile:\n    def __init__(self, filename, log):\n        self.filename = filename\n        self.log = log\n        self.handle = None\n\n    def __enter__(self):\n        self.handle = open(self.filename, \"r\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.handle.close()\n        self.log.append(\"closed\")\n        return False\n\n\ndef count_lines(filename, log):\n    count = 0\n    with ManagedFile(filename, log) as handle:\n        for line in handle:\n            count += 1\n    return count\n",
+  "tests": [
+    {
+      "name": "counts and closes",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\nb\\nc\\n')\nlog = []\neq(count_lines('book.txt', log), 3)\neq(log, ['closed'])\nimport os\nos.remove('book.txt')"
+    },
+    {
+      "name": "closes even when the block raises",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\n')\nlog = []\nmanager = ManagedFile('book.txt', log)\ntry:\n    with manager as handle:\n        raise ValueError('x')\nexcept ValueError:\n    pass\ncheck(manager.handle.closed, 'the file must be closed')\neq(log, ['closed'])\nimport os\nos.remove('book.txt')"
+    },
+    {
+      "name": "the handle is a file",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\n')\nlog = []\nwith ManagedFile('book.txt', log) as handle:\n    check(hasattr(handle, 'read'), '__enter__ should return the open file handle')\nimport os\nos.remove('book.txt')",
+      "hidden": true
+    },
+    {
+      "name": "an empty file counts zero",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('')\nlog = []\neq(count_lines('book.txt', log), 0)\nimport os\nos.remove('book.txt')",
+      "hidden": true
+    },
+    {
+      "name": "the error is not swallowed",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\n')\nmanager = ManagedFile('book.txt', [])\ntry:\n    with manager:\n        raise ValueError('x')\n    escaped = False\nexcept ValueError:\n    escaped = True\ncheck(escaped, 'the ValueError must keep travelling')\nimport os\nos.remove('book.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class ManagedFile:\n    def __init__(self, filename, log):\n        self.filename = filename\n        self.log = log\n        self.handle = None\n\n    def __enter__(self):\n        self.handle = open(self.filename, \"r\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"closed\")\n        return False\n\n\ndef count_lines(filename, log):\n    count = 0\n    with ManagedFile(filename, log) as handle:\n        for line in handle:\n            count += 1\n    return count\n",
+      "reason": "logs the closing but never closes the file"
+    },
+    {
+      "code": "class ManagedFile:\n    def __init__(self, filename, log):\n        self.filename = filename\n        self.log = log\n        self.handle = None\n\n    def __enter__(self):\n        self.handle = open(self.filename, \"r\")\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.handle.close()\n        self.log.append(\"closed\")\n        return False\n\n\ndef count_lines(filename, log):\n    count = 0\n    with ManagedFile(filename, log) as handle:\n        for line in handle:\n            count += 1\n    return count\n",
+      "reason": "__enter__ returns the manager instead of the file handle, so iterating fails"
+    },
+    {
+      "code": "class ManagedFile:\n    def __init__(self, filename, log):\n        self.filename = filename\n        self.log = log\n        self.handle = None\n\n    def __enter__(self):\n        self.handle = open(self.filename, \"r\")\n        return self.handle\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.handle.close()\n        self.log.append(\"closed\")\n        return True\n\n\ndef count_lines(filename, log):\n    count = 0\n    with ManagedFile(filename, log) as handle:\n        for line in handle:\n            count += 1\n    return count\n",
+      "reason": "swallows the exception by returning True"
+    }
+  ]
+}

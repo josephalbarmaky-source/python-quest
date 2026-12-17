@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-009",
+  "region": "loop-forest",
+  "order": 9,
+  "kind": "quest",
+  "title": "Skip the Brambles",
+  "concepts": [
+    "continue"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The bramble patch is not evil, exactly. It is just extremely committed to being in the way. The trail through it is full of thorns, and the rangers' rule is simple: a bramble is not a step, but it is also not a wall. You do not stop for it. You do not carry it. You step around it and keep walking.\n\nA crow watches from a post with a clipboard. \"Everyone gets this wrong the first time,\" it says. \"They meet a bramble and either quit the whole trail or pick the thing up. The word you want is the one that means 'not this round'. Not 'never'.\"",
+  "brief": "Write `clean_trail(path)` that returns a **new list** with every `\"bramble\"` removed, keeping the order of everything else.\n\n- walk the list with a `while` loop and an index\n- when the step is a bramble, use `continue` to skip it\n- advance the index **before** the `continue`, or the loop reads the same bramble forever\n- do not change the original `path` list\n\n```\nclean_trail(['fern', 'bramble', 'stone'])  ->  ['fern', 'stone']\n```",
+  "starter_code": "def clean_trail(path):\n    clean = []\n    index = 0\n    while index < len(path):\n        step = path[index]\n        index += 1\n        # TODO: if the step is a bramble, skip it with continue.\n        clean.append(step)\n    return clean\n",
+  "hints": [
+    "Walk the path one step at a time. A bramble is not a step you keep, but it is not a reason to stop walking either.",
+    "`continue` jumps straight back to the loop condition, skipping the rest of this round. Put it after you advance `index`, or the same bramble is read forever.",
+    "`if step == \"bramble\": continue` right before the append. Everything after it only runs for the steps you keep."
+  ],
+  "solution": "def clean_trail(path):\n    clean = []\n    index = 0\n    while index < len(path):\n        step = path[index]\n        index += 1\n        if step == \"bramble\":\n            continue\n        clean.append(step)\n    return clean\n",
+  "tests": [
+    {
+      "name": "brambles are dropped",
+      "code": "eq(clean_trail(['fern', 'bramble', 'stone']), ['fern', 'stone'])"
+    },
+    {
+      "name": "all brambles leaves nothing",
+      "code": "eq(clean_trail(['bramble', 'bramble']), [])"
+    },
+    {
+      "name": "a clean path is unchanged",
+      "code": "eq(clean_trail(['moss', 'fern']), ['moss', 'fern'])"
+    },
+    {
+      "name": "an empty path stays empty",
+      "code": "eq(clean_trail([]), [])",
+      "hidden": true
+    },
+    {
+      "name": "order and duplicates survive",
+      "code": "eq(clean_trail(['bramble', 'moss', 'moss', 'bramble', 'fern']), ['moss', 'moss', 'fern'])",
+      "hidden": true
+    },
+    {
+      "name": "the original path is not changed",
+      "code": "path = ['fern', 'bramble']\nclean_trail(path)\neq(path, ['fern', 'bramble'], 'clean_trail should build a new list, not edit the old one')",
+      "hidden": true
+    },
+    {
+      "name": "consecutive brambles all go",
+      "code": "eq(clean_trail(['bramble', 'bramble', 'fern', 'bramble']), ['fern'])",
+      "hidden": true
+    },
+    {
+      "name": "returns a list",
+      "code": "check(isinstance(clean_trail(['fern']), list), 'return a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def clean_trail(path):\n    clean = []\n    index = 0\n    while index < len(path):\n        step = path[index]\n        index += 1\n        if step == \"bramble\":\n            break\n        clean.append(step)\n    return clean\n",
+      "reason": "break ends the whole walk at the first bramble; continue would skip only that step"
+    },
+    {
+      "code": "def clean_trail(path):\n    clean = []\n    index = 0\n    while index < len(path):\n        step = path[index]\n        index += 1\n        if step != \"bramble\":\n            continue\n        clean.append(step)\n    return clean\n",
+      "reason": "the condition is backwards – it skips everything except the brambles"
+    },
+    {
+      "code": "def clean_trail(path):\n    index = 0\n    while index < len(path):\n        if path[index] == \"bramble\":\n            path.remove(\"bramble\")\n        index += 1\n    return path\n",
+      "reason": "removing items while walking shifts the list under the index, and it edits the caller's list"
+    }
+  ]
+}

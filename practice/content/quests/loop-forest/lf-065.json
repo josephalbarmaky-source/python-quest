@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "id": "lf-065",
+  "region": "loop-forest",
+  "order": 65,
+  "kind": "boss",
+  "title": "The Verdant Heart",
+  "concepts": [
+    "for",
+    "if",
+    "lists",
+    "hash maps"
+  ],
+  "difficulty": 3,
+  "xp": 180,
+  "lore": "At the very centre of Loop Forest stands a tree that is not one tree. Its trunk spirals into a heart of green light, and every path you have walked - the roots that guarded their gate, the thicket that whispered, the stag that mirrored, the choir that hollowed, the tree that would not keep time - all of them curl inward to this clearing. The Verdant Heart is what keeps the forest looping. Its seasons run in generations: grow, fall, return. As long as it beats, the forest regrows.\n\nBut a grey blight has wrapped itself around the Heart, and it is feeding on a stuck season. Nothing falls. Nothing returns. The rangers have gathered in a ring, too tired to run the Heart's rhythm one more time, and they turn to you - the one who walked every path and came back.\n\nRun the Heart's seasons. Grow every tree by one year. Fell what has grown four years full, and for each one, plant a new seed at the end of the row. Record how tall the tallest tree stands after every season, and how many fell in all. Do it right and the Heart beats again - the Blight has no answer for a loop that ends properly.",
+  "brief": "Write `grow_forest(heights, generations)`.\n\n`heights` is a list of positive whole numbers - the height of each tree in the Heart's row, in order. `generations` is a non-negative whole number of seasons to run.\n\nFor each generation:\n\n1. Every tree grows by 1.\n2. Walk the grown row in order. Any tree whose height is a multiple of 4 is **felled**: it leaves the row.\n3. For each felled tree, plant one sapling of height 1 at the **end** of the row (after all surviving trees).\n4. Record the tallest height in the row after the season.\n\nReturn a dict with exactly these keys:\n\n- `\"heights\"` - the final row, in order.\n- `\"felled\"` - how many trees fell across all generations.\n- `\"tallest\"` - the tallest final height, or 0 for an empty row.\n- `\"history\"` - the tallest height after each generation (0 when the row is empty), in order.\n\nDo not change the `heights` list you were given.\n\n```python\ngrow_forest([3], 1) -> {\"heights\": [1], \"felled\": 1, \"tallest\": 1, \"history\": [1]}\ngrow_forest([1, 2], 1) -> {\"heights\": [2, 3], \"felled\": 0, \"tallest\": 3, \"history\": [3]}\n```",
+  "starter_code": "def grow_forest(heights, generations):\n    \"\"\"Run the Verdant Heart's seasons.\n\n    grow_forest([3], 1) ->\n        {\"heights\": [1], \"felled\": 1, \"tallest\": 1, \"history\": [1]}\n    \"\"\"\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        # TODO: grow every tree by one year.\n        # TODO: fell the trees whose height is a multiple of 4,\n        #       and plant one height-1 sapling at the end for each.\n        # TODO: record the tallest height of this season in history.\n        pass\n    # TODO: compute the final tallest and return the report dict.\n    return {\"heights\": row, \"felled\": felled, \"tallest\": 0, \"history\": history}\n",
+  "hints": [
+    "One season at a time: the row changes inside the outer loop, and the totals (`felled`, `history`) live outside it. Write one generation correctly first, then wrap it in `for _ in range(generations)`.",
+    "Never edit the row you are walking. Build a fresh survivor list: append the trees that live, count the ones that fall, then append the saplings. A tree felled this season cannot grow again this season.",
+    "The fallen count has two jobs: a running total for the report and a per-season count for planting. Keep them separate - `felled_now` decides how many saplings (`[1] * felled_now`), `felled` remembers every year.",
+    "Tallest is a small loop of its own (or `max(row)` guarded by `if row`). History gets one entry per generation, even when the row is empty - the tallest of nothing is 0."
+  ],
+  "solution": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        felled_now = 0\n        for height in row:\n            grown = height + 1\n            if grown % 4 == 0:\n                felled_now += 1\n            else:\n                survivors.append(grown)\n        row = survivors + [1] * felled_now\n        felled += felled_now\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = 0\n    for height in row:\n        if height > tallest:\n            tallest = height\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+  "tests": [
+    {
+      "name": "a quiet first season",
+      "code": "eq(grow_forest([1, 2], 1), {'heights': [2, 3], 'felled': 0, 'tallest': 3, 'history': [3]})"
+    },
+    {
+      "name": "a tree reaches four",
+      "code": "eq(grow_forest([3], 1), {'heights': [1], 'felled': 1, 'tallest': 1, 'history': [1]})"
+    },
+    {
+      "name": "the Heart rests",
+      "code": "eq(grow_forest([5, 6], 0), {'heights': [5, 6], 'felled': 0, 'tallest': 6, 'history': []})"
+    },
+    {
+      "name": "two trees fall in one season",
+      "code": "eq(grow_forest([3, 3], 1), {'heights': [1, 1], 'felled': 2, 'tallest': 1, 'history': [1]})"
+    },
+    {
+      "name": "the empty Heart stays empty",
+      "code": "eq(grow_forest([], 2), {'heights': [], 'felled': 0, 'tallest': 0, 'history': [0, 0]})"
+    },
+    {
+      "name": "many seasons, many fellings",
+      "code": "eq(grow_forest([2, 2, 2], 3), {'heights': [2, 2, 2], 'felled': 3, 'tallest': 2, 'history': [3, 1, 2]})"
+    },
+    {
+      "name": "saplings are planted at the end",
+      "code": "eq(grow_forest([1, 3], 1), {'heights': [2, 1], 'felled': 1, 'tallest': 2, 'history': [2]})",
+      "hidden": true
+    },
+    {
+      "name": "history follows the tallest tree",
+      "code": "eq(grow_forest([1], 4), {'heights': [2], 'felled': 1, 'tallest': 2, 'history': [2, 3, 1, 2]})",
+      "hidden": true
+    },
+    {
+      "name": "the given heights are not changed",
+      "code": "heights = [1, 2, 3]\ngrow_forest(heights, 2)\neq(heights, [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "the report has exactly the promised keys",
+      "code": "eq(sorted(grow_forest([1], 1).keys()), ['felled', 'heights', 'history', 'tallest'])",
+      "hidden": true
+    },
+    {
+      "name": "a calm season, then a felling",
+      "code": "eq(grow_forest([1, 2], 2), {'heights': [3, 1], 'felled': 1, 'tallest': 3, 'history': [3, 3]})",
+      "hidden": true
+    },
+    {
+      "name": "a sapling does not grow the season it is planted",
+      "code": "eq(grow_forest([3], 2), {'heights': [2], 'felled': 1, 'tallest': 2, 'history': [1, 2]})",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        for height in row:\n            grown = height + 1\n            if grown % 4 == 0:\n                felled += 1\n            else:\n                survivors.append(grown)\n        row = survivors\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = 0\n    for height in row:\n        if height > tallest:\n            tallest = height\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+      "reason": "fells trees but never plants the saplings - the row shrinks every time something falls"
+    },
+    {
+      "code": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        felled_now = 0\n        for height in row:\n            grown = height + 1\n            if grown % 4 == 0:\n                felled_now += 1\n            else:\n                survivors.append(grown)\n        row = [1] * felled_now + survivors\n        felled += felled_now\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = 0\n    for height in row:\n        if height > tallest:\n            tallest = height\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+      "reason": "plants the saplings at the front instead of the end, so the row order is wrong"
+    },
+    {
+      "code": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        felled_now = 0\n        for height in row:\n            if height % 4 == 0:\n                felled_now += 1\n            else:\n                survivors.append(height + 1)\n        row = survivors + [1] * felled_now\n        felled += felled_now\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = 0\n    for height in row:\n        if height > tallest:\n            tallest = height\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+      "reason": "checks the fourth-year rule before growing, so trees are felled one season late"
+    },
+    {
+      "code": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        felled_now = 0\n        for height in row:\n            grown = height + 1\n            if grown % 4 == 0:\n                felled_now += 1\n            else:\n                survivors.append(grown)\n        row = survivors + [1] * felled_now\n        felled = felled_now\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = 0\n    for height in row:\n        if height > tallest:\n            tallest = height\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+      "reason": "resets the fallen total each season instead of adding to it - only the last season's fellings are reported"
+    },
+    {
+      "code": "def grow_forest(heights, generations):\n    row = list(heights)\n    felled = 0\n    history = []\n    for _ in range(generations):\n        survivors = []\n        felled_now = 0\n        for height in row:\n            grown = height + 1\n            if grown % 4 == 0:\n                felled_now += 1\n            else:\n                survivors.append(grown)\n        row = survivors + [1] * felled_now\n        felled += felled_now\n        tallest = 0\n        for height in row:\n            if height > tallest:\n                tallest = height\n        history.append(tallest)\n    tallest = row[-1] if row else 0\n    return {\n        \"heights\": row,\n        \"felled\": felled,\n        \"tallest\": tallest,\n        \"history\": history,\n    }\n",
+      "reason": "takes the last tree as the tallest instead of finding the maximum"
+    }
+  ],
+  "reward_item": "ranger-badge"
+}

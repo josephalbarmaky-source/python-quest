@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "lf-004",
+  "region": "loop-forest",
+  "order": 4,
+  "kind": "quest",
+  "title": "Guards of the Glade",
+  "concepts": [
+    "comparison",
+    "if"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "At the edge of the glade stand two guards: one carved from pale stone, one grown from a fern. They disagree about almost everything, so the glade's rule is written on the gate between them – a rule with three clauses and no patience for wishful thinking.\n\n\"You may enter,\" says the stone guard, \"if you are old enough and tall enough.\"\n\"Or if you carry a pass,\" says the fern guard.\n\"And never,\" they say together, \"if your name is on the ban list.\"\n\nThe gate does not read intentions. It reads the expression you write.",
+  "brief": "Write a function `may_enter(age, height, has_pass, is_banned)` that returns `True` or `False`.\n\nA traveller may enter when:\n\n- they are **not banned**, and\n- they are at least 8 years old **and** at least 100 tall, **or** they have a pass.\n\nCombine the comparisons with `and`, `or` and `not`. Watch your parentheses: `and` binds tighter than `or`.",
+  "starter_code": "def may_enter(age, height, has_pass, is_banned):\n    # TODO: build the rule in pieces:\n    #   tall enough AND old enough, OR a pass...\n    #   ...but never when banned.\n    allowed = False\n    return allowed\n",
+  "hints": [
+    "Build it in pieces: first the size rule (both conditions must hold), then the pass alternative, then the ban as a final veto.",
+    "`and` needs both sides true, `or` needs one, and `not is_banned` flips the ban. Parentheses keep the groups honest.",
+    "Read it as three layers: the size test is (old enough and tall enough); a pass can replace that test; and the ban is a final veto that overrides everything. Write each layer on its own line with parentheses, then combine them."
+  ],
+  "solution": "def may_enter(age, height, has_pass, is_banned):\n    return ((age >= 8 and height >= 100) or has_pass) and not is_banned\n",
+  "tests": [
+    {
+      "name": "tall and old enough enters",
+      "code": "eq(may_enter(10, 110, False, False), True)"
+    },
+    {
+      "name": "short and young stays out",
+      "code": "eq(may_enter(7, 90, False, False), False)"
+    },
+    {
+      "name": "a pass admits the short",
+      "code": "eq(may_enter(6, 80, True, False), True)"
+    },
+    {
+      "name": "exactly at the marks enters",
+      "code": "eq(may_enter(8, 100, False, False), True)",
+      "hidden": true
+    },
+    {
+      "name": "one mark short stays out",
+      "code": "eq(may_enter(8, 99, False, False), False)",
+      "hidden": true
+    },
+    {
+      "name": "a ban beats a pass",
+      "code": "eq(may_enter(30, 150, True, True), False)",
+      "hidden": true
+    },
+    {
+      "name": "a ban beats height",
+      "code": "eq(may_enter(30, 150, False, True), False)",
+      "hidden": true
+    },
+    {
+      "name": "only tall is not enough",
+      "code": "eq(may_enter(7, 150, False, False), False)",
+      "hidden": true
+    },
+    {
+      "name": "returns a real boolean",
+      "code": "check(isinstance(may_enter(10, 110, False, False), bool), 'the gate wants True or False, not a number')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def may_enter(age, height, has_pass, is_banned):\n    return (age >= 8 and height >= 100) or has_pass\n",
+      "reason": "the ban is never checked, so banned travellers still get in"
+    },
+    {
+      "code": "def may_enter(age, height, has_pass, is_banned):\n    return age >= 8 and (height >= 100 or has_pass)\n",
+      "reason": "the pass is trapped inside the age check: a young traveller with a pass is still turned away"
+    },
+    {
+      "code": "def may_enter(age, height, has_pass, is_banned):\n    return not is_banned and age >= 8 or height >= 100\n",
+      "reason": "`and` binds tighter than `or`, so any tall traveller enters – banned or not"
+    }
+  ]
+}

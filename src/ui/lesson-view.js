@@ -1,127 +1,196 @@
-function createElement(document, tagName, textContent = "") {
-  const element = document.createElement(tagName);
-  element.textContent = textContent;
-  return element;
-}
+import { el, button, list } from "./dom.js";
+import { getLevel } from "../curriculum/index.js";
 
-function createSection(document, heading) {
-  const section = document.createElement("section");
-  section.className = "lesson-section";
-  section.append(createElement(document, "h3", heading));
-  return section;
+function section(d, title) {
+  const node = el(d, "section", "", "lesson-section");
+  node.append(el(d, "h3", title));
+  return node;
 }
-
+function sampleBlock(d, sample, label = "Example") {
+  const block = el(d, "div", "", "sample-block");
+  block.append(el(d, "h4", label));
+  if (sample.inputs?.length) {
+    block.append(
+      el(d, "p", "Inputs, in order", "code-label"),
+      el(d, "pre", sample.inputs.join("\n"), "lesson-output"),
+    );
+  }
+  for (const [path, contents] of Object.entries(sample.seedFiles ?? {})) {
+    block.append(
+      el(d, "p", `Starting file: ${path}`, "code-label"),
+      el(d, "pre", contents, "lesson-output"),
+    );
+  }
+  const output = sample.stdout ?? sample.output ?? sample.expectedOutput;
+  if (output !== undefined)
+    block.append(
+      el(d, "p", "Expected output", "code-label"),
+      el(d, "pre", String(output), "lesson-output"),
+    );
+  return block;
+}
 export function renderLesson(
   host,
   level,
-  { revealedHints = 0, onRevealHint = null, hintDisabled = false } = {},
+  {
+    stage = "task",
+    revealedHints = 0,
+    onRevealHint = null,
+    hintDisabled = false,
+    onStage = null,
+    showExampleCode = true,
+  } = {},
 ) {
-  const { document } = host.ownerDocument.defaultView;
-  const lesson = document.createElement("article");
-  lesson.className = "lesson-anatomy";
-  const title = createElement(
-    document,
-    "h2",
-    `Level ${level.id}: ${level.title}`,
-  );
-
-  const mission = createSection(document, "Mission");
-  const kind =
-    level.kind === "checkpoint" || level.kind === "final"
-      ? "Checkpoint"
-      : "Lesson";
-  mission.append(
-    createElement(document, "p", kind),
-    createElement(document, "p", level.objective),
-  );
-
-  const idea = createSection(document, "Here's the idea");
-  idea.append(createElement(document, "p", level.lesson.what));
-
-  const example = createSection(document, "Tiny example");
-  const exampleCode = createElement(document, "pre", level.lesson.example.code);
-  exampleCode.className = "lesson-code";
-  const hasErrorOutput = Boolean(level.lesson.example.stderr);
-  const exampleOutput = createElement(
-    document,
-    "pre",
-    hasErrorOutput
-      ? level.lesson.example.stderr
-      : level.lesson.example.stdout || "(no output)",
-  );
-  exampleOutput.className = "lesson-output";
-  example.append(
-    createElement(document, "p", "Code"),
-    exampleCode,
-    createElement(document, "p", hasErrorOutput ? "Error output" : "Output"),
-    exampleOutput,
-    createElement(document, "p", level.lesson.example.explanation),
-  );
-
-  const tryIt = createSection(document, "Try it");
-  tryIt.append(createElement(document, "p", level.challenge.brief));
-  const criteriaHeading = createElement(document, "h4", "Your goal");
-  const criteriaList = document.createElement("ul");
-  for (const criterion of level.challenge.successCriteria) {
-    criteriaList.append(createElement(document, "li", criterion));
-  }
-  tryIt.append(criteriaHeading, criteriaList);
-
-  const details = document.createElement("details");
-  details.className = "lesson-details";
-  const detailsSummary = document.createElement("summary");
-  detailsSummary.append(createElement(document, "h3", "More detail"));
-  details.append(detailsSummary);
-  const detailsContent = document.createElement("div");
-  detailsContent.className = "lesson-details-content";
-  if (level.lesson.symbols.length > 0) {
-    detailsContent.append(createElement(document, "h4", "Code pieces"));
-    const list = document.createElement("dl");
-    list.className = "teaching-points-list";
-    for (const symbol of level.lesson.symbols) {
-      list.append(
-        createElement(document, "dt", symbol.code),
-        createElement(document, "dd", symbol.meaning),
+  const d = host.ownerDocument;
+  const article = el(d, "article", "", "lesson-anatomy");
+  if (stage === "learn") {
+    const idea = section(d, "A small idea. A useful skill.");
+    idea.append(el(d, "p", level.lesson.what));
+    if (level.prerequisites?.length) {
+      const p = el(d, "p", "", "prerequisite-copy");
+      p.append(el(d, "strong", "Builds on: "));
+      p.append(
+        level.prerequisites
+          .map((key) => {
+            try {
+              return getLevel(key).title;
+            } catch {
+              return key;
+            }
+          })
+          .join(", "),
       );
+      idea.append(p);
     }
-    detailsContent.append(list);
+    const example = section(d, "See it in action");
+    if (showExampleCode)
+      example.append(el(d, "pre", level.lesson.example.code, "lesson-code"));
+    example.append(
+      sampleBlock(d, level.lesson.example, "Worked example"),
+      el(d, "p", level.lesson.example.explanation),
+    );
+    const pieces = section(d, "Read the code");
+    const dl = el(d, "dl", "", "teaching-points-list");
+    for (const symbol of level.lesson.symbols ?? [])
+      dl.append(el(d, "dt", symbol.code), el(d, "dd", symbol.meaning));
+    pieces.append(dl);
+    const why = section(d, "Where this helps");
+    why.append(el(d, "p", level.lesson.why));
+    article.append(
+      idea,
+      example,
+      pieces,
+      why,
+      button(
+        d,
+        "Try a guided practice →",
+        () => onStage?.("practice"),
+        "primary-button stage-continue",
+      ),
+    );
+  } else {
+    const practice = stage === "practice";
+    const task = practice ? level.practice : level.challenge;
+    const lead = section(
+      d,
+      practice ? "Make it your own" : "Your independent task",
+    );
+    lead.append(
+      el(d, "p", task?.objective ?? level.objective, "stage-objective"),
+      el(d, "p", task?.brief ?? level.challenge.brief),
+    );
+    const writing = el(d, "div", "", "writing-cue");
+    writing.append(
+      el(d, "strong", "Your turn to write"),
+      el(
+        d,
+        "p",
+        "Use the short comments as a guide. Write the Python yourself, then run it and compare the result. The Learn tab is there whenever you need a reminder.",
+      ),
+    );
+    lead.append(writing);
+    if (!practice) {
+      lead.append(
+        el(d, "h4", "Your program should"),
+        list(
+          d,
+          level.challenge.successCriteria.filter(
+            (item) => item !== level.challenge.brief,
+          ),
+        ),
+      );
+      if (level.challenge.constraints?.length)
+        lead.append(
+          el(d, "h4", "Keep in mind"),
+          list(d, level.challenge.constraints),
+        );
+    }
+    article.append(lead);
+    const samples = practice
+      ? task?.example
+        ? [task.example]
+        : []
+      : (level.challenge.samples ?? []);
+    if (samples.length) {
+      const examples = section(d, "Inputs & expected output");
+      samples.forEach((sample, i) =>
+        examples.append(sampleBlock(d, sample, `Example ${i + 1}`)),
+      );
+      article.append(examples);
+    }
+    if (!practice && level.challenge.allowedTools?.length) {
+      const tools = el(d, "details", "", "lesson-section known-tools");
+      tools.append(
+        el(
+          d,
+          "summary",
+          `Tools you know (${level.challenge.allowedTools.length})`,
+        ),
+      );
+      const chips = el(d, "div", "", "tool-chips");
+      for (const tool of level.challenge.allowedTools)
+        chips.append(el(d, "code", tool));
+      tools.append(chips);
+      article.append(tools);
+    }
+    const hints = section(d, "A nudge when you need one");
+    const hintsContent = task?.hints ?? level.challenge.hints;
+    const count = Math.min(revealedHints, hintsContent.length);
+    hints.append(list(d, hintsContent.slice(0, count), true));
+    const hintButton = button(
+      d,
+      count >= hintsContent.length ? "All hints revealed" : "Reveal a hint",
+      onRevealHint,
+    );
+    hintButton.dataset.action = "show-hint";
+    hintButton.disabled = hintDisabled || count >= hintsContent.length;
+    hints.append(hintButton);
+    article.append(hints);
+    if (practice)
+      article.append(
+        el(
+          d,
+          "p",
+          "Practice is a space to experiment. Your task is where you earn completion.",
+          "stage-footnote",
+        ),
+        button(
+          d,
+          "Ready for your task →",
+          () => onStage?.("task"),
+          "primary-button stage-continue",
+        ),
+      );
+    else
+      article.append(
+        el(
+          d,
+          "p",
+          `Complete this task to earn ${level.reward.xp} Trail Tokens${level.reward.badgeId ? ` and the ${level.reward.badgeId} badge` : ""}. Rewards are awarded once.`,
+          "stage-footnote",
+        ),
+      );
   }
-  detailsContent.append(
-    createElement(document, "h4", "Why it helps"),
-    createElement(document, "p", level.lesson.why),
-  );
-  details.append(detailsContent);
-
-  const reward = createSection(document, "Reward");
-  const badge = level.reward.badgeId
-    ? ` and the ${level.reward.badgeId} badge`
-    : "";
-  reward.append(
-    createElement(document, "p", `${level.reward.xp} Trail Tokens${badge}.`),
-  );
-
-  const hints = createSection(document, "Hints");
-  const hintList = document.createElement("ol");
-  const count = Math.min(
-    Math.max(0, revealedHints),
-    level.challenge.hints.length,
-  );
-  for (const hint of level.challenge.hints.slice(0, count)) {
-    hintList.append(createElement(document, "li", hint));
-  }
-  const hintButton = document.createElement("button");
-  hintButton.type = "button";
-  hintButton.className = "secondary-button hint-button";
-  hintButton.dataset.action = "show-hint";
-  hintButton.textContent =
-    count >= level.challenge.hints.length
-      ? "All hints revealed"
-      : "Reveal a hint";
-  hintButton.disabled = hintDisabled || count >= level.challenge.hints.length;
-  hintButton.onclick = onRevealHint;
-  hints.append(hintList, hintButton);
-
-  lesson.append(title, mission, idea, example, tryIt, details, reward, hints);
-  host.replaceChildren(lesson);
-  return lesson;
+  host.replaceChildren(article);
+  return article;
 }

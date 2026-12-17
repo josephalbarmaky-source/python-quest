@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "ff-009",
+  "region": "function-forge",
+  "order": 9,
+  "kind": "quest",
+  "title": "The Forge Checkpoint",
+  "concepts": [
+    "functions",
+    "parameters",
+    "return"
+  ],
+  "difficulty": 2,
+  "xp": 35,
+  "lore": "Three apprentices line up at the checkpoint with three very different problems, and the smith waves them all toward you. \"This is the checkpoint,\" she says. \"No new magic today – just everything you already know, used properly. Clamp the wild number, average the two measurements, and carve the initials without smudging them.\"\n\nThe queue does not care that the tasks are different. It cares that each spell answers with a value.",
+  "brief": "Write three small functions:\n\n1. `clamp(n, low, high)` – returns `n`, but never below `low` and never above `high`.\n   ```\n   clamp(5, 0, 10)  -> 5\n   clamp(-3, 0, 10) -> 0\n   clamp(15, 0, 10) -> 10\n   ```\n2. `average(a, b)` – returns the mean of two numbers as `(a + b) / 2`.\n3. `initials(first, last)` – returns the first letters, uppercased, each followed by a dot:\n   ```\n   initials(\"ada\", \"lovelace\") -> \"A.L.\"\n   ```",
+  "starter_code": "def clamp(n, low, high):\n    # TODO: if n is below low return low; if it is above high return high; else return n.\n    return n\n\n\ndef average(a, b):\n    # TODO: return the mean of a and b.\n    return 0\n\n\ndef initials(first, last):\n    # TODO: first letter of each name, uppercased, with dots.\n    return \"\"\n",
+  "hints": [
+    "Clamp is two gates: nothing gets out below `low`, nothing above `high`. Everything else walks through unchanged.",
+    "Take the first character with `first[0]`, then `.upper()`. Average is just `(a + b) / 2` – one slash means real division.",
+    "In `clamp`, handle the two out-of-range directions with early returns, then return the value unchanged. For initials, take the first letter of each name, uppercase it, and join the pieces with dots."
+  ],
+  "solution": "def clamp(n, low, high):\n    if n < low:\n        return low\n    if n > high:\n        return high\n    return n\n\n\ndef average(a, b):\n    return (a + b) / 2\n\n\ndef initials(first, last):\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+  "tests": [
+    {
+      "name": "a value inside the range",
+      "code": "eq(clamp(5, 0, 10), 5)"
+    },
+    {
+      "name": "clamped up to the floor",
+      "code": "eq(clamp(-3, 0, 10), 0)"
+    },
+    {
+      "name": "clamped down to the ceiling",
+      "code": "eq(clamp(15, 0, 10), 10)"
+    },
+    {
+      "name": "the mean of one and two",
+      "code": "approx(average(1, 2), 1.5)"
+    },
+    {
+      "name": "initials are carved",
+      "code": "eq(initials('ada', 'lovelace'), 'A.L.')"
+    },
+    {
+      "name": "the edges are inside the range",
+      "code": "eq(clamp(0, 0, 10), 0)\neq(clamp(10, 0, 10), 10)",
+      "hidden": true
+    },
+    {
+      "name": "average is a float",
+      "code": "value = average(2, 3)\napprox(value, 2.5)\ncheck(isinstance(value, float), 'average should return a float')",
+      "hidden": true
+    },
+    {
+      "name": "average across zero",
+      "code": "eq(average(-2, 2), 0.0)",
+      "hidden": true
+    },
+    {
+      "name": "more initials",
+      "code": "eq(initials('grace', 'hopper'), 'G.H.')",
+      "hidden": true
+    },
+    {
+      "name": "clamp keeps decimals",
+      "code": "eq(clamp(2.5, 0, 10), 2.5)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def clamp(n, low, high):\n    if n < low:\n        return high\n    if n > high:\n        return low\n    return n\n\n\ndef average(a, b):\n    return (a + b) / 2\n\n\ndef initials(first, last):\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "the clamp's two limits are swapped"
+    },
+    {
+      "code": "def clamp(n, low, high):\n    if n < low:\n        return low\n    if n > high:\n        return high\n    return n\n\n\ndef average(a, b):\n    return (a + b) // 2\n\n\ndef initials(first, last):\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "floor division throws away the fraction – average(1, 2) becomes 1"
+    },
+    {
+      "code": "def clamp(n, low, high):\n    if n < low:\n        return low\n    if n > high:\n        return high\n    return n\n\n\ndef average(a, b):\n    return (a + b) / 2\n\n\ndef initials(first, last):\n    return first[0] + last[0]\n",
+      "reason": "initials are not uppercased and have no dots"
+    },
+    {
+      "code": "def clamp(n, low, high):\n    return n\n\n\ndef average(a, b):\n    return (a + b) / 2\n\n\ndef initials(first, last):\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "clamp never clamps – it ignores low and high"
+    }
+  ]
+}

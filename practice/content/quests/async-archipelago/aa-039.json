@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-039",
+  "region": "async-archipelago",
+  "order": 39,
+  "kind": "quest",
+  "title": "The Stack of Doors",
+  "concepts": ["context managers", "exceptions"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The keeper has a corridor with a variable number of doors, and she is tired of writing `with` lines by hand. \"An `ExitStack` is a stack of doors,\" she says. \"You push them open one at a time, and when the block ends it walks back down the stack closing them in reverse - last opened, first closed. You can even hang little notes on the stack: callbacks that run during the walk.\"\n\nShe hands you a list of door names and a very small ledger. \"Open them all, note each one, and when the tide comes in early - or the corridor throws a fit - the stack still walks back and closes everything. Write what was entered. Write what happened.\"",
+  "brief": "The `door(name, exits)` context manager is given: it logs `enter <name>`, yields the uppercased name, and logs `exit <name>` in a `finally`.\n\nWrite `run_stack(names, exits, blow_up=False)`:\n\n- use `with contextlib.ExitStack() as stack:`,\n- for each name: `stack.enter_context(door(name, exits))` and keep the entered value,\n- register `stack.callback(exits.append, f\"callback {name}\")` after entering,\n- if `blow_up`, raise `ValueError(\"boom\")` inside the stack,\n- return the list of entered values.\n\n```python\nexits = []\nrun_stack(['a', 'b'], exits)   # ['A', 'B']\n```\n\nThe exits are LIFO: `callback b`, `exit b`, `callback a`, `exit a`.",
+  "starter_code": "import contextlib\n\n\n@contextlib.contextmanager\ndef door(name, exits):\n    exits.append(f\"enter {name}\")\n    try:\n        yield name.upper()\n    finally:\n        exits.append(f\"exit {name}\")\n\n\ndef run_stack(names, exits, blow_up=False):\n    entered = []\n    # TODO: use contextlib.ExitStack, enter_context and callback\n    for name in names:\n        entered.append(name.upper())\n        exits.append(f\"enter {name}\")\n    if blow_up:\n        raise ValueError(\"boom\")\n    return entered\n",
+  "hints": [
+    "`with contextlib.ExitStack() as stack:` - everything entered through the stack is closed when the with ends, in reverse.",
+    "`stack.enter_context(door(name, exits))` returns what the door yields - keep it.",
+    "`stack.callback(exits.append, f'callback {name}')` registers a function call for the unwind. Callbacks and exits interleave in strict reverse order of registration."
+  ],
+  "solution": "import contextlib\n\n\n@contextlib.contextmanager\ndef door(name, exits):\n    exits.append(f\"enter {name}\")\n    try:\n        yield name.upper()\n    finally:\n        exits.append(f\"exit {name}\")\n\n\ndef run_stack(names, exits, blow_up=False):\n    entered = []\n    with contextlib.ExitStack() as stack:\n        for name in names:\n            entered.append(stack.enter_context(door(name, exits)))\n            stack.callback(exits.append, f\"callback {name}\")\n        if blow_up:\n            raise ValueError(\"boom\")\n    return entered\n",
+  "tests": [
+    {
+      "name": "the clean walk",
+      "code": "exits = []\neq(run_stack(['a', 'b'], exits), ['A', 'B'])\neq(exits, ['enter a', 'enter b', 'callback b', 'exit b', 'callback a', 'exit a'])"
+    },
+    {
+      "name": "a raising walk still unwinds",
+      "code": "exits = []\nraises(ValueError, run_stack, ['a', 'b'], exits, True)\neq(exits, ['enter a', 'enter b', 'callback b', 'exit b', 'callback a', 'exit a'])"
+    },
+    {
+      "name": "one door unwinds in order",
+      "code": "exits = []\nrun_stack(['x'], exits)\neq(exits, ['enter x', 'callback x', 'exit x'])",
+      "hidden": true
+    },
+    {
+      "name": "no doors, no exits",
+      "code": "exits = []\neq(run_stack([], exits), [])\neq(exits, [])",
+      "hidden": true
+    },
+    {
+      "name": "the entered values are uppercased",
+      "code": "eq(run_stack(['moss', 'fern'], []), ['MOSS', 'FERN'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef door(name, exits):\n    exits.append(f\"enter {name}\")\n    try:\n        yield name.upper()\n    finally:\n        exits.append(f\"exit {name}\")\n\n\ndef run_stack(names, exits, blow_up=False):\n    entered = []\n    with contextlib.ExitStack() as stack:\n        for name in reversed(names):\n            entered.append(stack.enter_context(door(name, exits)))\n            stack.callback(exits.append, f\"callback {name}\")\n        if blow_up:\n            raise ValueError(\"boom\")\n    return entered\n",
+      "reason": "opens the doors in reverse, so both the entered values and the unwind order are wrong"
+    },
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef door(name, exits):\n    exits.append(f\"enter {name}\")\n    try:\n        yield name.upper()\n    finally:\n        exits.append(f\"exit {name}\")\n\n\ndef run_stack(names, exits, blow_up=False):\n    entered = []\n    with contextlib.ExitStack() as stack:\n        for name in names:\n            entered.append(stack.enter_context(door(name, exits)))\n        if blow_up:\n            raise ValueError(\"boom\")\n    return entered\n",
+      "reason": "forgets the callbacks, so the exit log misses every 'callback' entry"
+    },
+    {
+      "code": "import contextlib\n\n\n@contextlib.contextmanager\ndef door(name, exits):\n    exits.append(f\"enter {name}\")\n    try:\n        yield name.upper()\n    finally:\n        exits.append(f\"exit {name}\")\n\n\ndef run_stack(names, exits, blow_up=False):\n    entered = []\n    with contextlib.ExitStack() as stack:\n        for name in names:\n            entered.append(stack.enter_context(door(name, exits)))\n            stack.callback(exits.append, f\"callback {name}\")\n        if blow_up:\n            raise ValueError(\"boom\")\n    return exits\n",
+      "reason": "returns the exit log instead of the entered values"
+    }
+  ]
+}

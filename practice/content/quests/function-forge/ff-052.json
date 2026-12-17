@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ff-052",
+  "region": "function-forge",
+  "order": 52,
+  "kind": "quest",
+  "title": "Counting the Swings",
+  "concepts": ["decorators", "closures"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge's training dummy has been struck so many times that nobody remembers the number. A bookkeeper with ink-stained fingers ties a ribbon to your hammer. \"Every swing, one knot,\" she says. \"The hammer does not change. The swing does not change. Only the count grows.\"\n\nShe hands you a fresh ribbon and a ledger. \"Make the charm remember. Each spell gets its own ribbon - do not let two spells share one count.\"",
+  "brief": "Write a decorator `count_calls(fn)`:\n\n- it returns a wrapper that accepts any arguments and returns exactly what `fn` returns,\n- the wrapper has an attribute `calls`, starting at `0`, incremented **before** `fn` runs (once per call),\n- each decorated function gets its own independent counter.\n\n```python\n@count_calls\ndef double(n):\n    return n * 2\n\ndouble(3)   # 6\ndouble.calls  # 1\n```",
+  "starter_code": "def count_calls(fn):\n    def wrapper(*args, **kwargs):\n        # TODO: count this call, then call fn.\n        return fn(*args, **kwargs)\n    # TODO: give the wrapper a starting count.\n    return wrapper\n\n\n@count_calls\ndef double(n):\n    return n * 2\n",
+  "hints": [
+    "The counter lives on the wrapper function object itself: set `wrapper.calls = 0` before returning it, and update `wrapper.calls` inside.",
+    "Increment before calling `fn`, so a function that peeks at its own counter during the call sees the new value.",
+    "`wrapper.calls += 1` works because functions are objects with attributes. Because `wrapper` is created fresh for every decorated function, every function gets its own counter."
+  ],
+  "solution": "def count_calls(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n\n    wrapper.calls = 0\n    return wrapper\n\n\n@count_calls\ndef double(n):\n    return n * 2\n",
+  "tests": [
+    {
+      "name": "the result is unchanged",
+      "code": "eq(double(3), 6)"
+    },
+    {
+      "name": "one call, one count",
+      "code": "double(3)\neq(double.calls, 1)"
+    },
+    {
+      "name": "counts every call",
+      "code": "double(1)\ndouble(2)\neq(double.calls, 2)"
+    },
+    {
+      "name": "the count starts at zero",
+      "code": "eq(double.calls, 0)",
+      "hidden": true
+    },
+    {
+      "name": "each spell has its own counter",
+      "code": "@count_calls\ndef triple(n):\n    return n * 3\ndouble(1)\ntriple(1)\ntriple(2)\neq(double.calls, 1)\neq(triple.calls, 2, 'two decorated functions must not share a count')",
+      "hidden": true
+    },
+    {
+      "name": "the count is already up while the spell runs",
+      "code": "seen = []\n@count_calls\ndef probe():\n    seen.append(probe.calls)\n    return len(seen)\nprobe()\neq(seen, [1], 'increment the counter before calling the function')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "calls = 0\n\n\ndef count_calls(fn):\n    def wrapper(*args, **kwargs):\n        global calls\n        calls += 1\n        return fn(*args, **kwargs)\n    return wrapper\n\n\n@count_calls\ndef double(n):\n    return n * 2\n",
+      "reason": "keeps a shared global instead of an attribute on the wrapper, so double.calls does not exist"
+    },
+    {
+      "code": "def count_calls(fn):\n    def wrapper(*args, **kwargs):\n        result = fn(*args, **kwargs)\n        wrapper.calls += 1\n        return result\n    wrapper.calls = 0\n    return wrapper\n\n\n@count_calls\ndef double(n):\n    return n * 2\n",
+      "reason": "counts after the call instead of before it"
+    },
+    {
+      "code": "def count_calls(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n\n@count_calls\ndef double(n):\n    return n * 2\n",
+      "reason": "swallows the return value: double(3) is None"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-056",
+  "region": "loop-forest",
+  "order": 56,
+  "kind": "quest",
+  "title": "The Vowel Census",
+  "concepts": ["for", "if"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Every season the owls of Loop Forest count the forest's sounds, and every count lands in four ink pots: one for vowels, one for consonants, one for digits, and a small grumpy one for everything else. The census-taker is an owl named Quill, and Quill has strong opinions about y.\n\n\"Y is a consonant in my census,\" Quill says, dipping a talon in ink. \"It howls like a vowel but it works like a consonant. And every character goes into exactly one pot - I will not have a letter counted twice. The last apprentice counted vowels as consonants too, and the forest has been arguing about it ever since.\"",
+  "brief": "Write `census(text)` returning a dict with exactly four keys:\n\n- `\"vowels\"` - a, e, i, o, u, in either case\n- `\"consonants\"` - every other letter (y is a consonant here)\n- `\"digits\"` - 0 to 9\n- `\"other\"` - everything else: spaces, punctuation, anything that is not a letter or digit\n\n```\ncensus(\"loop\") -> {\"vowels\": 2, \"consonants\": 2, \"digits\": 0, \"other\": 0}\ncensus(\"\")     -> all four counts are 0\n```\n\nEvery character lands in exactly one bucket.",
+  "starter_code": "def census(text):\n    \"\"\"Count vowels, consonants, digits and everything else.\n\n    census(\"hi!\") -> {\"vowels\": 1, \"consonants\": 1, \"digits\": 0, \"other\": 1}\n    \"\"\"\n    counts = {\"vowels\": 0, \"consonants\": 0, \"digits\": 0, \"other\": 0}\n    for ch in text:\n        # TODO: decide which bucket ch belongs to and add one to it.\n        pass\n    return counts\n",
+  "hints": [
+    "One character, one bucket. The order you check the buckets matters when you use `elif`.",
+    "Check vowel first, then 'is it a letter', then 'is it a digit', and let `else` catch the rest. With separate `if`s one character can be counted twice.",
+    "`ch.lower() in \"aeiou\"` handles both cases. After the vowel check, `ch.isalpha()` means 'a letter that is not a vowel' - a consonant. `ch.isdigit()` comes next."
+  ],
+  "solution": "def census(text):\n    counts = {\"vowels\": 0, \"consonants\": 0, \"digits\": 0, \"other\": 0}\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            counts[\"vowels\"] += 1\n        elif ch.isalpha():\n            counts[\"consonants\"] += 1\n        elif ch.isdigit():\n            counts[\"digits\"] += 1\n        else:\n            counts[\"other\"] += 1\n    return counts\n",
+  "tests": [
+    {
+      "name": "a word with two of each",
+      "code": "eq(census('loop'), {'vowels': 2, 'consonants': 2, 'digits': 0, 'other': 0})"
+    },
+    {
+      "name": "uppercase vowels count",
+      "code": "eq(census('AEIOU'), {'vowels': 5, 'consonants': 0, 'digits': 0, 'other': 0})"
+    },
+    {
+      "name": "digits",
+      "code": "eq(census('123'), {'vowels': 0, 'consonants': 0, 'digits': 3, 'other': 0})"
+    },
+    {
+      "name": "empty text",
+      "code": "eq(census(''), {'vowels': 0, 'consonants': 0, 'digits': 0, 'other': 0})"
+    },
+    {
+      "name": "one of each bucket",
+      "code": "eq(census('hi!'), {'vowels': 1, 'consonants': 1, 'digits': 0, 'other': 1})"
+    },
+    {
+      "name": "y is a consonant",
+      "code": "eq(census('Y'), {'vowels': 0, 'consonants': 1, 'digits': 0, 'other': 0})",
+      "hidden": true
+    },
+    {
+      "name": "mixed soup",
+      "code": "eq(census('a1 b2!'), {'vowels': 1, 'consonants': 1, 'digits': 2, 'other': 2})",
+      "hidden": true
+    },
+    {
+      "name": "mixed case word",
+      "code": "eq(census('PyThOn'), {'vowels': 1, 'consonants': 5, 'digits': 0, 'other': 0})",
+      "hidden": true
+    },
+    {
+      "name": "exactly the four keys",
+      "code": "eq(sorted(census('').keys()), ['consonants', 'digits', 'other', 'vowels'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def census(text):\n    counts = {\"vowels\": 0, \"consonants\": 0, \"digits\": 0, \"other\": 0}\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            counts[\"vowels\"] += 1\n        if ch.isalpha():\n            counts[\"consonants\"] += 1\n        elif ch.isdigit():\n            counts[\"digits\"] += 1\n        else:\n            counts[\"other\"] += 1\n    return counts\n",
+      "reason": "a vowel is also a letter, so it is counted as a consonant too"
+    },
+    {
+      "code": "def census(text):\n    counts = {\"vowels\": 0, \"consonants\": 0, \"digits\": 0, \"other\": 0}\n    for ch in text:\n        if ch in \"aeiou\":\n            counts[\"vowels\"] += 1\n        elif ch.isalpha():\n            counts[\"consonants\"] += 1\n        elif ch.isdigit():\n            counts[\"digits\"] += 1\n        else:\n            counts[\"other\"] += 1\n    return counts\n",
+      "reason": "compares the raw character, so uppercase vowels become consonants"
+    },
+    {
+      "code": "def census(text):\n    counts = {\"vowels\": 0, \"consonants\": 0, \"digits\": 0, \"other\": 0}\n    for ch in text:\n        if ch.lower() in \"aeiou\":\n            counts[\"vowels\"] += 1\n        elif ch.isdigit():\n            counts[\"digits\"] += 1\n        else:\n            counts[\"other\"] += 1\n    return counts\n",
+      "reason": "has no consonant branch, so letters fall into other"
+    }
+  ]
+}

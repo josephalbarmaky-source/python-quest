@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-018",
+  "region": "variables-village",
+  "order": 18,
+  "kind": "quest",
+  "title": "Unpacking the Bundle",
+  "concepts": ["tuples"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "A courier arrives at your door with a parcel tied in string. \"Some things travel together,\" she says. \"A name, a weight, whether it is fragile. One bundle, three values - and the bundle itself cannot be edited. You can only untie it.\"\n\nIn Variables Village, a bundle like that is a tuple. The string is not the point; what is inside is.",
+  "brief": "A parcel is a tuple: `(label, weight, fragile)`.\n\n```python\nparcel = (\"scroll\", 2, True)\n```\n\nCreate:\n\n- `parcel` exactly as above (parentheses, three values)\n- `label` - index 0\n- `weight` - index 1\n- `last` - the last value, with a negative index\n- unpack the whole tuple in one line into `item`, `amount`, `fragile`\n\nDo not print anything.",
+  "starter_code": "# The parcel: (label, weight, fragile).\nparcel = (\"scroll\", 2, True)\n\n# TODO: read the parts by index.\nlabel = parcel\nweight = parcel\n\n# TODO: use a negative index for the last value.\nlast = parcel\n\n# TODO: unpack all three parts at once.\nitem, amount, fragile = (\"?\", 0, None)\n",
+  "hints": [
+    "A tuple is written with parentheses and commas. Indexing works exactly like it does for strings and lists, including negative positions.",
+    "Unpacking is just assignment with several names on the left: `a, b, c = bundle` gives each name one value, in order.",
+    "For the last value, -1 reaches the end without counting. For the unpacking line, put the names `item, amount, fragile` on the left and the tuple on the right."
+  ],
+  "solution": "parcel = (\"scroll\", 2, True)\nlabel = parcel[0]\nweight = parcel[1]\nlast = parcel[-1]\nitem, amount, fragile = parcel\n",
+  "tests": [
+    {
+      "name": "the parcel is a tuple",
+      "code": "check(isinstance(parcel, tuple), \"parcel should be a tuple, made with parentheses\")"
+    },
+    {
+      "name": "the parcel holds the right values",
+      "code": "eq(parcel, (\"scroll\", 2, True))"
+    },
+    {
+      "name": "index zero is the label",
+      "code": "eq(label, \"scroll\")"
+    },
+    {
+      "name": "index one is the weight",
+      "code": "eq(weight, 2)"
+    },
+    {
+      "name": "a negative index reaches the last value",
+      "code": "eq(last, True)"
+    },
+    {
+      "name": "unpacking names every part",
+      "code": "eq(item, \"scroll\")\neq(amount, 2)\neq(fragile, True)"
+    },
+    {
+      "name": "unpacked names match the indexed values",
+      "code": "eq(item, label)\neq(amount, weight)\neq(fragile, last)",
+      "hidden": true
+    },
+    {
+      "name": "weight is an int, not a string",
+      "code": "check(isinstance(weight, int) and not isinstance(weight, bool), \"weight should be the whole number 2\")",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"this quest only assigns variables, it should not print\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "parcel = [\"scroll\", 2, True]\nlabel = parcel[0]\nweight = parcel[1]\nlast = parcel[-1]\nitem, amount, fragile = parcel\n",
+      "reason": "square brackets make a list; a tuple needs parentheses"
+    },
+    {
+      "code": "parcel = (\"scroll\", \"2\", True)\nlabel = parcel[0]\nweight = parcel[1]\nlast = parcel[-1]\nitem, amount, fragile = parcel\n",
+      "reason": "the weight is quoted, so it is a string, not an integer"
+    },
+    {
+      "code": "parcel = (\"scroll\", 2, True)\nlabel = parcel[1]\nweight = parcel[1]\nlast = parcel[-1]\nitem, amount, fragile = parcel\n",
+      "reason": "index 1 is the weight; the label is at index 0"
+    }
+  ]
+}

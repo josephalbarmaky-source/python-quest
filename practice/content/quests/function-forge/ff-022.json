@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-022",
+  "region": "function-forge",
+  "order": 22,
+  "kind": "quest",
+  "title": "The Shadow in the Workshop",
+  "concepts": ["scope"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Something is casting a shadow in the workshop. The smith holds up a lantern and points at a nail on the wall: `spark = 10`, written in chalk. \"That name lives in the room,\" she says. \"Any function can read it. But the moment a function *assigns* to a name, it builds a little wall around it – and then the name inside is a stranger who has never met the one outside.\"\n\nOn the bench lies a function that has tangled itself in exactly that wall. It reaches for `spark`, writes to it, and falls over before it manages to read anything. Repair it without knocking down the wall.",
+  "brief": "The workshop has a module-level name `spark = 10` (already written in the starter). Write and repair three functions:\n\n1. `peek()` – returns the module-level `spark` (10).\n2. `shadow(value)` – assigns a **local** `spark = value`, returns it, and leaves the module-level `spark` unchanged.\n3. `clumsy()` – it currently does `spark = spark + 1`, which raises `UnboundLocalError`. Repair it so it returns `11` **and** the module-level `spark` is still `10` afterwards. Do not use `global` here – that is the next lesson.\n\n```\npeek()          -> 10\nshadow(99)      -> 99      (and spark is still 10)\nclumsy()        -> 11      (and spark is still 10)\n```",
+  "starter_code": "spark = 10\n\n\ndef peek():\n    # TODO: return the module-level spark.\n    return 0\n\n\ndef shadow(value):\n    # TODO: make a local spark, return it, leave the global alone.\n    return spark\n\n\ndef clumsy():\n    # BUG: this assignment makes spark local, then reads it too early.\n    spark = spark + 1\n    return spark\n",
+  "hints": [
+    "Reading a name from outside is a window; assigning to it is a wall. `peek` only looks. `shadow` builds a wall on purpose. `clumsy` built one by accident.",
+    "Inside a function, `spark = ...` makes `spark` local for the whole function – even on lines before the assignment. That is why `spark + 1` finds nothing: the local exists but has no value yet.",
+    "For `clumsy`, don't assign at all: `return spark + 1`. The global stays 10 and the answer is 11. (`shadow` is just `spark = value; return spark`.)"
+  ],
+  "solution": "spark = 10\n\n\ndef peek():\n    return spark\n\n\ndef shadow(value):\n    spark = value\n    return spark\n\n\ndef clumsy():\n    return spark + 1\n",
+  "tests": [
+    {
+      "name": "peek reads the global",
+      "code": "eq(peek(), 10)"
+    },
+    {
+      "name": "shadow returns its own value",
+      "code": "eq(shadow(99), 99)"
+    },
+    {
+      "name": "shadow leaves the global alone",
+      "code": "eq(shadow(99), 99)\neq(spark, 10, 'the module-level spark should still be 10')"
+    },
+    {
+      "name": "clumsy returns eleven",
+      "code": "eq(clumsy(), 11)"
+    },
+    {
+      "name": "clumsy does not touch the global",
+      "code": "eq(clumsy(), 11)\neq(spark, 10, 'clumsy should not rebind the module-level spark')"
+    },
+    {
+      "name": "peek still sees ten after shadowing",
+      "code": "shadow(0)\neq(peek(), 10)",
+      "hidden": true
+    },
+    {
+      "name": "shadow handles negatives",
+      "code": "eq(shadow(-5), -5)\neq(spark, 10)",
+      "hidden": true
+    },
+    {
+      "name": "shadowing with the global's own value",
+      "code": "eq(shadow(10), 10)\neq(spark, 10)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "spark = 10\n\n\ndef peek():\n    return spark\n\n\ndef shadow(value):\n    global spark\n    spark = value\n    return spark\n\n\ndef clumsy():\n    return spark + 1\n",
+      "reason": "shadow rebinds the global with global instead of making a local that shadows it"
+    },
+    {
+      "code": "spark = 10\n\n\ndef peek():\n    return spark\n\n\ndef shadow(value):\n    spark = value\n    return spark\n\n\ndef clumsy():\n    spark = spark + 1\n    return spark\n",
+      "reason": "clumsy still assigns to spark, so it stays local and raises UnboundLocalError"
+    },
+    {
+      "code": "spark = 10\n\n\ndef peek():\n    spark = 5\n    return spark\n\n\ndef shadow(value):\n    spark = value\n    return spark\n\n\ndef clumsy():\n    return spark + 1\n",
+      "reason": "peek makes its own local spark instead of reading the workshop's"
+    }
+  ]
+}

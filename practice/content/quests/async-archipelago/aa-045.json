@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-045",
+  "region": "async-archipelago",
+  "order": 45,
+  "kind": "quest",
+  "title": "The Task Lantern",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "A coroutine is a spell that has not started. A task is a spell that the loop has picked up and is already running - a lantern lit and hung, not a lantern in your pocket. The keeper wants the whole row lit before she starts waiting on any of them.\n\n\"If you await each one as you make it, you are doing them one at a time with extra steps,\" she says. \"Create them all first - `create_task` - then await them. Watch the order of the log: every start, then every end. That is concurrency you can see without a stopwatch.\"",
+  "brief": "Write:\n\n- `async def worker(i, events)` - append `(\"start\", i)`, `await asyncio.sleep(0.001)`, append `(\"end\", i)`, return `i * 10`.\n- `async def make_tasks(n, events)` - create one task per `i` in `range(n)` with `asyncio.create_task`, then await each task in order and return the list of results.\n\n```python\nevents = []\nasyncio.run(make_tasks(3, events))\n# [0, 10, 20]\n# events: start 0, start 1, start 2, end 0, end 1, end 2\n```",
+  "starter_code": "import asyncio\n\n\nasync def worker(i, events):\n    # TODO: start event, tiny sleep, end event, return i * 10\n    return 0\n\n\nasync def make_tasks(n, events):\n    # TODO: create all tasks first, then await them\n    return []\n",
+  "hints": [
+    "`asyncio.create_task(coro)` schedules the coroutine on the running loop and returns a Task.",
+    "Build the whole list of tasks with a comprehension *before* you await anything.",
+    "Then `results = [await task for task in tasks]` - awaiting a task gives its return value."
+  ],
+  "solution": "import asyncio\n\n\nasync def worker(i, events):\n    events.append((\"start\", i))\n    await asyncio.sleep(0.001)\n    events.append((\"end\", i))\n    return i * 10\n\n\nasync def make_tasks(n, events):\n    tasks = [asyncio.create_task(worker(i, events)) for i in range(n)]\n    results = []\n    for task in tasks:\n        results.append(await task)\n    return results\n",
+  "tests": [
+    {
+      "name": "the results come back in order",
+      "code": "import asyncio\nevents = []\neq(asyncio.run(make_tasks(3, events)), [0, 10, 20])"
+    },
+    {
+      "name": "every start happens before every end",
+      "code": "import asyncio\nevents = []\nasyncio.run(make_tasks(3, events))\neq([kind for kind, _ in events], ['start', 'start', 'start', 'end', 'end', 'end'], 'tasks run concurrently: create them all first')"
+    },
+    {
+      "name": "no tasks, no events",
+      "code": "import asyncio\nevents = []\neq(asyncio.run(make_tasks(0, events)), [])\neq(events, [])",
+      "hidden": true
+    },
+    {
+      "name": "the events carry the index",
+      "code": "import asyncio\nevents = []\nasyncio.run(make_tasks(2, events))\neq(events, [('start', 0), ('start', 1), ('end', 0), ('end', 1)])",
+      "hidden": true
+    },
+    {
+      "name": "one worker alone",
+      "code": "import asyncio\nevents = []\neq(asyncio.run(make_tasks(1, events)), [0])\neq(events, [('start', 0), ('end', 0)])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def worker(i, events):\n    events.append((\"start\", i))\n    await asyncio.sleep(0.001)\n    events.append((\"end\", i))\n    return i * 10\n\n\nasync def make_tasks(n, events):\n    results = []\n    for i in range(n):\n        results.append(await worker(i, events))\n    return results\n",
+      "reason": "awaits each worker immediately, so the events interleave start/end instead of running concurrently"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(i, events):\n    events.append((\"start\", i))\n    await asyncio.sleep(0.001)\n    events.append((\"end\", i))\n    return i * 10\n\n\nasync def make_tasks(n, events):\n    tasks = [asyncio.create_task(worker(i, events)) for i in range(n)]\n    return tasks\n",
+      "reason": "returns the Task objects without awaiting them - the caller gets promises, not results"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(i, events):\n    events.append((\"start\", i))\n    await asyncio.sleep(0.001)\n    events.append((\"end\", i))\n    return i\n\n\nasync def make_tasks(n, events):\n    tasks = [asyncio.create_task(worker(i, events)) for i in range(n)]\n    results = []\n    for task in tasks:\n        results.append(await task)\n    return results\n",
+      "reason": "the worker returns i instead of i * 10"
+    }
+  ]
+}

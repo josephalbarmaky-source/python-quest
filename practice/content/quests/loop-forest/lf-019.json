@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-019",
+  "region": "loop-forest",
+  "order": 19,
+  "kind": "quest",
+  "title": "Nested Rings",
+  "concepts": [
+    "nested loops",
+    "range",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The oldest tree in Loop Forest keeps its age in rings, and a young apprentice has been sent to read them. The trouble is that the rings are not a single number: each ring holds a row of marks, and each mark is the product of the ring's row and its column - a little grid of numbers that grows with the tree.\n\nThe apprentice, who is eight and very confident, tries to read the whole tree in one loop and gets hopelessly tangled. A dryad leans down from the branch above. \"One loop per question,\" she says. \"The outer loop asks which ring. The inner loop asks which mark inside that ring. Keep the inner answer in its own row, and only tuck the row into the tree when it's finished.\"\n\nShe hands you a number and a fresh sheet of bark.",
+  "brief": "Write a function `times_table(n)`:\n\n- Return an `n` x `n` multiplication table as a **list of rows**, where `table[i][j]` is `(i+1) * (j+1)`.\n- Each row is its own list.\n- `times_table(0)` returns `[]`.\n\n```python\ntimes_table(2) -> [[1, 2], [2, 4]]\ntimes_table(1) -> [[1]]\n```\n\nUse an outer loop for the rows and an inner loop for the cells of each row.",
+  "starter_code": "def times_table(n):\n    \"\"\"Return the n x n multiplication table as a list of rows.\n\n    times_table(2) -> [[1, 2], [2, 4]]\n    \"\"\"\n    table = []\n    for i in range(1, n + 1):\n        row = []\n        # TODO: inner loop over j in range(1, n + 1)...\n        # TODO: ...append i * j to row...\n        # TODO: ...then append row to table.\n        pass\n    return table\n",
+  "hints": [
+    "Two questions, two loops: which row are you building, and which cell of that row are you filling? Finish one row completely before starting the next.",
+    "`row = []` belongs *inside* the outer loop, so every row starts fresh. The inner loop `for j in range(1, n + 1):` fills it with `i * j`, and `table.append(row)` runs after the inner loop ends.",
+    "Finish one row completely before appending it to the table: the inner loop fills a row, the outer loop collects rows. Watch where you create `row = []` - if it lives above the outer loop, every row is the same list, a trap worth understanding before it bites you."
+  ],
+  "solution": "def times_table(n):\n    table = []\n    for i in range(1, n + 1):\n        row = []\n        for j in range(1, n + 1):\n            row.append(i * j)\n        table.append(row)\n    return table\n",
+  "tests": [
+    {
+      "name": "a one-ring tree",
+      "code": "eq(times_table(1), [[1]])"
+    },
+    {
+      "name": "a two-ring tree",
+      "code": "eq(times_table(2), [[1, 2], [2, 4]])"
+    },
+    {
+      "name": "a three-ring tree",
+      "code": "eq(times_table(3), [[1, 2, 3], [2, 4, 6], [3, 6, 9]])"
+    },
+    {
+      "name": "a tree with no rings",
+      "code": "eq(times_table(0), [])",
+      "hidden": true
+    },
+    {
+      "name": "every row is a separate list",
+      "code": "table = times_table(3)\ncheck(table[0] is not table[1], 'rows should not share one list object')",
+      "hidden": true
+    },
+    {
+      "name": "the shape is n rows of n cells",
+      "code": "table = times_table(4)\neq(len(table), 4)\neq([len(row) for row in table], [4, 4, 4, 4])",
+      "hidden": true
+    },
+    {
+      "name": "spot checks in a five-ring tree",
+      "code": "table = times_table(5)\neq(table[2][3], 12)\neq(table[4][4], 25)"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def times_table(n):\n    table = []\n    row = []\n    for i in range(1, n + 1):\n        for j in range(1, n + 1):\n            row.append(i * j)\n        table.append(row)\n    return table\n",
+      "reason": "row is created once outside the outer loop, so every row is the same growing list"
+    },
+    {
+      "code": "def times_table(n):\n    table = []\n    for i in range(n):\n        row = []\n        for j in range(n):\n            row.append(i * j)\n        table.append(row)\n    return table\n",
+      "reason": "range(n) starts at 0, so the table is shifted down and left (and has a row of zeros)"
+    },
+    {
+      "code": "def times_table(n):\n    table = []\n    for i in range(1, n + 1):\n        row = []\n        for j in range(1, n + 1):\n            row.append(i + j)\n        table.append(row)\n    return table\n",
+      "reason": "adds the ring and column numbers instead of multiplying them"
+    }
+  ]
+}

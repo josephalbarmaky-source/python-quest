@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-034",
+  "region": "function-forge",
+  "order": 34,
+  "kind": "quest",
+  "title": "The Sum of Steps",
+  "concepts": ["recursion", "lists"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "A staircase in the Forge has steps of wildly different heights – 2, -1, 10, whatever the builders felt that day – and the ledger at the bottom wants the total rise. The smith shrugs. \"Adding a whole list at once is a spell we do not have yet. But a list is just a first step plus a shorter list. And the shortest list adds nothing at all.\"\n\nYou look up the stairs. Each step hands you one number and the rest of the staircase. The bottom is the empty list, and it sums to zero.",
+  "brief": "Write `total(lst)` that returns the sum of a list of numbers using recursion, without `sum()`. An empty list sums to `0` – that is the base case. For a non-empty list, add the first item to the total of the rest:\n\n```\ntotal([])        -> 0\ntotal([1, 2, 3]) -> 6\n```",
+  "starter_code": "def total(lst):\n    # TODO: base case – an empty list adds up to 0.\n    # TODO: recursive case – lst[0] plus total(lst[1:]).\n    pass\n",
+  "hints": [
+    "The list gets shorter if you slice it: `lst[1:]` is everything after the first item. Recursion loves a smaller list.",
+    "Base case: `if not lst: return 0`. Recursive case: `return lst[0] + total(lst[1:])`.",
+    "Trace total([2, 3]): 2 + total([3]) = 2 + (3 + total([])) = 2 + 3 + 0. The zero is what makes the addition stop cleanly."
+  ],
+  "solution": "def total(lst):\n    if not lst:\n        return 0\n    return lst[0] + total(lst[1:])\n",
+  "tests": [
+    {
+      "name": "an empty list is zero",
+      "code": "eq(total([]), 0, 'an empty list has no steps, so the sum is 0')"
+    },
+    {
+      "name": "one step",
+      "code": "eq(total([5]), 5)"
+    },
+    {
+      "name": "three steps",
+      "code": "eq(total([1, 2, 3]), 6)"
+    },
+    {
+      "name": "negatives count too",
+      "code": "eq(total([-1, 4, 10]), 13)"
+    },
+    {
+      "name": "zeros add nothing",
+      "code": "eq(total([0, 0, 0]), 0)",
+      "hidden": true
+    },
+    {
+      "name": "a longer staircase",
+      "code": "eq(total(list(range(10))), 45)",
+      "hidden": true
+    },
+    {
+      "name": "the list is left alone",
+      "code": "nums = [1, 2, 3]\neq(total(nums), 6)\neq(nums, [1, 2, 3], 'total should not mutate the list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def total(lst):\n    return lst[0] + total(lst[1:])\n",
+      "reason": "no base case – the empty list raises IndexError"
+    },
+    {
+      "code": "def total(lst):\n    if len(lst) == 1:\n        return lst[0]\n    return lst[0] + total(lst[1:])\n",
+      "reason": "handles non-empty lists but crashes on the empty list"
+    },
+    {
+      "code": "def total(lst):\n    if not lst:\n        return 0\n    return lst[0] + total(lst)\n",
+      "reason": "recurses on the same list instead of the tail, so it never reaches the base case"
+    }
+  ]
+}

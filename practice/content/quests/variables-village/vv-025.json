@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "vv-025",
+  "region": "variables-village",
+  "order": 25,
+  "kind": "quest",
+  "title": "Raising the Tower",
+  "concepts": ["arithmetic", "operators"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The masons of Variables Village are building a tower of cubes, and the foreman refuses to count them one by one. \"Each floor is the same cube repeated,\" he says. \"Base times base times base... that is not multiplication, that is a power. Python has a single operator for it and it is hungry for big numbers.\"\n\nHe chalks four sums on a plank. \"Careful with the negative exponent - it does not make the number negative. And mind what binds tighter than what.\"",
+  "brief": "Given:\n\n```python\nbase = 2\nheight = 5\n```\n\nCompute:\n\n- `tower` - `base` raised to the power `height`\n- `negative_power` - `base` raised to the power `-1` (a fraction, not a negative number)\n- `precedence` - the value of `2 + 3 ** 2` written without parentheses\n- `parenthesised` - the value of `(2 + 3) ** 2`\n\nDo not change `base` or `height`.",
+  "starter_code": "base = 2\nheight = 5\n\n# TODO: raise the base to the height (repeated multiplication, not base * height).\ntower = 0\n\n# TODO: base to the power -1 is a fraction, not a negative number.\nnegative_power = 0.0\n\n# TODO: what does 2 + 3 ** 2 give without parentheses?\nprecedence = 0\n\n# TODO: now force the addition first with parentheses.\nparenthesised = 0\n",
+  "hints": [
+    "`**` is repeated multiplication: `3 ** 4` is 3 x 3 x 3 x 3, so the tower is not `base * height`.",
+    "A negative exponent flips the number into a fraction: `2 ** -1` is `1 / 2`, not `-2`.",
+    "`**` binds tighter than `+` and `*`, so `2 + 3 ** 2` is `2 + 9`. Parentheses override everything: `(2 + 3) ** 2` is `5 ** 2`."
+  ],
+  "solution": "base = 2\nheight = 5\n\ntower = base ** height\nnegative_power = base ** -1\nprecedence = 2 + 3 ** 2\nparenthesised = (2 + 3) ** 2\n",
+  "tests": [
+    {
+      "name": "two to the fifth is 32",
+      "code": "eq(tower, 32, '2 ** 5 should be 32')"
+    },
+    {
+      "name": "a negative exponent gives a fraction",
+      "code": "eq(negative_power, 0.5, '2 ** -1 is 0.5, not -2')"
+    },
+    {
+      "name": "power binds before addition",
+      "code": "eq(precedence, 11, '2 + 3 ** 2 is 2 + 9')"
+    },
+    {
+      "name": "parentheses change the answer",
+      "code": "eq(parenthesised, 25, '(2 + 3) ** 2 is 5 ** 2')"
+    },
+    {
+      "name": "the given values are untouched",
+      "code": "check(base == 2 and height == 5, 'compute the tower without changing base or height')",
+      "hidden": true
+    },
+    {
+      "name": "the negative exponent is not negative",
+      "code": "ne(negative_power, -2, 'a negative exponent means one over the number, not minus the number')",
+      "hidden": true
+    },
+    {
+      "name": "the two orders really differ",
+      "code": "ne(precedence, parenthesised, 'without parentheses the power wins; with them the addition wins')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "base = 2\nheight = 5\n\ntower = base * height\nnegative_power = base ** -1\nprecedence = 2 + 3 ** 2\nparenthesised = (2 + 3) ** 2\n",
+      "reason": "multiplies base by height instead of raising it: 2 * 5 is 10, not 32"
+    },
+    {
+      "code": "base = 2\nheight = 5\n\ntower = base ** height\nnegative_power = -base\nprecedence = 2 + 3 ** 2\nparenthesised = (2 + 3) ** 2\n",
+      "reason": "treats the exponent -1 as a minus sign: 2 ** -1 is 0.5, not -2"
+    },
+    {
+      "code": "base = 2\nheight = 5\n\ntower = base ** height\nnegative_power = base ** -1\nprecedence = (2 + 3) ** 2\nparenthesised = (2 + 3) ** 2\n",
+      "reason": "parenthesised the addition in the precedence line, so both lines end up 25 instead of 11 and 25"
+    }
+  ]
+}

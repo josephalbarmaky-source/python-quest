@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "id": "ff-007",
+  "region": "function-forge",
+  "order": 7,
+  "kind": "quest",
+  "title": "The Silent Spell",
+  "concepts": [
+    "return"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Every spell in the Forge returns something, even when it looks like it returns nothing. The smith writes a tiny charm on the wall: `def whisper()` with no `return` inside. \"Call it,\" she says. You do. A small grey `None` appears in your palm.\n\n\"That is the silent spell. It may still *do* things – print, sing, bang the anvil – but what it hands back is `None`. Some spells are meant to be heard, not carried.\"",
+  "brief": "Write `shout(word)` that:\n\n- prints the word in **capitals**, followed by `!!!`\n- returns nothing (`None`)\n\n```\nshout(\"forge\")  prints:  FORGE!!!\n```\n\nThen call `shout(\"forge\")` once at the bottom of the file. The tests check both what was printed and what was returned.\n\nUse a single `print` call, so the output is exactly that line followed by a newline.",
+  "starter_code": "def shout(word):\n    # TODO: print the word in capitals with three exclamation marks.\n    pass\n\n\n# TODO: call shout(\"forge\") once at the bottom.\n",
+  "hints": [
+    "This spell is meant to be heard: it prints. Do not add a `return` with the text – the point is that it gives back `None`.",
+    "`word.upper()` gives the capitals. `print(...)` adds a newline for free.",
+    "The printed text is the word in capitals followed by three exclamation marks. Define the function, then call it once at the bottom with `forge`."
+  ],
+  "solution": "def shout(word):\n    print(word.upper() + \"!!!\")\n\n\nshout(\"forge\")\n",
+  "tests": [
+    {
+      "name": "returns nothing",
+      "code": "check(shout('anvil') is None, 'shout should return None – it only prints')"
+    },
+    {
+      "name": "the module call is captured",
+      "code": "eq(captured.strip(), 'FORGE!!!', 'call shout(\"forge\") once at the bottom of the file')"
+    },
+    {
+      "name": "prints capitals and bangs",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    result = shout('anvil')\neq(buffer.getvalue(), 'ANVIL!!!\\n', \"shout('anvil') should print ANVIL!!! followed by a newline\")\ncheck(result is None, 'shout should return nothing')"
+    },
+    {
+      "name": "exactly one line at import",
+      "code": "eq(captured, 'FORGE!!!\\n', 'exactly one printed line, including its newline')",
+      "hidden": true
+    },
+    {
+      "name": "mixed case becomes caps",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    shout('Forge')\neq(buffer.getvalue(), 'FORGE!!!\\n')",
+      "hidden": true
+    },
+    {
+      "name": "empty word still gets bangs",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    shout('')\neq(buffer.getvalue(), '!!!\\n')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def shout(word):\n    return word.upper() + \"!!!\"\n",
+      "reason": "returns the shout instead of printing it – and never calls it at the bottom"
+    },
+    {
+      "code": "def shout(word):\n    print(word + \"!!!\")\n\n\nshout(\"forge\")\n",
+      "reason": "never uppercases the word"
+    },
+    {
+      "code": "def shout(word):\n    print(word.upper())\n\n\nshout(\"forge\")\n",
+      "reason": "missing the three exclamation marks"
+    },
+    {
+      "code": "def shout(word):\n    print(word.upper() + \"!!!\")\n\n\nshout(\"forge\")\nshout(\"forge\")\n",
+      "reason": "calls shout twice at the bottom – the Forge should hear it once"
+    }
+  ]
+}

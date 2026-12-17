@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-016",
+  "region": "oop-castle",
+  "order": 16,
+  "kind": "quest",
+  "title": "The Potion Brewer",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "The castle apothecary's cauldron is a brass pot with a memory. Drop in mint, then sage, then a pinch of rose: the pot remembers all three, in order, and pours them out as one potion. Empty it and it forgets. Fill it again and it remembers only the new ingredients - a cauldron that remembered yesterday's soup would be a health hazard.\n\n\"The pot is the object,\" the apothecary says. \"Its memory is an attribute. Every drop you add changes the same memory, and every brew reads it. Do not make a new pot in the middle of brewing.\"",
+  "brief": "Write a class `Brewer`:\n\n- `__init__(self)` sets `self.ingredients` to an empty list,\n- `add(self, name)` appends `name` to `self.ingredients` and returns the new number of ingredients,\n- `brew(self)` returns `{\"potion\": \"-\".join(self.ingredients), \"count\": len(self.ingredients)}`.\n\n```python\nbrewer = Brewer()\nbrewer.add('mint')    # 1\nbrewer.add('sage')    # 2\nbrewer.brew()         # {'potion': 'mint-sage', 'count': 2}\n```\n\nThe same brewer remembers ingredients between calls; two brewers do not share a pot.",
+  "starter_code": "class Brewer:\n    ingredients = []\n\n    def __init__(self):\n        # TODO: give this brewer its own pot\n        pass\n\n    def add(self, name):\n        # TODO: append and return the count\n        pass\n\n    def brew(self):\n        # TODO: return the potion summary\n        return {}\n",
+  "hints": [
+    "The starter puts the list in the class body - that is one pot shared by every brewer. Move it into `__init__`: `self.ingredients = []`.",
+    "`add` is two steps: append to `self.ingredients`, then return its length.",
+    "`brew` builds a dict from the current list: `\"-\".join(...)` for the potion, `len(...)` for the count. Read the list; do not replace it."
+  ],
+  "solution": "class Brewer:\n    def __init__(self):\n        self.ingredients = []\n\n    def add(self, name):\n        self.ingredients.append(name)\n        return len(self.ingredients)\n\n    def brew(self):\n        return {\"potion\": \"-\".join(self.ingredients), \"count\": len(self.ingredients)}\n",
+  "tests": [
+    {
+      "name": "an empty pot brews nothing",
+      "code": "eq(Brewer().brew(), {'potion': '', 'count': 0})"
+    },
+    {
+      "name": "ingredients pour in order",
+      "code": "brewer = Brewer()\nbrewer.add('mint')\nbrewer.add('sage')\neq(brewer.brew(), {'potion': 'mint-sage', 'count': 2})"
+    },
+    {
+      "name": "add reports the new count",
+      "code": "brewer = Brewer()\neq([brewer.add('a'), brewer.add('b'), brewer.add('c')], [1, 2, 3])"
+    },
+    {
+      "name": "the pot remembers between brews",
+      "code": "brewer = Brewer()\nbrewer.add('mint')\nbrewer.brew()\nbrewer.add('rose')\neq(brewer.brew(), {'potion': 'mint-rose', 'count': 2})",
+      "hidden": true
+    },
+    {
+      "name": "two brewers have two pots",
+      "code": "a = Brewer()\nb = Brewer()\na.add('mint')\neq(b.brew(), {'potion': '', 'count': 0}, 'b should be untouched')",
+      "hidden": true
+    },
+    {
+      "name": "the pot belongs to the instance",
+      "code": "check('ingredients' not in vars(Brewer), 'ingredients should be set in __init__, not the class body')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Brewer:\n    ingredients = []\n\n    def __init__(self):\n        pass\n\n    def add(self, name):\n        Brewer.ingredients.append(name)\n        return len(Brewer.ingredients)\n\n    def brew(self):\n        return {'potion': '-'.join(Brewer.ingredients), 'count': len(Brewer.ingredients)}\n",
+      "reason": "one shared class-level pot: every brewer adds to the same list"
+    },
+    {
+      "code": "class Brewer:\n    def __init__(self):\n        self.ingredients = []\n\n    def add(self, name):\n        self.ingredients.append(name)\n        return len(self.ingredients)\n\n    def brew(self):\n        return {'potion': ', '.join(self.ingredients), 'count': len(self.ingredients)}\n",
+      "reason": "joins with a comma and space instead of a dash"
+    },
+    {
+      "code": "class Brewer:\n    def __init__(self):\n        self.ingredients = []\n\n    def add(self, name):\n        self.ingredients = [name]\n        return len(self.ingredients)\n\n    def brew(self):\n        return {'potion': '-'.join(self.ingredients), 'count': len(self.ingredients)}\n",
+      "reason": "replaces the list on every add instead of appending, so only the last ingredient survives"
+    }
+  ]
+}

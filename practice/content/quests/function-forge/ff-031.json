@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ff-031",
+  "region": "function-forge",
+  "order": 31,
+  "kind": "quest",
+  "title": "The Mirror Calls Itself",
+  "concepts": ["recursion"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Beyond the argument gates, the Forge narrows into a corridor of mirrors. Each mirror holds the one behind it, and that one holds another, until the corridor seems to go on forever. The smith hands you a little brass bell. \"A spell can call itself,\" she says. \"Same trick as the mirrors: do one step, then let the next copy do the rest. But a mirror chain needs a wall to stop it, or you will count reflections until your head hurts.\"\n\nShe taps a chalk mark on the floor. \"Count us down from n to one, ring the bell for liftoff, and stop. That wall is called the base case – the smallest input that needs no further copy of the spell.\"",
+  "brief": "Write `countdown(n)` that prints a countdown, one number per line, from `n` down to `1`, then prints `liftoff` on its own line. For `n = 0` it prints only `liftoff`. Assume `n >= 0`.\n\n```\ncountdown(3)\n```\n\nprints:\n\n```\n3\n2\n1\nliftoff\n```\n\nIt should return nothing. Use recursion: print `n`, then call `countdown(n - 1)` – and stop when there is nothing left to count.",
+  "starter_code": "def countdown(n):\n    # TODO: if n is 0 or less, print \"liftoff\" and stop.\n    # TODO: otherwise print n, then call countdown(n - 1).\n    pass\n",
+  "hints": [
+    "The smallest countdown is zero: nothing to count, just the bell. Decide what happens there before anything else.",
+    "Recursion is a function calling itself with a *smaller* input: `countdown(n - 1)`. The input shrinks each time, so the base case is always reachable.",
+    "Shape: `if n <= 0: print(\"liftoff\"); return` – then `print(n)` and `countdown(n - 1)`. No loop needed."
+  ],
+  "solution": "def countdown(n):\n    if n <= 0:\n        print(\"liftoff\")\n        return\n    print(n)\n    countdown(n - 1)\n",
+  "tests": [
+    {
+      "name": "counts down from three",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    result = countdown(3)\neq(buffer.getvalue(), '3\\n2\\n1\\nliftoff\\n', 'countdown(3) should print 3, 2, 1, liftoff')\ncheck(result is None, 'countdown should return nothing')"
+    },
+    {
+      "name": "one is already at the launch",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    countdown(1)\neq(buffer.getvalue(), '1\\nliftoff\\n')"
+    },
+    {
+      "name": "zero launches immediately",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    countdown(0)\neq(buffer.getvalue(), 'liftoff\\n', 'with nothing to count, only the bell should ring')"
+    },
+    {
+      "name": "counts down from five",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    countdown(5)\neq(buffer.getvalue(), '5\\n4\\n3\\n2\\n1\\nliftoff\\n')",
+      "hidden": true
+    },
+    {
+      "name": "the bell rings exactly once",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    result = countdown(4)\ncheck(result is None, 'countdown should return None, not the printed text')\neq(buffer.getvalue().count('liftoff'), 1, 'the bell should ring exactly once')",
+      "hidden": true
+    },
+    {
+      "name": "two lines plus the bell",
+      "code": "import io\nfrom contextlib import redirect_stdout\nbuffer = io.StringIO()\nwith redirect_stdout(buffer):\n    countdown(2)\neq(buffer.getvalue(), '2\\n1\\nliftoff\\n')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def countdown(n):\n    print(n)\n    countdown(n - 1)\n",
+      "reason": "no base case – the countdown never stops and hits RecursionError"
+    },
+    {
+      "code": "def countdown(n):\n    if n <= 0:\n        print(\"liftoff\")\n        return\n    print(n)\n    countdown(n - 2)\n",
+      "reason": "steps by two, so half the numbers never print"
+    },
+    {
+      "code": "def countdown(n):\n    if n <= 0:\n        return\n    print(n)\n    countdown(n - 1)\n    print(\"liftoff\")\n",
+      "reason": "prints liftoff while unwinding, so it rings many times (and never for n=0)"
+    }
+  ]
+}

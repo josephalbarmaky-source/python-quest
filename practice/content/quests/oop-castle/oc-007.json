@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "oc-007",
+  "region": "oop-castle",
+  "order": 7,
+  "kind": "quest",
+  "title": "A Row of Servants",
+  "concepts": [
+    "classes",
+    "attributes"
+  ],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The steward has a scroll of names and no servants, which is a bad way to run a castle. \"Objects are not precious,\" she says. \"You can make one, you can make a hundred, you can keep them in a list like apples in a basket. Loop over the names and hire one for each.\"\n\nShe taps the scroll. \"Same order, no skipping, and if two servants are called Mira they had better be two different people.\"",
+  "brief": "The steward hands you a list of names. Define `Servant` with `__init__(self, name)` storing `self.name`.\n\nWrite `hire(names)` that walks the list of names and returns a list of `Servant` objects, in the same order.\n\n- An empty list of names hires nobody (`[]`).\n- Duplicate names get separate servants.",
+  "starter_code": "class Servant:\n    def __init__(self, name):\n        # TODO: store the name.\n        pass\n\n\ndef hire(names):\n    # TODO: build one Servant per name and return them in order.\n    return []\n",
+  "hints": [
+    "A list can hold anything, including objects you made yourself. You need one `Servant` per name.",
+    "`for name in names:` visits each name; inside the loop, `Servant(name)` builds one servant and `append` puts it in your result list.",
+    "Start with `servants = []`, append a fresh `Servant(name)` for every name, and `return servants`. An empty input list simply loops zero times and returns `[]`."
+  ],
+  "solution": "class Servant:\n    def __init__(self, name):\n        self.name = name\n\n\ndef hire(names):\n    servants = []\n    for name in names:\n        servants.append(Servant(name))\n    return servants\n",
+  "tests": [
+    {
+      "name": "one servant per name",
+      "code": "eq([s.name for s in hire(['Mira', 'Bram'])], ['Mira', 'Bram'])"
+    },
+    {
+      "name": "they are Servant objects",
+      "code": "servants = hire(['Mira'])\neq(len(servants), 1)\ncheck(isinstance(servants[0], Servant), 'hire should return Servant instances')"
+    },
+    {
+      "name": "an empty list hires nobody",
+      "code": "eq(hire([]), [])"
+    },
+    {
+      "name": "order is kept for a longer row",
+      "code": "names = ['C', 'A', 'D', 'B', 'E']\neq([s.name for s in hire(names)], names)",
+      "hidden": true
+    },
+    {
+      "name": "duplicate names get separate servants",
+      "code": "servants = hire(['Mira', 'Mira'])\ncheck(servants[0] is not servants[1], 'each name needs its own object')\nservants[0].name = 'Changed'\neq(servants[1].name, 'Mira')",
+      "hidden": true
+    },
+    {
+      "name": "the input list is untouched",
+      "code": "names = ['Mira']\nhire(names)\neq(names, ['Mira'])",
+      "hidden": true
+    },
+    {
+      "name": "servants keep their names",
+      "code": "eq(hire(['Tuck'])[0].name, 'Tuck')"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Servant:\n    def __init__(self, name):\n        self.name = name\n\n\ndef hire(names):\n    return names\n",
+      "reason": "hands back the names instead of Servant objects"
+    },
+    {
+      "code": "class Servant:\n    def __init__(self, name):\n        self.name = name\n\n\ndef hire(names):\n    if not names:\n        return []\n    servant = Servant(names[0])\n    return [servant] * len(names)\n",
+      "reason": "builds one servant and repeats the same object for every name"
+    },
+    {
+      "code": "class Servant:\n    def __init__(self, name):\n        self.name = name\n\n\ndef hire(names):\n    return [Servant for name in names]\n",
+      "reason": "returns the blueprint (the class) instead of instances built from it"
+    }
+  ]
+}

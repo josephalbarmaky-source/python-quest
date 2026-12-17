@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "vv-035",
+  "region": "variables-village",
+  "order": 35,
+  "kind": "quest",
+  "title": "Find and Replace",
+  "concepts": [
+    "string methods"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village chronicle has a problem: the dragon was renamed. Last spring the census called it a dragon, this spring the dragon insists on wyrm, and the chronicler has already written the old name sixty times. \"I could read the whole book aloud and rewrite it,\" she sighs, \"but I have a much better spell. One word finds, one word counts, one word replaces.\"\n\nShe slides the chronicle across the desk. Somewhere in it is a dragonfly, which is not a dragon at all, and a page where the word appears not at all. \"Find is honest about that,\" she says. \"It does not faint when the word is missing. It just says -1 and moves on.\"",
+  "brief": "Write three functions that work for any text and word:\n\n- `position(text, word)` - the index of the first occurrence of `word`, or `-1` if it is missing. It must never raise.\n- `occurrences(text, word)` - how many times `word` appears. Counting is non-overlapping: `occurrences(\"aaaa\", \"aa\")` is `2`, not `3`.\n- `rename(text, old, new)` - every occurrence of `old` replaced by `new`.\n\nExamples:\n\n```python\nposition(\"dragonfly\", \"dragon\")        # 0\nposition(\"dragonfly\", \"wyrm\")          # -1\noccurrences(\"dragonfly dragon\", \"dragon\")  # 2\nrename(\"dragonfly dragon\", \"dragon\", \"wyrm\")  # \"wyrmfly wyrm\"\n```\n\nMatching is case-sensitive. The three methods are `find`, `count` and `replace`.",
+  "starter_code": "def position(text, word):\n    # TODO: find the first occurrence, or -1 if it is missing.\n    return text.index(word)\n\n\ndef occurrences(text, word):\n    # TODO: count every appearance of word.\n    return len(text.split(word))\n\n\ndef rename(text, old, new):\n    # TODO: replace every occurrence of old with new.\n    return text.replace(old, new, 1)\n",
+  "hints": [
+    "All three methods are called on the text and take the word as an argument: `text.find(word)`, `text.count(word)`, `text.replace(old, new)`.",
+    "`find` returns the index of the first match or -1 when nothing matches - unlike `index`, which raises. `count` counts substrings, not whole words: inside dragonfly there is a dragon.",
+    "`replace` swaps every occurrence by default. The optional third argument is a maximum: `replace(old, new, 1)` would only fix the first one, which is not what the chronicle wants."
+  ],
+  "solution": "def position(text, word):\n    return text.find(word)\n\n\ndef occurrences(text, word):\n    return text.count(word)\n\n\ndef rename(text, old, new):\n    return text.replace(old, new)\n",
+  "tests": [
+    {
+      "name": "finds the first occurrence",
+      "code": "eq(position('the dragon saw the dragon', 'dragon'), 4)"
+    },
+    {
+      "name": "missing words report -1",
+      "code": "eq(position('the dragon', 'wyrm'), -1, 'find returns -1 instead of raising')"
+    },
+    {
+      "name": "only the first position is returned",
+      "code": "eq(position('aa-bb-aa', 'aa'), 0)"
+    },
+    {
+      "name": "counts every occurrence",
+      "code": "eq(occurrences('dragon dragonfly dragon', 'dragon'), 3)"
+    },
+    {
+      "name": "counts are non-overlapping",
+      "code": "eq(occurrences('aaaa', 'aa'), 2, 'after a match the search continues past it')"
+    },
+    {
+      "name": "renames every occurrence",
+      "code": "eq(rename('dragon dragonfly', 'dragon', 'wyrm'), 'wyrm wyrmfly')"
+    },
+    {
+      "name": "renaming something missing changes nothing",
+      "code": "eq(rename('hello', 'x', 'y'), 'hello')"
+    },
+    {
+      "name": "matching is case-sensitive",
+      "code": "eq(position('Dragon dragon', 'dragon'), 7)",
+      "hidden": true
+    },
+    {
+      "name": "an empty text has no word",
+      "code": "eq(position('', 'dragon'), -1)",
+      "hidden": true
+    },
+    {
+      "name": "replacing with an empty string deletes",
+      "code": "eq(rename('banana', 'an', ''), 'ba')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def position(text, word):\n    return text.index(word)\n\n\ndef occurrences(text, word):\n    return text.count(word)\n\n\ndef rename(text, old, new):\n    return text.replace(old, new)\n",
+      "reason": "index raises ValueError when the word is missing; the task asks for -1"
+    },
+    {
+      "code": "def position(text, word):\n    return text.find(word)\n\n\ndef occurrences(text, word):\n    return text.split().count(word)\n\n\ndef rename(text, old, new):\n    return text.replace(old, new)\n",
+      "reason": "counts whole words only, so the dragon inside dragonfly is missed"
+    },
+    {
+      "code": "def position(text, word):\n    return text.find(word)\n\n\ndef occurrences(text, word):\n    return text.count(word)\n\n\ndef rename(text, old, new):\n    return text.replace(old, new, 1)\n",
+      "reason": "replaces only the first occurrence, leaving the rest of the chronicle wrong"
+    },
+    {
+      "code": "def position(text, word):\n    return text.find(word) + 1\n\n\ndef occurrences(text, word):\n    return text.count(word)\n\n\ndef rename(text, old, new):\n    return text.replace(old, new)\n",
+      "reason": "returns a 1-based position; Python indexes start at 0"
+    }
+  ]
+}

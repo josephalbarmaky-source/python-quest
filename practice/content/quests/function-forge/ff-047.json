@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "ff-047",
+  "region": "function-forge",
+  "order": 47,
+  "kind": "quest",
+  "title": "Fold the Mountain",
+  "concepts": ["higher-order functions", "functools"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Some spells do not transform a thing – they collapse a whole mountain into one number. `reduce` walks a list with a two-argument spell, carrying an accumulator from item to item until only one answer is left.\n\nThe smiths warn: give the mountain a starting stone. An empty mountain with no start has nothing to stand on.",
+  "brief": "`functools.reduce(fn, values, start)` walks a list with a two-argument function, carrying an accumulator. `reduce(lambda acc, x: acc + x, [1, 2, 3], 0)` is 6.\n\nWrite, using `reduce` for each:\n\n- `product(nums)` – the product of all numbers; an empty list gives `1`.\n- `best(nums)` – the largest number; an empty list gives `None`.\n- `concatenate(words)` – every word joined in order; an empty list gives `\"\"`.\n\nImport it with `from functools import reduce`.",
+  "starter_code": "from functools import reduce\n\n\ndef product(nums):\n    # TODO: reduce with a multiply lambda and a start of 1.\n    pass\n\n\ndef best(nums):\n    # TODO: reduce with a lambda carrying the best value so far, starting at None.\n    pass\n\n\ndef concatenate(words):\n    # TODO: reduce with a lambda that appends each word, starting at \"\".\n    pass\n",
+  "hints": [
+    "The accumulator is the first argument of the lambda, the current item is the second: `lambda acc, n: ...`. Whatever you return becomes the next `acc`.",
+    "Always pass a start value: `reduce(lambda acc, n: acc * n, nums, 1)`. Without it an empty list raises TypeError.",
+    "For `best`, the start is `None` and the lambda must handle it: `n if acc is None or n > acc else acc`. For words: `acc + word`."
+  ],
+  "solution": "from functools import reduce\n\n\ndef product(nums):\n    return reduce(lambda acc, n: acc * n, nums, 1)\n\n\ndef best(nums):\n    return reduce(lambda acc, n: n if acc is None or n > acc else acc, nums, None)\n\n\ndef concatenate(words):\n    return reduce(lambda acc, word: acc + word, words, '')\n",
+  "tests": [
+    {"name": "multiplies the mountain", "code": "eq(product([2, 3, 4]), 24)"},
+    {"name": "an empty product is one", "code": "eq(product([]), 1)"},
+    {"name": "keeps the biggest", "code": "eq(best([3, 1, 4, 1, 5]), 5)"},
+    {"name": "nothing to compare", "code": "eq(best([]), None)"},
+    {"name": "joins the words", "code": "eq(concatenate(['fold', 'the', 'mountain']), 'foldthemountain')"},
+    {"name": "best works with negatives", "code": "eq(best([-3, -1, -7]), -1)", "hidden": true},
+    {"name": "product with zero and one item", "code": "eq(product([0, 5]), 0)\neq(product([7]), 7)", "hidden": true},
+    {"name": "empty join", "code": "eq(concatenate([]), '')", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "from functools import reduce\n\n\ndef product(nums):\n    return reduce(lambda acc, n: acc * n, nums)\n\n\ndef best(nums):\n    return reduce(lambda acc, n: n if acc is None or n > acc else acc, nums, None)\n\n\ndef concatenate(words):\n    return reduce(lambda acc, word: acc + word, words, '')\n",
+      "reason": "no start value, so an empty list raises TypeError"
+    },
+    {
+      "code": "from functools import reduce\n\n\ndef product(nums):\n    return reduce(lambda acc, n: acc * n, nums, 1)\n\n\ndef best(nums):\n    return reduce(lambda acc, n: max(acc, n), nums, 0)\n\n\ndef concatenate(words):\n    return reduce(lambda acc, word: acc + word, words, '')\n",
+      "reason": "starts at 0, so an all-negative list reports 0 and an empty list gives 0 instead of None"
+    },
+    {
+      "code": "from functools import reduce\n\n\ndef product(nums):\n    return reduce(lambda acc, n: acc * n, nums, 1)\n\n\ndef best(nums):\n    return reduce(lambda acc, n: n if acc is None or n > acc else acc, nums, None)\n\n\ndef concatenate(words):\n    return reduce(lambda acc, word: word + acc, words, '')\n",
+      "reason": "prepends each word, reversing the sentence"
+    }
+  ]
+}

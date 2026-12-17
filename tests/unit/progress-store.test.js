@@ -9,7 +9,10 @@ import {
   saveProgress,
 } from "../../src/persistence/progress-store.js";
 import { migrateProgress } from "../../src/persistence/migrations.js";
-import { SCHEMA_VERSION } from "../../src/persistence/defaults.js";
+import {
+  SCHEMA_VERSION,
+  TOTAL_LEVELS,
+} from "../../src/persistence/defaults.js";
 
 const TIME = "2026-07-28T10:00:00.000Z";
 
@@ -59,7 +62,7 @@ function completedThrough(levelId) {
 }
 
 describe("Task 15 progress repair", () => {
-  test("upgrades legacy 50-level progress without treating level 50 as the final boundary", () => {
+  test("archives legacy 50-level progress without reinterpreting its lesson numbers", () => {
     expect(
       migrateProgress({
         schemaVersion: 1,
@@ -68,8 +71,8 @@ describe("Task 15 progress repair", () => {
       }),
     ).toMatchObject({
       schemaVersion: SCHEMA_VERSION,
-      currentLevelId: 50,
-      highestUnlockedLevelId: 50,
+      currentLevelId: 1,
+      archive: { sourceCurriculumVersion: "legacy-schema-1" },
     });
     expect(SCHEMA_VERSION).toBeGreaterThan(1);
   });
@@ -154,7 +157,7 @@ describe("Task 15 progress repair", () => {
     });
   });
 
-  test("drops malformed and out-of-range records and truncates completion gaps", () => {
+  test("drops malformed and out-of-range records while preserving valid completion gaps", () => {
     const repaired = repairProgress(
       rawProgress({
         currentLevelId: 50,
@@ -162,9 +165,9 @@ describe("Task 15 progress repair", () => {
         completed: {
           1: { ...completion(1), passingCode: 42 },
           2: completion(2),
-          51: completion(1),
+          [TOTAL_LEVELS + 1]: completion(1),
         },
-        attempts: { 0: 4, 1: "bad", 51: 2 },
+        attempts: { 0: 4, 1: "bad", 2: 2, [TOTAL_LEVELS + 1]: 2 },
         revealedHints: { 1: 8 },
       }),
       levels,
@@ -173,9 +176,11 @@ describe("Task 15 progress repair", () => {
     expect(repaired).toMatchObject({
       currentLevelId: 1,
       highestUnlockedLevelId: 1,
-      completed: {},
+      completed: { 2: expect.objectContaining({ passingCode: "# level 2\n" }) },
     });
-    expect(repaired.attempts).toEqual({});
+    expect(repaired.completed[1]).toBeUndefined();
+    expect(repaired.completed[TOTAL_LEVELS + 1]).toBeUndefined();
+    expect(repaired.attempts).toEqual({ 2: 2 });
     expect(repaired.revealedHints).toEqual({});
   });
 
@@ -191,38 +196,38 @@ describe("Task 15 progress repair", () => {
     const project = repairProgress(
       rawProgress({
         completed: {
-          ...completedThrough(84),
-          85: completion(85, { projectRevision: null }),
+          ...completedThrough(152),
+          153: completion(153, { projectRevision: null }),
         },
       }),
       levels,
     );
 
     expect(tooLarge.completed).toEqual({});
-    expect(project.highestUnlockedLevelId).toBe(85);
-    expect(project.completed[85]).toBeUndefined();
+    expect(project.highestUnlockedLevelId).toBe(153);
+    expect(project.completed[153]).toBeUndefined();
   });
 
   test("rebuilds project snapshots from authoritative completion code and revision", () => {
     const repaired = repairProgress(
       rawProgress({
-        currentLevelId: 86,
-        highestUnlockedLevelId: 86,
+        currentLevelId: 154,
+        highestUnlockedLevelId: 154,
         completed: {
-          ...completedThrough(85),
-          85: completion(85, {
+          ...completedThrough(153),
+          153: completion(153, {
             passingCode: "project source\n",
             projectRevision: 3,
           }),
         },
         projectSnapshots: {
-          85: { code: "wrong\n", revision: 1, savedAt: "not-a-date" },
+          153: { code: "wrong\n", revision: 1, savedAt: "not-a-date" },
         },
       }),
       levels,
     );
 
-    expect(repaired.projectSnapshots[85]).toEqual({
+    expect(repaired.projectSnapshots[153]).toEqual({
       code: "project source\n",
       revision: 3,
       savedAt: TIME,
@@ -232,24 +237,24 @@ describe("Task 15 progress repair", () => {
   test("keeps a project draft but repairs impossible upstream lineage to revision zero", () => {
     const repaired = repairProgress(
       rawProgress({
-        currentLevelId: 86,
-        highestUnlockedLevelId: 86,
-        completed: completedThrough(85),
+        currentLevelId: 154,
+        highestUnlockedLevelId: 154,
+        completed: completedThrough(153),
         drafts: {
-          86: {
+          154: {
             code: "learner project work\n",
             updatedAt: TIME,
-            baseSnapshot: { levelId: 88, revision: 9 },
+            baseSnapshot: { levelId: 156, revision: 9 },
           },
         },
       }),
       levels,
     );
 
-    expect(repaired.drafts[86]).toEqual({
+    expect(repaired.drafts[154]).toEqual({
       code: "learner project work\n",
       updatedAt: TIME,
-      baseSnapshot: { levelId: 85, revision: 0 },
+      baseSnapshot: { levelId: 153, revision: 0 },
     });
   });
 
@@ -284,7 +289,7 @@ describe("Task 15 progress repair", () => {
     expect(quota.error).toBeInstanceOf(Error);
   });
 
-  test("migrates version-two progress and preserves only bounded unlocked notes", () => {
+  test("archives bounded version-two notes without dropping later saved notes", () => {
     const repaired = repairProgress(
       rawProgress({
         schemaVersion: 2,
@@ -298,17 +303,21 @@ describe("Task 15 progress repair", () => {
     );
 
     expect(repaired.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(repaired.notes).toEqual({
-      1: { text: "A useful local note.", updatedAt: TIME },
+    expect(repaired.notes).toEqual({});
+    expect(repaired.archive.lessons[0].note).toEqual({
+      text: "A useful local note.",
+      updatedAt: TIME,
     });
+    expect(repaired.archive.lessons[1].note).toBeNull();
+    expect(repaired.archive.lessons[99].note.text).toBe("Still locked.");
   });
 
   test("computes rewards only from completed level records", () => {
     const rewards = recomputeRewards(
-      { 1: completion(1), 6: completion(6) },
+      { 1: completion(1), 5: completion(5) },
       levels,
     );
 
-    expect(rewards).toEqual({ xp: 40, badges: ["First Signal"] });
+    expect(rewards).toEqual({ xp: 40, badges: ["First Calculations"] });
   });
 });

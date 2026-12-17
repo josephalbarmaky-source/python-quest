@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "aa-034",
+  "region": "async-archipelago",
+  "order": 34,
+  "kind": "quest",
+  "title": "Exit with Evidence",
+  "concepts": ["context managers", "exceptions"],
+  "difficulty": 5,
+  "xp": 50,
+  "lore": "The keeper's gate has one more job: when something goes wrong inside, it must write a report - what kind of trouble, and what it said - before stepping aside. The report is evidence, not a verdict: the gate always lets the trouble continue. A gate that files a report and then eats the problem is a gate that lies to the keeper's face.\n\n\"Record the type and the message. Then return False, always. I will catch it outside and decide what to do with it.\"",
+  "brief": "Write:\n\n- `Recorder` - a context manager that stores `{\"type\": ..., \"message\": ...}` in `self.record` when the with body raises: `type` is the exception class **name** as a string (e.g. `\"ValueError\"`), `message` is `str(exception)`. Both are `None` when the body is clean. `__exit__` always returns `False` (never swallows).\n- `run_and_record(fn)` - runs `fn()` inside the recorder, catches the exception outside, and returns `(result_or_None, record)`: the function's return value (or `None` if it raised) and the recorded dict.\n\n```python\nrun_and_record(lambda: 5)                       # (5, {'type': None, 'message': None})\nrun_and_record(lambda: 1 / 0)                   # (None, {'type': 'ZeroDivisionError', 'message': 'division by zero'})\n```",
+  "starter_code": "class Recorder:\n    def __init__(self):\n        self.record = {\"type\": None, \"message\": None}\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO: fill self.record when exc_type is not None, always return False\n        return True\n\n\ndef run_and_record(fn):\n    recorder = Recorder()\n    result = None\n    # TODO: run fn inside the recorder, catch outside\n    return (result, recorder.record)\n",
+  "hints": [
+    "`__exit__` gets the exception class, the exception object and the traceback - or three Nones on a clean exit.",
+    "The class name is `exc_type.__name__`; the message is `str(exc_value)`.",
+    "Return False from `__exit__`, then wrap the call in try/except in `run_and_record` and keep `result = None` on the error path."
+  ],
+  "solution": "class Recorder:\n    def __init__(self):\n        self.record = {\"type\": None, \"message\": None}\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if exc_type is not None:\n            self.record = {\"type\": exc_type.__name__, \"message\": str(exc_value)}\n        return False\n\n\ndef run_and_record(fn):\n    recorder = Recorder()\n    result = None\n    try:\n        with recorder:\n            result = fn()\n    except Exception:\n        result = None\n    return (result, recorder.record)\n",
+  "tests": [
+    {
+      "name": "a clean run",
+      "code": "eq(run_and_record(lambda: 5), (5, {'type': None, 'message': None}))"
+    },
+    {
+      "name": "a failing run is recorded",
+      "code": "def boom():\n    raise ValueError('boom')\neq(run_and_record(boom), (None, {'type': 'ValueError', 'message': 'boom'}))"
+    },
+    {
+      "name": "the gate never swallows",
+      "code": "eq(Recorder().__exit__(ValueError, ValueError('x'), None), False)"
+    },
+    {
+      "name": "another exception type",
+      "code": "def missing():\n    return {}['nope']\nresult, record = run_and_record(missing)\neq(result, None)\neq(record['type'], 'KeyError')",
+      "hidden": true
+    },
+    {
+      "name": "the record has exactly two keys",
+      "code": "def boom():\n    raise TypeError('bad')\n_, record = run_and_record(boom)\neq(sorted(record), ['message', 'type'])\neq(record['message'], 'bad')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Recorder:\n    def __init__(self):\n        self.record = {\"type\": None, \"message\": None}\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if exc_type is not None:\n            self.record = {\"type\": exc_type.__name__, \"message\": str(exc_value)}\n        return True\n\n\ndef run_and_record(fn):\n    recorder = Recorder()\n    result = None\n    try:\n        with recorder:\n            result = fn()\n    except Exception:\n        result = None\n    return (result, recorder.record)\n",
+      "reason": "swallows the exception (returns True), so the gate hides the trouble it just reported"
+    },
+    {
+      "code": "class Recorder:\n    def __init__(self):\n        self.record = {\"type\": None, \"message\": None}\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if exc_type is not None:\n            self.record = {\"type\": exc_type, \"message\": exc_value}\n        return False\n\n\ndef run_and_record(fn):\n    recorder = Recorder()\n    result = None\n    try:\n        with recorder:\n            result = fn()\n    except Exception:\n        result = None\n    return (result, recorder.record)\n",
+      "reason": "stores the exception object and its class instead of the name and message strings"
+    },
+    {
+      "code": "class Recorder:\n    def __init__(self):\n        self.record = {\"type\": None, \"message\": None}\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        if exc_type is not None:\n            self.record = {\"type\": exc_type.__name__, \"message\": str(exc_value)}\n        return False\n\n\ndef run_and_record(fn):\n    recorder = Recorder()\n    with recorder:\n        result = fn()\n    return (result, recorder)"
+, "reason": "returns the recorder object instead of the record dict, and does not catch the exception outside"}
+  ]
+}

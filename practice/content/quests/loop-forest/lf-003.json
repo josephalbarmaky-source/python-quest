@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "lf-003",
+  "region": "loop-forest",
+  "order": 3,
+  "kind": "quest",
+  "title": "Truthy Things",
+  "concepts": [
+    "booleans",
+    "if"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "Deep in the fern-light there is a hollow where the forest weighs what you carry. It does not care how big a thing is. It asks a simpler question: is it there at all? A lantern full of oil counts. An empty lantern is still a lantern, but the hollow sets it down. An empty list, an empty word, a zero, a silence – all of them are politely declined.\n\nThe keeper of the hollow is a moth the size of a plate, and she has one rule she repeats until you understand it: \"Do not ask what a thing is equal to. Ask whether it is true.\"",
+  "brief": "Write a function `judge_offering(offering)`:\n\n- return `\"carry\"` when `offering` is truthy (Python would treat it as `True` in an `if`)\n- return `\"leave\"` when it is falsy\n\nThe falsy values in Python are `False`, `None`, `0`, `0.0`, `\"\"`, `[]`, `{}` and `()`. Everything else is truthy.\n\nDo not compare against each value by hand – put `offering` itself in the condition.",
+  "starter_code": "def judge_offering(offering):\n    # TODO: the hollow asks one question: does this count as true?\n    # An empty string, an empty list, zero and None all answer no.\n    if offering == 1:\n        return \"carry\"\n    return \"leave\"\n",
+  "hints": [
+    "You do not need to list the falsy values. Python already knows them: `if offering:` is true for anything that counts.",
+    "In a condition, an empty string, an empty list, an empty dict, `0` and `None` are all treated as false. A non-empty anything is true.",
+    "Two branches: `if offering:` returns `\"carry\"`, then let the rest fall through to `return \"leave\"`."
+  ],
+  "solution": "def judge_offering(offering):\n    if offering:\n        return \"carry\"\n    return \"leave\"\n",
+  "tests": [
+    {
+      "name": "a word is worth carrying",
+      "code": "eq(judge_offering('moss'), 'carry')"
+    },
+    {
+      "name": "zero is not",
+      "code": "eq(judge_offering(0), 'leave')"
+    },
+    {
+      "name": "an empty list is not",
+      "code": "eq(judge_offering([]), 'leave')"
+    },
+    {
+      "name": "None is not",
+      "code": "eq(judge_offering(None), 'leave')",
+      "hidden": true
+    },
+    {
+      "name": "an empty string is not",
+      "code": "eq(judge_offering(''), 'leave')",
+      "hidden": true
+    },
+    {
+      "name": "a list holding zero is",
+      "code": "eq(judge_offering([0]), 'carry')",
+      "hidden": true
+    },
+    {
+      "name": "False is not",
+      "code": "eq(judge_offering(False), 'leave')",
+      "hidden": true
+    },
+    {
+      "name": "an empty dict is not",
+      "code": "eq(judge_offering({}), 'leave')",
+      "hidden": true
+    },
+    {
+      "name": "a filled dict is",
+      "code": "eq(judge_offering({'fern': 1}), 'carry')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def judge_offering(offering):\n    if offering == True:\n        return \"carry\"\n    return \"leave\"\n",
+      "reason": "truthiness is not equality to True: a non-empty string is truthy but not equal to True"
+    },
+    {
+      "code": "def judge_offering(offering):\n    if offering is not None:\n        return \"carry\"\n    return \"leave\"\n",
+      "reason": "None is not the only falsy value – the empty string and the empty list are falsy too"
+    },
+    {
+      "code": "def judge_offering(offering):\n    if offering != 0:\n        return \"carry\"\n    return \"leave\"\n",
+      "reason": "treats zero as the only falsy value; the empty string and empty list are falsy too"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-012",
+  "region": "function-forge",
+  "order": 12,
+  "kind": "quest",
+  "title": "Call It by Name",
+  "concepts": ["keyword arguments"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The clerk has replaced the Hall's two doors with name-plates. \"Order is a courtesy,\" she says, \"but names are a contract. Shout `first=` and `second=` and the Hall finds the right slots no matter which you say first.\"\n\nThere is a catch: a name that is not on a plate is not a hint – it is an error. The Hall is literal to a fault.",
+  "brief": "Write `describe(first, second)` that returns `\"<first> then <second>\"`.\n\n```\ndescribe(\"bellows\", \"hammer\")              -> \"bellows then hammer\"\ndescribe(first=\"bellows\", second=\"hammer\") -> \"bellows then hammer\"\ndescribe(second=\"hammer\", first=\"bellows\") -> \"bellows then hammer\"\n```\n\nCallers may pass the arguments in any order, but the parameter names are part of the deal: `first` and `second`, exactly. A caller who invents other names should get a `TypeError`, not a guess.",
+  "starter_code": "def describe(first, second):\n    # TODO: return \"<first> then <second>\".\n    return \"\"\n",
+  "hints": [
+    "Positional calls fill slots left to right. Keyword calls jump straight to the named slot – `describe(second='hammer', first='bellows')` still puts `'bellows'` in `first`.",
+    "The body looks exactly like the positional version: `f\"{first} then {second}\"`. The names in the `def` line are what keyword callers must match.",
+    "Keep the parameter names `first` and `second`. If you rename them to `a` and `b`, a call like `describe(first='bellows', second='hammer')` raises `TypeError` instead of working."
+  ],
+  "solution": "def describe(first, second):\n    return f\"{first} then {second}\"\n",
+  "tests": [
+    {
+      "name": "positional still works",
+      "code": "eq(describe('bellows', 'hammer'), 'bellows then hammer')"
+    },
+    {
+      "name": "keywords by name",
+      "code": "eq(describe(first='bellows', second='hammer'), 'bellows then hammer')"
+    },
+    {
+      "name": "keywords in reverse order",
+      "code": "eq(describe(second='hammer', first='bellows'), 'bellows then hammer')"
+    },
+    {
+      "name": "numbers by name",
+      "code": "eq(describe(second=2, first=1), '1 then 2')",
+      "hidden": true
+    },
+    {
+      "name": "mixed positional and keyword",
+      "code": "eq(describe('a', second='b'), 'a then b')",
+      "hidden": true
+    },
+    {
+      "name": "a missing argument is an error",
+      "code": "raises(TypeError, describe, first='bellows')",
+      "hidden": true
+    },
+    {
+      "name": "invented names are rejected",
+      "code": "raises(TypeError, describe, one='bellows', two='hammer')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def describe(first, second):\n    return f\"{second} then {first}\"\n",
+      "reason": "keyword calls land correctly but the sentence prints the slots backwards"
+    },
+    {
+      "code": "def describe(a, b):\n    return f\"{a} then {b}\"\n",
+      "reason": "renamed the parameters, so callers using first= and second= hit a TypeError"
+    },
+    {
+      "code": "def describe(first, second):\n    return f\"{first} and {second}\"\n",
+      "reason": "joins with 'and' instead of 'then'"
+    }
+  ]
+}

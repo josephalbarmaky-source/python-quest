@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-015",
+  "region": "loop-forest",
+  "order": 15,
+  "kind": "quest",
+  "title": "The Accumulator",
+  "concepts": ["for", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Every evening the forest market counts its takings, and every evening the same argument breaks out: someone wants the grand total, someone wants to know how much was in the pouch after each delivery, and the squirrel accountant wants both and has already eaten half the receipts.\n\nThe accountant is a small, frantic creature with ink on its nose. \"The final total is easy,\" it says, hopping from one ledger line to the next. \"But the rangers want the running total - after the first crate, after the second, after the third. One number that keeps growing while you walk the list. Do you see? A total that remembers where it has been.\"\n\nIt pushes a quill at you and a list of deliveries.",
+  "brief": "Write a function `running_totals(deliveries)`:\n\n- `deliveries` is a list of numbers (ints or floats, positive or negative).\n- Return a list with the running total after each delivery: the first entry is the first delivery, the second is the first two added together, and so on.\n- An empty list returns `[]`.\n\n```python\nrunning_totals([1, 2, 3]) -> [1, 3, 6]\nrunning_totals([-2, 5, -1]) -> [-2, 3, 2]\n```\n\nKeep one `total` variable alive across the whole loop and append it after each step.",
+  "starter_code": "def running_totals(deliveries):\n    \"\"\"Return the running total after every delivery.\n\n    running_totals([1, 2, 3]) -> [1, 3, 6]\n    \"\"\"\n    totals = []\n    total = 0\n    # TODO: for each amount, add it to total...\n    # TODO: ...and append the new total to totals.\n    return totals\n",
+  "hints": [
+    "The trick is that `total` lives *outside* the loop. Each iteration updates it, and it is still there for the next one - that is what makes it accumulate.",
+    "`total = total + amount` grows the total by one delivery. `totals.append(total)` records a snapshot. Order matters: add first, then append, or your snapshots lag one delivery behind.",
+    "```\nfor amount in deliveries:\n    total = total + amount\n    totals.append(total)\n```\nStart `total` at 0 and return `totals`. With an empty list the loop never runs and you return `[]`."
+  ],
+  "solution": "def running_totals(deliveries):\n    totals = []\n    total = 0\n    for amount in deliveries:\n        total = total + amount\n        totals.append(total)\n    return totals\n",
+  "tests": [
+    {
+      "name": "three deliveries",
+      "code": "eq(running_totals([1, 2, 3]), [1, 3, 6])"
+    },
+    {
+      "name": "no deliveries, no totals",
+      "code": "eq(running_totals([]), [])"
+    },
+    {
+      "name": "a single delivery is its own total",
+      "code": "eq(running_totals([5]), [5])"
+    },
+    {
+      "name": "the total is not the last delivery",
+      "code": "eq(running_totals([10, 1])[-1], 11)"
+    },
+    {
+      "name": "negative deliveries pull the total down",
+      "code": "eq(running_totals([-2, 5, -1]), [-2, 3, 2])",
+      "hidden": true
+    },
+    {
+      "name": "decimals accumulate too",
+      "code": "eq(running_totals([1.5, 2.5]), [1.5, 4.0])",
+      "hidden": true
+    },
+    {
+      "name": "one total per delivery",
+      "code": "totals = running_totals([4, 4, 4, 4])\neq(len(totals), 4)\neq(totals[-1], 16)",
+      "hidden": true
+    },
+    {
+      "name": "the deliveries are not changed",
+      "code": "deliveries = [1, 2]\nrunning_totals(deliveries)\neq(deliveries, [1, 2])"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def running_totals(deliveries):\n    total = 0\n    for amount in deliveries:\n        total = total + amount\n    return total\n",
+      "reason": "returns only the final total instead of the list of running totals"
+    },
+    {
+      "code": "def running_totals(deliveries):\n    totals = []\n    total = 0\n    for amount in deliveries:\n        total = total + amount\n        totals.append(amount)\n    return totals\n",
+      "reason": "records each delivery instead of the accumulated total"
+    },
+    {
+      "code": "def running_totals(deliveries):\n    totals = []\n    total = 0\n    for amount in deliveries:\n        totals.append(total)\n        total = total + amount\n    return totals\n",
+      "reason": "appends before adding, so every snapshot lags one delivery behind (and starts with 0)"
+    },
+    {
+      "code": "def running_totals(deliveries):\n    totals = []\n    for amount in deliveries:\n        total = amount\n        totals.append(total)\n    return totals\n",
+      "reason": "resets total to the current delivery each time, so nothing ever accumulates"
+    }
+  ]
+}

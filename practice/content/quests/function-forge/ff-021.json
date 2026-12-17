@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-021",
+  "region": "function-forge",
+  "order": 21,
+  "kind": "quest",
+  "title": "Inside the Walls",
+  "concepts": ["scope"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge is a building made of smaller buildings. Every workshop has its own walls, and every wall keeps its own names. An apprentice once spent a whole afternoon shouting for a hammer that had been left inside another room – the hammer existed, but not where he was standing.\n\nThe smith hands you a candle. \"Walk the rooms,\" she says. \"Make a name in one, then try to find it in the next. The wall will tell you the truth: what is made inside stays inside – except the value, if you carry it out through the door called return.\"",
+  "brief": "The inner workshop keeps its names behind its own walls. Write three functions that prove it:\n\n1. `pocket(value)` – creates a local named `coin = value * 2` and returns it.\n2. `two_pockets(value)` – creates its own local `coin = 100`, calls `pocket(value)`, and returns the tuple `(inside, mine)` where `inside` is what `pocket` gave back and `mine` is its own `coin`.\n3. `pocket_ghost()` – creates a local `ghost = \"boo\"` and returns it. The name `ghost` must exist only inside the function.\n\n```\npocket(3)        -> 6\ntwo_pockets(3)   -> (6, 100)\npocket_ghost()   -> \"boo\"\n```\n\nTwo functions may use the same name without ever meeting. A name made inside a function is gone when the function returns – only the value it returned survives.",
+  "starter_code": "def pocket(value):\n    # TODO: create a local coin and return it.\n    coin = value\n    return coin\n\n\ndef two_pockets(value):\n    # TODO: keep your own coin, call pocket, return both.\n    coin = 100\n    return (coin, coin)\n\n\ndef pocket_ghost():\n    # TODO: a local ghost that vanishes when the function returns.\n    pass\n",
+  "hints": [
+    "Each function is a room with its own walls. `coin` in `pocket` and `coin` in `two_pockets` are two different names that happen to share a spelling.",
+    "When `pocket(value)` returns, its `coin` is gone – but the value it returned is not. Save that value: `inside = pocket(value)`.",
+    "In `two_pockets`, return `(inside, coin)` with your own `coin` still 100. In `pocket_ghost`, keep `ghost` local (no `global`) and return it."
+  ],
+  "solution": "def pocket(value):\n    coin = value * 2\n    return coin\n\n\ndef two_pockets(value):\n    coin = 100\n    inside = pocket(value)\n    return (inside, coin)\n\n\ndef pocket_ghost():\n    ghost = \"boo\"\n    return ghost\n",
+  "tests": [
+    {
+      "name": "pocket doubles",
+      "code": "eq(pocket(3), 6)"
+    },
+    {
+      "name": "pocket handles negatives",
+      "code": "eq(pocket(-4), -8)"
+    },
+    {
+      "name": "two pockets stay separate",
+      "code": "eq(two_pockets(5), (10, 100))"
+    },
+    {
+      "name": "the outer coin ignores the inner value",
+      "code": "eq(two_pockets(0), (0, 100))"
+    },
+    {
+      "name": "the ghost speaks",
+      "code": "eq(pocket_ghost(), 'boo')"
+    },
+    {
+      "name": "the ghost does not escape",
+      "code": "pocket_ghost()\ncheck('ghost' not in globals(), 'ghost should not leak out of the function')",
+      "hidden": true
+    },
+    {
+      "name": "the inner coin does not escape",
+      "code": "pocket(1)\ncheck('coin' not in globals(), 'coin should not leak out of the function')",
+      "hidden": true
+    },
+    {
+      "name": "the ghost is a string",
+      "code": "check(isinstance(pocket_ghost(), str), 'pocket_ghost() should return a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def pocket(value):\n    coin = value * 2\n    return coin\n\n\ndef two_pockets(value):\n    coin = 100\n    inside = pocket(value)\n    return (inside, inside)\n\n\ndef pocket_ghost():\n    ghost = \"boo\"\n    return ghost\n",
+      "reason": "two_pockets returns the inner value twice instead of keeping its own coin"
+    },
+    {
+      "code": "def pocket(value):\n    coin = value * 2\n    return coin\n\n\ndef two_pockets(value):\n    coin = 100\n    inside = pocket(value)\n    return (inside, coin)\n\n\ndef pocket_ghost():\n    global ghost\n    ghost = \"boo\"\n    return ghost\n",
+      "reason": "pocket_ghost writes ghost at module level instead of keeping it local, so the name leaks out"
+    },
+    {
+      "code": "def pocket(value):\n    coin = value * 2\n    return coin\n\n\ndef two_pockets(value):\n    coin = 100\n    inside = pocket(value)\n    return (inside, coin)\n\n\ndef pocket_ghost():\n    print(\"boo\")\n",
+      "reason": "prints the ghost instead of returning it, so pocket_ghost() is None"
+    }
+  ]
+}

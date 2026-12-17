@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ff-015",
+  "region": "function-forge",
+  "order": 15,
+  "kind": "quest",
+  "title": "Many Gifts",
+  "concepts": ["arguments", "parameters"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "A sack arrives at the Forge with no label and no bottom. Gifts keep coming out of it – one, four, none at all – and every one must be counted. \"A star in front of a parameter means 'however many you like',\" the smith says. \"Inside the function they arrive as one tuple, in order. Loop it, sum it, whatever you need.\"\n\nShe shakes the sack. Nothing falls out. \"That's still a gift,\" she says. \"Zero of them.\"",
+  "brief": "Write `total(*numbers)` that returns the sum of every number it is handed.\n\n- Any count works: `total()` is 0, `total(5)` is 5, `total(1, 2, 3)` is 6.\n- Inside the function, `numbers` is a tuple – loop over it or hand it to `sum`.\n- Floats and negative numbers are allowed.\n\n```\ntotal(1, 2, 3) -> 6\ntotal()        -> 0\n```",
+  "starter_code": "def total(*numbers):\n    # TODO: add up every number in the tuple.\n    return 0\n",
+  "hints": [
+    "The star collects everything: `total(1, 2, 3)` makes `numbers == (1, 2, 3)`. Your job is to fold that tuple into one value.",
+    "`sum(numbers)` already knows how to add a tuple of numbers, and `sum(())` is 0 – the empty case comes for free.",
+    "If you want the loop version: start `running = 0`, then `for n in numbers: running += n`, then return `running`. Both give `total()` the value 0."
+  ],
+  "solution": "def total(*numbers):\n    return sum(numbers)\n",
+  "tests": [
+    {
+      "name": "three gifts",
+      "code": "eq(total(1, 2, 3), 6)"
+    },
+    {
+      "name": "one gift",
+      "code": "eq(total(5), 5)"
+    },
+    {
+      "name": "no gifts at all",
+      "code": "eq(total(), 0)"
+    },
+    {
+      "name": "fractions add up",
+      "code": "eq(total(1.5, 2.5), 4.0)"
+    },
+    {
+      "name": "negatives cancel",
+      "code": "eq(total(-1, 1, -2), -2)",
+      "hidden": true
+    },
+    {
+      "name": "unpacked list of gifts",
+      "code": "eq(total(*[1, 2, 3, 4]), 10)",
+      "hidden": true
+    },
+    {
+      "name": "whole numbers stay whole",
+      "code": "check(isinstance(total(1, 2), int), 'whole numbers should add to a whole number')",
+      "hidden": true
+    },
+    {
+      "name": "five of the same",
+      "code": "eq(total(2, 2, 2, 2, 2), 10)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def total(*numbers):\n    return numbers\n",
+      "reason": "returns the tuple of gifts instead of their sum"
+    },
+    {
+      "code": "def total(numbers):\n    return sum(numbers)\n",
+      "reason": "no star, so total(1, 2, 3) raises TypeError and total(5) tries to sum an int"
+    },
+    {
+      "code": "def total(*numbers):\n    return sum(numbers[1:])\n",
+      "reason": "off-by-one – the first number is sliced away"
+    }
+  ]
+}

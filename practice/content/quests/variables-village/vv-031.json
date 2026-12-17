@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "vv-031",
+  "region": "variables-village",
+  "order": 31,
+  "kind": "quest",
+  "title": "Escape the Quotes",
+  "concepts": [
+    "strings"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The village printer has an old press, a pot of ink, and a problem: some characters are invisible, and some are wearing disguises. A line break looks like nothing until it breaks the line. A tab is a polite amount of nothing. And a quotation mark inside a quoted string has to be introduced with a backslash or it ends the string early.\n\n\"A backslash is the escape artist of Python,\" the printer says, inking a page. \"Whatever follows it gets special treatment. Unless you prefix the whole string with an r - then the backslash goes back to being an ordinary, literal backslash, which is exactly what a Windows path wants.\"",
+  "brief": "Create four strings:\n\n- `line` - `first` on one line, `second` on the next (use `\\n`)\n- `tabbed` - `name`, a tab, then `age` (use `\\t`)\n- `quoted` - the text `She said \"hi\"` including the double quotes around hi (escape them)\n- `path` - the literal text `C:\\new\\table` where every backslash is a real backslash and `\\n`/`\\t` are **not** interpreted (use a raw string)\n\nDo not print anything.",
+  "starter_code": "# TODO: two lines with a newline escape.\nline = \"\"\n\n# TODO: name, a tab, age.\ntabbed = \"\"\n\n# TODO: She said \"hi\" - the inner quotes need escaping.\nquoted = \"\"\n\n# TODO: the Windows path, using a raw string so \\n and \\t stay literal.\npath = \"\"\n",
+  "hints": [
+    "Inside a normal string a backslash starts an escape: it means the next character is special, not literal.",
+    "`\\n` is a newline, `\\t` is a tab and `\\\"` is a quote mark. A Windows path written normally needs doubled backslashes because `\\n` and `\\t` would escape.",
+    "A raw string, `r\"...\"`, turns escapes off: every backslash is just a backslash. Use it for the path; use `\\\"` for the quotes inside `quoted`."
+  ],
+  "solution": "line = \"first\\nsecond\"\ntabbed = \"name\\tage\"\nquoted = \"She said \\\"hi\\\"\"\npath = r\"C:\\new\\table\"\n",
+  "tests": [
+    {
+      "name": "line contains a real newline",
+      "code": "eq(line, 'first\\nsecond', 'the two words should be separated by a newline character')"
+    },
+    {
+      "name": "line is two lines",
+      "code": "eq(line.splitlines(), ['first', 'second'], 'splitlines() should see two lines')"
+    },
+    {
+      "name": "tabbed contains a real tab",
+      "code": "eq(tabbed, 'name\\tage', 'a tab character, not spaces')"
+    },
+    {
+      "name": "quoted keeps the quotation marks",
+      "code": "eq(quoted, 'She said \"hi\"', 'the quotes around hi are part of the text')"
+    },
+    {
+      "name": "path keeps its backslashes literal",
+      "code": "eq(path, 'C:\\\\new\\\\table', 'a raw string keeps both backslashes as backslashes')"
+    },
+    {
+      "name": "line is 12 characters",
+      "code": "eq(len(line), 12, 'first (5) + newline (1) + second (6)')",
+      "hidden": true
+    },
+    {
+      "name": "path has exactly two backslashes",
+      "code": "eq(path.count('\\\\'), 2, 'C:\\\\new\\\\table has one backslash after C: and one before table')",
+      "hidden": true
+    },
+    {
+      "name": "tabbed has no newline",
+      "code": "check('\\n' not in tabbed, 'name and age are on the same line, separated by a tab')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "line = \"first\\\\nsecond\"\ntabbed = \"name\\tage\"\nquoted = \"She said \\\"hi\\\"\"\npath = r\"C:\\new\\table\"\n",
+      "reason": "double backslash means a literal backslash-n, not a newline"
+    },
+    {
+      "code": "line = \"first\\nsecond\"\ntabbed = \"name\\tage\"\nquoted = \"She said \\\"hi\\\"\"\npath = \"C:\\new\\table\"\n",
+      "reason": "without the r prefix, \\n becomes a newline and \\t a tab inside the path"
+    },
+    {
+      "code": "line = \"first\\nsecond\"\ntabbed = \"name\\tage\"\nquoted = \"She said 'hi'\"\npath = r\"C:\\new\\table\"\n",
+      "reason": "swaps the quote type: the text needs double quotes around hi, escaped inside the double-quoted string"
+    }
+  ]
+}

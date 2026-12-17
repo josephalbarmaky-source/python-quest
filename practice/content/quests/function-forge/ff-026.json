@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "ff-026",
+  "region": "function-forge",
+  "order": 26,
+  "kind": "quest",
+  "title": "The Function Factory",
+  "concepts": ["closures", "higher-order functions"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Along one wall of the Forge stands a row of small machines. Feed one a number, and it hands you back a *new* machine – one that will always multiply by that number. The smith calls them factories: functions that build functions.\n\n\"A factory is not the tool,\" she says, tapping a brass hopper. \"It is the toolmaker. Call it twice and you get two tools with different habits. Keep them apart and they will never confuse their settings.\"",
+  "brief": "Write three factories, each returning a function that remembers the factory's settings.\n\n1. `make_multiplier(n)` → returns `multiply(x)` giving `x * n`.\n2. `make_power(exp)` → returns `power(base)` giving `base ** exp`.\n3. `make_validator(low, high)` → returns `valid(value)` giving `True` when `low <= value <= high`, else `False`.\n\n```\ndouble = make_multiplier(2); double(5)     -> 10\ncube   = make_power(3);      cube(2)       -> 8\nin_range = make_validator(1, 5); in_range(5) -> True\nin_range(0) -> False\n```",
+  "starter_code": "def make_multiplier(n):\n    # TODO: return a function that multiplies by n.\n    def multiply(x):\n        return x * 2\n    return multiply\n\n\ndef make_power(exp):\n    # TODO: return a function that raises to exp.\n    def power(base):\n        return base * exp\n    return power\n\n\ndef make_validator(low, high):\n    # TODO: return a function that checks low <= value <= high.\n    def valid(value):\n        return low < value < high\n    return valid\n",
+  "hints": [
+    "Each factory takes a setting and hands back a tool. The tool is a function; the setting is captured from the outer call.",
+    "The inner function reads the outer parameter directly: `def multiply(x): return x * n`. Use `**` for power, and chain comparisons for the validator: `low <= value <= high`.",
+    "Return the inner function by name, without calling it: `return multiply`. If you write `return multiply(5)` you have used the tool instead of handing it over."
+  ],
+  "solution": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\n\ndef make_power(exp):\n    def power(base):\n        return base ** exp\n    return power\n\n\ndef make_validator(low, high):\n    def valid(value):\n        return low <= value <= high\n    return valid\n",
+  "tests": [
+    {
+      "name": "double multiplies",
+      "code": "eq(make_multiplier(2)(5), 10)"
+    },
+    {
+      "name": "each multiplier keeps its own n",
+      "code": "double = make_multiplier(2)\ntriple = make_multiplier(3)\neq(double(5), 10)\neq(triple(5), 15)"
+    },
+    {
+      "name": "powers work",
+      "code": "eq(make_power(3)(2), 8)"
+    },
+    {
+      "name": "anything to the zero is one",
+      "code": "eq(make_power(0)(99), 1)"
+    },
+    {
+      "name": "the validator accepts the range",
+      "code": "v = make_validator(1, 5)\neq(v(1), True)\neq(v(5), True)"
+    },
+    {
+      "name": "the validator rejects outside",
+      "code": "v = make_validator(1, 5)\neq(v(0), False)\neq(v(6), False)"
+    },
+    {
+      "name": "multiplier by zero",
+      "code": "eq(make_multiplier(0)(7), 0)",
+      "hidden": true
+    },
+    {
+      "name": "negative multiplier",
+      "code": "eq(make_multiplier(-2)(4), -8)",
+      "hidden": true
+    },
+    {
+      "name": "power of one",
+      "code": "eq(make_power(1)(42), 42)",
+      "hidden": true
+    },
+    {
+      "name": "two validators are independent",
+      "code": "a = make_validator(0, 2)\nb = make_validator(10, 20)\neq(a(5), False)\neq(b(5), False)\neq(a(1), True)\neq(b(15), True)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_multiplier(n):\n    def multiply(x):\n        return x * 2\n    return multiply\n\n\ndef make_power(exp):\n    def power(base):\n        return base ** exp\n    return power\n\n\ndef make_validator(low, high):\n    def valid(value):\n        return low <= value <= high\n    return valid\n",
+      "reason": "the multiplier ignores n and always doubles"
+    },
+    {
+      "code": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\n\ndef make_power(exp):\n    def power(base):\n        return base * exp\n    return power\n\n\ndef make_validator(low, high):\n    def valid(value):\n        return low <= value <= high\n    return valid\n",
+      "reason": "power multiplies by exp instead of raising to it"
+    },
+    {
+      "code": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\n\ndef make_power(exp):\n    def power(base):\n        return base ** exp\n    return power\n\n\ndef make_validator(low, high):\n    def valid(value):\n        return low < value < high\n    return valid\n",
+      "reason": "the validator uses strict comparisons, so the boundaries are rejected"
+    }
+  ]
+}

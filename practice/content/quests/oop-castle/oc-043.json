@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-043",
+  "region": "oop-castle",
+  "order": 43,
+  "kind": "quest",
+  "title": "Honouring the Ancestors",
+  "concepts": ["super"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The Knight has taken an oath, and now she needs a constructor that sets it. She writes one proudly: `self.oath = oath` - and then her name is missing, and her health is missing, and the old hero asks what happened to the family inheritance.\n\n\"You replaced the ancestor's work,\" the hero says. \"Do not replace it. Call it first, then add your own. `super().__init__(...)` is how a child says: do what the family does, and then do what I do.\"\n\nThe Knight nods and picks up the pen again.",
+  "brief": "Give `Knight` its own `__init__(self, name, hp, oath)`:\n\n1. call the parent's constructor with `name` and `hp` (use `super().__init__(...)`),\n2. then store `self.oath`.\n\n```python\nknight = Knight('Ada', 10, 'bravery')\nknight.name, knight.hp, knight.oath   # ('Ada', 10, 'bravery')\n```\n\nBoth the inherited attributes and the new one must exist.",
+  "starter_code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp, oath):\n        # TODO: ask the parent to set name and hp first\n        self.oath = oath\n",
+  "hints": [
+    "`super()` gives you the parent object, bound to this instance: `super().__init__(name, hp)` runs Hero's setup.",
+    "Order matters conceptually: parent setup first, then the knight's own attribute. (The oath does not depend on it here, but the habit scales.)",
+    "The signature keeps all three parameters; only name and hp go to super."
+  ],
+  "solution": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp, oath):\n        super().__init__(name, hp)\n        self.oath = oath\n",
+  "tests": [
+    {
+      "name": "all three attributes are set",
+      "code": "knight = Knight('Ada', 10, 'bravery')\neq((knight.name, knight.hp, knight.oath), ('Ada', 10, 'bravery'))"
+    },
+    {
+      "name": "a knight is still a hero",
+      "code": "check(isinstance(Knight('A', 1, 'o'), Hero))"
+    },
+    {
+      "name": "the knight has its own constructor",
+      "code": "check(Knight.__init__ is not Hero.__init__, 'Knight should define __init__ to add the oath')",
+      "hidden": true
+    },
+    {
+      "name": "different values are kept apart",
+      "code": "first = Knight('Ada', 10, 'bravery')\nsecond = Knight('Bo', 3, 'patience')\neq((first.name, first.hp, first.oath), ('Ada', 10, 'bravery'))\neq((second.name, second.hp, second.oath), ('Bo', 3, 'patience'))",
+      "hidden": true
+    },
+    {
+      "name": "the inherited greeting still works",
+      "code": "eq(Knight('Ada', 1, 'o').greet(), 'I am Ada, hero of the castle.')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp, oath):\n        self.oath = oath\n",
+      "reason": "never calls the parent, so name and hp are missing"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp, oath):\n        super().__init__(hp, name)\n        self.oath = oath\n",
+      "reason": "passes the arguments to the parent in the wrong order"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def __init__(self, name, hp, oath):\n        Hero.__init__(name, hp)\n        self.oath = oath\n",
+      "reason": "calls the parent method without `self` - TypeError, and it bypasses super()"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "aa-032",
+  "region": "async-archipelago",
+  "order": 32,
+  "kind": "quest",
+  "title": "Your Own Gate",
+  "concepts": [
+    "context managers",
+    "classes",
+    "dunder methods"
+  ],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The keeper has been using other people's doors for years, and now she wants one of her own. \"A context manager is just an object with two methods,\" she says. \"`__enter__` runs when the with starts - it decides what the `as` name becomes. `__exit__` runs when the with ends, even if the body threw a fit. Return None from exit and the fit continues; return True and you have swallowed it.\"\n\nShe hands you a ledger and a quill. \"Write me a door that records its own opening and closing. I want to see enter, then everything you did inside, then exit. Especially exit when things go wrong.\"",
+  "brief": "Build a context manager:\n\n- `Ledger` keeps a list of entries. `__enter__` appends `\"enter\"` and returns the list. `__exit__` appends `\"exit\"` and returns `None` (it does not swallow exceptions).\n- `record(actions)` uses `with Ledger() as log:`, appends each action to the log, and returns the log.\n\n```python\nrecord(['a', 'b'])   # ['enter', 'a', 'b', 'exit']\n```\n\n`__exit__` must run even when the with body raises.",
+  "starter_code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def __enter__(self):\n        # TODO: append \"enter\" and return the list\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO: append \"exit\" and do not swallow\n        return True\n\n\ndef record(actions):\n    # TODO: use the ledger as a with block\n    return []\n",
+  "hints": [
+    "`__enter__` returns whatever the `as` name should be - here, the entries list.",
+    "`__exit__` receives the exception type/value/traceback (all None when clean). Return None or False to let exceptions propagate.",
+    "In `record`, append the actions inside the with block, and return the log AFTER the block so 'exit' is already in it."
+  ],
+  "solution": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def __enter__(self):\n        self.entries.append(\"enter\")\n        return self.entries\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.entries.append(\"exit\")\n        return None\n\n\ndef record(actions):\n    with Ledger() as log:\n        for action in actions:\n            log.append(action)\n    return log\n",
+  "tests": [
+    {
+      "name": "enter, actions, exit",
+      "code": "eq(record(['a', 'b']), ['enter', 'a', 'b', 'exit'])"
+    },
+    {
+      "name": "an empty record",
+      "code": "eq(record([]), ['enter', 'exit'])"
+    },
+    {
+      "name": "exit runs even when the body raises",
+      "code": "ledger = Ledger()\nescaped = False\ntry:\n    with ledger as log:\n        log.append('boom')\n        raise ValueError('x')\nexcept ValueError:\n    escaped = True\neq(ledger.entries, ['enter', 'boom', 'exit'])\ncheck(escaped, 'the exception must not be swallowed')"
+    },
+    {
+      "name": "two ledgers nest independently",
+      "code": "outer = Ledger()\ninner = Ledger()\nwith outer:\n    with inner:\n        pass\neq(outer.entries, ['enter', 'exit'])\neq(inner.entries, ['enter', 'exit'])",
+      "hidden": true
+    },
+    {
+      "name": "the as name is the list",
+      "code": "ledger = Ledger()\nwith ledger as log:\n    check(isinstance(log, list), 'the as name should be the entries list')\n    log.append('x')\neq(ledger.entries, ['enter', 'x', 'exit'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def __enter__(self):\n        self.entries.append(\"enter\")\n        return self.entries\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        return None\n\n\ndef record(actions):\n    with Ledger() as log:\n        for action in actions:\n            log.append(action)\n    return log\n",
+      "reason": "__exit__ never records the closing"
+    },
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def __enter__(self):\n        self.entries.append(\"enter\")\n        return self\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.entries.append(\"exit\")\n        return None\n\n\ndef record(actions):\n    with Ledger() as log:\n        for action in actions:\n            log.append(action)\n    return log\n",
+      "reason": "__enter__ returns the Ledger, not the list, so log.append fails"
+    },
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def __enter__(self):\n        self.entries.append(\"enter\")\n        return self.entries\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.entries.append(\"exit\")\n        return True\n\n\ndef record(actions):\n    with Ledger() as log:\n        for action in actions:\n            log.append(action)\n    return log\n",
+      "reason": "swallows every exception (returns True) instead of letting it propagate"
+    }
+  ]
+}

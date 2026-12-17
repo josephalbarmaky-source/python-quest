@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-053",
+  "region": "loop-forest",
+  "order": 53,
+  "kind": "quest",
+  "title": "The Serpent's Path",
+  "concepts": ["nested loops"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "A great green serpent lives on a woven mat of vines near the Grid Walker's stones, and it reads the forest the way it slithers: across the first row, back along the second, across the third, and so on, without ever lifting its head. The rangers call this the serpent's path, and they use it to read long ledgers without losing their place.\n\n\"Give me a grid,\" the serpent hisses, \"and I will give you its contents in the order I would taste them. Row by row, but not always the same way round. Watch my head, not my tail.\"",
+  "brief": "Write `zigzag(grid)` that reads a grid the way the serpent slithers:\n\n- Start at the top row and read it left to right.\n- Read the next row right to left.\n- Alternate the direction for every row.\n- Return one flat list of the values in reading order.\n- `grid` is a list of rows; rows are lists of values and may have different lengths. Empty rows contribute nothing. An empty grid gives `[]`.\n\n```\nzigzag([[1, 2, 3], [4, 5, 6], [7, 8, 9]]) -> [1, 2, 3, 6, 5, 4, 7, 8, 9]\n```",
+  "starter_code": "def zigzag(grid):\n    \"\"\"Read a grid row by row, alternating direction.\n\n    zigzag([[1, 2], [3, 4]]) -> [1, 2, 4, 3]\n    \"\"\"\n    result = []\n    for index, row in enumerate(grid):\n        # TODO: even rows go left to right, odd rows right to left.\n        # Append every value to result.\n        pass\n    return result\n",
+  "hints": [
+    "The row number decides the direction: row 0 forwards, row 1 backwards, row 2 forwards...",
+    "`index % 2 == 0` is true for even rows. For the backwards rows, `reversed(row)` walks the same values in the opposite order.",
+    "One shared `result` list, two inner loops to choose from: `for value in row:` or `for value in reversed(row):`. Append in both branches."
+  ],
+  "solution": "def zigzag(grid):\n    result = []\n    for index, row in enumerate(grid):\n        if index % 2 == 0:\n            for value in row:\n                result.append(value)\n        else:\n            for value in reversed(row):\n                result.append(value)\n    return result\n",
+  "tests": [
+    {
+      "name": "three by three",
+      "code": "eq(zigzag([[1, 2, 3], [4, 5, 6], [7, 8, 9]]), [1, 2, 3, 6, 5, 4, 7, 8, 9])"
+    },
+    {
+      "name": "one row goes forward",
+      "code": "eq(zigzag([[1, 2, 3]]), [1, 2, 3])"
+    },
+    {
+      "name": "an empty grid",
+      "code": "eq(zigzag([]), [])"
+    },
+    {
+      "name": "two rows",
+      "code": "eq(zigzag([[1, 2], [3, 4]]), [1, 2, 4, 3])"
+    },
+    {
+      "name": "four rows alternate again",
+      "code": "eq(zigzag([[1, 2], [3, 4], [5, 6], [7, 8]]), [1, 2, 4, 3, 5, 6, 8, 7])",
+      "hidden": true
+    },
+    {
+      "name": "empty rows contribute nothing",
+      "code": "eq(zigzag([[1, 2], [], [3]]), [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "strings slither too",
+      "code": "eq(zigzag([['a', 'b'], ['c', 'd']]), ['a', 'b', 'd', 'c'])",
+      "hidden": true
+    },
+    {
+      "name": "single column",
+      "code": "eq(zigzag([[1], [2], [3], [4]]), [1, 2, 3, 4])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def zigzag(grid):\n    result = []\n    for row in grid:\n        for value in row:\n            result.append(value)\n    return result\n",
+      "reason": "never reverses the odd rows"
+    },
+    {
+      "code": "def zigzag(grid):\n    result = []\n    for index, row in enumerate(grid):\n        if index % 2 == 0:\n            for value in reversed(row):\n                result.append(value)\n        else:\n            for value in row:\n                result.append(value)\n    return result\n",
+      "reason": "reverses the even rows instead of the odd ones"
+    },
+    {
+      "code": "def zigzag(grid):\n    result = []\n    for index, row in enumerate(grid):\n        if index % 2 == 0:\n            result.append(row)\n        else:\n            result.append(list(reversed(row)))\n    return result\n",
+      "reason": "returns a list of rows instead of one flat list of values"
+    },
+    {
+      "code": "def zigzag(grid):\n    result = []\n    for row in grid:\n        for value in reversed(row):\n            result.append(value)\n    return result\n",
+      "reason": "reads every row backwards instead of alternating"
+    }
+  ]
+}

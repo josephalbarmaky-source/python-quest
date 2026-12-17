@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-021",
+  "region": "oop-castle",
+  "order": 21,
+  "kind": "quest",
+  "title": "The Ugly Print",
+  "concepts": ["dunder methods"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The castle's sigil room is full of small enchanted seals, each one carved with a single word. When a courtier prints one to the record book, the page fills with `<__main__.Sigil object at 0x10f3a2d50>` - a true statement, and a useless one. The record keeper has filled nine pages with addresses.\n\n\"The seal knows its own word,\" she says, pressing a moon sigil into your hand. \"Teach it to say the word when spoken to. `print` is just the castle asking politely.\"",
+  "brief": "The `Sigil` class stores a name. Add a `__str__` method that returns `\"Sigil of the <name>\"`.\n\n```python\nstr(Sigil('moon'))    # 'Sigil of the moon'\nprint(Sigil('moon'))  # Sigil of the moon\n```\n\n`__str__` must return a string - never print from inside it.",
+  "starter_code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    # TODO: add __str__\n",
+  "hints": [
+    "A dunder method is a method with two underscores on each side. `str(obj)` and `print(obj)` both look for `__str__`.",
+    "The signature is `def __str__(self):` inside the class.",
+    "Return an f-string: `f\"Sigil of the {self.name}\"`. Do not call `print` inside the method."
+  ],
+  "solution": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n",
+  "tests": [
+    {
+      "name": "str shows the sigil",
+      "code": "eq(str(Sigil('moon')), 'Sigil of the moon')"
+    },
+    {
+      "name": "print uses it too",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    print(Sigil('moon'))\neq(buffer.getvalue().strip(), 'Sigil of the moon')"
+    },
+    {
+      "name": "another name",
+      "code": "eq(str(Sigil('sun')), 'Sigil of the sun')",
+      "hidden": true
+    },
+    {
+      "name": "multi-word names survive",
+      "code": "eq(str(Sigil('full moon')), 'Sigil of the full moon')",
+      "hidden": true
+    },
+    {
+      "name": "it returns a string",
+      "code": "check(isinstance(str(Sigil('x')), str), '__str__ must return a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil: {self.name}\"\n",
+      "reason": "wrong wording: the brief asks for 'Sigil of the <name>'"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return self.name\n",
+      "reason": "returns only the name, without the 'Sigil of the' part"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        print(f\"Sigil of the {self.name}\")\n",
+      "reason": "prints instead of returning, so str(sigil) is None (and print shows it twice)"
+    }
+  ]
+}

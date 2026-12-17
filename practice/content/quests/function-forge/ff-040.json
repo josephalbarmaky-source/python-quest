@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "ff-040",
+  "region": "function-forge",
+  "order": 40,
+  "kind": "boss",
+  "title": "The Endless Coil",
+  "concepts": ["recursion", "lists", "functions"],
+  "difficulty": 4,
+  "xp": 170,
+  "lore": "Below the Mirror Hall, the corridors stop being corridors. They open into each other – a room inside a room inside a room – and something long is coiled through all of them at once. The Endless Coil is the Forge's oldest recursion gone wrong: a list inside a list inside a list, a serpent that only stops when it finds a base case it likes, and it has never liked one.\n\nYou have already untied the Rust Warden's gadgets, the Argument Chimera's shapes and the Scope Serpent's knots. The Coil is the last knot in this wing. Four spells will cut it: open every nested list, count what is inside, find the common measure of two numbers, and count the moves of the three-peg puzzle. Each one must know where it stops – the Coil feeds on spells that do not.\n\n\"Give it a wall,\" says the smith, handing you a ring of hammered iron. \"Every coil that meets a base case comes to an end. That is the whole trick.\"",
+  "brief": "The Endless Coil is four recursive spells wound together. Write all four.\n\n1. `flatten(nested)` – returns a flat list of every non-list value, in order. A plain value becomes a one-item list; an empty list contributes nothing.\n   ```\n   flatten([[1, 2], [3, [4]]]) -> [1, 2, 3, 4]\n   ```\n2. `count_items(nested)` – counts the non-list values in the same structure.\n   ```\n   count_items([1, [2, 3], []]) -> 3\n   ```\n3. `gcd(a, b)` – the greatest common divisor of two non-negative integers by Euclid's rule: `gcd(a, 0)` is `a`, otherwise `gcd(b, a % b)`.\n   ```\n   gcd(12, 8) -> 4\n   ```\n4. `hanoi_moves(n)` – the number of moves needed to solve the three-peg puzzle with `n` disks: `0` for no disks, otherwise move `n-1` disks, move the big one, move `n-1` disks again.\n   ```\n   hanoi_moves(3) -> 7\n   ```\n\nEvery function must stop on its smallest input. The Coil is watching.",
+  "starter_code": "# The Endless Coil winds through four spells. Fill in each one.\n# It never stops without a base case – every function below needs one.\n\n\ndef flatten(nested):\n    # TODO: a plain value becomes a one-item list.\n    # TODO: a list is opened item by item and joined together.\n    pass\n\n\ndef count_items(nested):\n    # TODO: a plain value counts as one.\n    # TODO: a list adds up the counts of its items.\n    pass\n\n\ndef gcd(a, b):\n    # TODO: base case – b is 0.\n    # TODO: recursive case – gcd(b, a % b).\n    pass\n\n\ndef hanoi_moves(n):\n    # TODO: zero disks need zero moves.\n    # TODO: move n-1 to the spare, move the big disk, move n-1 back.\n    pass\n",
+  "hints": [
+    "Each spell has a wall to find: the empty list, a single value, `b == 0`, `n == 0`. Write the smallest answer first, then let the recursive case shrink toward it.",
+    "`isinstance(item, list)` tells flatten and count_items whether to open an item or keep it. flatten joins lists; count_items adds numbers.",
+    "For flatten, build a result list and extend it with the flattened item. For hanoi_moves, the count satisfies m(n) = m(n-1) + 1 + m(n-1). gcd is just `b == 0` and `gcd(b, a % b)`."
+  ],
+  "solution": "def flatten(nested):\n    if not isinstance(nested, list):\n        return [nested]\n    result = []\n    for item in nested:\n        result.extend(flatten(item))\n    return result\n\n\ndef count_items(nested):\n    if not isinstance(nested, list):\n        return 1\n    total = 0\n    for item in nested:\n        total += count_items(item)\n    return total\n\n\ndef gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\ndef hanoi_moves(n):\n    if n == 0:\n        return 0\n    return hanoi_moves(n - 1) + 1 + hanoi_moves(n - 1)\n",
+  "tests": [
+    {
+      "name": "a flat list stays flat",
+      "code": "eq(flatten([1, 2, 3]), [1, 2, 3])"
+    },
+    {
+      "name": "one level opens",
+      "code": "eq(flatten([[1, 2], [3]]), [1, 2, 3])"
+    },
+    {
+      "name": "counting the leaves",
+      "code": "eq(count_items([1, [2, 3], []]), 3)"
+    },
+    {
+      "name": "the common measure",
+      "code": "eq(gcd(12, 8), 4)"
+    },
+    {
+      "name": "three disks need seven moves",
+      "code": "eq(hanoi_moves(3), 7)"
+    },
+    {
+      "name": "the empty coil",
+      "code": "eq(flatten([]), [])\neq(count_items([]), 0)"
+    },
+    {
+      "name": "empty nests disappear",
+      "code": "eq(flatten([1, [], [2, [], 3]]), [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "deep nesting keeps order",
+      "code": "eq(flatten([[1, [2]], [3, [4, [5]]]]), [1, 2, 3, 4, 5])",
+      "hidden": true
+    },
+    {
+      "name": "flatten leaves the original alone",
+      "code": "nested = [1, [2, 3]]\neq(flatten(nested), [1, 2, 3])\neq(nested, [1, [2, 3]], 'flatten should not change the original list')",
+      "hidden": true
+    },
+    {
+      "name": "counting a deep nest",
+      "code": "eq(count_items([[1, [2]], [3, [4, [5]]]]), 5)",
+      "hidden": true
+    },
+    {
+      "name": "gcd at the edges",
+      "code": "eq(gcd(0, 5), 5)\neq(gcd(5, 0), 5)\neq(gcd(0, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "hanoi at the edges",
+      "code": "eq(hanoi_moves(0), 0)\neq(hanoi_moves(10), 1023)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def flatten(nested):\n    result = []\n    for item in nested:\n        if isinstance(item, list):\n            result += item\n        else:\n            result.append(item)\n    return result\n\n\ndef count_items(nested):\n    if not isinstance(nested, list):\n        return 1\n    total = 0\n    for item in nested:\n        total += count_items(item)\n    return total\n\n\ndef gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\ndef hanoi_moves(n):\n    if n == 0:\n        return 0\n    return hanoi_moves(n - 1) + 1 + hanoi_moves(n - 1)\n",
+      "reason": "flatten only opens one level – a list inside a list stays nested"
+    },
+    {
+      "code": "def flatten(nested):\n    return flatten(nested[0]) + flatten(nested[1:])\n\n\ndef count_items(nested):\n    if not isinstance(nested, list):\n        return 1\n    total = 0\n    for item in nested:\n        total += count_items(item)\n    return total\n\n\ndef gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\ndef hanoi_moves(n):\n    if n == 0:\n        return 0\n    return hanoi_moves(n - 1) + 1 + hanoi_moves(n - 1)\n",
+      "reason": "no base case – a single value or an empty list is never handled"
+    },
+    {
+      "code": "def flatten(nested):\n    if not isinstance(nested, list):\n        return [nested]\n    result = []\n    for item in nested:\n        result.extend(flatten(item))\n    return result\n\n\ndef count_items(nested):\n    if not isinstance(nested, list):\n        return 1\n    total = 0\n    for item in nested:\n        total += count_items(item)\n    return total\n\n\ndef gcd(a, b):\n    return gcd(b, a % b)\n\n\ndef hanoi_moves(n):\n    if n == 0:\n        return 0\n    return hanoi_moves(n - 1) + 1 + hanoi_moves(n - 1)\n",
+      "reason": "gcd has no base case – it computes a % 0 and crashes"
+    },
+    {
+      "code": "def flatten(nested):\n    if not isinstance(nested, list):\n        return [nested]\n    result = []\n    for item in nested:\n        result.extend(flatten(item))\n    return result\n\n\ndef count_items(nested):\n    if not isinstance(nested, list):\n        return 1\n    total = 0\n    for item in nested:\n        total += count_items(item)\n    return total\n\n\ndef gcd(a, b):\n    if b == 0:\n        return a\n    return gcd(b, a % b)\n\n\ndef hanoi_moves(n):\n    if n == 1:\n        return 1\n    return 2 * hanoi_moves(n - 1)\n",
+      "reason": "hanoi_moves stops at one disk and doubles, so it gives 4 instead of 7 for three disks (and never handles zero)"
+    }
+  ],
+  "reward_item": "recursion-ring"
+}

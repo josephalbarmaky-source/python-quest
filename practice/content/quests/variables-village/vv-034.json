@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "vv-034",
+  "region": "variables-village",
+  "order": 34,
+  "kind": "quest",
+  "title": "Starts and Ends",
+  "concepts": [
+    "string methods"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The post office of Variables Village has two bells over its door: one for parcels arriving, one for parcels leaving. The postmistress trusts neither of them. \"A parcel is deliverable,\" she says, \"when its label begins the right way and ends the right way. Beginnings and endings, that is the whole of postal science. The middle is just stuff.\"\n\nShe drops a sack of labels on the counter. Some start with `http`, some end with `.txt`, some are wearing a mark at both ends like a pair of boots. \"Check them, all of them, exactly as written. Case matters. The bell does not care how you feel about capital letters.\"",
+  "brief": "Write three functions:\n\n- `is_web(text)` - `True` if `text` starts with `http://` or `https://`, otherwise `False`.\n- `has_extension(name, extension)` - `True` if `name` ends with `extension`, exactly and case-sensitively.\n- `wrapped(text, mark)` - `True` if `text` both starts and ends with `mark`.\n\nExamples:\n\n```python\nis_web(\"https://village.example\")   # True\nis_web(\"ftp://village.example\")     # False\nhas_extension(\"notes.txt\", \".txt\")  # True\nhas_extension(\"notes.txt\", \".md\")   # False\nwrapped(\"[hero]\", \"[\")             # False\nwrapped(\"ada\", \"a\")               # True\n```\n\nA string knows two methods for this: `text.startswith(prefix)` and `text.endswith(suffix)`. `startswith` also accepts a tuple of options: `text.startswith((\"a\", \"b\"))` is `True` if either one matches.",
+  "starter_code": "def is_web(text):\n    # TODO: True when the address starts with http:// or https:// - startswith can take a tuple.\n    return text.startswith(\"http\")\n\n\ndef has_extension(name, extension):\n    # TODO: does name end with extension? Exact and case-sensitive.\n    return extension in name\n\n\ndef wrapped(text, mark):\n    # TODO: starts with mark AND ends with mark.\n    return text.startswith(mark)\n",
+  "hints": [
+    "You are checking two positions only: the very beginning and the very end. You never need to look at the middle of the string.",
+    "`text.startswith(prefix)` and `text.endswith(suffix)` return booleans. Both are case-sensitive, and `startswith` accepts a tuple: `text.startswith((\"http://\", \"https://\"))`.",
+    "For `wrapped`, combine the two checks with `and`: both must be true. An `or` would say a single matching end is enough - try `wrapped(\"[hero]\", \"[\")` and see."
+  ],
+  "solution": "def is_web(text):\n    return text.startswith((\"http://\", \"https://\"))\n\n\ndef has_extension(name, extension):\n    return name.endswith(extension)\n\n\ndef wrapped(text, mark):\n    return text.startswith(mark) and text.endswith(mark)\n",
+  "tests": [
+    {
+      "name": "http is a web address",
+      "code": "eq(is_web('http://village.example'), True)"
+    },
+    {
+      "name": "https is a web address",
+      "code": "eq(is_web('https://village.example'), True)"
+    },
+    {
+      "name": "ftp is not a web address",
+      "code": "eq(is_web('ftp://village.example'), False)"
+    },
+    {
+      "name": "an extension matches the end",
+      "code": "eq(has_extension('notes.txt', '.txt'), True)"
+    },
+    {
+      "name": "the wrong extension does not match",
+      "code": "eq(has_extension('notes.txt', '.md'), False)"
+    },
+    {
+      "name": "a mark at both ends",
+      "code": "eq(wrapped('ada', 'a'), True)"
+    },
+    {
+      "name": "one matching end is not enough",
+      "code": "eq(wrapped('[hero]', '['), False, 'it starts with [ but it does not end with [')"
+    },
+    {
+      "name": "http is not enough",
+      "code": "eq(is_web('httpx://village.example'), False, 'the prefix must be exactly http:// or https://')",
+      "hidden": true
+    },
+    {
+      "name": "extensions are case-sensitive",
+      "code": "eq(has_extension('PIC.PNG', '.png'), False, 'startswith and endswith do not ignore case')",
+      "hidden": true
+    },
+    {
+      "name": "the extension must be at the end",
+      "code": "eq(has_extension('notes.txt.bak', '.txt'), False)",
+      "hidden": true
+    },
+    {
+      "name": "httpx is not the web",
+      "code": "eq(is_web('httpx://example.com'), False, 'the prefix must be http:// or https://')"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def is_web(text):\n    return text.startswith(\"http\")\n\n\ndef has_extension(name, extension):\n    return name.endswith(extension)\n\n\ndef wrapped(text, mark):\n    return text.startswith(mark) and text.endswith(mark)\n",
+      "reason": "checks only the four letters http, so httpx:// sneaks through as a web address"
+    },
+    {
+      "code": "def is_web(text):\n    return text.startswith((\"http://\", \"https://\"))\n\n\ndef has_extension(name, extension):\n    return extension in name\n\n\ndef wrapped(text, mark):\n    return text.startswith(mark) and text.endswith(mark)\n",
+      "reason": "uses 'in' instead of endswith: notes.txt.bak contains .txt but does not end with it"
+    },
+    {
+      "code": "def is_web(text):\n    return text.startswith((\"http://\", \"https://\"))\n\n\ndef has_extension(name, extension):\n    return name.endswith(extension)\n\n\ndef wrapped(text, mark):\n    return text.startswith(mark) or text.endswith(mark)\n",
+      "reason": "uses or: one matching end is enough, so [hero] counts as wrapped in ["
+    },
+    {
+      "code": "def is_web(text):\n    return text.startswith((\"http://\", \"https://\"))\n\n\ndef has_extension(name, extension):\n    return name.lower().endswith(extension.lower())\n\n\ndef wrapped(text, mark):\n    return text.startswith(mark) and text.endswith(mark)\n",
+      "reason": "lowercases both sides, which quietly makes the match case-insensitive"
+    }
+  ]
+}

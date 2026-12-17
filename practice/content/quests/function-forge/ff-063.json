@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ff-063",
+  "region": "function-forge",
+  "order": 63,
+  "kind": "quest",
+  "title": "The Optimised Forge",
+  "concepts": ["memoization", "complexity", "recursion"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The quartermaster returns with her ledger and a frown. \"Everyone tells me the memo is faster. Faster is a feeling. I want a number.\" She sets two hourglasses on the bench - one for the honest climb, one for the ledger climb - and taps the page. \"Count the calls. Then tell me the shape of each one, in big-O, and I will believe you.\"\n\nYou have climbed this staircase before. This time you are counting your own steps.",
+  "brief": "Write three functions that all return **call counts**, not timings:\n\n- `naive(n)` returns `(value, calls)`: the n-th Fibonacci number computed by plain recursion, counting every call (including the base cases).\n- `memo(n)` returns `(value, calls)`: the same value, but with a local memo dict; count only the calls that actually compute something (a cache hit does not count).\n- `explain(n)` returns a dict: `{\"value\": v, \"naive_calls\": a, \"memo_calls\": b, \"growth\": \"exponential vs linear\"}`.\n\n```python\nnaive(5)   # (5, 15)\nmemo(5)    # (5, 6)\n```\n\nWhy the counts differ: the naive tree re-solves the same subproblems over and over (roughly doubling per step), while the memo solves each of the n+1 subproblems exactly once.",
+  "starter_code": "def naive(n):\n    calls = [0]\n\n    def walk(k):\n        # TODO: count this call, then recurse.\n        if k < 2:\n            return k\n        return walk(k - 1) + walk(k - 2)\n\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef memo(n):\n    calls = [0]\n    cache = {}\n\n    def walk(k):\n        # TODO: return cached answers without counting them.\n        calls[0] += 1\n        if k < 2:\n            result = k\n        else:\n            result = walk(k - 1) + walk(k - 2)\n        cache[k] = result\n        return result\n\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef explain(n):\n    # TODO: run both and describe the difference.\n    return {}\n",
+  "hints": [
+    "Count at the very top of `walk` in `naive` - every call is work there. In `memo`, check the cache *before* counting, so only misses count.",
+    "For `memo`, the first thing `walk` does should be `if k in cache: return cache[k]`. The counter goes after that check.",
+    "`explain` calls both functions once, unpacks their pairs, and builds the dict. The growth string is exactly `\"exponential vs linear\"`."
+  ],
+  "solution": "def naive(n):\n    calls = [0]\n\n    def walk(k):\n        calls[0] += 1\n        if k < 2:\n            return k\n        return walk(k - 1) + walk(k - 2)\n\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef memo(n):\n    calls = [0]\n    cache = {}\n\n    def walk(k):\n        if k in cache:\n            return cache[k]\n        calls[0] += 1\n        if k < 2:\n            result = k\n        else:\n            result = walk(k - 1) + walk(k - 2)\n        cache[k] = result\n        return result\n\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef explain(n):\n    value, naive_calls = naive(n)\n    _, memo_calls = memo(n)\n    return {\n        \"value\": value,\n        \"naive_calls\": naive_calls,\n        \"memo_calls\": memo_calls,\n        \"growth\": \"exponential vs linear\",\n    }\n",
+  "tests": [
+    {
+      "name": "the naive count for five",
+      "code": "eq(naive(5), (5, 15))"
+    },
+    {
+      "name": "the memo count for five",
+      "code": "eq(memo(5), (5, 6))"
+    },
+    {
+      "name": "both agree on the value",
+      "code": "eq(naive(12)[0], memo(12)[0])"
+    },
+    {
+      "name": "the memo is linear",
+      "code": "eq([memo(k)[1] for k in (5, 10, 15)], [6, 11, 16], 'one computation per k from 0..n')",
+      "hidden": true
+    },
+    {
+      "name": "the naive count explodes",
+      "code": "a = naive(12)[1]\nb = memo(12)[1]\ncheck(a > b * 10, f'naive {a} should dwarf memo {b}')",
+      "hidden": true
+    },
+    {
+      "name": "explain reports both shapes",
+      "code": "report = explain(8)\neq(report, {'value': 21, 'naive_calls': 67, 'memo_calls': 9, 'growth': 'exponential vs linear'})",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def naive(n):\n    calls = [0]\n    def walk(k):\n        calls[0] += 1\n        if k < 2:\n            return k\n        return walk(k - 1) + walk(k - 2)\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef memo(n):\n    calls = [0]\n    cache = {}\n    def walk(k):\n        calls[0] += 1\n        if k in cache:\n            return cache[k]\n        if k < 2:\n            result = k\n        else:\n            result = walk(k - 1) + walk(k - 2)\n        cache[k] = result\n        return result\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef explain(n):\n    value, naive_calls = naive(n)\n    _, memo_calls = memo(n)\n    return {'value': value, 'naive_calls': naive_calls, 'memo_calls': memo_calls, 'growth': 'exponential vs linear'}\n",
+      "reason": "memo counts cache hits too, so its count looks just as bad as the naive one"
+    },
+    {
+      "code": "def naive(n):\n    calls = [0]\n    def walk(k):\n        if k < 2:\n            return k\n        calls[0] += 1\n        return walk(k - 1) + walk(k - 2)\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef memo(n):\n    calls = [0]\n    cache = {}\n    def walk(k):\n        if k in cache:\n            return cache[k]\n        calls[0] += 1\n        if k < 2:\n            result = k\n        else:\n            result = walk(k - 1) + walk(k - 2)\n        cache[k] = result\n        return result\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef explain(n):\n    value, naive_calls = naive(n)\n    _, memo_calls = memo(n)\n    return {'value': value, 'naive_calls': naive_calls, 'memo_calls': memo_calls, 'growth': 'exponential vs linear'}\n",
+      "reason": "naive skips counting the base-case calls, so its total is wrong"
+    },
+    {
+      "code": "def naive(n):\n    calls = [0]\n    def walk(k):\n        calls[0] += 1\n        if k < 2:\n            return k\n        return walk(k - 1) + walk(k - 2)\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef memo(n):\n    calls = [0]\n    cache = {}\n    def walk(k):\n        if k in cache:\n            return cache[k]\n        calls[0] += 1\n        if k < 2:\n            result = k\n        else:\n            result = walk(k - 1) + walk(k - 2)\n        cache[k] = result\n        return result\n    value = walk(n)\n    return (value, calls[0])\n\n\ndef explain(n):\n    value, naive_calls = naive(n)\n    _, memo_calls = memo(n)\n    return {'value': value, 'naive_calls': memo_calls, 'memo_calls': naive_calls, 'growth': 'linear vs exponential'}\n",
+      "reason": "the two counts are swapped and the growth label is backwards"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-044",
+  "region": "oop-castle",
+  "order": 44,
+  "kind": "quest",
+  "title": "Extend, Don't Replace",
+  "concepts": ["super"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The Knight has a description problem. The Hero's description is good - name, health, punctuation - and the Knight wants all of it, plus one small fact: she carries a sword. Her first attempt returns only `Sword: yes.` and the old hero stares at it for a long time.\n\n\"You did not extend the family's work,\" the hero says. \"You threw it away and wrote a footnote. Call the parent's version, keep its answer, and put yours after it. `super()` is not just for `__init__`.\"\n\nThe Knight, who is holding a sword, agrees.",
+  "brief": "`Hero.describe()` returns `\"Hero <name> (<hp> hp).\"`.\n\nOverride `describe()` in `Knight` so it returns the parent's sentence **plus** `\" Sword: yes.\"` - reuse `super().describe()` instead of rewriting the sentence.\n\n```python\nHero('Ada', 10).describe()    # 'Hero Ada (10 hp).'\nKnight('Ada', 10).describe()  # 'Hero Ada (10 hp). Sword: yes.'\n```",
+  "starter_code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def describe(self):\n        return f\"Hero {self.name} ({self.hp} hp).\"\n\n\nclass Knight(Hero):\n    def describe(self):\n        # TODO: extend the parent sentence instead of replacing it\n        return \"Sword: yes.\"\n",
+  "hints": [
+    "`super().describe()` calls the parent's version with this same instance.",
+    "Concatenate: parent sentence + your addition. Watch the space between them - the parent ends with a period.",
+    "Return the combined string; do not print it."
+  ],
+  "solution": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def describe(self):\n        return f\"Hero {self.name} ({self.hp} hp).\"\n\n\nclass Knight(Hero):\n    def describe(self):\n        return super().describe() + \" Sword: yes.\"\n",
+  "tests": [
+    {
+      "name": "the hero describes itself",
+      "code": "eq(Hero('Ada', 10).describe(), 'Hero Ada (10 hp).')"
+    },
+    {
+      "name": "the knight extends the sentence",
+      "code": "eq(Knight('Ada', 10).describe(), 'Hero Ada (10 hp). Sword: yes.')"
+    },
+    {
+      "name": "the parent part comes first",
+      "code": "knight = Knight('Bo', 3).describe()\nhero = Hero('Bo', 3).describe()\ncheck(knight.startswith(hero), 'the knight sentence should begin with the hero sentence')",
+      "hidden": true
+    },
+    {
+      "name": "the parent is untouched",
+      "code": "eq(Hero('Bo', 3).describe(), 'Hero Bo (3 hp).')",
+      "hidden": true
+    },
+    {
+      "name": "different values flow through",
+      "code": "eq(Knight('Zed', 99).describe(), 'Hero Zed (99 hp). Sword: yes.')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def describe(self):\n        return f\"Hero {self.name} ({self.hp} hp).\"\n\n\nclass Knight(Hero):\n    def describe(self):\n        return \"Sword: yes.\"\n",
+      "reason": "replaces the parent sentence instead of extending it"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def describe(self):\n        return f\"Hero {self.name} ({self.hp} hp).\"\n\n\nclass Knight(Hero):\n    def describe(self):\n        return f\"Knight {self.name} ({self.hp} hp). Sword: yes.\"\n",
+      "reason": "rewrites the parent's sentence by hand (and changes Hero to Knight), so nothing is reused"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def describe(self):\n        return f\"Hero {self.name} ({self.hp} hp).\"\n\n\nclass Knight(Hero):\n    def describe(self):\n        print(super().describe() + \" Sword: yes.\")\n",
+      "reason": "prints the description instead of returning it"
+    }
+  ]
+}

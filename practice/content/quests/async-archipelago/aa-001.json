@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "aa-001",
+  "region": "async-archipelago",
+  "order": 1,
+  "kind": "quest",
+  "title": "The First Scar",
+  "concepts": ["exceptions", "functions"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "Tideglass Harbour smells of salt, tar and singed rope. The dockhands wave you in like an old friend, which is suspicious, because you have never been here before. \"You're the new salvager,\" says Old Marrow, pressing a chipped sounding line into your hands. \"Good. The tide gauge has been lying to us all morning.\"\n\nThe gauge is a brass face with a needle that sticks below the zero mark. When you tap it, the whole instrument groans and the needle sinks further. Marrow laughs, but not unkindly. \"There it is. A wound in the works. Python will tell you exactly where it hurts if you let it: a name for the trouble, a message, and the line it happened on. Read the scar before you patch it.\"",
+  "brief": "When something impossible happens, Python raises an exception. It stops the line it was on, names the trouble, and prints a traceback. Read one from the bottom up:\n\n```\nTraceback (most recent call last):\n  File \"gauge.py\", line 4, in <module>\n    check_depth(-2)\n  File \"gauge.py\", line 2, in check_depth\n    raise ValueError(\"depth cannot be negative\")\nValueError: depth cannot be negative\n```\n\n- The last line is the exception type and its message: `ValueError: depth cannot be negative`.\n- The line just above points at the code that raised it: `gauge.py`, line 2.\n- Everything above that is the trail of calls that led there.\n\nWrite `check_depth(depth)`:\n\n- return `depth` when it is `0` or more, unchanged;\n- otherwise raise `ValueError` with exactly the message `depth cannot be negative`.",
+  "starter_code": "def check_depth(depth):\n    \"\"\"Return the depth when it is 0 or more.\n\n    check_depth(3) -> 3\n    check_depth(-1) -> raises ValueError(\"depth cannot be negative\")\n    \"\"\"\n    # TODO: a negative depth is impossible - raise ValueError instead of returning it.\n    return depth\n",
+  "hints": [
+    "The gauge only misbehaves below zero. A depth of 0 or more should come back exactly as it went in.",
+    "`raise` stops the function and hands an exception to the caller: `raise ValueError(\"message\")`. The type and the message are both checked.",
+    "Guard the bad case first: `if depth < 0: raise ValueError(...)`, then `return depth` for everything else. Use the exact sentence from the brief."
+  ],
+  "solution": "def check_depth(depth):\n    \"\"\"Return the depth when it is 0 or more.\n\n    check_depth(3) -> 3\n    check_depth(-1) -> raises ValueError(\"depth cannot be negative\")\n    \"\"\"\n    if depth < 0:\n        raise ValueError(\"depth cannot be negative\")\n    return depth\n",
+  "tests": [
+    {
+      "name": "a depth comes back unchanged",
+      "code": "eq(check_depth(3), 3)"
+    },
+    {
+      "name": "zero is a valid depth",
+      "code": "eq(check_depth(0), 0)"
+    },
+    {
+      "name": "a negative depth raises ValueError",
+      "code": "raises(ValueError, check_depth, -1)"
+    },
+    {
+      "name": "the message explains the wound",
+      "code": "err = raises(ValueError, check_depth, -2)\neq(str(err), 'depth cannot be negative')"
+    },
+    {
+      "name": "decimal depths pass through",
+      "code": "eq(check_depth(2.5), 2.5)",
+      "hidden": true
+    },
+    {
+      "name": "the type is exactly ValueError",
+      "code": "err = raises(ValueError, check_depth, -10)\ncheck(type(err) is ValueError, 'raise ValueError itself, not another exception')",
+      "hidden": true
+    },
+    {
+      "name": "deep negatives raise too",
+      "code": "raises(ValueError, check_depth, -100)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def check_depth(depth):\n    if depth < 0:\n        return None\n    return depth\n",
+      "reason": "returns None instead of raising: the caller never learns the depth was impossible"
+    },
+    {
+      "code": "def check_depth(depth):\n    if depth < 0:\n        raise Exception(\"depth cannot be negative\")\n    return depth\n",
+      "reason": "raises a bare Exception; callers who catch ValueError will never see it"
+    },
+    {
+      "code": "def check_depth(depth):\n    if depth <= 0:\n        raise ValueError(\"depth cannot be negative\")\n    return depth\n",
+      "reason": "off by one: zero is a perfectly good depth and should be returned"
+    }
+  ]
+}

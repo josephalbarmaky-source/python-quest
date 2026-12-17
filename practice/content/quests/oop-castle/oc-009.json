@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "oc-009",
+  "region": "oop-castle",
+  "order": 9,
+  "kind": "quest",
+  "title": "Object, Meet Function",
+  "concepts": [
+    "classes",
+    "functions"
+  ],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "A function and an object meet in the workshop. \"I make things,\" says the function. \"I am a thing,\" says the object. The castle carpenter grins. \"Then you two should get along. A factory is just a function that builds objects, and a helper is just a function that reads them.\"\n\nHe puts three tools on the bench. \"Build me a room, describe it, and then do both in one breath.\"",
+  "brief": "Define `Room` with `__init__(self, name, capacity=4)` storing both attributes.\n\nThen write three functions:\n\n- `make_room(name, capacity=4)` - a factory that returns a new `Room`.\n- `describe(room)` - reads the room's attributes and returns exactly `\"<name> seats <capacity>.\"`.\n- `room_sign(name, capacity=4)` - builds a room with the factory and returns its description.\n\nFor example, `room_sign(\"Sunset Chamber\")` returns `\"Sunset Chamber seats 4.\"`.",
+  "starter_code": "class Room:\n    def __init__(self, name, capacity=4):\n        # TODO: store the name and the capacity.\n        self.name = name\n\n\ndef make_room(name, capacity=4):\n    # TODO: return a Room built from the arguments.\n    pass\n\n\ndef describe(room):\n    # TODO: return \"<name> seats <capacity>.\"\n    return \"\"\n\n\ndef room_sign(name, capacity=4):\n    # TODO: build a room and describe it.\n    return \"\"\n",
+  "hints": [
+    "A factory is a function whose product is an object. `make_room` should return a new `Room`, not print one.",
+    "`describe` only reads: `room.name` and `room.capacity` are enough to build the sentence with an f-string.",
+    "For `room_sign`, don't duplicate the work: `return describe(make_room(name, capacity))` reuses both functions."
+  ],
+  "solution": "class Room:\n    def __init__(self, name, capacity=4):\n        self.name = name\n        self.capacity = capacity\n\n\ndef make_room(name, capacity=4):\n    return Room(name, capacity)\n\n\ndef describe(room):\n    return f\"{room.name} seats {room.capacity}.\"\n\n\ndef room_sign(name, capacity=4):\n    return describe(make_room(name, capacity))\n",
+  "tests": [
+    {
+      "name": "the factory uses the default capacity",
+      "code": "eq(make_room('Ballroom').capacity, 4)"
+    },
+    {
+      "name": "the factory passes capacity through",
+      "code": "eq(make_room('Cellar', 2).capacity, 2)"
+    },
+    {
+      "name": "describe reads the room",
+      "code": "eq(describe(make_room('Sunset Chamber')), 'Sunset Chamber seats 4.')"
+    },
+    {
+      "name": "the sign combines both",
+      "code": "eq(room_sign('Crypt', 1), 'Crypt seats 1.')"
+    },
+    {
+      "name": "describe works on any Room",
+      "code": "eq(describe(Room('Tower', 9)), 'Tower seats 9.')",
+      "hidden": true
+    },
+    {
+      "name": "every factory call is fresh",
+      "code": "check(make_room('A') is not make_room('A'), 'a factory should build a new object each time')",
+      "hidden": true
+    },
+    {
+      "name": "zero capacity is allowed",
+      "code": "eq(room_sign('Closet', 0), 'Closet seats 0.')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity=4):\n        self.name = name\n        self.capacity = capacity\n\n\ndef make_room(name, capacity=4):\n    return Room(name, capacity)\n\n\ndef describe(room):\n    return room\n\n\ndef room_sign(name, capacity=4):\n    return describe(make_room(name, capacity))\n",
+      "reason": "returns the object instead of a sentence about it"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity=4):\n        self.name = name\n        self.capacity = capacity\n\n\ndef make_room(name, capacity=4):\n    return Room(name)\n\n\ndef describe(room):\n    return f\"{room.name} seats {room.capacity}.\"\n\n\ndef room_sign(name, capacity=4):\n    return describe(make_room(name, capacity))\n",
+      "reason": "drops the capacity argument, so every room seats four"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity=4):\n        self.name = name\n        self.capacity = capacity\n\n\ndef make_room(name, capacity=4):\n    return Room(name, capacity)\n\n\ndef describe(room):\n    return \"A cozy room.\"\n\n\ndef room_sign(name, capacity=4):\n    return describe(make_room(name, capacity))\n",
+      "reason": "hardcodes a sentence instead of reading the room's attributes"
+    }
+  ]
+}

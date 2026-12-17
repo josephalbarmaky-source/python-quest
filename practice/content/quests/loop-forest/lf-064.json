@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "lf-064",
+  "region": "loop-forest",
+  "order": 64,
+  "kind": "quest",
+  "title": "The Final Trail",
+  "concepts": [
+    "for",
+    "if",
+    "break",
+    "continue",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "This is the last trail before the Heart, and the ranger walks it with you one final time. The path is a list of tiles: stones, brambles, berries, fallen logs, and somewhere at the end - or somewhere in the middle, if the forest is feeling funny - a way home. Every loop you have learned in this forest fits on this one path: walk the tiles, branch on what you find, skip the brambles, stop at home, and keep a report of the walk.\n\n\"No new tricks,\" she says. \"Only all the old ones, in order. If you can summarise this trail, the Heart will know you are ready.\"",
+  "brief": "Write `trail_report(tiles)`.\n\n`tiles` is a list of strings, one per tile, walked from the start. Return a dict with exactly these keys:\n\n- `\"steps\"` - how many tiles counted as steps.\n- `\"berries\"` - how many berry tiles were found.\n- `\"stumbles\"` - how many log tiles tripped you.\n- `\"visited\"` - the tiles that counted as steps, in order (duplicates kept).\n- `\"ended_home\"` - `True` only if a home tile was reached.\n\nRules for each tile, checked in this order:\n\n- `\"home\"` - the walk ends: set `ended_home` and stop reading tiles. Home is not a step.\n- `\"bramble\"` - skip it: no step, no visit, keep walking.\n- `\"berry\"` - a step; count a berry and visit it.\n- `\"log\"` - a step; count a stumble and visit it.\n- anything else - a step; just visit it.\n\n```python\ntrail_report([\"stone\", \"berry\", \"home\"]) ->\n    {\"steps\": 2, \"berries\": 1, \"stumbles\": 0,\n     \"visited\": [\"stone\", \"berry\"], \"ended_home\": True}\n```",
+  "starter_code": "def trail_report(tiles):\n    \"\"\"Summarise a walk along the trail.\n\n    trail_report([\"stone\", \"berry\", \"home\"]) ->\n        {\"steps\": 2, \"berries\": 1, \"stumbles\": 0,\n         \"visited\": [\"stone\", \"berry\"], \"ended_home\": True}\n    \"\"\"\n    steps = 0\n    berries = 0\n    stumbles = 0\n    visited = []\n    ended_home = False\n    for tile in tiles:\n        # TODO: \"home\" ends the walk - remember it and break.\n        # TODO: \"bramble\" is skipped - continue.\n        # TODO: everything else is a step; count berries and logs too.\n        pass\n    # TODO: return the report dict.\n    return {\n        \"steps\": steps,\n        \"berries\": berries,\n        \"stumbles\": stumbles,\n        \"visited\": visited,\n        \"ended_home\": ended_home,\n    }\n",
+  "hints": [
+    "This is every loop tool at once: one walk, four reactions, and a summary at the end. Decide the order of the checks - the tile that ends the walk must be handled before anything counts it.",
+    "`break` leaves the walk for good (home); `continue` skips just this tile (bramble). The rest of the tiles share one path: count the step, record it, then branch for berry or log.",
+    "After the two special tiles, `steps += 1` and `visited.append(tile)` happen for everything left. Then `if tile == \"berry\": ... elif tile == \"log\": ...`. Build the dict at the very end from the five variables."
+  ],
+  "solution": "def trail_report(tiles):\n    steps = 0\n    berries = 0\n    stumbles = 0\n    visited = []\n    ended_home = False\n    for tile in tiles:\n        if tile == \"home\":\n            ended_home = True\n            break\n        if tile == \"bramble\":\n            continue\n        steps += 1\n        visited.append(tile)\n        if tile == \"berry\":\n            berries += 1\n        elif tile == \"log\":\n            stumbles += 1\n    return {\n        \"steps\": steps,\n        \"berries\": berries,\n        \"stumbles\": stumbles,\n        \"visited\": visited,\n        \"ended_home\": ended_home,\n    }\n",
+  "tests": [
+    {
+      "name": "a short walk home",
+      "code": "eq(trail_report(['stone', 'berry', 'log', 'home', 'stone']), {'steps': 3, 'berries': 1, 'stumbles': 1, 'visited': ['stone', 'berry', 'log'], 'ended_home': True})"
+    },
+    {
+      "name": "brambles are skipped, not fatal",
+      "code": "eq(trail_report(['bramble', 'stone']), {'steps': 1, 'berries': 0, 'stumbles': 0, 'visited': ['stone'], 'ended_home': False})"
+    },
+    {
+      "name": "an empty trail",
+      "code": "eq(trail_report([]), {'steps': 0, 'berries': 0, 'stumbles': 0, 'visited': [], 'ended_home': False})"
+    },
+    {
+      "name": "home first ends it at once",
+      "code": "eq(trail_report(['home', 'berry']), {'steps': 0, 'berries': 0, 'stumbles': 0, 'visited': [], 'ended_home': True})"
+    },
+    {
+      "name": "logs are steps and stumbles",
+      "code": "eq(trail_report(['log', 'log']), {'steps': 2, 'berries': 0, 'stumbles': 2, 'visited': ['log', 'log'], 'ended_home': False})"
+    },
+    {
+      "name": "odd tiles are ordinary steps",
+      "code": "eq(trail_report(['moss', '', 'stone']), {'steps': 3, 'berries': 0, 'stumbles': 0, 'visited': ['moss', '', 'stone'], 'ended_home': False})"
+    },
+    {
+      "name": "nothing after home is walked",
+      "code": "eq(trail_report(['stone', 'home', 'berry', 'log']), {'steps': 1, 'berries': 0, 'stumbles': 0, 'visited': ['stone'], 'ended_home': True})",
+      "hidden": true
+    },
+    {
+      "name": "no home, no ending",
+      "code": "eq(trail_report(['stone'])['ended_home'], False)",
+      "hidden": true
+    },
+    {
+      "name": "the report has exactly the promised keys",
+      "code": "result = trail_report(['stone'])\neq(sorted(result.keys()), ['berries', 'ended_home', 'steps', 'stumbles', 'visited'])",
+      "hidden": true
+    },
+    {
+      "name": "order and duplicates are kept",
+      "code": "eq(trail_report(['b', 'b', 'a'])['visited'], ['b', 'b', 'a'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def trail_report(tiles):\n    steps = 0\n    berries = 0\n    stumbles = 0\n    visited = []\n    ended_home = False\n    for tile in tiles:\n        if tile == \"home\":\n            ended_home = True\n            break\n        if tile == \"bramble\":\n            break\n        steps += 1\n        visited.append(tile)\n        if tile == \"berry\":\n            berries += 1\n        elif tile == \"log\":\n            stumbles += 1\n    return {\n        \"steps\": steps,\n        \"berries\": berries,\n        \"stumbles\": stumbles,\n        \"visited\": visited,\n        \"ended_home\": ended_home,\n    }\n",
+      "reason": "a bramble ends the whole walk with break - it should only skip one tile with continue"
+    },
+    {
+      "code": "def trail_report(tiles):\n    steps = 0\n    berries = 0\n    stumbles = 0\n    visited = []\n    ended_home = False\n    for tile in tiles:\n        if tile == \"bramble\":\n            continue\n        steps += 1\n        visited.append(tile)\n        if tile == \"home\":\n            ended_home = True\n            break\n        if tile == \"berry\":\n            berries += 1\n        elif tile == \"log\":\n            stumbles += 1\n    return {\n        \"steps\": steps,\n        \"berries\": berries,\n        \"stumbles\": stumbles,\n        \"visited\": visited,\n        \"ended_home\": ended_home,\n    }\n",
+      "reason": "counts the home tile as a step and a visit - arriving home ends the walk, it is not walked"
+    },
+    {
+      "code": "def trail_report(tiles):\n    steps = 0\n    berries = 0\n    stumbles = 0\n    visited = []\n    ended_home = False\n    for tile in tiles:\n        if tile == \"home\":\n            ended_home = True\n            break\n        if tile == \"bramble\":\n            continue\n        if tile == \"log\":\n            stumbles += 1\n            continue\n        steps += 1\n        visited.append(tile)\n        if tile == \"berry\":\n            berries += 1\n    return {\n        \"steps\": steps,\n        \"berries\": berries,\n        \"stumbles\": stumbles,\n        \"visited\": visited,\n        \"ended_home\": ended_home,\n    }\n",
+      "reason": "uses continue for a log, so logs stumble but never count as steps or appear in visited"
+    }
+  ]
+}

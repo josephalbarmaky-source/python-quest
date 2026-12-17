@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import * as conceptPolicy from "../../src/curriculum/concepts.js";
+import * as conceptPolicy from "../../tests/fixtures/legacy/curriculum/concepts.js";
 
 const {
   concepts,
@@ -693,21 +693,24 @@ describe("concept policy profiles", () => {
 });
 
 describe("curriculum index concept policy accessor", () => {
-  test("getConceptProfile delegates exactly to canonical concept profile", async () => {
-    const { getConceptProfile } = await import("../../src/curriculum/index.js");
-    const { profileFor: v2ProfileFor } =
-      await import("../../src/curriculum/v2/concepts.js");
-
-    for (const levelId of [1, 11, 12, 26, 43, 89]) {
-      expect(getConceptProfile(levelId)).toEqual(v2ProfileFor(levelId));
+  test("getConceptProfile exposes the same taught concepts as the live validator", async () => {
+    const { getConceptProfile, getValidation, levels } =
+      await import("../../src/curriculum/index.js");
+    for (const level of levels) {
+      expect(getConceptProfile(level.id)).toMatchObject({
+        levelId: level.id,
+        sourceFeatures: getValidation(level.challenge.validationId).policy
+          .sourceFeatures,
+      });
     }
   });
 
   test("getConceptProfile rejects out-of-range level ids", async () => {
-    const { getConceptProfile } = await import("../../src/curriculum/index.js");
+    const { getConceptProfile, levels } =
+      await import("../../src/curriculum/index.js");
 
     expect(() => getConceptProfile(0)).toThrow();
-    expect(() => getConceptProfile(101)).toThrow();
+    expect(() => getConceptProfile(levels.at(-1).id + 1)).toThrow();
     expect(() => getConceptProfile(2.5)).toThrow();
   });
 });

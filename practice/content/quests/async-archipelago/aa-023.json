@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "aa-023",
+  "region": "async-archipelago",
+  "order": 23,
+  "kind": "quest",
+  "title": "The Running Total",
+  "concepts": ["generators", "yield"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The tide gauge on the pier keeps a running total: each wave adds to the last, and the keeper wants to see the total after every single wave, not just at the end. \"A sum is a list too,\" she says. \"A list of partial answers. The first wave's total, then the first two, then the first three...\"\n\nShe taps the gauge. \"And the tally has to live between yields, like a lighthouse keeper between watches. Yield the total, then keep it for the next wave. If you start from zero every time, you are just reporting the waves, not the tide.\"",
+  "brief": "Write `running_total(numbers)` - a generator that yields the cumulative sum after each item:\n\n```python\nlist(running_total([1, 2, 3]))    # [1, 3, 6]\nlist(running_total([]))          # []\nlist(running_total([-2, 5, -1]))  # [-2, 3, 2]\n```\n\nThe local total survives between yields: each yielded value includes everything before it.",
+  "starter_code": "def running_total(numbers):\n    # TODO: keep a total, add each number, yield the total\n    pass\n",
+  "hints": [
+    "Keep `total = 0` outside the loop - it must live across iterations.",
+    "Add each number to the total, then yield the total (not the number).",
+    "An empty input means the loop never runs and the generator yields nothing - `list` gives []."
+  ],
+  "solution": "def running_total(numbers):\n    total = 0\n    for number in numbers:\n        total += number\n        yield total\n",
+  "tests": [
+    {
+      "name": "the running sum",
+      "code": "eq(list(running_total([1, 2, 3])), [1, 3, 6])"
+    },
+    {
+      "name": "nothing to add",
+      "code": "eq(list(running_total([])), [])"
+    },
+    {
+      "name": "negative numbers still accumulate",
+      "code": "eq(list(running_total([-2, 5, -1])), [-2, 3, 2])",
+      "hidden": true
+    },
+    {
+      "name": "it is lazy",
+      "code": "gen = running_total([1, 2, 3])\neq(next(gen), 1, 'the first yield is the first partial total')",
+      "hidden": true
+    },
+    {
+      "name": "it accepts another generator",
+      "code": "eq(list(running_total(x for x in [1, 1, 1])), [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "a single value",
+      "code": "eq(list(running_total([7])), [7])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def running_total(numbers):\n    total = 0\n    results = []\n    for number in numbers:\n        total += number\n        results.append(total)\n    return results\n",
+      "reason": "returns a list instead of yielding - it is not a generator, and it does all the work up front"
+    },
+    {
+      "code": "def running_total(numbers):\n    total = 0\n    for number in numbers:\n        yield number\n        total += number\n",
+      "reason": "yields each raw number instead of the running total"
+    },
+    {
+      "code": "def running_total(numbers):\n    for number in numbers:\n        total = 0\n        total += number\n        yield total\n",
+      "reason": "resets the total every iteration, so it just echoes the numbers"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-051",
+  "region": "async-archipelago",
+  "order": 51,
+  "kind": "quest",
+  "title": "The Message Buoy",
+  "concepts": ["asyncio", "queues"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "A buoy bobs between two docks, carrying messages. One side drops them in, the other side fishes them out - and because the sea has no respect for your schedule, the dropping and the fishing happen at different times. `asyncio.Queue` is the buoy: `put` when there is room, `get` when there is something, and `task_done` when you have finished with what you took.\n\n\"The sentinel,\" the keeper says, \"is the message that says no more messages. It is not cargo. When you see it, ring the little bell - `task_done` - and stop fishing. Everything you fished before it comes back in order.\"",
+  "brief": "Write:\n\n- `fill(queue, items)` - awaits `queue.put(item)` for every item.\n- `drain(queue)` - loops on `queue.get()` until it gets `None`, calling `queue.task_done()` for every item including the sentinel, and returns the items in order (the sentinel is not included).\n\n```python\nqueue = asyncio.Queue()\nawait fill(queue, [1, 2, 3])\nawait queue.put(None)\nawait drain(queue)   # [1, 2, 3]\n```",
+  "starter_code": "import asyncio\n\n\nasync def fill(queue, items):\n    for item in items:\n        # TODO: put it\n        pass\n\n\nasync def drain(queue):\n    items = []\n    while True:\n        # TODO: get, stop on None, task_done, collect\n        break\n    return items\n",
+  "hints": [
+    "`await queue.put(item)` and `item = await queue.get()` - both are awaitable because both may have to wait.",
+    "Call `queue.task_done()` once for every item you got, sentinel included - that is what makes `queue.join()` finish.",
+    "In `drain`: get, check for None (task_done, break), otherwise append and task_done."
+  ],
+  "solution": "import asyncio\n\n\nasync def fill(queue, items):\n    for item in items:\n        await queue.put(item)\n\n\nasync def drain(queue):\n    items = []\n    while True:\n        item = await queue.get()\n        queue.task_done()\n        if item is None:\n            break\n        items.append(item)\n    return items\n",
+  "tests": [
+    {
+      "name": "messages come back in order",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue()\n    await fill(queue, [1, 2, 3])\n    await queue.put(None)\n    return await drain(queue)\neq(asyncio.run(main()), [1, 2, 3])"
+    },
+    {
+      "name": "only a sentinel means nothing",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue()\n    await queue.put(None)\n    return await drain(queue)\neq(asyncio.run(main()), [])"
+    },
+    {
+      "name": "every take is marked done",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue()\n    await fill(queue, ['a', 'b'])\n    await queue.put(None)\n    await drain(queue)\n    await queue.join()\n    return True\neq(asyncio.run(main()), True, 'queue.join() would hang without task_done')",
+      "hidden": true
+    },
+    {
+      "name": "drain returns a list",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue()\n    await queue.put(None)\n    return await drain(queue)\ncheck(isinstance(asyncio.run(main()), list))",
+      "hidden": true
+    },
+    {
+      "name": "an empty fill changes nothing",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue()\n    await fill(queue, [])\n    await queue.put(None)\n    return await drain(queue)\neq(asyncio.run(main()), [])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def fill(queue, items):\n    for item in items:\n        await queue.put(item)\n\n\nasync def drain(queue):\n    items = []\n    while True:\n        item = await queue.get()\n        if item is None:\n            break\n        items.append(item)\n    return items\n",
+      "reason": "never calls task_done, so queue.join() would wait forever"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def fill(queue, items):\n    for item in items:\n        queue.put(item)\n\n\nasync def drain(queue):\n    items = []\n    while True:\n        item = await queue.get()\n        queue.task_done()\n        if item is None:\n            break\n        items.append(item)\n    return items\n",
+      "reason": "fill forgets to await put, so nothing is actually queued"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def fill(queue, items):\n    for item in items:\n        await queue.put(item)\n\n\nasync def drain(queue):\n    items = []\n    while True:\n        item = await queue.get()\n        queue.task_done()\n        if item is None:\n            break\n        items.append(item)\n    return items[::-1]\n",
+      "reason": "returns the messages reversed"
+    }
+  ]
+}

@@ -19,6 +19,8 @@ export function renderFeedback(
     storageWarning = null,
     firstPassXp = null,
     canRunAgain = true,
+    canAdvance = true,
+    codeChanged = false,
     onRunAgain = null,
     onShowHint = null,
     technicalError = null,
@@ -26,6 +28,14 @@ export function renderFeedback(
 ) {
   const { document } = host.ownerDocument.defaultView;
   const fragment = document.createDocumentFragment();
+  if (codeChanged)
+    appendText(
+      document,
+      fragment,
+      "p",
+      "These results are from your last run. Your code has changed; run it again to check the changes.",
+      "run-state-note",
+    );
   if (storageWarning) {
     appendText(document, fragment, "p", storageWarning, "storage-warning");
   }
@@ -41,7 +51,8 @@ export function renderFeedback(
         `${firstPassXp} Trail Tokens earned on this first completion.`,
       );
     }
-    appendText(document, success, "p", "Choose Next when you are ready.");
+    if (canAdvance)
+      appendText(document, success, "p", "Choose Next when you are ready.");
     fragment.append(success);
   }
   if (status === "failed") {

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "aa-021",
+  "region": "async-archipelago",
+  "order": 21,
+  "kind": "quest",
+  "title": "One at a Time",
+  "concepts": ["generators", "yield"],
+  "difficulty": 4,
+  "xp": 40,
+  "lore": "The tide goes out one wave at a time, and the old lighthouse keeper insists her countdown does too. \"You want the whole list? You can wait until the water is gone and collect it. But some nights I only need the next wave - and if I build a whole list to get it, I have carried the ocean for one shell.\"\n\nShe shows you a strange kind of function: it does not `return` a value, it `yield`s one and then *remembers where it was*. \"Ask it for the next, and the next. When it has nothing left it says `StopIteration`, politely. That is a generator: a function that pauses.\"",
+  "brief": "Write:\n\n- `countdown(n)` - a generator yielding `n`, `n-1`, … down to `1` (nothing for `n <= 0`).\n- `collect(gen)` - returns `list(gen)`.\n\n```python\ncollect(countdown(3))   # [3, 2, 1]\ncollect(countdown(0))   # []\n```\n\nEach `next()` call resumes exactly where the last one stopped.",
+  "starter_code": "def countdown(n):\n    # TODO: yield n down to 1\n    pass\n\n\ndef collect(gen):\n    # TODO: turn the generator into a list\n    return []\n",
+  "hints": [
+    "`yield` is like a return that remembers: the loop continues from that line on the next request.",
+    "A `while n >= 1:` loop with `yield n` and `n -= 1` is the whole generator.",
+    "`collect` is just `list(gen)` - and `list` works on generators because they are iterable.",
+    "After the last value, the next request raises StopIteration - that is how the caller knows it is over."
+  ],
+  "solution": "def countdown(n):\n    while n >= 1:\n        yield n\n        n -= 1\n\n\ndef collect(gen):\n    return list(gen)\n",
+  "tests": [
+    {
+      "name": "the countdown yields down to one",
+      "code": "eq(collect(countdown(3)), [3, 2, 1])"
+    },
+    {
+      "name": "zero yields nothing",
+      "code": "eq(collect(countdown(0)), [])"
+    },
+    {
+      "name": "it pauses between values",
+      "code": "gen = countdown(2)\neq(next(gen), 2)\neq(next(gen), 1)\nraises(StopIteration, next, gen)"
+    },
+    {
+      "name": "a generator is its own iterator",
+      "code": "gen = countdown(3)\ncheck(iter(gen) is gen, 'iter(gen) returns the same generator')",
+      "hidden": true
+    },
+    {
+      "name": "the function returns a generator object",
+      "code": "result = countdown(2)\ncheck(hasattr(result, '__next__'), 'countdown should yield, not return a list')",
+      "hidden": true
+    },
+    {
+      "name": "collect accepts any iterable",
+      "code": "eq(collect([1, 2]), [1, 2])\neq(collect(()), [])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def countdown(n):\n    values = []\n    while n >= 1:\n        values.append(n)\n        n -= 1\n    return values\n\n\ndef collect(gen):\n    return list(gen)\n",
+      "reason": "returns a list instead of yielding: next() on the result fails"
+    },
+    {
+      "code": "def countdown(n):\n    while n >= 0:\n        yield n\n        n -= 1\n\n\ndef collect(gen):\n    return list(gen)\n",
+      "reason": "includes zero (and the loop never yields for n=0? it does) - the countdown is n down to 1"
+    },
+    {
+      "code": "def countdown(n):\n    while n > 1:\n        n -= 1\n        yield n\n\n\ndef collect(gen):\n    return list(gen)\n",
+      "reason": "off by one: yields n-1 down to 1 instead of n down to 1"
+    }
+  ]
+}

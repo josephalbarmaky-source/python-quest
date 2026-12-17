@@ -1,10 +1,12 @@
 /* @vitest-environment jsdom */
 
 import { expect, test, vi } from "vitest";
+import { EditorView } from "@codemirror/view";
 
 import { createController } from "../../src/app/controller.js";
 import { createInitialState } from "../../src/state/reducer.js";
 import { createAppShell } from "../../src/ui/app-shell.js";
+import { getLevel } from "../../src/curriculum/index.js";
 
 const REQUEST_ID = "run-level-1";
 
@@ -47,8 +49,13 @@ function createPendingLevelOneController({ storage = null } = {}) {
   const runtime = {
     status: "ready",
     start: vi.fn(() => Promise.resolve()),
-    run: vi.fn(() => running.promise),
+    run: vi.fn(() => {
+      runtime.status = "running";
+      controller.handleRuntimeState({ status: "running" });
+      return running.promise;
+    }),
     check: vi.fn(() => ({ activeRequestId: REQUEST_ID })),
+    reset: vi.fn(() => new Promise(() => {})),
     destroy: vi.fn(),
   };
   const controller = createController({
@@ -56,6 +63,7 @@ function createPendingLevelOneController({ storage = null } = {}) {
     initialState: {
       ...createInitialState(),
       onboardingComplete: true,
+      currentStage: "task",
       runtime: { status: "ready", progress: null, result: null },
     },
     storage,
@@ -75,6 +83,9 @@ function createDeferredController() {
       ...controller.getState(),
       currentLevelId: 2,
       highestUnlockedLevelId: 2,
+      completed: {
+        1: { passingCode: "# saved prerequisite", projectRevision: null },
+      },
       drafts: {
         ...controller.getState().drafts,
         2: {
@@ -92,7 +103,9 @@ function createDeferredController() {
 
 function confirmResetAll(elements) {
   elements.settingsButton.click();
-  elements.dialogHost.querySelector(".settings-reset").click();
+  [...elements.pageHost.querySelectorAll("button")]
+    .find((button) => button.textContent === "Clear new-course work")
+    .click();
   elements.dialogHost
     .querySelector(".destructive-dialog .danger-button")
     .click();
@@ -119,6 +132,40 @@ async function settleCallbacks() {
   await Promise.resolve();
   await Promise.resolve();
 }
+
+test("editing after a pass labels the result as a previous run without revoking completion", async () => {
+  const { controller, elements, runtime, running } =
+    createPendingLevelOneController();
+  const view = EditorView.findFromDOM(
+    elements.editorMount.querySelector(".cm-editor"),
+  );
+  const executedCode = view.state.doc.toString();
+  runtime.status = "ready";
+  controller.handleRuntimeState({ status: "ready" });
+  running.resolve(successfulResult());
+  await settleCallbacks();
+  expect(controller.getState().completed[1].passingCode).toBe(executedCode);
+  const earnedTokens = controller.getState().xp;
+  view.dispatch({
+    changes: {
+      from: 0,
+      to: view.state.doc.length,
+      insert: "print('changed draft')",
+    },
+  });
+  expect(elements.feedbackHost.textContent).toContain(
+    "Your code has changed; run it again",
+  );
+  expect(controller.getState().completed[1].passingCode).toBe(executedCode);
+  expect(controller.getState().xp).toBe(earnedTokens);
+  view.dispatch({
+    changes: { from: 0, to: view.state.doc.length, insert: executedCode },
+  });
+  expect(elements.feedbackHost.textContent).not.toContain(
+    "Your code has changed",
+  );
+  controller.destroy();
+});
 
 test("ignores delayed progress from a run belonging to the departed level", () => {
   const { controller, elements } = createDeferredController();
@@ -187,10 +234,13 @@ test("a stale passing result cannot repopulate or persist after Reset all", asyn
   running.resolve(successfulResult());
   await settleCallbacks();
 
-  expect(pristine).toEqual(createInitialState());
+  expect(pristine).toEqual({
+    ...createInitialState(),
+    runtime: { status: "loading", progress: null, result: null },
+  });
   expect(controller.getState()).toEqual(pristine);
   expect(writes).toHaveLength(0);
-  expect(removals).toHaveLength(1);
+  expect(removals).toHaveLength(0);
   expectEmptyDestinationPresentation(elements);
   expect(document.activeElement).toBe(resetFocus);
   controller.destroy();
@@ -212,7 +262,10 @@ test("a stale rejection cannot mutate presentation or focus after Reset all", as
   running.reject(new Error("stale rejection after reset"));
   await settleCallbacks();
 
-  expect(pristine).toEqual(createInitialState());
+  expect(pristine).toEqual({
+    ...createInitialState(),
+    runtime: { status: "loading", progress: null, result: null },
+  });
   expect(controller.getState()).toEqual(pristine);
   expect(storage.setItem).not.toHaveBeenCalled();
   expectEmptyDestinationPresentation(elements);
@@ -235,8 +288,12 @@ test("asks for a learner answer before running an input lesson", () => {
     initialState: {
       ...createInitialState(),
       onboardingComplete: true,
-      currentLevelId: 11,
-      highestUnlockedLevelId: 11,
+      currentLevelId: getLevel("variables-input/typed-input").id,
+      currentStage: "task",
+      highestUnlockedLevelId: 2,
+      completed: {
+        1: { passingCode: "# saved prerequisite", projectRevision: null },
+      },
       runtime: { status: "ready", progress: null, result: null },
     },
     storage: null,
@@ -253,12 +310,20 @@ test("asks for a learner answer before running an input lesson", () => {
   expect(runtime.run).not.toHaveBeenCalled();
 
   elements.runButton.click();
-  const answer = elements.dialogHost.querySelector("input");
-  answer.value = "Ada";
+  const answers = [...elements.dialogHost.querySelectorAll("input")];
+  expect(answers).toHaveLength(3);
+  ["Ada", "21", "23.5"].forEach((value, index) => {
+    answers[index].value = value;
+  });
   elements.dialogHost.querySelector(".primary-button").click();
 
   expect(runtime.run).toHaveBeenCalledWith(
-    expect.objectContaining({ previewInputs: ["Ada"] }),
+    expect.objectContaining({
+      previewInputs: ["Ada", "21", "23.5"],
+      validation: expect.objectContaining({
+        id: getLevel("variables-input/typed-input").challenge.validationId,
+      }),
+    }),
   );
   controller.destroy();
 });

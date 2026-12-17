@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-035",
+  "region": "function-forge",
+  "order": 35,
+  "kind": "quest",
+  "title": "Power Within Power",
+  "concepts": ["recursion"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "On a small pedestal in the Forge sits a crank labelled POWER, connected to a stack of gears. \"Turn it e times,\" says the smith, \"and the machine multiplies the base by itself that many times. But e is a countdown: each turn is one multiplication and a crank with one less turn on it. When the turns run out, the answer is one – the machine has done nothing, which is exactly right for a zeroth power.\"\n\nYou eye the crank. It looks simple. It also looks like it could run forever if nobody taught it where to stop.",
+  "brief": "Write `power(base, exp)` that returns `base ** exp` using recursion, for `exp >= 0`. Anything to the power 0 is 1 (including `0 ** 0`, which Python also calls 1) – that is the base case.\n\n```\npower(2, 0) -> 1\npower(2, 3) -> 8\n```\n\nDo not use the `**` operator or `math.pow` – the point is the recursion.",
+  "starter_code": "def power(base, exp):\n    # TODO: base case – anything to the power 0 is 1.\n    # TODO: recursive case – base times power(base, exp - 1).\n    pass\n",
+  "hints": [
+    "Exponentiation is repeated multiplication: 2^3 = 2 * 2^2. Each step lowers the exponent by one.",
+    "Wall first: `if exp == 0: return 1`. That is true for every base, even 0.",
+    "Then `return base * power(base, exp - 1)`. The exponent shrinks, so the base case is reached."
+  ],
+  "solution": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)\n",
+  "tests": [
+    {
+      "name": "anything to the zero is one",
+      "code": "eq(power(2, 0), 1)"
+    },
+    {
+      "name": "the first power is the base",
+      "code": "eq(power(5, 1), 5)"
+    },
+    {
+      "name": "two cubed",
+      "code": "eq(power(2, 3), 8)"
+    },
+    {
+      "name": "three to the fourth",
+      "code": "eq(power(3, 4), 81)"
+    },
+    {
+      "name": "zero to the zero",
+      "code": "eq(power(0, 0), 1, '0 ** 0 is 1 by convention')",
+      "hidden": true
+    },
+    {
+      "name": "a bigger exponent",
+      "code": "eq(power(2, 10), 1024)",
+      "hidden": true
+    },
+    {
+      "name": "one stays one",
+      "code": "eq(power(1, 100), 1)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def power(base, exp):\n    return base * power(base, exp - 1)\n",
+      "reason": "no base case – the exponent runs past zero forever"
+    },
+    {
+      "code": "def power(base, exp):\n    if exp == 0:\n        return 0\n    return base * power(base, exp - 1)\n",
+      "reason": "returns 0 for exp 0, but the empty product is 1"
+    },
+    {
+      "code": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return power(base, exp - 1) + base\n",
+      "reason": "adds the base each step instead of multiplying"
+    }
+  ]
+}

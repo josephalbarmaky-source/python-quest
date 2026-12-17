@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "aa-041",
+  "region": "async-archipelago",
+  "order": 41,
+  "kind": "quest",
+  "title": "The First Wave",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 4,
+  "xp": 40,
+  "lore": "The last band of islands is the strangest: here, spells do not finish when you call them. They hand you a promise - a coroutine - and go back to sleep. Nothing happens until someone awaits the promise, and someone has to start the great engine that drives all the waiting: the event loop.\n\n\"`async def` makes a spell that can pause,\" the keeper says. \"Calling it gives you the promise. `await` inside another async spell runs it. And at the very top, where there is no one left to await you, `asyncio.run` starts the engine, runs the spell, and shuts the engine down again.\"\n\nShe hands you your first wave. \"Greet the visitor. Then run it.\"",
+  "brief": "Write:\n\n- `async def greet(name)` returning `\"Ahoy, <name>!\"`,\n- `run_greet(name)` that runs it and returns the result: `asyncio.run(greet(name))`.\n\n```python\nrun_greet('Ada')   # 'Ahoy, Ada!'\n```\n\nCalling an async function does not run it - it returns a coroutine. `asyncio.run` is the doorway at the top of the world.",
+  "starter_code": "import asyncio\n\n\nasync def greet(name):\n    # TODO\n    return \"\"\n\n\ndef run_greet(name):\n    # TODO: start the loop for this one coroutine\n    return None\n",
+  "hints": [
+    "`async def greet(name):` is a function that returns a coroutine until awaited.",
+    "Inside an async function you can `return` normally - the value travels back through the await.",
+    "At the top level, `asyncio.run(greet(name))` creates the loop, runs the coroutine and returns its value."
+  ],
+  "solution": "import asyncio\n\n\nasync def greet(name):\n    return f\"Ahoy, {name}!\"\n\n\ndef run_greet(name):\n    return asyncio.run(greet(name))\n",
+  "tests": [
+    {
+      "name": "the wave returns a greeting",
+      "code": "eq(run_greet('Ada'), 'Ahoy, Ada!')"
+    },
+    {
+      "name": "an empty name still greets",
+      "code": "eq(run_greet(''), 'Ahoy, !')"
+    },
+    {
+      "name": "calling greet gives a coroutine, not the answer",
+      "code": "coro = greet('x')\ncheck(hasattr(coro, '__await__'), 'an async function returns a coroutine')\ncoro.close()",
+      "hidden": true
+    },
+    {
+      "name": "asyncio.run drives it",
+      "code": "eq(asyncio.run(greet('Bo')), 'Ahoy, Bo!')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def greet(name):\n    print(f\"Ahoy, {name}!\")\n\n\ndef run_greet(name):\n    return asyncio.run(greet(name))\n",
+      "reason": "prints instead of returning, so run_greet gives None"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def greet(name):\n    return f\"Ahoy, {name}!\"\n\n\ndef run_greet(name):\n    return greet(name)\n",
+      "reason": "returns the coroutine without ever running it"
+    },
+    {
+      "code": "import asyncio\n\n\ndef greet(name):\n    return f\"Ahoy, {name}!\"\n\n\ndef run_greet(name):\n    return asyncio.run(greet(name))\n",
+      "reason": "greet is not async, so asyncio.run receives a plain string and raises"
+    }
+  ]
+}

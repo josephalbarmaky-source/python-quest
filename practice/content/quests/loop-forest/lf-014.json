@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-014",
+  "region": "loop-forest",
+  "order": 14,
+  "kind": "quest",
+  "title": "Every Other Stone",
+  "concepts": ["for", "range"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Crossing the marsh in Loop Forest is a game of nerve. The stepping stones are laid in a line, but only every other one is safe - the rest are painted to look identical and sink the moment you trust them. The marsh has been doing this for centuries and finds it very funny.\n\nA marsh guide with mud to her knees draws you a map of the safe stones: first, skip, third, skip, fifth. \"You could walk with one eye closed,\" she says, \"but I find it easier to count indices and take every second one.\"\n\nThat night, at the watchtower, the guide has a second job for you: counting down the lanterns, one by one, from the top.",
+  "brief": "Write two functions:\n\n1. `every_other(items)` - return a **new list** with the items at indices `0, 2, 4, ...` (every second stone, starting with the first). `every_other([])` returns `[]`.\n2. `countdown(n)` - return the list `[n, n-1, ..., 1]`. `countdown(0)` returns `[]`.\n\n```python\nevery_other([\"a\", \"b\", \"c\", \"d\"]) -> [\"a\", \"c\"]\ncountdown(4) -> [4, 3, 2, 1]\n```\n\nUse `range` with a **step** in both functions: `range(start, stop, step)`.",
+  "starter_code": "def every_other(items):\n    \"\"\"Return items at indices 0, 2, 4, ...\n\n    every_other([\"a\", \"b\", \"c\", \"d\"]) -> [\"a\", \"c\"]\n    \"\"\"\n    picked = []\n    # TODO: range(0, len(items), 2) visits every other index.\n    return picked\n\n\ndef countdown(n):\n    \"\"\"Return [n, n-1, ..., 1].\n\n    countdown(3) -> [3, 2, 1]\n    \"\"\"\n    numbers = []\n    # TODO: range can count down when the step is negative.\n    return numbers\n",
+  "hints": [
+    "A step is a stride length. `range(0, 10, 2)` walks 0, 2, 4, 6, 8 - it never lands on the odd numbers. A negative step walks backwards.",
+    "For the stones: the indices you want are `range(0, len(items), 2)`, and then `items[index]` is the stone at that index. For the countdown: `range(n, 0, -1)` starts at n and stops before 0.",
+    "`every_other`: loop `for index in range(0, len(items), 2)` and append `items[index]`. `countdown`: loop `for number in range(n, 0, -1)` and append `number`. Both just collect into a list and return it."
+  ],
+  "solution": "def every_other(items):\n    picked = []\n    for index in range(0, len(items), 2):\n        picked.append(items[index])\n    return picked\n\n\ndef countdown(n):\n    numbers = []\n    for number in range(n, 0, -1):\n        numbers.append(number)\n    return numbers\n",
+  "tests": [
+    {
+      "name": "every other stone out of five",
+      "code": "eq(every_other(['a', 'b', 'c', 'd', 'e']), ['a', 'c', 'e'])"
+    },
+    {
+      "name": "no stones, nothing picked",
+      "code": "eq(every_other([]), [])"
+    },
+    {
+      "name": "a single stone is picked",
+      "code": "eq(every_other(['x']), ['x'])"
+    },
+    {
+      "name": "counting down from four",
+      "code": "eq(countdown(4), [4, 3, 2, 1])"
+    },
+    {
+      "name": "counting down from one",
+      "code": "eq(countdown(1), [1])"
+    },
+    {
+      "name": "counting down from zero is empty",
+      "code": "eq(countdown(0), [])"
+    },
+    {
+      "name": "the countdown has exactly n numbers",
+      "code": "numbers = countdown(10)\neq(len(numbers), 10)\neq(numbers[-1], 1)",
+      "hidden": true
+    },
+    {
+      "name": "the stones are left where they were",
+      "code": "items = ['a', 'b', 'c']\nevery_other(items)\neq(items, ['a', 'b', 'c'])",
+      "hidden": true
+    },
+    {
+      "name": "a new list comes back",
+      "code": "items = ['a']\ncheck(every_other(items) is not items)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def every_other(items):\n    picked = []\n    for index in range(1, len(items), 2):\n        picked.append(items[index])\n    return picked\n\n\ndef countdown(n):\n    numbers = []\n    for number in range(n, 0, -1):\n        numbers.append(number)\n    return numbers\n",
+      "reason": "starts at index 1, so it picks the sinking stones instead of the safe ones"
+    },
+    {
+      "code": "def every_other(items):\n    picked = []\n    for index in range(0, len(items), 2):\n        picked.append(items[index])\n    return picked\n\n\ndef countdown(n):\n    numbers = []\n    for number in range(n, 0):\n        numbers.append(number)\n    return numbers\n",
+      "reason": "range defaults to a step of +1, so counting from n toward 0 yields nothing - the step must be -1"
+    },
+    {
+      "code": "def every_other(items):\n    picked = []\n    for index in range(0, len(items), 2):\n        picked.append(items[index])\n    return picked\n\n\ndef countdown(n):\n    numbers = []\n    for number in range(n):\n        numbers.append(number)\n    return numbers\n",
+      "reason": "counts up from 0 to n-1 instead of down from n to 1"
+    }
+  ]
+}

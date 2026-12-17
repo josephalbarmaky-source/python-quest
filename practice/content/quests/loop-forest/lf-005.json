@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "lf-005",
+  "region": "loop-forest",
+  "order": 5,
+  "kind": "quest",
+  "title": "A Nest of Branches",
+  "concepts": [
+    "if"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The rope bridge into the upper branches has a toll booth no wider than a hammock, and inside it sits a badger with a ledger and a very small stamp. The toll depends on who you are, and \"who you are\" is a nest of questions: are you a ranger? how old are you? did you already pay at the lower gate?\n\nThe badger does not accept confusion. \"One question at a time,\" she says, tapping the stamp. \"Ask the big question first, then the little one inside it. Keep your indentation straight, or the ledger thinks you are answering a different question entirely.\"",
+  "brief": "Write `bridge_toll(age, is_ranger)` returning the toll in coins:\n\n- Rangers pay less, but their price still depends on age:\n  - rangers under 10 cross free (0)\n  - all other rangers pay 2\n- Everyone else:\n  - under 5 crosses free (0)\n  - under 18 pays 5\n  - 18 or older pays 10\n\nUse nested `if` statements: the ranger question comes first, and the age question lives inside each branch.",
+  "starter_code": "def bridge_toll(age, is_ranger):\n    if is_ranger:\n        # TODO: rangers under 10 cross free; the rest pay 2.\n        toll = 0\n    else:\n        # TODO: under 5 is free, under 18 pays 5, everyone else 10.\n        toll = 0\n    return toll\n",
+  "hints": [
+    "Ask the big question first: is this traveller a ranger? The answer decides which age ladder you climb.",
+    "Inside a branch you can branch again: `if age < 10:` nested under `if is_ranger:` is a completely different question from the same test outside it.",
+    "The non-ranger ladder is an `if` / `elif` / `else` on age (< 5, < 18, else). The ranger branch is a small `if` / `else`. Keep each one indented under its parent."
+  ],
+  "solution": "def bridge_toll(age, is_ranger):\n    if is_ranger:\n        if age < 10:\n            return 0\n        else:\n            return 2\n    else:\n        if age < 5:\n            return 0\n        elif age < 18:\n            return 5\n        else:\n            return 10\n",
+  "tests": [
+    {
+      "name": "a grown ranger pays two",
+      "code": "eq(bridge_toll(30, True), 2)"
+    },
+    {
+      "name": "a small child crosses free",
+      "code": "eq(bridge_toll(3, False), 0)"
+    },
+    {
+      "name": "a teenager pays five",
+      "code": "eq(bridge_toll(13, False), 5)"
+    },
+    {
+      "name": "an adult pays ten",
+      "code": "eq(bridge_toll(40, False), 10)"
+    },
+    {
+      "name": "a ranger child crosses free",
+      "code": "eq(bridge_toll(8, True), 0)",
+      "hidden": true
+    },
+    {
+      "name": "age five is not free",
+      "code": "eq(bridge_toll(5, False), 5)",
+      "hidden": true
+    },
+    {
+      "name": "eighteen pays the full toll",
+      "code": "eq(bridge_toll(18, False), 10)",
+      "hidden": true
+    },
+    {
+      "name": "a ranger of exactly ten pays two",
+      "code": "eq(bridge_toll(10, True), 2)",
+      "hidden": true
+    },
+    {
+      "name": "a ranger teen pays the ranger price",
+      "code": "eq(bridge_toll(12, True), 2)",
+      "hidden": true
+    },
+    {
+      "name": "the toll is a whole number",
+      "code": "check(isinstance(bridge_toll(20, False), int), 'the toll should be an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def bridge_toll(age, is_ranger):\n    if age < 5:\n        return 0\n    elif age < 18:\n        return 5\n    else:\n        return 10\n",
+      "reason": "the ranger discount is never applied"
+    },
+    {
+      "code": "def bridge_toll(age, is_ranger):\n    if age < 5:\n        return 0\n    elif age < 18:\n        return 5\n    elif is_ranger:\n        return 2\n    else:\n        return 10\n",
+      "reason": "age is asked before ranger, so ranger children and teens pay the full ladder price"
+    },
+    {
+      "code": "def bridge_toll(age, is_ranger):\n    if is_ranger:\n        if age <= 10:\n            return 0\n        return 2\n    if age <= 5:\n        return 0\n    elif age < 18:\n        return 5\n    return 10\n",
+      "reason": "`<=` gives the boundary ages the cheaper price: five-year-olds and ten-year-old rangers cross free"
+    }
+  ]
+}

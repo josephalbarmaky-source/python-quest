@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-027",
+  "region": "async-archipelago",
+  "order": 27,
+  "kind": "quest",
+  "title": "Yield From the Depths",
+  "concepts": [
+    "generators",
+    "yield"
+  ],
+  "difficulty": 5,
+  "xp": 50,
+  "lore": "The deepest trench holds a nest of boxes inside boxes inside boxes, and the keeper wants every small thing at the bottom, in order, without unpacking the whole nest into one giant pile first. \"You already know how to walk a nested list with a loop and a recursive call,\" she says. \"But there is a shorter word for 'yield everything the other generator yields': `yield from`.\"\n\nShe drops a string into the nest. \"Careful - a string is a box of letters too. But down here, a word is a treasure, not a container. Treat it as a leaf.\"",
+  "brief": "Write:\n\n- `flatten(nested)` - a generator yielding every leaf in order. Recurse into lists and tuples with `yield from`; anything else (including strings) is a leaf.\n- `chain_all(*iterables)` - a generator yielding every item from each iterable in turn, using `yield from` on each argument.\n\n```python\nlist(flatten([1, [2, [3, 4]], 5]))       # [1, 2, 3, 4, 5]\nlist(flatten(['ab', ['cd']]))            # ['ab', 'cd']\nlist(chain_all([1, 2], (3,), 'ab'))      # [1, 2, 3, 'a', 'b']\n```",
+  "starter_code": "def flatten(nested):\n    for item in nested:\n        # TODO: recurse into lists/tuples, yield everything else\n        pass\n\n\ndef chain_all(*iterables):\n    # TODO: yield from each iterable\n    pass\n",
+  "hints": [
+    "`yield from other_generator` forwards every value the other generator produces - the short form of `for value in other: yield value`.",
+    "Decide what a container is: `isinstance(item, (list, tuple))`. Strings are leaves even though they are iterable.",
+    "`chain_all` receives a tuple of iterables; loop over them and `yield from` each one."
+  ],
+  "solution": "def flatten(nested):\n    for item in nested:\n        if isinstance(item, (list, tuple)):\n            yield from flatten(item)\n        else:\n            yield item\n\n\ndef chain_all(*iterables):\n    for iterable in iterables:\n        yield from iterable\n",
+  "tests": [
+    {
+      "name": "a mixed nest",
+      "code": "eq(list(flatten([1, [2, [3, 4]], 5])), [1, 2, 3, 4, 5])"
+    },
+    {
+      "name": "strings are leaves",
+      "code": "eq(list(flatten(['ab', ['cd']])), ['ab', 'cd'], 'do not explode strings into letters')"
+    },
+    {
+      "name": "chaining iterables",
+      "code": "eq(list(chain_all([1, 2], (3,), 'ab')), [1, 2, 3, 'a', 'b'])"
+    },
+    {
+      "name": "deeply nested",
+      "code": "eq(list(flatten([[[[[1]]]], 2])), [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "empty nests",
+      "code": "eq(list(flatten([])), [])\neq(list(flatten([[], [[]]])), [])",
+      "hidden": true
+    },
+    {
+      "name": "tuples are containers too",
+      "code": "eq(list(flatten([(1, 2), [3]])), [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "chain_all is a generator",
+      "code": "result = chain_all([1], [2])\ncheck(hasattr(result, '__next__'), 'chain_all should yield from the arguments, not build a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def flatten(nested):\n    for item in nested:\n        if isinstance(item, (list, tuple, str)):\n            yield from flatten(item)\n        else:\n            yield item\n\n\ndef chain_all(*iterables):\n    for iterable in iterables:\n        yield from iterable\n",
+      "reason": "treats strings as containers, so words are split into letters"
+    },
+    {
+      "code": "def flatten(nested):\n    for item in nested:\n        if isinstance(item, list):\n            for value in item:\n                yield value\n        else:\n            yield item\n\n\ndef chain_all(*iterables):\n    for iterable in iterables:\n        yield from iterable\n",
+      "reason": "only goes one level deep and ignores tuples"
+    },
+    {
+      "code": "def flatten(nested):\n    for item in nested:\n        if isinstance(item, (list, tuple)):\n            yield from flatten(item)\n        else:\n            yield item\n\n\ndef chain_all(*iterables):\n    return [value for iterable in iterables for value in iterable]\n",
+      "reason": "chain_all returns a list instead of being a generator (and the brief asks for yield from)"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-038",
+  "region": "oop-castle",
+  "order": 38,
+  "kind": "quest",
+  "title": "Private by Agreement",
+  "concepts": ["encapsulation", "properties"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle bank has a public balance column, and the townsfolk have been writing in it. Someone changed their balance to a million. Someone else changed it to a picture of a duck. The banker is not amused, but the banker is also a pragmatist: she cannot take the column away - everyone reads it every day - she can only make it read-only and route the changes through the counter.\n\n\"Keep the outside looking the same,\" she says. \"Reading stays reading. Writing goes through me: deposit, withdraw, signed and checked. If you want to change the balance, you ask the bank.\"",
+  "brief": "Refactor `Account`:\n\n- store the money in `_balance`,\n- expose a **read-only** `balance` property (assignment must raise `AttributeError`),\n- `deposit(amount)` adds a positive amount and returns the new balance; zero or negative amounts are refused with `False` and change nothing,\n- `withdraw(amount)` returns `True` and reduces the balance when the amount is positive and available; otherwise returns `False` and changes nothing (no overdrafts).\n\n```python\naccount = Account(10)\naccount.deposit(5)     # 15\naccount.withdraw(20)   # False, still 15\naccount.balance        # 15\n```",
+  "starter_code": "class Account:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        return self.balance\n",
+  "hints": [
+    "Rename the storage to `_balance` and add a `balance` property that returns it - with no setter.",
+    "In `deposit`, refuse `amount <= 0` before touching `_balance`; otherwise add and return the new balance.",
+    "In `withdraw`, refuse unless `0 < amount <= self._balance`; otherwise subtract and return True."
+  ],
+  "solution": "class Account:\n    def __init__(self, balance=0):\n        self._balance = balance\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            return False\n        self._balance += amount\n        return self._balance\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self._balance:\n            return False\n        self._balance -= amount\n        return True\n",
+  "tests": [
+    {
+      "name": "reading the balance",
+      "code": "eq(Account(10).balance, 10)"
+    },
+    {
+      "name": "depositing",
+      "code": "account = Account(10)\neq(account.deposit(5), 15)\neq(account.balance, 15)"
+    },
+    {
+      "name": "no overdrafts",
+      "code": "account = Account(10)\neq(account.withdraw(20), False)\neq(account.balance, 10)"
+    },
+    {
+      "name": "the balance cannot be written directly",
+      "code": "account = Account(10)\nraises(AttributeError, setattr, account, 'balance', 999)",
+      "hidden": true
+    },
+    {
+      "name": "a legal withdrawal",
+      "code": "account = Account(10)\neq(account.withdraw(4), True)\neq(account.balance, 6)",
+      "hidden": true
+    },
+    {
+      "name": "bad deposits are refused",
+      "code": "account = Account(10)\neq(account.deposit(0), False)\neq(account.deposit(-5), False)\neq(account.balance, 10)",
+      "hidden": true
+    },
+    {
+      "name": "the storage is underscore-named",
+      "code": "eq(Account(3)._balance, 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Account:\n    def __init__(self, balance=0):\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        return self.balance\n",
+      "reason": "nothing was encapsulated: the balance is still public and writable"
+    },
+    {
+      "code": "class Account:\n    def __init__(self, balance=0):\n        self._balance = balance\n\n    @property\n    def balance(self):\n        return self._balance\n\n    @balance.setter\n    def balance(self, value):\n        self._balance = value\n\n    def deposit(self, amount):\n        self._balance += amount\n        return self._balance\n\n    def withdraw(self, amount):\n        self._balance -= amount\n        return True\n",
+      "reason": "the property has a setter (so writing still works) and withdraw allows overdrafts"
+    },
+    {
+      "code": "class Account:\n    def __init__(self, balance=0):\n        self._balance = balance\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self._balance:\n            return False\n        self._balance -= amount\n        return True\n",
+      "reason": "deposit writes through the read-only property, so it raises AttributeError"
+    }
+  ]
+}

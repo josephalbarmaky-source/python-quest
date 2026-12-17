@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "aa-050",
+  "region": "async-archipelago",
+  "order": 50,
+  "kind": "boss",
+  "title": "The Storm Conductor",
+  "concepts": [
+    "asyncio",
+    "await",
+    "exceptions"
+  ],
+  "difficulty": 5,
+  "xp": 170,
+  "lore": "The Storm Conductor is a figure in a coat of cloud who directs the fleet with a baton of lightning. Every boat sails at once - that is the first rule of the archipelago - and some of them are lost. The Conductor does not stop the symphony for one lost boat. She gathers every return, wreck and all, then sorts them into arrived and lost. When the storm comes early, she raises the baton and the whole fleet is called home at once.\n\n\"A fleet that sails one boat at a time is not a fleet,\" she says, crackling. \"And a conductor who loses the shape of the song because one note broke is not a conductor. Gather with the wrecks kept. Time the whole voyage. Tell me what arrived, what was lost, and whether the storm beat us.\"",
+  "brief": "Write:\n\n- `class StormError(Exception)`,\n- `async def voyage(name)` - sleep 1 ms, then raise `StormError` for names starting with `\"lost\"`, otherwise return `name.upper()`,\n- `async def run_fleet(names)` - gather all voyages with `return_exceptions=True`, then return `{\"arrived\": [...], \"lost\": [...]}`: arrived names (uppercased results) and lost names, both in input order. Any exception that is not a `StormError` must still be raised,\n- `async def run_before_storm(names, budget)` - wrap `run_fleet` in `asyncio.wait_for`: on success return the fleet dict plus `\"timeout\": False`; if the budget trips return exactly `{\"arrived\": [], \"timeout\": True}`.\n\n```python\nasyncio.run(run_fleet(['ada', 'lost-boat', 'cy']))\n# {'arrived': ['ADA', 'CY'], 'lost': ['lost-boat']}\n```",
+  "starter_code": "import asyncio\n\n\nclass StormError(Exception):\n    pass\n\n\nasync def voyage(name):\n    # TODO: sleep, raise for lost boats, return the uppercase name\n    return name\n\n\nasync def run_fleet(names):\n    # TODO: gather with return_exceptions and sort the results\n    return {\"arrived\": [], \"lost\": []}\n\n\nasync def run_before_storm(names, budget):\n    # TODO: wait_for the fleet, catch the timeout\n    return {\"arrived\": [], \"timeout\": True}\n",
+  "hints": [
+    "`voyage` is a short async function: `await asyncio.sleep(0.001)`, then a branch on `name.startswith('lost')`.",
+    "`gather(..., return_exceptions=True)` gives you results where a failure is the exception object at its index - zip the names with the results.",
+    "`wait_for` raises TimeoutError when the budget trips. On success, build a new dict with `\"timeout\": False` added."
+  ],
+  "solution": "import asyncio\n\n\nclass StormError(Exception):\n    pass\n\n\nasync def voyage(name):\n    await asyncio.sleep(0.001)\n    if name.startswith(\"lost\"):\n        raise StormError(f\"{name} went down\")\n    return name.upper()\n\n\nasync def run_fleet(names):\n    results = await asyncio.gather(*(voyage(name) for name in names), return_exceptions=True)\n    arrived = []\n    lost = []\n    for name, result in zip(names, results):\n        if isinstance(result, StormError):\n            lost.append(name)\n        elif isinstance(result, BaseException):\n            raise result\n        else:\n            arrived.append(result)\n    return {\"arrived\": arrived, \"lost\": lost}\n\n\nasync def run_before_storm(names, budget):\n    try:\n        fleet = await asyncio.wait_for(run_fleet(names), budget)\n    except asyncio.TimeoutError:\n        return {\"arrived\": [], \"timeout\": True}\n    return {**fleet, \"timeout\": False}\n",
+  "tests": [
+    {
+      "name": "the whole fleet arrives",
+      "code": "import asyncio\neq(asyncio.run(run_fleet(['ada', 'bo'])), {'arrived': ['ADA', 'BO'], 'lost': []})"
+    },
+    {
+      "name": "lost boats are sorted out",
+      "code": "import asyncio\neq(asyncio.run(run_fleet(['ada', 'lost-boat', 'cy'])), {'arrived': ['ADA', 'CY'], 'lost': ['lost-boat']})"
+    },
+    {
+      "name": "the storm can beat the fleet",
+      "code": "import asyncio\neq(asyncio.run(run_before_storm(['a', 'b'], 0)), {'arrived': [], 'timeout': True})"
+    },
+    {
+      "name": "one good voyage",
+      "code": "import asyncio\neq(asyncio.run(voyage('ada')), 'ADA')",
+      "hidden": true
+    },
+    {
+      "name": "an empty fleet",
+      "code": "import asyncio\neq(asyncio.run(run_fleet([])), {'arrived': [], 'lost': []})",
+      "hidden": true
+    },
+    {
+      "name": "a calm crossing reports no timeout",
+      "code": "import asyncio\neq(asyncio.run(run_before_storm(['a'], 1)), {'arrived': ['A'], 'lost': [], 'timeout': False})",
+      "hidden": true
+    },
+    {
+      "name": "the input order is kept",
+      "code": "import asyncio\neq(asyncio.run(run_fleet(['z', 'lost-1', 'a', 'lost-2'])), {'arrived': ['Z', 'A'], 'lost': ['lost-1', 'lost-2']})",
+      "hidden": true
+    },
+    {
+      "name": "a lost voyage raises on its own",
+      "code": "import asyncio\nraises(StormError, asyncio.run, voyage('lost-x'))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nclass StormError(Exception):\n    pass\n\n\nasync def voyage(name):\n    await asyncio.sleep(0.001)\n    if name.startswith(\"lost\"):\n        raise StormError(f\"{name} went down\")\n    return name.upper()\n\n\nasync def run_fleet(names):\n    results = await asyncio.gather(*(voyage(name) for name in names))\n    return {\"arrived\": results, \"lost\": []}\n\n\nasync def run_before_storm(names, budget):\n    try:\n        fleet = await asyncio.wait_for(run_fleet(names), budget)\n    except asyncio.TimeoutError:\n        return {\"arrived\": [], \"timeout\": True}\n    return {**fleet, \"timeout\": False}\n",
+      "reason": "gather without return_exceptions: one lost boat aborts the whole fleet"
+    },
+    {
+      "code": "import asyncio\n\n\nclass StormError(Exception):\n    pass\n\n\nasync def voyage(name):\n    await asyncio.sleep(0.001)\n    if name.startswith(\"lost\"):\n        raise StormError(f\"{name} went down\")\n    return name.upper()\n\n\nasync def run_fleet(names):\n    results = await asyncio.gather(*(voyage(name) for name in names), return_exceptions=True)\n    arrived = []\n    lost = []\n    for name, result in zip(names, results):\n        if isinstance(result, StormError):\n            arrived.append(name)\n        else:\n            lost.append(result)\n    return {\"arrived\": arrived, \"lost\": lost}\n\n\nasync def run_before_storm(names, budget):\n    try:\n        fleet = await asyncio.wait_for(run_fleet(names), budget)\n    except asyncio.TimeoutError:\n        return {\"arrived\": [], \"timeout\": True}\n    return {**fleet, \"timeout\": False}\n",
+      "reason": "the arrived and lost lists are swapped and filled with the wrong values"
+    },
+    {
+      "code": "import asyncio\n\n\nclass StormError(Exception):\n    pass\n\n\nasync def voyage(name):\n    await asyncio.sleep(0.001)\n    if name.startswith(\"lost\"):\n        raise StormError(f\"{name} went down\")\n    return name.upper()\n\n\nasync def run_fleet(names):\n    results = await asyncio.gather(*(voyage(name) for name in names), return_exceptions=True)\n    arrived = []\n    lost = []\n    for name, result in zip(names, results):\n        if isinstance(result, StormError):\n            lost.append(name)\n        else:\n            arrived.append(result)\n    return {\"arrived\": arrived, \"lost\": lost}\n\n\nasync def run_before_storm(names, budget):\n    try:\n        return await asyncio.wait_for(run_fleet(names), budget)\n    except asyncio.TimeoutError:\n        return {\"arrived\": [], \"timeout\": True}\n",
+      "reason": "the calm crossing never adds timeout: False to the fleet report"
+    }
+  ],
+  "reward_item": "asyncio-tide"
+}

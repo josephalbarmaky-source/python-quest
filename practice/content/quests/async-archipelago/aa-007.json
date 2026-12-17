@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-007",
+  "region": "async-archipelago",
+  "order": 7,
+  "kind": "quest",
+  "title": "A Wound of Your Own Making",
+  "concepts": ["exceptions", "classes"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The provisions shed has one rule: three crates to a shelf, and no exceptions. The keeper - a broad man named Odo - has been enforcing it with a shrug and a muttered apology for years. Today he hands you a pot of paint and a blank sign. \"I want a proper refusal,\" he says. \"Not a shrug. An InventoryFull, with the item and the capacity written on it, so the next fellow knows exactly what didn't fit and why.\"\n\nHe taps the shelf. \"Three crates. The fourth one gets a wound of its own making - an exception class I raise myself, with its own message, its own manners. And when it's refused, the shelf should be exactly as it was. No half-stacked crates.\"",
+  "brief": "Define `class InventoryFull(Exception)` that:\n\n- stores the offending `item` and the shelf's `capacity` as attributes;\n- prints as `cannot add <item>: full at <capacity>` when you call `str(err)` - implement `__str__`.\n\nThen write `add_item(inventory, item, capacity=3)`:\n\n- if `len(inventory) >= capacity`, raise `InventoryFull(item, capacity)` and change nothing;\n- otherwise append `item` to `inventory` and return `inventory`.\n\n`inventory` is a list. The default capacity is 3.",
+  "starter_code": "class InventoryFull(Exception):\n    \"\"\"Raised when a shelf has no room left.\"\"\"\n    # TODO: store item and capacity, and give the exception a friendly __str__.\n    pass\n\n\ndef add_item(inventory, item, capacity=3):\n    \"\"\"Add item to inventory unless it is full.\n\n    add_item([], \"rope\") -> [\"rope\"]\n    \"\"\"\n    # TODO: raise InventoryFull(item, capacity) instead of overfilling the shelf.\n    inventory.append(item)\n    return inventory\n",
+  "hints": [
+    "An exception is a class like any other: give it `__init__` to keep the details and `__str__` to say them nicely.",
+    "`def __init__(self, item, capacity):` - store both on `self`. Then `def __str__(self): return f\"cannot add {self.item}: full at {self.capacity}\"`.",
+    "In `add_item`, check the shelf BEFORE appending: `if len(inventory) >= capacity: raise InventoryFull(item, capacity)`. The `>=` matters when the shelf is exactly full."
+  ],
+  "solution": "class InventoryFull(Exception):\n    \"\"\"Raised when a shelf has no room left.\"\"\"\n\n    def __init__(self, item, capacity):\n        super().__init__(item, capacity)\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    \"\"\"Add item to inventory unless it is full.\n\n    add_item([], \"rope\") -> [\"rope\"]\n    \"\"\"\n    if len(inventory) >= capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n",
+  "tests": [
+    {
+      "name": "a crate fits",
+      "code": "inv = []\nadd_item(inv, 'rope')\neq(inv, ['rope'])"
+    },
+    {
+      "name": "the inventory comes back",
+      "code": "eq(add_item([], 'rope'), ['rope'])"
+    },
+    {
+      "name": "a fourth crate is refused",
+      "code": "raises(InventoryFull, add_item, ['a', 'b', 'c'], 'd')"
+    },
+    {
+      "name": "the message names the item and the capacity",
+      "code": "err = raises(InventoryFull, add_item, ['a', 'b', 'c'], 'd')\neq(str(err), 'cannot add d: full at 3')"
+    },
+    {
+      "name": "a custom capacity is respected",
+      "code": "raises(InventoryFull, add_item, ['a'], 'b', 1)"
+    },
+    {
+      "name": "the exception carries its details",
+      "code": "err = raises(InventoryFull, add_item, ['a'], 'b', 1)\neq(err.item, 'b')\neq(err.capacity, 1)",
+      "hidden": true
+    },
+    {
+      "name": "the shelf is untouched when full",
+      "code": "inv = ['a', 'b', 'c']\nraises(InventoryFull, add_item, inv, 'd')\neq(inv, ['a', 'b', 'c'])",
+      "hidden": true
+    },
+    {
+      "name": "the default capacity is three",
+      "code": "inv = []\nadd_item(inv, 'a')\nadd_item(inv, 'b')\nadd_item(inv, 'c')\nraises(InventoryFull, add_item, inv, 'd')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class InventoryFull(Exception):\n    pass\n\n\ndef add_item(inventory, item, capacity=3):\n    if len(inventory) >= capacity:\n        raise InventoryFull(f\"cannot add {item}: full at {capacity}\")\n    inventory.append(item)\n    return inventory\n",
+      "reason": "raises a plain Exception subclass with no item or capacity attributes - the message happens to match but the details are gone"
+    },
+    {
+      "code": "class InventoryFull(Exception):\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    inventory.append(item)\n    if len(inventory) > capacity:\n        raise InventoryFull(item, capacity)\n    return inventory\n",
+      "reason": "adds first and raises after, so the shelf keeps the crate that did not fit"
+    },
+    {
+      "code": "class InventoryFull(Exception):\n    def __init__(self, item, capacity):\n        self.item = item\n        self.capacity = capacity\n\n    def __str__(self):\n        return f\"cannot add {self.item}: full at {self.capacity}\"\n\n\ndef add_item(inventory, item, capacity=3):\n    if len(inventory) > capacity:\n        raise InventoryFull(item, capacity)\n    inventory.append(item)\n    return inventory\n",
+      "reason": "uses > instead of >=, so a fourth crate fits on a three-crate shelf"
+    }
+  ]
+}

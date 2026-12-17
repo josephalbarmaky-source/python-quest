@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "vv-042",
+  "region": "variables-village",
+  "order": 42,
+  "kind": "quest",
+  "title": "Lists Inside Lists",
+  "concepts": ["lists"],
+  "difficulty": 2,
+  "xp": 35,
+  "lore": "Behind the archive is a garden laid out as a grid: three rows of three plots, and each row is its own list of plots. The gardener calls it a list inside a list, and she is very proud of it. \"To find a bed you knock twice,\" she says. \"Once for the row, once for the plot. `garden[row][col]` - first the outer door, then the inner one.\"\n\nShe hands you a trowel and a map with numbers in every square. \"I want to read a bed, sum a row, sum a column, and change one bed without rebuilding the garden. And mind the negatives - a garden wraps around just like a string does.\"",
+  "brief": "The garden is a grid: a list of rows, each row a list of plots.\n\n```python\ngarden = [\n    [1, 2, 3],\n    [4, 5, 6],\n    [7, 8, 9],\n]\n```\n\nWrite four functions:\n\n- `cell(grid, row, col)` - the value at that row and column. Negative indices work as everywhere in Python (`-1` is the last).\n- `row_sum(grid, row)` - the sum of one row.\n- `column_sum(grid, col)` - the sum of one column. The grid passed here is always exactly 3 rows tall.\n- `set_cell(grid, row, col, value)` - put `value` into the grid at that spot, changing the grid itself, and return the value.\n\nExamples:\n\n```python\ngrid = [[1, 2], [3, 4]]\ncell(grid, 1, 0)     # 3\nset_cell(grid, 1, 0, 9)  # 9, and grid is now [[1, 2], [9, 4]]\n```",
+  "starter_code": "def cell(grid, row, col):\n    # TODO: row first, then column.\n    return grid[col][row]\n\n\ndef row_sum(grid, row):\n    # TODO: the sum of one row.\n    return grid[row]\n\n\ndef column_sum(grid, col):\n    # TODO: add the same column across all three rows.\n    return grid[0][col] + grid[1][col]\n\n\ndef set_cell(grid, row, col, value):\n    # TODO: write value into the grid and return it.\n    value = grid[row][col]\n    return value\n",
+  "hints": [
+    "Two sets of square brackets, left to right: `grid[row]` gives you the row list, and `[col]` picks a plot out of it.",
+    "For a column you cannot slice it out easily - a column is one item from each row. With three rows: `grid[0][col] + grid[1][col] + grid[2][col]`. For a row, `sum(grid[row])` works because a row is just a list of numbers.",
+    "To write, assign at the deepest level - row first, then column - instead of reading the cell into value. That changes the inner list itself, so anyone else holding the same row sees the change. Then return `value`."
+  ],
+  "solution": "def cell(grid, row, col):\n    return grid[row][col]\n\n\ndef row_sum(grid, row):\n    return sum(grid[row])\n\n\ndef column_sum(grid, col):\n    return grid[0][col] + grid[1][col] + grid[2][col]\n\n\ndef set_cell(grid, row, col, value):\n    grid[row][col] = value\n    return value\n",
+  "tests": [
+    {
+      "name": "reads a cell",
+      "code": "eq(cell([[1, 2], [3, 4]], 1, 0), 3)"
+    },
+    {
+      "name": "reads another cell",
+      "code": "eq(cell([[1, 2], [3, 4]], 0, 1), 2)"
+    },
+    {
+      "name": "sums a row",
+      "code": "eq(row_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 1), 15)"
+    },
+    {
+      "name": "sums a column",
+      "code": "eq(column_sum([[1, 2, 3], [4, 5, 6], [7, 8, 9]], 2), 18)"
+    },
+    {
+      "name": "writes a cell",
+      "code": "grid = [[0, 0], [0, 0]]\neq(set_cell(grid, 1, 1, 9), 9)\neq(grid[1][1], 9)"
+    },
+    {
+      "name": "negative indices work",
+      "code": "eq(cell([[1, 2, 3], [4, 5, 6], [7, 8, 9]], -1, -1), 9)",
+      "hidden": true
+    },
+    {
+      "name": "the write is visible in the grid",
+      "code": "grid = [[1, 2], [3, 4]]\nset_cell(grid, 0, 0, 99)\neq(grid, [[99, 2], [3, 4]])",
+      "hidden": true
+    },
+    {
+      "name": "column sum with negative numbers",
+      "code": "eq(column_sum([[1, -2], [-3, 4], [5, -6]], 1), -4)",
+      "hidden": true
+    },
+    {
+      "name": "row sum of an empty row",
+      "code": "eq(row_sum([[], [1], [2]], 0), 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def cell(grid, row, col):\n    return grid[col][row]\n\n\ndef row_sum(grid, row):\n    return sum(grid[row])\n\n\ndef column_sum(grid, col):\n    return grid[0][col] + grid[1][col] + grid[2][col]\n\n\ndef set_cell(grid, row, col, value):\n    grid[row][col] = value\n    return value\n",
+      "reason": "swaps row and column - it only looks right on a square-ish symmetric grid by luck"
+    },
+    {
+      "code": "def cell(grid, row, col):\n    return grid[row][col]\n\n\ndef row_sum(grid, row):\n    return grid[row]\n\n\ndef column_sum(grid, col):\n    return grid[0][col] + grid[1][col] + grid[2][col]\n\n\ndef set_cell(grid, row, col, value):\n    grid[row][col] = value\n    return value\n",
+      "reason": "returns the whole row instead of its sum"
+    },
+    {
+      "code": "def cell(grid, row, col):\n    return grid[row][col]\n\n\ndef row_sum(grid, row):\n    return sum(grid[row])\n\n\ndef column_sum(grid, col):\n    return grid[0][col] + grid[1][col]\n\n\ndef set_cell(grid, row, col, value):\n    grid[row][col] = value\n    return value\n",
+      "reason": "forgets the third row of the column"
+    },
+    {
+      "code": "def cell(grid, row, col):\n    return grid[row][col]\n\n\ndef row_sum(grid, row):\n    return sum(grid[row])\n\n\ndef column_sum(grid, col):\n    return grid[0][col] + grid[1][col] + grid[2][col]\n\n\ndef set_cell(grid, row, col, value):\n    value = grid[row][col]\n    return value\n",
+      "reason": "reads the cell into value instead of writing value into the cell"
+    }
+  ]
+}

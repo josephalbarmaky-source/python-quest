@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-028",
+  "region": "oop-castle",
+  "order": 28,
+  "kind": "quest",
+  "title": "Keys in the Crypt",
+  "concepts": ["dunder methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The crypt keeps its records in dictionaries, and dictionaries are picky about keys. A key must be able to answer two questions: 'are you the same as this other key?' and 'what is your number?' The second question is the strange one - the dictionary does not care what the number means, only that equal keys always give the same number.\n\nThe crypt keeper hands you a rune carved with a word. \"Carve one identical rune and the dictionary should treat them as one key. Get the number wrong and you will file the same secret twice - once under each copy. The crypt is full of duplicates and the crypt keeper is tired.\"",
+  "brief": "The `Rune` class stores a name and already has a `__repr__`. Add:\n\n- `__eq__(self, other)` - True when `other` is a `Rune` with the same name,\n- `__hash__(self)` - consistent with equality: two equal runes must hash the same.\n\n```python\nRune('moon') == Rune('moon')      # True\nlen({Rune('a'), Rune('a')})       # 1\n{Rune('a'): 1}[Rune('a')]         # 1\n```\n\nHint: `hash(self.name)` is already consistent, because equal strings hash equally.",
+  "starter_code": "class Rune:\n    def __init__(self, name):\n        self.name = name\n\n    def __repr__(self):\n        return f\"Rune({self.name!r})\"\n\n    # TODO: __eq__ and __hash__\n",
+  "hints": [
+    "`__eq__` compares the names, guarding with isinstance like the last quest.",
+    "`__hash__` must give equal objects equal numbers. Hashing the name is the simplest consistent choice.",
+    "If you define `__eq__` and say nothing about `__hash__`, Python sets `__hash__` to None and your runes become unhashable - that is why both are needed."
+  ],
+  "solution": "class Rune:\n    def __init__(self, name):\n        self.name = name\n\n    def __repr__(self):\n        return f\"Rune({self.name!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Rune):\n            return NotImplemented\n        return self.name == other.name\n\n    def __hash__(self):\n        return hash(self.name)\n",
+  "tests": [
+    {
+      "name": "equal runes are equal",
+      "code": "eq(Rune('moon'), Rune('moon'))"
+    },
+    {
+      "name": "different runes differ",
+      "code": "ne(Rune('moon'), Rune('sun'))"
+    },
+    {
+      "name": "a set collapses duplicates",
+      "code": "eq(len({Rune('a'), Rune('a'), Rune('b')}), 2)"
+    },
+    {
+      "name": "equal runes hash equally",
+      "code": "eq(hash(Rune('a')), hash(Rune('a')))",
+      "hidden": true
+    },
+    {
+      "name": "a dict treats equal runes as one key",
+      "code": "ledger = {Rune('a'): 1}\nledger[Rune('a')] = 2\neq(len(ledger), 1)\neq(ledger[Rune('a')], 2)",
+      "hidden": true
+    },
+    {
+      "name": "membership works",
+      "code": "check(Rune('moon') in {Rune('moon')})",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Rune:\n    def __init__(self, name):\n        self.name = name\n\n    def __repr__(self):\n        return f\"Rune({self.name!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Rune):\n            return NotImplemented\n        return self.name == other.name\n",
+      "reason": "defines __eq__ without __hash__, which makes runes unhashable - unusable in sets and dicts"
+    },
+    {
+      "code": "class Rune:\n    def __init__(self, name):\n        self.name = name\n\n    def __repr__(self):\n        return f\"Rune({self.name!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Rune):\n            return NotImplemented\n        return self.name == other.name\n\n    def __hash__(self):\n        return id(self)\n",
+      "reason": "hashes by identity, so two equal runes land in different buckets and the set keeps both"
+    },
+    {
+      "code": "class Rune:\n    def __init__(self, name):\n        self.name = name\n\n    def __repr__(self):\n        return f\"Rune({self.name!r})\"\n\n    def __eq__(self, other):\n        return True\n\n    def __hash__(self):\n        return hash(self.name)\n",
+      "reason": "claims every rune equals every other rune"
+    }
+  ]
+}

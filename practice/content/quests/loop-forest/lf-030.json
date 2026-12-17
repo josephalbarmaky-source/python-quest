@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "lf-030",
+  "region": "loop-forest",
+  "order": 30,
+  "kind": "boss",
+  "title": "The Gloomweaver",
+  "concepts": [
+    "while",
+    "for",
+    "if",
+    "break",
+    "strings"
+  ],
+  "difficulty": 3,
+  "xp": 130,
+  "lore": "The Gloomweaver does not chase you. It sits at the edge of the trail and unweaves the path behind you, knot by knot, so that the loop you walked can never close. Where it has passed, the ground is a single strand of symbols: open ground, gloom puddles, gem clusters, a wall, and - if you are lucky - one way out.\n\nThe rangers do not fight it with swords. They read its strand aloud, count what it carries, and find the patches where the gloom clumps together. The Gloomweaver hates being understood. \"Walk my maze,\" it hisses, \"and tell me exactly what you find, or the forest will forget you were ever in it.\"",
+  "brief": "Two ranger tasks, one strand.\n\n**`walk_maze(maze)`** returns `(stop, gloom, gems, escaped)`:\n\n- start at index 0 with `gloom = 0`, `gems = 0`, `escaped = False`\n- `.` or `S` - keep walking\n- `g` - `gloom += 1`\n- `G` - `gloom += 2` (a great gloom)\n- `*` - `gems += 1`\n- `#` - a wall: stop, `escaped` stays `False`\n- `E` - the exit: set `escaped = True` and stop\n- `stop` is the index where you stopped: the wall, the exit, or `len(maze)` if you ran out\n\n**`gloom_patches(maze)`** returns `(patches, longest)`:\n\n- a patch is a run of consecutive gloom characters (`g` or `G`)\n- `patches` counts the runs; `longest` is the length in characters of the longest run\n\n```python\nwalk_maze('..gE#G')   -> (3, 1, 0, True)\ngloom_patches('gG.g') -> (2, 2)\n```",
+  "starter_code": "def walk_maze(maze):\n    \"\"\"Walk one strand of the Gloomweaver's maze.\n\n    walk_maze(\"..gE#G\") -> (3, 1, 0, True)\n    \"\"\"\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    # TODO: walk with a while loop until a wall, the exit, or the end.\n    #   \"g\" -> gloom 1   \"G\" -> gloom 2   \"*\" -> one gem\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    \"\"\"Count runs of gloom and the longest run.\n\n    gloom_patches(\"gG.g\") -> (2, 2)\n    \"\"\"\n    patches = 0\n    longest = 0\n    # TODO: walk the string, growing the current run on \"g\"/\"G\",\n    #   closing it on anything else - and do not forget the last one.\n    return (patches, longest)\n",
+  "hints": [
+    "The maze is one string: an index is your feet. Move it one character at a time and stop when the character tells you to.",
+    "In `walk_maze`, the wall and the exit both end the loop, but only the exit sets `escaped`. Everything else is bookkeeping before `index += 1`.",
+    "For patches, keep `current` (the run you are in). On a gloom character grow it; on anything else, if `current > 0` close the patch and reset. After the loop, close one last time if needed.",
+    "`stop` is the index you did not step past: the wall's index, the exit's index, or `len(maze)`."
+  ],
+  "solution": "def walk_maze(maze):\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    while stop < len(maze):\n        ch = maze[stop]\n        if ch == \"#\":\n            break\n        if ch == \"E\":\n            escaped = True\n            break\n        if ch == \"g\":\n            gloom += 1\n        elif ch == \"G\":\n            gloom += 2\n        elif ch == \"*\":\n            gems += 1\n        stop += 1\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    patches = 0\n    longest = 0\n    current = 0\n    for ch in maze:\n        if ch == \"g\" or ch == \"G\":\n            current += 1\n            if current > longest:\n                longest = current\n        else:\n            if current > 0:\n                patches += 1\n            current = 0\n    if current > 0:\n        patches += 1\n    return (patches, longest)\n",
+  "tests": [
+    {
+      "name": "an open path ends at the end",
+      "code": "eq(walk_maze('...'), (3, 0, 0, False))"
+    },
+    {
+      "name": "the start is just ground",
+      "code": "eq(walk_maze('SgE'), (2, 1, 0, True))"
+    },
+    {
+      "name": "the exit stops the walk",
+      "code": "eq(walk_maze('..gE#G'), (3, 1, 0, True))"
+    },
+    {
+      "name": "a wall stops the walk",
+      "code": "eq(walk_maze('g#g'), (1, 1, 0, False))"
+    },
+    {
+      "name": "gloom and gems are counted",
+      "code": "eq(walk_maze('g*G'), (3, 3, 1, False))"
+    },
+    {
+      "name": "an empty maze",
+      "code": "eq(walk_maze(''), (0, 0, 0, False))",
+      "hidden": true
+    },
+    {
+      "name": "the exit before a wall wins",
+      "code": "eq(walk_maze('E#'), (0, 0, 0, True))",
+      "hidden": true
+    },
+    {
+      "name": "a wall before the exit wins",
+      "code": "eq(walk_maze('#E'), (0, 0, 0, False))",
+      "hidden": true
+    },
+    {
+      "name": "gloom patches are counted",
+      "code": "eq(gloom_patches('gG.g'), (2, 2))"
+    },
+    {
+      "name": "no gloom, no patches",
+      "code": "eq(gloom_patches('..*'), (0, 0))",
+      "hidden": true
+    },
+    {
+      "name": "one long patch",
+      "code": "eq(gloom_patches('GGg'), (1, 3))",
+      "hidden": true
+    },
+    {
+      "name": "the last patch still counts",
+      "code": "eq(gloom_patches('g.gG'), (2, 2))",
+      "hidden": true
+    },
+    {
+      "name": "an empty strand has no patches",
+      "code": "eq(gloom_patches(''), (0, 0))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def walk_maze(maze):\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    while stop < len(maze):\n        ch = maze[stop]\n        if ch == 'E':\n            escaped = True\n        elif ch == 'g':\n            gloom += 1\n        elif ch == 'G':\n            gloom += 2\n        elif ch == '*':\n            gems += 1\n        stop += 1\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    patches = 0\n    longest = 0\n    current = 0\n    for ch in maze:\n        if ch == 'g' or ch == 'G':\n            current += 1\n            if current > longest:\n                longest = current\n        else:\n            if current > 0:\n                patches += 1\n            current = 0\n    if current > 0:\n        patches += 1\n    return (patches, longest)\n",
+      "reason": "never stops at a wall or the exit - the walk should end the moment it meets either"
+    },
+    {
+      "code": "def walk_maze(maze):\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    while stop < len(maze):\n        ch = maze[stop]\n        stop += 1\n        if ch == '#':\n            break\n        if ch == 'E':\n            escaped = True\n            break\n        if ch == 'g':\n            gloom += 1\n        elif ch == 'G':\n            gloom += 2\n        elif ch == '*':\n            gems += 1\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    patches = 0\n    longest = 0\n    current = 0\n    for ch in maze:\n        if ch == 'g' or ch == 'G':\n            current += 1\n            if current > longest:\n                longest = current\n        else:\n            if current > 0:\n                patches += 1\n            current = 0\n    if current > 0:\n        patches += 1\n    return (patches, longest)\n",
+      "reason": "moves before reacting, so stop is one past the wall or exit"
+    },
+    {
+      "code": "def walk_maze(maze):\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    while stop < len(maze):\n        ch = maze[stop]\n        if ch == '#':\n            break\n        if ch == 'E':\n            escaped = True\n            break\n        if ch == 'g':\n            gloom += 1\n        elif ch == 'G':\n            gloom += 2\n        elif ch == '*':\n            gems += 1\n        stop += 1\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    patches = 0\n    longest = 0\n    for ch in maze:\n        if ch == 'g' or ch == 'G':\n            patches += 1\n    return (patches, longest)\n",
+      "reason": "counts every gloom character as a patch instead of grouping consecutive ones"
+    },
+    {
+      "code": "def walk_maze(maze):\n    stop = 0\n    gloom = 0\n    gems = 0\n    escaped = False\n    while stop < len(maze):\n        ch = maze[stop]\n        if ch == '#':\n            break\n        if ch == 'E':\n            escaped = True\n            break\n        if ch == 'g':\n            gloom += 1\n        elif ch == 'G':\n            gloom += 2\n        elif ch == '*':\n            gems += 1\n        stop += 1\n    return (stop, gloom, gems, escaped)\n\n\ndef gloom_patches(maze):\n    patches = 0\n    longest = 0\n    current = 0\n    for ch in maze:\n        if ch == 'g' or ch == 'G':\n            current += 1\n            if current > longest:\n                longest = current\n        else:\n            if current > 0:\n                patches += 1\n            current = 0\n    return (patches, longest)\n",
+      "reason": "forgets to close the final run when the strand ends with gloom"
+    }
+  ],
+  "reward_item": "break-axe"
+}

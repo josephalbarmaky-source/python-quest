@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "vv-041",
+  "region": "variables-village",
+  "order": 41,
+  "kind": "quest",
+  "title": "Cutting the List",
+  "concepts": ["lists", "slicing"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The archivist of Variables Village keeps every shelf as a list, and every list as a shelf. \"Strings and lists slice the same way,\" she says, running a finger along a row of scrolls. \"`start:stop:step`, and the stop is exclusive - you always stop one short. That is not a bug. That is the reason `[a:b]` plus `[b:c]` is exactly `[a:c]`.\"\n\nShe hands you an empty cart and a very sharp pair of shears. \"Cut me a head, a tail, every other one, and a true copy. Mind the empty tail - `items[-0:]` is not empty, it is everything. Zero has no sign to flip, so do the arithmetic yourself.\"",
+  "brief": "Write four functions:\n\n- `head(items, n)` - the first `n` items: `head([1, 2, 3, 4], 2)` is `[1, 2]`. If the list is shorter, return all of it.\n- `tail(items, n)` - the last `n` items, and `tail(items, 0)` must be `[]`: `tail([1, 2, 3, 4], 2)` is `[3, 4]`.\n- `every_other(items)` - the items at indices 0, 2, 4...: `every_other([\"a\", \"b\", \"c\", \"d\", \"e\"])` is `[\"a\", \"c\", \"e\"]`.\n- `copy_of(items)` - a shallow copy. Changing the copy (with `append`, say) must not change the original.\n\nExamples:\n\n```python\nhead([1, 2, 3, 4], 2)   # [1, 2]\ntail([1, 2, 3, 4], 2)   # [3, 4]\n```\n\nRemember: `items[-n:]` with `n = 0` is `items[0:]` - the whole list. `items[len(items) - n:]` gives the empty list for `n = 0`.",
+  "starter_code": "def head(items, n):\n    # TODO: the first n items.\n    return items[n]\n\n\ndef tail(items, n):\n    # TODO: the last n items - and an empty list when n is 0.\n    return items[-n:]\n\n\ndef every_other(items):\n    # TODO: items at indices 0, 2, 4...\n    return items[1::2]\n\n\ndef copy_of(items):\n    # TODO: a shallow copy, not the same list.\n    return items\n",
+  "hints": [
+    "A slice `items[start:stop]` returns a new list. Leaving start empty means from the beginning; leaving stop empty means to the end.",
+    "The step lives after a second colon: `items[::2]` takes every second item starting at index 0. For the tail, `items[-n:]` works for every n except 0.",
+    "For `tail`, start the slice at the list's length minus n. With n = 0 that start is the length itself, so the slice is empty. For the copy, a slice with no bounds returns a new list with the same contents."
+  ],
+  "solution": "def head(items, n):\n    return items[:n]\n\n\ndef tail(items, n):\n    return items[len(items) - n:]\n\n\ndef every_other(items):\n    return items[::2]\n\n\ndef copy_of(items):\n    return items[:]\n",
+  "tests": [
+    {
+      "name": "head takes the front",
+      "code": "eq(head([1, 2, 3, 4, 5], 2), [1, 2])"
+    },
+    {
+      "name": "head is forgiving when the list is short",
+      "code": "eq(head(['a'], 3), ['a'])"
+    },
+    {
+      "name": "tail takes the back",
+      "code": "eq(tail([1, 2, 3, 4, 5], 2), [4, 5])"
+    },
+    {
+      "name": "every other item",
+      "code": "eq(every_other(['a', 'b', 'c', 'd', 'e']), ['a', 'c', 'e'])"
+    },
+    {
+      "name": "a copy is equal",
+      "code": "eq(copy_of([1, 2, 3]), [1, 2, 3])"
+    },
+    {
+      "name": "tail of zero is empty",
+      "code": "eq(tail([1, 2, 3], 0), [], 'items[-0:] is the whole list - do the arithmetic instead')",
+      "hidden": true
+    },
+    {
+      "name": "head of an empty list",
+      "code": "eq(head([], 2), [])",
+      "hidden": true
+    },
+    {
+      "name": "the copy is independent",
+      "code": "items = [1, 2]\ncopied = copy_of(items)\ncopied.append(3)\neq(items, [1, 2], 'changing the copy must not change the original')",
+      "hidden": true
+    },
+    {
+      "name": "every_other on one item",
+      "code": "eq(every_other(['solo']), ['solo'])",
+      "hidden": true
+    },
+    {
+      "name": "tail longer than the list",
+      "code": "eq(tail([1, 2], 5), [1, 2])"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def head(items, n):\n    return items[:n]\n\n\ndef tail(items, n):\n    return items[-n:]\n\n\ndef every_other(items):\n    return items[::2]\n\n\ndef copy_of(items):\n    return items[:]\n",
+      "reason": "items[-0:] is items[0:], so a tail of zero returns everything instead of nothing"
+    },
+    {
+      "code": "def head(items, n):\n    return items[:n]\n\n\ndef tail(items, n):\n    return items[len(items) - n:]\n\n\ndef every_other(items):\n    return items[::2]\n\n\ndef copy_of(items):\n    return items\n",
+      "reason": "returns the same list, not a copy - appending to it changes the original"
+    },
+    {
+      "code": "def head(items, n):\n    return items[n]\n\n\ndef tail(items, n):\n    return items[len(items) - n:]\n\n\ndef every_other(items):\n    return items[::2]\n\n\ndef copy_of(items):\n    return items[:]\n",
+      "reason": "returns one item instead of a list of the first n"
+    },
+    {
+      "code": "def head(items, n):\n    return items[:n]\n\n\ndef tail(items, n):\n    return items[len(items) - n:]\n\n\ndef every_other(items):\n    return items[1::2]\n\n\ndef copy_of(items):\n    return items[:]\n",
+      "reason": "starts at index 1, so every_other returns the odd positions instead of the even ones"
+    }
+  ]
+}

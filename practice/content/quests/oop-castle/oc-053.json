@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "oc-053",
+  "region": "oop-castle",
+  "order": 53,
+  "kind": "quest",
+  "title": "The Shield of Parts",
+  "concepts": [
+    "composition",
+    "inheritance"
+  ],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The court has designed a flying fish. Being clever, it made the fish inherit from both Fish and Bird: a flying fish is a fish, and it flies, and a bird flies, so why not? The result is a creature that can swim, flap, and also lay eggs, build nests, and migrate south in winter - none of which anyone asked for. Worse, when the biologists want a flying *fish* that glides instead of flapping, they must argue with the entire bird family tree.\n\n\"A flying fish is a fish that *has* wings,\" the old naturalist says. \"Not a bird. Give it a pair of wings it owns, and it can glide, flap, or wear them as a hat - the fish family stays clean and the wings stay replaceable.\"",
+  "brief": "Refactor the multiple-inheritance mess:\n\n```python\nclass FlyingFish(Fish, Bird):\n    pass\n```\n\ninto composition:\n\n- keep `Fish` with `swim()` returning `\"swim\"`,\n- add a `Wings` class with `flap()` returning `\"flap\"`,\n- `FlyingFish(Fish)` sets `self.wings = Wings()` in `__init__` and its `flap()` delegates to `self.wings.flap()`.\n\nThe flying fish must no longer have `Bird` in its family tree.\n\n```python\nfish = FlyingFish()\nfish.swim()   # 'swim'\nfish.flap()   # 'flap'\n```",
+  "starter_code": "class Bird:\n    def flap(self):\n        return \"flap\"\n\n\nclass Fish:\n    def swim(self):\n        return \"swim\"\n\n\nclass FlyingFish(Fish, Bird):\n    pass\n",
+  "hints": [
+    "Create the `Wings` class first - it holds the flap behaviour that used to come from Bird.",
+    "`FlyingFish.__init__` sets `self.wings = Wings()`; `flap` returns `self.wings.flap()`.",
+    "You can leave Bird defined (other creatures use it) - the point is that FlyingFish no longer inherits from it."
+  ],
+  "solution": "class Bird:\n    def flap(self):\n        return \"flap\"\n\n\nclass Fish:\n    def swim(self):\n        return \"swim\"\n\n\nclass Wings:\n    def flap(self):\n        return \"flap\"\n\n\nclass FlyingFish(Fish):\n    def __init__(self):\n        self.wings = Wings()\n\n    def flap(self):\n        return self.wings.flap()\n",
+  "tests": [
+    {
+      "name": "it still swims",
+      "code": "eq(FlyingFish().swim(), 'swim')"
+    },
+    {
+      "name": "it still flaps",
+      "code": "eq(FlyingFish().flap(), 'flap')"
+    },
+    {
+      "name": "the wings are a part",
+      "code": "check(isinstance(FlyingFish().wings, Wings), 'hold a Wings instance as a field')",
+      "hidden": true
+    },
+    {
+      "name": "the bird family is gone",
+      "code": "check('Bird' not in [klass.__name__ for klass in type(FlyingFish()).__mro__], 'FlyingFish should not inherit from Bird')",
+      "hidden": true
+    },
+    {
+      "name": "it is still a fish",
+      "code": "check(isinstance(FlyingFish(), Fish))",
+      "hidden": true
+    },
+    {
+      "name": "the wings can be replaced",
+      "code": "fish = FlyingFish()\nold = fish.wings\nfish.wings = Wings()\ncheck(fish.wings is not old and fish.flap() == 'flap', 'delegate through self.wings every time')",
+      "hidden": true
+    },
+    {
+      "name": "each fish owns its wings",
+      "code": "a = FlyingFish()\nb = FlyingFish()\ncheck(a.wings is not b.wings, 'wings belong to the instance, not the class')",
+      "hidden": true
+    },
+    {
+      "name": "flap really delegates",
+      "code": "fish = FlyingFish()\nfish.wings = type('Glider', (), {'flap': lambda self: 'glide'})()\neq(fish.flap(), 'glide', 'call self.wings.flap(), do not hardcode the answer')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Bird:\n    def flap(self):\n        return \"flap\"\n\n\nclass Fish:\n    def swim(self):\n        return \"swim\"\n\n\nclass Wings:\n    def flap(self):\n        return \"flap\"\n\n\nclass FlyingFish(Fish, Bird):\n    pass\n",
+      "reason": "keeps the bird in the family tree instead of replacing it with a wings part"
+    },
+    {
+      "code": "class Bird:\n    def flap(self):\n        return \"flap\"\n\n\nclass Fish:\n    def swim(self):\n        return \"swim\"\n\n\nclass Wings:\n    def flap(self):\n        return \"flap\"\n\n\nclass FlyingFish(Fish):\n    wings = Wings()\n\n    def flap(self):\n        return self.wings.flap()\n",
+      "reason": "wings is a class attribute shared by every flying fish, not something each fish owns"
+    },
+    {
+      "code": "class Bird:\n    def flap(self):\n        return \"flap\"\n\n\nclass Fish:\n    def swim(self):\n        return \"swim\"\n\n\nclass Wings:\n    def flap(self):\n        return \"flap\"\n\n\nclass FlyingFish(Fish):\n    def __init__(self):\n        self.wings = Wings()\n\n    def flap(self):\n        return \"flap\"\n",
+      "reason": "returns the hardcoded string instead of delegating to its wings"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "vv-015",
+  "region": "variables-village",
+  "order": 15,
+  "kind": "quest",
+  "title": "Splitting the Crowd",
+  "concepts": [
+    "string methods",
+    "lists"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "A crowd has gathered in the square, and it has arrived as one long line of words: names jammed together with spaces of every size. The reeve needs it as a list of names, one per row. Later - after the announcements - she needs it back as a single line.\n\n\"Splitting and joining are the same spell read in two directions,\" she says. \"One string becomes many; many become one.\"",
+  "brief": "Write two functions:\n\n- `split_crowd(crowd)` returns the list of words in `crowd`, splitting on any run of whitespace. `\"  Ada   Grace  \"` becomes `[\"Ada\", \"Grace\"]` - no empty strings.\n- `gather(names)` joins a list of names back into one string, separated by a comma and a space: `[\"Ada\", \"Grace\"]` becomes `\"Ada, Grace\"`.\n\n```python\nsplit_crowd(\"Ada  Grace\")  # [\"Ada\", \"Grace\"]\ngather([\"Ada\", \"Grace\"])   # \"Ada, Grace\"\n```",
+  "starter_code": "def split_crowd(crowd):\n    \"\"\"Split a crowd of names into a list of words.\n\n    split_crowd(\"Ada Grace\") -> [\"Ada\", \"Grace\"]\n    \"\"\"\n    # TODO: use the string method that splits on whitespace.\n    return [crowd]\n\n\ndef gather(names):\n    \"\"\"Join names with a comma and a space.\n\n    gather([\"Ada\", \"Grace\"]) -> \"Ada, Grace\"\n    \"\"\"\n    # TODO: the separator string does the joining.\n    return names\n",
+  "hints": [
+    "Both functions are one method call. For the first, ask the string to split; for the second, ask a string to join the list.",
+    "The string knows how to split itself: with no argument it treats any run of whitespace as one gap and drops the empty pieces. A separator string knows how to join: it glues the list together, putting itself between the items.",
+    "For `gather`, the separator is the string doing the work: `sep.join(items)`. The list is the argument, not the receiver - a list has no join method."
+  ],
+  "solution": "def split_crowd(crowd):\n    return crowd.split()\n\n\ndef gather(names):\n    return \", \".join(names)\n",
+  "tests": [
+    {
+      "name": "splits on spaces",
+      "code": "eq(split_crowd(\"Ada Grace Alan\"), [\"Ada\", \"Grace\", \"Alan\"])"
+    },
+    {
+      "name": "runs of spaces are one gap",
+      "code": "eq(split_crowd(\"  Ada   Grace  \"), [\"Ada\", \"Grace\"])"
+    },
+    {
+      "name": "returns a list",
+      "code": "check(isinstance(split_crowd(\"x y\"), list), \"split_crowd should return a list\")"
+    },
+    {
+      "name": "empty crowd is an empty list",
+      "code": "eq(split_crowd(\"\"), [])",
+      "hidden": true
+    },
+    {
+      "name": "gather joins with comma and space",
+      "code": "eq(gather([\"Ada\", \"Grace\"]), \"Ada, Grace\")"
+    },
+    {
+      "name": "gather of one name",
+      "code": "eq(gather([\"Ada\"]), \"Ada\")"
+    },
+    {
+      "name": "gather of nothing is empty text",
+      "code": "eq(gather([]), \"\")",
+      "hidden": true
+    },
+    {
+      "name": "round trip",
+      "code": "eq(gather(split_crowd(\"  Ada   Grace \")), \"Ada, Grace\")",
+      "hidden": true
+    },
+    {
+      "name": "tabs and newlines are whitespace too",
+      "code": "eq(split_crowd('Ada\\tGrace\\nAlan'), ['Ada', 'Grace', 'Alan'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def split_crowd(crowd):\n    return crowd.split(\" \")\n\n\ndef gather(names):\n    return \", \".join(names)\n",
+      "reason": "split(\" \") treats every single space as a separator and keeps empty strings; split() with no argument collapses runs of whitespace"
+    },
+    {
+      "code": "def split_crowd(crowd):\n    return crowd.split()\n\n\ndef gather(names):\n    return \"\".join(names)\n",
+      "reason": "the separator is missing: join glues with exactly the string it is called on"
+    },
+    {
+      "code": "def split_crowd(crowd):\n    return crowd.split()\n\n\ndef gather(names):\n    return names.join(\", \")\n",
+      "reason": "join belongs to the separator string, not the list: \", \".join(names)"
+    }
+  ]
+}

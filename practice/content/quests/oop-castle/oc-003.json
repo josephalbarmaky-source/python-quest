@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "oc-003",
+  "region": "oop-castle",
+  "order": 3,
+  "kind": "quest",
+  "title": "Furnishing the Chamber",
+  "concepts": [
+    "__init__",
+    "attributes"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The chamber you are given has three plaques by the door: a name, a capacity, and whether the lock is shut. \"Every object carries its own little set of facts,\" says the steward. \"Attributes, we call them. The trick is to hang each fact on the right object and never lose one in the hallway.\"\n\nShe sets three brass numbers in your hand. \"Furnish it properly. I want the name, the capacity and the lock back in my ledger - in that order, and with their true shapes.\"",
+  "brief": "Define `Room` with:\n\n```python\ndef __init__(self, name, capacity, is_locked):\n```\n\nIt stores three attributes on the instance:\n\n- `name` - the string,\n- `capacity` - the integer,\n- `is_locked` - the boolean.\n\nThen write `furnish(name, capacity, is_locked)` that builds a `Room` from the arguments and returns the tuple:\n\n```python\n(room.name, room.capacity, room.is_locked)\n```\n\nReturn the three attributes, not the room itself.",
+  "starter_code": "class Room:\n    def __init__(self, name, capacity, is_locked):\n        # TODO: store all three values on self.\n        self.name = name\n        self.capacity = 0\n        self.is_locked = False\n\n\ndef furnish(name, capacity, is_locked):\n    # TODO: build a Room and return (name, capacity, is_locked) from it.\n    return ()\n",
+  "hints": [
+    "Three arguments, three attributes. Every value that arrives in `__init__` should leave again on `self`.",
+    "`self.capacity = capacity` stores the number; `self.capacity = 0` throws it away. The right-hand side is the parameter, the left is the attribute.",
+    "`furnish` only has to build a room and read it back: `room = Room(...)`, then `return room.name, room.capacity, room.is_locked`. The commas make a tuple."
+  ],
+  "solution": "class Room:\n    def __init__(self, name, capacity, is_locked):\n        self.name = name\n        self.capacity = capacity\n        self.is_locked = is_locked\n\n\ndef furnish(name, capacity, is_locked):\n    room = Room(name, capacity, is_locked)\n    return room.name, room.capacity, room.is_locked\n",
+  "tests": [
+    {
+      "name": "the name is kept",
+      "code": "eq(furnish('Ballroom', 12, True)[0], 'Ballroom')"
+    },
+    {
+      "name": "the capacity is kept",
+      "code": "eq(furnish('Ballroom', 12, True)[1], 12)"
+    },
+    {
+      "name": "the lock is a real boolean",
+      "code": "check(furnish('Cellar', 3, True)[2] is True, 'is_locked should be the boolean True')"
+    },
+    {
+      "name": "a zero-capacity open room still reports",
+      "code": "eq(furnish('Crypt', 0, False), ('Crypt', 0, False))"
+    },
+    {
+      "name": "the name comes back as a string",
+      "code": "check(isinstance(furnish('Tower', 5, False)[0], str), 'name should stay a string')",
+      "hidden": true
+    },
+    {
+      "name": "capacity is a plain int",
+      "code": "value = furnish('Tower', 5, False)[1]\ncheck(isinstance(value, int) and not isinstance(value, bool), 'capacity should be an int, not a bool or a string')",
+      "hidden": true
+    },
+    {
+      "name": "rooms keep separate furnishings",
+      "code": "a = Room('A', 1, True)\nb = Room('B', 2, False)\neq((a.name, a.capacity, a.is_locked), ('A', 1, True))\neq((b.name, b.capacity, b.is_locked), ('B', 2, False))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity, is_locked):\n        self.name = name\n        self.capacity = 0\n        self.is_locked = False\n\n\ndef furnish(name, capacity, is_locked):\n    room = Room(name, capacity, is_locked)\n    return room.name, room.capacity, room.is_locked\n",
+      "reason": "ignores the capacity and the lock, so every chamber is empty and open"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity, is_locked):\n        self.name = name\n        self.capacity = capacity\n\n\ndef furnish(name, capacity, is_locked):\n    room = Room(name, capacity, is_locked)\n    return room.name, room.capacity, room.is_locked\n",
+      "reason": "never stores is_locked, so furnish crashes when it reads it"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, capacity, is_locked):\n        self.name = name\n        self.capacity = str(capacity)\n        self.is_locked = is_locked\n\n\ndef furnish(name, capacity, is_locked):\n    room = Room(name, capacity, is_locked)\n    return room.name, room.capacity, room.is_locked\n",
+      "reason": "stores the capacity as text, so 12 comes back as '12'"
+    }
+  ]
+}

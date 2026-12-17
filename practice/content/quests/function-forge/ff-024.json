@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-024",
+  "region": "function-forge",
+  "order": 24,
+  "kind": "quest",
+  "title": "The Name That Remembers",
+  "concepts": ["closures"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The Forge makes small enchanted notes. Write a word on one, fold it, and it will still know the word years later – even after the hand that wrote it has gone. \"That is a closure,\" the smith says, watching a note hum on the shelf. \"An inner spell carries a pocket of the outer spell's workshop with it. The outer function returns, its walls come down, but the pocket stays.\"\n\nShe hands you a blank note. \"Make three. Each should remember what you gave it, and add something new when it speaks.\"",
+  "brief": "Write three factories. Each one takes some values, returns an inner function, and the inner function still remembers those values after the factory has returned.\n\n1. `make_greeter(name)` → returns `greet()` which returns `\"Hello, <name>!\"`.\n2. `make_echo(word, times)` → returns `echo()` which returns `word` repeated `times` times.\n3. `make_tagger(label)` → returns `tag(text)` which returns `\"[<label>] <text>\"`.\n\n```\ng = make_greeter('Ada'); g()        -> 'Hello, Ada!'\ne = make_echo('ha', 3);   e()        -> 'hahaha'\nt = make_tagger('NEW');   t('forge') -> '[NEW] forge'\n```",
+  "starter_code": "def make_greeter(name):\n    # TODO: return an inner function that remembers name.\n    return f\"Hello, {name}!\"\n\n\ndef make_echo(word, times):\n    # TODO: return an inner function that repeats the memory.\n    def echo():\n        return word\n    return echo\n\n\ndef make_tagger(label):\n    # TODO: return an inner function taking text.\n    def tag(text):\n        return text\n    return tag\n",
+  "hints": [
+    "A factory is a function whose product is another function. Do not call the inner one – hand it back and let the caller call it.",
+    "The inner function can read the outer function's parameters, and it keeps them even after the outer returns: `def greet(): return f\"Hello, {name}!\"`.",
+    "Return the function itself (`return greet`), not its result (`return greet()`). For `make_echo`, the inner takes no arguments and returns `word * times`."
+  ],
+  "solution": "def make_greeter(name):\n    def greet():\n        return f\"Hello, {name}!\"\n    return greet\n\n\ndef make_echo(word, times):\n    def echo():\n        return word * times\n    return echo\n\n\ndef make_tagger(label):\n    def tag(text):\n        return f\"[{label}] {text}\"\n    return tag\n",
+  "tests": [
+    {
+      "name": "the greeter remembers",
+      "code": "g = make_greeter('Ada')\neq(g(), 'Hello, Ada!')"
+    },
+    {
+      "name": "the echo repeats",
+      "code": "eq(make_echo('ha', 3)(), 'hahaha')"
+    },
+    {
+      "name": "the tagger labels",
+      "code": "t = make_tagger('NEW')\neq(t('forge'), '[NEW] forge')"
+    },
+    {
+      "name": "the factory returns a function",
+      "code": "check(callable(make_greeter('Ada')), 'make_greeter should return a function')"
+    },
+    {
+      "name": "the tagger uses its argument each time",
+      "code": "t = make_tagger('X')\neq(t('a'), '[X] a')\neq(t('b'), '[X] b')"
+    },
+    {
+      "name": "the memory survives a rebind",
+      "code": "name = 'nobody'\ng = make_greeter('Ada')\nname = 'Global'\neq(g(), 'Hello, Ada!')",
+      "hidden": true
+    },
+    {
+      "name": "an echo of zero is silence",
+      "code": "eq(make_echo('ha', 0)(), '')",
+      "hidden": true
+    },
+    {
+      "name": "two greeters do not share",
+      "code": "g1 = make_greeter('Ada')\ng2 = make_greeter('Bo')\neq(g1(), 'Hello, Ada!')\neq(g2(), 'Hello, Bo!')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_greeter(name):\n    return f\"Hello, {name}!\"\n\n\ndef make_echo(word, times):\n    def echo():\n        return word * times\n    return echo\n\n\ndef make_tagger(label):\n    def tag(text):\n        return f\"[{label}] {text}\"\n    return tag\n",
+      "reason": "returns the greeting itself instead of a function that produces it"
+    },
+    {
+      "code": "def make_greeter(name):\n    def greet():\n        return f\"Hello, {name}!\"\n    return greet\n\n\ndef make_echo(word, times):\n    def echo():\n        return word\n    return echo\n\n\ndef make_tagger(label):\n    def tag(text):\n        return f\"[{label}] {text}\"\n    return tag\n",
+      "reason": "the inner echo forgets times and returns the word only once"
+    },
+    {
+      "code": "def make_greeter(name):\n    def greet():\n        return f\"Hello, {name}!\"\n    return greet\n\n\ndef make_echo(word, times):\n    def echo():\n        return word * times\n    return echo\n\n\ndef make_tagger(label):\n    def tag(text):\n        return f\"[{text}] {label}\"\n    return tag\n",
+      "reason": "label and text are the wrong way round inside the brackets"
+    }
+  ]
+}

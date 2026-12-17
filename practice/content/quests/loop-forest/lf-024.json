@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "lf-024",
+  "region": "loop-forest",
+  "order": 24,
+  "kind": "quest",
+  "title": "Triangle of Leaves",
+  "concepts": [
+    "nested loops"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The leaf-priest of the grove rakes the fallen leaves into a triangle every morning. One leaf on the first row, two on the second, three on the third - a growing pile that leans politely to the left. He claims the shape pleases the sun. The sun has not commented.\n\nYou take the rake. Row by row, the leaning triangle is yours to grow.",
+  "brief": "Write `leaf_triangle(rows)` that prints a triangle of `*` with `rows` lines: line 1 has one star, line 2 has two, and so on. Use an outer loop for the lines and an inner loop for the stars on each line.\n\n```\nleaf_triangle(3) prints:\n*\n**\n***\n```\n\n`rows <= 0` prints nothing. Print each star with `print('*', end='')` and finish the line with a bare `print()`.",
+  "starter_code": "def leaf_triangle(rows):\n    \"\"\"Print a growing triangle of stars.\n\n    leaf_triangle(3) prints:\n    *\n    **\n    ***\n    \"\"\"\n    for line in range(1, rows + 1):\n        # TODO: print `line` stars on this line with an inner loop.\n        # TODO: then end the line with print().\n        print('*')\n",
+  "hints": [
+    "A triangle is a rectangle where each row is shorter than the last: the row number decides how many stars go on it.",
+    "Outer loop over the lines; inner `for star in range(line):` runs once per star.",
+    "`print('*', end='')` keeps the stars on one line; a bare `print()` after the inner loop ends that line."
+  ],
+  "solution": "def leaf_triangle(rows):\n    for line in range(1, rows + 1):\n        for star in range(line):\n            print('*', end='')\n        print()\n",
+  "tests": [
+    {
+      "name": "three rows",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(3)\neq(out.getvalue().splitlines(), ['*', '**', '***'])"
+    },
+    {
+      "name": "one row",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(1)\neq(out.getvalue().splitlines(), ['*'])"
+    },
+    {
+      "name": "zero rows print nothing",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(0)\neq(out.getvalue(), '')"
+    },
+    {
+      "name": "five rows",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(5)\neq(out.getvalue().splitlines(), ['*', '**', '***', '****', '*****'])",
+      "hidden": true
+    },
+    {
+      "name": "negative rows print nothing",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(-3)\neq(out.getvalue(), '')",
+      "hidden": true
+    },
+    {
+      "name": "each line grows by one star",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(4)\nlines = out.getvalue().splitlines()\neq([len(line) for line in lines], [1, 2, 3, 4])",
+      "hidden": true
+    },
+    {
+      "name": "the total is a triangular number",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    leaf_triangle(4)\neq(out.getvalue().count('*'), 10)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def leaf_triangle(rows):\n    for line in range(1, rows + 1):\n        for star in range(rows):\n            print('*', end='')\n        print()\n",
+      "reason": "every line has rows stars - the inner loop should depend on the line, not on rows"
+    },
+    {
+      "code": "def leaf_triangle(rows):\n    for line in range(1, rows + 1):\n        for star in range(line):\n            print('*')\n",
+      "reason": "prints each star on its own line - end='' keeps them together"
+    },
+    {
+      "code": "def leaf_triangle(rows):\n    for line in range(rows):\n        for star in range(line):\n            print('*', end='')\n        print()\n",
+      "reason": "starts the line count at 0, so the triangle is one row short and starts with a blank line"
+    }
+  ]
+}

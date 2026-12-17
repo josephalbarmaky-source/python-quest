@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-036",
+  "region": "loop-forest",
+  "order": 36,
+  "kind": "quest",
+  "title": "Sum of Chosen",
+  "concepts": ["for", "if", "arithmetic"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Not every number in Loop Forest is welcome at the counting house. The tithe-keeper only tallies what clears the threshold - the big logs, the fat mushrooms, the debts worth chasing - and lets the small change fall where it may. One walk, one running total, one condition.\n\n\"Filtering gives you a basket,\" she says, \"and summing gives you a number. I want the number: add only what qualifies, skip the rest, and do not start over every time. The total remembers. That is the whole job of an accumulator.\"",
+  "brief": "Write `chosen_sum(numbers, minimum)`:\n\n- `numbers` is a list of numbers (ints or floats).\n- Return the sum of every number that is `>= minimum`.\n- The minimum itself is included.\n- Return `0` when nothing qualifies or the list is empty.\n- Do not change `numbers`.\n\n```python\nchosen_sum([1, 5, 3, 7], 5) -> 12\nchosen_sum([1, 2], 5) -> 0\n```",
+  "starter_code": "def chosen_sum(numbers, minimum):\n    \"\"\"Add up only the numbers at least as big as minimum.\n\n    chosen_sum([1, 5, 3, 7], 5) -> 12\n    \"\"\"\n    total = 0\n    for number in numbers:\n        # TODO: add number to total only when it reaches minimum.\n        pass\n    return total\n",
+  "hints": [
+    "This is a filter and a fold at once: the if chooses the items, and one variable folds them into a single number.",
+    "`total = 0` before the loop. Inside: `if number >= minimum:` then `total = total + number`. The addition lives inside the branch - that is what makes it conditional.",
+    "Starting at 0 is deliberate: it is the identity for addition, so an empty list or zero matches naturally gives 0. Return `total` after the loop."
+  ],
+  "solution": "def chosen_sum(numbers, minimum):\n    total = 0\n    for number in numbers:\n        if number >= minimum:\n            total = total + number\n    return total\n",
+  "tests": [
+    {
+      "name": "only the chosen are summed",
+      "code": "eq(chosen_sum([1, 5, 3, 7], 5), 12)"
+    },
+    {
+      "name": "the threshold itself counts",
+      "code": "eq(chosen_sum([5], 5), 5)"
+    },
+    {
+      "name": "nothing chosen sums to zero",
+      "code": "eq(chosen_sum([1, 2], 5), 0)"
+    },
+    {
+      "name": "an empty list sums to zero",
+      "code": "eq(chosen_sum([], 5), 0)"
+    },
+    {
+      "name": "negatives can be chosen",
+      "code": "eq(chosen_sum([-5, -1, 2], -1), 1)"
+    },
+    {
+      "name": "fractions add up",
+      "code": "approx(chosen_sum([0.5, 1.5, 4.0], 1.0), 5.5)",
+      "hidden": true
+    },
+    {
+      "name": "the list is not changed",
+      "code": "numbers = [3, 1, 2]\nchosen_sum(numbers, 2)\neq(numbers, [3, 1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "everything can be chosen",
+      "code": "eq(chosen_sum([2, 3, 4], 0), 9)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def chosen_sum(numbers, minimum):\n    total = 0\n    for number in numbers:\n        total = total + number\n    return total\n",
+      "reason": "forgets the condition and sums every number"
+    },
+    {
+      "code": "def chosen_sum(numbers, minimum):\n    total = 0\n    for number in numbers:\n        if number > minimum:\n            total = total + number\n    return total\n",
+      "reason": "uses > so a number exactly at the minimum is skipped"
+    },
+    {
+      "code": "def chosen_sum(numbers, minimum):\n    total = 0\n    for number in numbers:\n        if number >= minimum:\n            total = total + 1\n    return total\n",
+      "reason": "counts the chosen numbers instead of adding them"
+    }
+  ]
+}

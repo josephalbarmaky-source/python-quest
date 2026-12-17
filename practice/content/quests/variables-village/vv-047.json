@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "vv-047",
+  "region": "variables-village",
+  "order": 47,
+  "kind": "quest",
+  "title": "Changing Shapes",
+  "concepts": ["type conversion"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The tailor of Variables Village works with one cloth in many shapes. A list is loose and can grow, a tuple is stitched shut, and a set refuses to keep two identical patches. Same cloth, different cuts, and the tailor changes between them all day.\n\nToday the shop is buried under an order of pairs: little two-part parcels that should become a proper ledger. She hands you the needle and asks you to change the shapes without losing the thread.",
+  "brief": "Write three helpers for the tailor.\n\n- `freeze(items)` returns a tuple holding the same items, in the same order.\n- `distinct(items)` returns a set of the items, so repeats appear once.\n- `from_pairs(pairs)` turns a list of `(key, value)` pairs into a dict, e.g. `[('hp', 10), ('mp', 5)]` becomes `{'hp': 10, 'mp': 5}`.\n\nConversions never change their input. Do not print anything.",
+  "starter_code": "def freeze(items):\n    # TODO: return a tuple with the same items.\n    return items\n\n\ndef distinct(items):\n    # TODO: return a set, so repeats appear once.\n    return items\n\n\ndef from_pairs(pairs):\n    # TODO: turn (key, value) pairs into a dict.\n    return pairs\n",
+  "hints": [
+    "Each target shape has a converter with the same name: `tuple(...)`, `set(...)`, `dict(...)`.",
+    "`tuple([1, 2])` is `(1, 2)`, `set(['a', 'a'])` is `{'a'}`, and `dict([('k', 'v')])` is `{'k': 'v'}`.",
+    "Pass `items` straight into the converter and return the result: the original object stays untouched."
+  ],
+  "solution": "def freeze(items):\n    return tuple(items)\n\n\ndef distinct(items):\n    return set(items)\n\n\ndef from_pairs(pairs):\n    return dict(pairs)\n",
+  "tests": [
+    {
+      "name": "freeze returns a tuple",
+      "code": "eq(freeze([1, 2, 3]), (1, 2, 3))"
+    },
+    {
+      "name": "freeze keeps the order",
+      "code": "eq(list(freeze([3, 1, 2])), [3, 1, 2])"
+    },
+    {
+      "name": "freeze does not change the input",
+      "code": "items = [1, 2]\nfreeze(items)\neq(items, [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "distinct drops repeats",
+      "code": "eq(distinct(['a', 'a', 'b']), {'a', 'b'})"
+    },
+    {
+      "name": "distinct returns a set",
+      "code": "check(isinstance(distinct([1]), set), 'distinct should return a set')",
+      "hidden": true
+    },
+    {
+      "name": "from_pairs builds a dict",
+      "code": "eq(from_pairs([('hp', 10), ('mp', 5)]), {'hp': 10, 'mp': 5})"
+    },
+    {
+      "name": "from_pairs of an empty list",
+      "code": "eq(from_pairs([]), {})",
+      "hidden": true
+    },
+    {
+      "name": "from_pairs keeps the last duplicate",
+      "code": "eq(from_pairs([('a', 1), ('a', 2)]), {'a': 2})"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def freeze(items):\n    return items\n\n\ndef distinct(items):\n    return set(items)\n\n\ndef from_pairs(pairs):\n    return dict(pairs)\n",
+      "reason": "returns the list unchanged - no conversion to a tuple happened"
+    },
+    {
+      "code": "def freeze(items):\n    return tuple(items)\n\n\ndef distinct(items):\n    return list(items)\n\n\ndef from_pairs(pairs):\n    return dict(pairs)\n",
+      "reason": "converts to a list, so duplicates survive and the result is not a set"
+    },
+    {
+      "code": "def freeze(items):\n    return tuple(items)\n\n\ndef distinct(items):\n    return set(items)\n\n\ndef from_pairs(pairs):\n    return pairs\n",
+      "reason": "returns the pairs unchanged instead of building a dict from them"
+    }
+  ]
+}

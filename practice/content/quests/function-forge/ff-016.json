@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-016",
+  "region": "function-forge",
+  "order": 16,
+  "kind": "quest",
+  "title": "Many Named Gifts",
+  "concepts": ["keyword arguments", "arguments"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The ledger office is full of small labelled drawers. Every drawer has a name, and today the names arrive in a bundle rather than one by one. \"Two stars mean 'collect the named ones into a dict',\" the smith says. \"Inside the function you get a real dictionary – keys, values, `.items()`, the lot.\"\n\nYour job is to sort the bundle: `name` and `role` go in the front of the ledger, everything else is filed under `extras`.",
+  "brief": "Write `build_profile(**fields)` that returns a dict:\n\n- `\"name\"` defaults to `\"unknown\"`, `\"role\"` defaults to `\"novice\"`.\n- A `name=` or `role=` field overrides the default.\n- Every other field goes into the `\"extras\"` dict unchanged, keeping its key, its value and the order it arrived in.\n- No fields at all → the defaults and an empty extras dict.\n\n```\nbuild_profile(name=\"Ada\")           -> {\"name\": \"Ada\", \"role\": \"novice\", \"extras\": {}}\nbuild_profile(role=\"smith\", level=3) -> {\"name\": \"unknown\", \"role\": \"smith\", \"extras\": {\"level\": 3}}\n```",
+  "starter_code": "def build_profile(**fields):\n    profile = {\"name\": \"unknown\", \"role\": \"novice\", \"extras\": {}}\n    # TODO: loop over fields.items() and file each key into the right place.\n    return profile\n",
+  "hints": [
+    "`**fields` gives you a dict of everything the caller named. You already know how to walk a dict – the only new part is that the dict was built from keyword arguments.",
+    "`for key, value in fields.items():` visits each pair. Ask: is `key` one of the two front-of-ledger names, or is it an extra?",
+    "Start from the default profile and overwrite: `if key in (\"name\", \"role\"): profile[key] = value` else `profile[\"extras\"][key] = value`. The default keys are already there, so nothing is lost when fields is empty."
+  ],
+  "solution": "def build_profile(**fields):\n    profile = {\"name\": \"unknown\", \"role\": \"novice\", \"extras\": {}}\n    for key, value in fields.items():\n        if key in (\"name\", \"role\"):\n            profile[key] = value\n        else:\n            profile[\"extras\"][key] = value\n    return profile\n",
+  "tests": [
+    {
+      "name": "one known field",
+      "code": "eq(build_profile(name='Ada'), {'name': 'Ada', 'role': 'novice', 'extras': {}})"
+    },
+    {
+      "name": "an unknown field lands in extras",
+      "code": "eq(build_profile(role='smith', level=3), {'name': 'unknown', 'role': 'smith', 'extras': {'level': 3}})"
+    },
+    {
+      "name": "no fields, just defaults",
+      "code": "eq(build_profile(), {'name': 'unknown', 'role': 'novice', 'extras': {}})"
+    },
+    {
+      "name": "everything at once",
+      "code": "eq(build_profile(name='Ada', role='smith', level=3, guild='forge'), {'name': 'Ada', 'role': 'smith', 'extras': {'level': 3, 'guild': 'forge'}})"
+    },
+    {
+      "name": "extras keep their order",
+      "code": "profile = build_profile(x=1, y=2)\neq(profile['extras'], {'x': 1, 'y': 2})\neq(list(profile['extras']), ['x', 'y'], 'extras should keep the order the fields arrived in')",
+      "hidden": true
+    },
+    {
+      "name": "known fields are not duplicated",
+      "code": "eq(build_profile(name='Ada')['extras'], {})",
+      "hidden": true
+    },
+    {
+      "name": "extra values keep their type",
+      "code": "profile = build_profile(level=3)\ncheck(isinstance(profile['extras']['level'], int), 'extra values should keep their type')\neq(profile['extras']['level'], 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def build_profile(**fields):\n    return fields\n",
+      "reason": "returns the raw fields – no defaults and no extras drawer"
+    },
+    {
+      "code": "def build_profile(fields):\n    return fields\n",
+      "reason": "no **, so keyword arguments are rejected with TypeError"
+    },
+    {
+      "code": "def build_profile(**fields):\n    profile = {\"name\": \"unknown\", \"role\": \"novice\", \"extras\": {}}\n    for key, value in fields.items():\n        profile[\"extras\"][key] = value\n    return profile\n",
+      "reason": "never lifts name and role out of extras"
+    },
+    {
+      "code": "def build_profile(**fields):\n    return {\"name\": fields.get(\"name\", \"unknown\"), \"role\": fields.get(\"role\", \"novice\"), \"extras\": {}}\n",
+      "reason": "drops every field that is not name or role"
+    }
+  ]
+}

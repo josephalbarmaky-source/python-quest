@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-042",
+  "region": "async-archipelago",
+  "order": 42,
+  "kind": "quest",
+  "title": "The Sleeping Shallows",
+  "concepts": ["asyncio", "await"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Counting sheep is the oldest async spell there is. Each sheep takes a tiny nap, and while it naps the event loop is free to do other things - that is the whole point of `await`. The keeper is precise about the ritual: one sheep, one little sleep, one number in the list. Not the whole flock snoring at once, and not a list built while nobody slept. \"`await asyncio.sleep(0.001)` is a polite pause,\" she says. \"It hands the engine back so other spells can breathe, then resumes exactly where it left off. Write the loop: for each sheep, pause, then write the number.\"",
+  "brief": "Write `async def count_sheep(n)`:\n\n- for every number from `1` to `n` (inclusive): `await asyncio.sleep(0.001)`, then append the number,\n- return the list.\n\n```python\nasyncio.run(count_sheep(3))   # [1, 2, 3]\nasyncio.run(count_sheep(0))   # []\n```\n\nThe sleep is part of the lesson: the loop must actually yield to the event loop between sheep.",
+  "starter_code": "import asyncio\n\n\nasync def count_sheep(n):\n    sheep = []\n    # TODO: loop 1..n, await a tiny sleep, append\n    return sheep\n",
+  "hints": [
+    "`range(1, n + 1)` counts from one through n.",
+    "`await asyncio.sleep(0.001)` is the pause - it must be awaited inside the async function.",
+    "Append after the pause (or before - the number is the same), and return the list at the end."
+  ],
+  "solution": "import asyncio\n\n\nasync def count_sheep(n):\n    sheep = []\n    for number in range(1, n + 1):\n        await asyncio.sleep(0.001)\n        sheep.append(number)\n    return sheep\n",
+  "tests": [
+    {
+      "name": "three sheep",
+      "code": "eq(asyncio.run(count_sheep(3)), [1, 2, 3])"
+    },
+    {
+      "name": "no sheep",
+      "code": "eq(asyncio.run(count_sheep(0)), [])"
+    },
+    {
+      "name": "one sheep",
+      "code": "eq(asyncio.run(count_sheep(1)), [1])",
+      "hidden": true
+    },
+    {
+      "name": "it is an async function",
+      "code": "import inspect\ncheck(inspect.iscoroutinefunction(count_sheep), 'declare it with async def')",
+      "hidden": true
+    },
+    {
+      "name": "it really awaits a sleep per sheep",
+      "code": "pauses = []\noriginal = asyncio.sleep\nasync def spy(delay):\n    pauses.append(delay)\nasyncio.sleep = spy\ntry:\n    result = asyncio.run(count_sheep(3))\nfinally:\n    asyncio.sleep = original\neq(result, [1, 2, 3])\neq(len(pauses), 3, 'one await per sheep')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def count_sheep(n):\n    return list(range(1, n + 1))\n",
+      "reason": "never pauses: there is no await, so the loop is never handed control"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def count_sheep(n):\n    sheep = []\n    for number in range(1, n):\n        await asyncio.sleep(0.001)\n        sheep.append(number)\n    return sheep\n",
+      "reason": "off by one: range(1, n) stops before n"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def count_sheep(n):\n    sheep = []\n    for number in range(1, n + 1):\n        await asyncio.sleep(0.001)\n        sheep.append(n)\n    return sheep\n",
+      "reason": "appends n every time instead of the current number"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-056",
+  "region": "function-forge",
+  "order": 56,
+  "kind": "quest",
+  "title": "Mark the Shapes",
+  "concepts": ["type hints"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge's labels have always been a little vague: 'thing', 'stuff', 'number-ish'. A scribe with a very fine pen is fixing that. \"A hint is not a lock,\" she explains. \"It is a signpost. Python will not stop you from walking the wrong way - but the next reader will know which way you meant.\"\n\nShe slides two functions across the bench. \"Mark their shapes. What goes in, what comes out. Be exact about the one that can return nothing at all.\"",
+  "brief": "Add type hints to the two given functions (keep their behaviour exactly the same):\n\n- `area(width, height)` takes two floats and returns a float: `def area(width: float, height: float) -> float:`\n- `find_user(user_id)` takes an int and returns a name **or** `None`: annotate the return as `str | None`.\n\nHints are metadata, not enforcement: `area(\"a\", 3)` still happily returns `\"aaa\"` because Python does not check annotations at runtime. Do not add checks or raise errors - just the annotations.",
+  "starter_code": "def area(width, height):\n    return width * height\n\n\nUSERS = {1: \"Ada\", 2: \"Grace\"}\n\n\ndef find_user(user_id):\n    return USERS.get(user_id)\n",
+  "hints": [
+    "Annotations live after the parameter name (`width: float`) and after the arrow for the return (`-> float`).",
+    "`str | None` is the union of a string and None. You can also inspect annotations later through `function.__annotations__`.",
+    "Do not add `if` checks inside the functions - the task is only the markings. `USERS.get` already returns `None` for an unknown id."
+  ],
+  "solution": "def area(width: float, height: float) -> float:\n    return width * height\n\n\nUSERS = {1: \"Ada\", 2: \"Grace\"}\n\n\ndef find_user(user_id: int) -> str | None:\n    return USERS.get(user_id)\n",
+  "tests": [
+    {
+      "name": "area still computes",
+      "code": "eq(area(3, 4), 12)"
+    },
+    {
+      "name": "area is annotated",
+      "code": "eq(area.__annotations__, {'width': float, 'height': float, 'return': float})"
+    },
+    {
+      "name": "find_user still finds",
+      "code": "eq(find_user(1), 'Ada')"
+    },
+    {
+      "name": "the return can be None",
+      "code": "check(find_user(99) is None, 'an unknown id returns None')",
+      "hidden": true
+    },
+    {
+      "name": "the optional return is annotated",
+      "code": "annotation = find_user.__annotations__.get('return')\ncheck(annotation in (str | None, 'str | None'), 'annotate the return as str | None')",
+      "hidden": true
+    },
+    {
+      "name": "the parameter is annotated",
+      "code": "eq(find_user.__annotations__.get('user_id'), int)",
+      "hidden": true
+    },
+    {
+      "name": "hints do not enforce anything",
+      "code": "eq(area('a', 3), 'aaa', 'annotations are metadata: Python does not check them')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def area(width: float, height: float):\n    return width * height\n\n\nUSERS = {1: \"Ada\", 2: \"Grace\"}\n\n\ndef find_user(user_id: int):\n    return USERS.get(user_id)\n",
+      "reason": "the return annotations are missing"
+    },
+    {
+      "code": "def area(width: int, height: int) -> int:\n    return width * height\n\n\nUSERS = {1: \"Ada\", 2: \"Grace\"}\n\n\ndef find_user(user_id: int) -> str | None:\n    return USERS.get(user_id)\n",
+      "reason": "area is annotated with ints, but it works on floats"
+    },
+    {
+      "code": "def area(width: float, height: float) -> float:\n    if not isinstance(width, float) or not isinstance(height, float):\n        return 0\n    return width * height\n\n\nUSERS = {1: \"Ada\", 2: \"Grace\"}\n\n\ndef find_user(user_id: int) -> str | None:\n    return USERS.get(user_id)\n",
+      "reason": "adds runtime checking: annotations are hints, not enforcement, and the behaviour changed"
+    }
+  ]
+}

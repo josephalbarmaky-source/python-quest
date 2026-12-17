@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-022",
+  "region": "loop-forest",
+  "order": 22,
+  "kind": "quest",
+  "title": "Keep Asking",
+  "concepts": [
+    "while",
+    "input"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "At the gate of the next grove, a small owl keeps a ledger of everyone who wants to pass. The owl is polite but immovable: it asks how many travellers you are, and it will not write anything down until you say a positive whole number. \"Seven and a half\" is not a number of travellers. \"None\" is not either. The owl has all day. It has, in fact, all of the days.",
+  "brief": "The gatekeeper owl needs a positive whole number. Write `read_positive(prompt)`:\n\n- call `input(prompt)` and read the answer\n- if the answer, ignoring surrounding spaces, is made only of digits and is greater than zero, return it as an `int`\n- otherwise ask again, until a good answer arrives\n\n```python\nread_positive('How many? ')   # the answers are: 0, then abc, then 7\n# -> 7\n```\n\nUse a `while` loop. `input()` always returns a string - decide whether it is acceptable before converting it with `int()`.",
+  "starter_code": "def read_positive(prompt):\n    \"\"\"Keep asking until the answer is a positive whole number.\n\n    With the answers \"0\", \"abc\", \"7\": read_positive(\"How many? \") -> 7\n    \"\"\"\n    answer = input(prompt)\n    # TODO: while the answer is not a positive whole number, ask again.\n    return int(answer)\n",
+  "hints": [
+    "One question is not enough: the owl keeps asking while the answer is bad.",
+    "`input()` gives you a string. `\"12\".isdigit()` is True, `\"-3\".isdigit()` is False, and `int()` should only run once you know the text is safe.",
+    "Keep asking while the answer is not good: strip it, check that it is all digits, and check that it is greater than zero. Only then convert it and return it."
+  ],
+  "solution": "def read_positive(prompt):\n    answer = input(prompt)\n    while not answer.strip().isdigit() or int(answer) <= 0:\n        answer = input(prompt)\n    return int(answer)\n",
+  "tests": [
+    {
+      "name": "a good answer is accepted",
+      "code": "with fake_input('3'):\n    eq(read_positive('n? '), 3)"
+    },
+    {
+      "name": "asks again after a word",
+      "code": "with fake_input('abc', '4'):\n    eq(read_positive('n? '), 4)"
+    },
+    {
+      "name": "zero is not positive",
+      "code": "with fake_input('0', '5'):\n    eq(read_positive('n? '), 5)"
+    },
+    {
+      "name": "a negative number is refused",
+      "code": "with fake_input('-2', '6'):\n    eq(read_positive('n? '), 6)",
+      "hidden": true
+    },
+    {
+      "name": "keeps asking through several bad answers",
+      "code": "with fake_input('nope', '0', '   ', '12'):\n    eq(read_positive('n? '), 12)",
+      "hidden": true
+    },
+    {
+      "name": "returns an int",
+      "code": "with fake_input('8'):\n    answer = read_positive('n? ')\neq(answer, 8)\ncheck(isinstance(answer, int), 'the ledger wants a number, not a string')",
+      "hidden": true
+    },
+    {
+      "name": "surrounding spaces are fine",
+      "code": "with fake_input('  9  '):\n    eq(read_positive('n? '), 9)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def read_positive(prompt):\n    answer = input(prompt)\n    return int(answer)\n",
+      "reason": "asks once and trusts the answer - 'abc' crashes and '0' slips through"
+    },
+    {
+      "code": "def read_positive(prompt):\n    answer = input(prompt)\n    while not answer.strip().isdigit():\n        answer = input(prompt)\n    return int(answer)\n",
+      "reason": "digit-only is not the same as positive: '0' is accepted"
+    },
+    {
+      "code": "def read_positive(prompt):\n    answer = input(prompt)\n    while not answer.strip().isdigit() or int(answer) <= 0:\n        answer = input(prompt)\n    return answer\n",
+      "reason": "returns the raw string instead of converting it to int"
+    },
+    {
+      "code": "def read_positive(prompt):\n    answer = input(prompt)\n    while not answer.isdigit() or int(answer) <= 0:\n        answer = input(prompt)\n    return int(answer)\n",
+      "reason": "forgets to strip the answer, so ' 9 ' is rejected forever"
+    }
+  ]
+}

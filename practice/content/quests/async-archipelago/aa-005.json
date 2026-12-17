@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "aa-005",
+  "region": "async-archipelago",
+  "order": 5,
+  "kind": "quest",
+  "title": "No Matter What",
+  "concepts": ["try/except", "finally"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "Night watch on the pier is mostly a candle, a logbook and the sound of water. Your job is to keep the big lantern lit while the crews work, and - no matter what happens out on the water - to write the shift closed before you leave. A clean call and a crashed call both end the same way: the lantern is doused, the entry is made, and the next watch can read it.\n\n\"That's what finally is for,\" says the old watchman, tapping the logbook. \"The try does the work. The except writes down what went wrong. The finally writes down that the shift ended, even if the whole pier caught fire. Especially then.\"",
+  "brief": "Write `attempt(log, fn, *args)`:\n\n- call `fn(*args)` inside a `try`;\n- if it raises any `Exception`, append `\"failed: <ExceptionName>\"` to `log` (for example `\"failed: ValueError\"`) and let the function return `None`;\n- in a `finally`, always append `\"done\"` to `log`;\n- when the call succeeds, return its result.\n\n`log` is a list passed in by the caller: append to it, do not replace it. Use `type(err).__name__` for the exception's name.",
+  "starter_code": "def attempt(log, fn, *args):\n    \"\"\"Call fn(*args), record the outcome in log, and always record \"done\".\n\n    attempt(log, int, \"4\") -> 4 and log becomes [\"done\"]\n    \"\"\"\n    # TODO: catch Exception into the log and append \"done\" in a finally.\n    result = fn(*args)\n    log.append(\"done\")\n    return result\n",
+  "hints": [
+    "Two things go into `log`, and one of them must happen on every single call: the success or failure note, and the closing \"done\".",
+    "`finally:` runs after the `try` (and after any `except`), whether the call succeeded, failed, or even returned early. That is exactly where \"done\" belongs.",
+    "`except Exception as err:` gives you the exception object; `type(err).__name__` is its class name. Set `result = None` there, append \"done\" in the `finally`, and return `result` after the whole try statement."
+  ],
+  "solution": "def attempt(log, fn, *args):\n    \"\"\"Call fn(*args), record the outcome in log, and always record \"done\".\n\n    attempt(log, int, \"4\") -> 4 and log becomes [\"done\"]\n    \"\"\"\n    try:\n        result = fn(*args)\n    except Exception as err:\n        log.append(f\"failed: {type(err).__name__}\")\n        result = None\n    finally:\n        log.append(\"done\")\n    return result\n",
+  "tests": [
+    {
+      "name": "a clean call returns the result",
+      "code": "log = []\neq(attempt(log, lambda a, b: a + b, 2, 3), 5)\neq(log, ['done'])"
+    },
+    {
+      "name": "a failure is logged and returns None",
+      "code": "log = []\ndef boom():\n    raise ValueError('nope')\ncheck(attempt(log, boom) is None, 'a failed attempt should return None')\neq(log, ['failed: ValueError', 'done'])"
+    },
+    {
+      "name": "the log keeps its order over two calls",
+      "code": "log = []\nattempt(log, int, '4')\nattempt(log, int, 'x')\neq(log, ['done', 'failed: ValueError', 'done'])"
+    },
+    {
+      "name": "arguments are forwarded",
+      "code": "log = []\neq(attempt(log, pow, 2, 5), 32)",
+      "hidden": true
+    },
+    {
+      "name": "the exception name is recorded, not the message",
+      "code": "log = []\ndef missing():\n    return {}['key']\nattempt(log, missing)\neq(log, ['failed: KeyError', 'done'])",
+      "hidden": true
+    },
+    {
+      "name": "done comes last even when the call fails",
+      "code": "log = []\ndef boom():\n    raise RuntimeError('kaput')\nattempt(log, boom)\neq(log[-1], 'done')",
+      "hidden": true
+    },
+    {
+      "name": "no exception escapes",
+      "code": "log = []\ncheck(attempt(log, int, 'nope') is None, 'the exception should be caught')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def attempt(log, fn, *args):\n    try:\n        result = fn(*args)\n    except Exception as err:\n        log.append(f\"failed: {type(err).__name__}\")\n        return None\n    log.append(\"done\")\n    return result\n",
+      "reason": "on failure the log never gets \"done\" - the finally is missing"
+    },
+    {
+      "code": "def attempt(log, fn, *args):\n    log.append(\"done\")\n    try:\n        return fn(*args)\n    except Exception:\n        return None\n",
+      "reason": "\"done\" is written before the work, and the exception name is lost"
+    },
+    {
+      "code": "def attempt(log, fn, *args):\n    try:\n        result = fn(*args)\n    except Exception as err:\n        log.append(f\"failed: {type(err).__name__}\")\n        return err\n    finally:\n        log.append(\"done\")\n    return result\n",
+      "reason": "returns the exception object instead of None"
+    }
+  ]
+}

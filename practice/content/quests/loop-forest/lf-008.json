@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-008",
+  "region": "loop-forest",
+  "order": 8,
+  "kind": "quest",
+  "title": "When to Stop",
+  "concepts": [
+    "break"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Somewhere in the bramble there is a trail you have to walk twice: once to find the thing you are looking for, and once to explain how long it took. A marker might be a good sign, a bad sign, or a sign that looks exactly like the last one.\n\nThe ranger who taught you this carried a stick and a short temper. \"You do not keep walking after you find it,\" she said. \"That is how you end up at the wrong end of the trail, holding the second-best answer. When the match is in your hand, stop.\"",
+  "brief": "Write `search_report(items, target)` that searches a list and reports what happened.\n\n- If `target` is in `items`, stop at the **first** match and return:\n  `\"found <target> at <index> after <looks> looks\"` where `looks` is `index + 1`.\n- If it is not there, return:\n  `\"<target> not found after <n> looks\"` where `n` is the length of `items`.\n\nExamples:\n\n```\nsearch_report(['fern', 'stone', 'moss'], 'stone')  ->  'found stone at 1 after 2 looks'\nsearch_report(['fern', 'stone'], 'moss')           ->  'moss not found after 2 looks'\n```\n\nWalk the list with a `while` loop and an index. Use `break` to leave the loop at the first match – the index and the found value must survive the loop.",
+  "starter_code": "def search_report(items, target):\n    index = 0\n    while index < len(items):\n        if items[index] == target:\n            # TODO: remember where you found it and stop looking.\n            pass\n        index += 1\n    # TODO: build the found or not-found message.\n    return \"?\"\n",
+  "hints": [
+    "You need to remember two things after the loop: where the match was (or that there was none) and how many looks it took.",
+    "`break` leaves the loop immediately. Set `found_at = index` first, then break; the loop stops but the variable survives.",
+    "After the loop: `if found_at != -1:` build the found message using `found_at + 1` looks; else the not-found message uses `len(items)`."
+  ],
+  "solution": "def search_report(items, target):\n    index = 0\n    found_at = -1\n    while index < len(items):\n        if items[index] == target:\n            found_at = index\n            break\n        index += 1\n    if found_at != -1:\n        return f\"found {target} at {found_at} after {found_at + 1} looks\"\n    return f\"{target} not found after {len(items)} looks\"\n",
+  "tests": [
+    {
+      "name": "finds a word in the middle",
+      "code": "eq(search_report(['fern', 'stone', 'moss'], 'stone'), 'found stone at 1 after 2 looks')"
+    },
+    {
+      "name": "reports a miss",
+      "code": "eq(search_report(['fern', 'stone'], 'moss'), 'moss not found after 2 looks')"
+    },
+    {
+      "name": "finds the first item",
+      "code": "eq(search_report(['moss', 'fern'], 'moss'), 'found moss at 0 after 1 looks')"
+    },
+    {
+      "name": "stops at the first duplicate",
+      "code": "eq(search_report(['a', 'b', 'a'], 'a'), 'found a at 0 after 1 looks')",
+      "hidden": true
+    },
+    {
+      "name": "an empty trail is a miss",
+      "code": "eq(search_report([], 'x'), 'x not found after 0 looks')",
+      "hidden": true
+    },
+    {
+      "name": "the last item takes all the looks",
+      "code": "eq(search_report([1, 2, 3], 3), 'found 3 at 2 after 3 looks')",
+      "hidden": true
+    },
+    {
+      "name": "a falsy target is still a target",
+      "code": "eq(search_report([5, 0, 7], 0), 'found 0 at 1 after 2 looks')",
+      "hidden": true
+    },
+    {
+      "name": "returns a string",
+      "code": "check(isinstance(search_report([1], 1), str), 'the report should be a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def search_report(items, target):\n    index = 0\n    found_at = -1\n    while index < len(items):\n        if items[index] == target:\n            found_at = index\n        index += 1\n    if found_at != -1:\n        return f\"found {target} at {found_at} after {found_at + 1} looks\"\n    return f\"{target} not found after {len(items)} looks\"\n",
+      "reason": "without break the loop keeps going and the report names the last match, not the first"
+    },
+    {
+      "code": "def search_report(items, target):\n    index = 0\n    found_at = -1\n    while index < len(items):\n        if items[index]:\n            found_at = index\n            break\n        index += 1\n    if found_at != -1:\n        return f\"found {target} at {found_at} after {found_at + 1} looks\"\n    return f\"{target} not found after {len(items)} looks\"\n",
+      "reason": "tests the item's truthiness instead of comparing it to the target"
+    },
+    {
+      "code": "def search_report(items, target):\n    index = 0\n    found_at = -1\n    while index < len(items):\n        if items[index] == target:\n            found_at = index\n            break\n        index += 1\n    if found_at != -1:\n        return f\"found {target} at {found_at} after {found_at} looks\"\n    return f\"{target} not found after {len(items)} looks\"\n",
+      "reason": "the look count is one short – you looked at the match too"
+    }
+  ]
+}

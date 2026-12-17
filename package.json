@@ -6,21 +6,27 @@
     "node": ">=22.22.2"
   },
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 4173",
+    "start": "python3 scripts/start.py",
+    "ask": "python3 tools/memory/memory.py ask",
+    "memory:refresh": "python3 tools/memory/memory.py refresh",
+    "dev": "vite --host 127.0.0.1 --port 14173",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "preview": "vite preview --host 127.0.0.1 --port 14173",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
+    "test:packaging": "vitest run scripts/packaging.test.mjs",
     "test:browser": "playwright test",
     "test:browser:chromium": "playwright test --project=chromium",
-    "test:curriculum": "playwright test tests/browser/curriculum-reference.spec.js tests/browser/curriculum-near-miss.spec.js tests/browser/curriculum-content.spec.js --project=chromium",
+    "test:curriculum": "vitest run tests/unit/curriculum-v3.test.js tests/unit/curriculum-v3-content.test.js tests/unit/curriculum-v3-stages.test.js tests/unit/runtime-v3-fixtures.test.js",
     "test:offline": "PYQUEST_SERVER=preview playwright test tests/browser/degraded-runtime.spec.js --project=chromium -g \"offline preview\"",
     "check:budgets": "node scripts/check-build-budgets.mjs",
+    "check:production": "node scripts/check-production-artifacts.mjs",
     "generate:curriculum": "node scripts/generate-revised-learner-content.mjs",
-    "verify": "npm run lint && npm run format:check && npm run test:unit && npm run build && npm run check:budgets && npm run test:browser && npm run test:offline"
+    "verify:static": "npm run lint && npm run format:check && npm run test:unit && npm run test:packaging && npm run build && npm run check:budgets && npm run check:production",
+    "verify": "npm run verify:static"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.3",

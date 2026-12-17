@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "vv-011",
+  "region": "variables-village",
+  "order": 11,
+  "kind": "quest",
+  "title": "Counting Letters",
+  "concepts": [
+    "strings",
+    "len"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village librarian is a very short owl who counts everything: letters, words, shelves, and the crumbs on her desk. \"len() asks how long,\" she hoots, sweeping a wing over the shelves. \"It works on a string, on a list, on anything with a length. It does not care what is inside. Only how many.\"\n\nShe sets a single word and a small crate of vowels in front of you. \"Do not count them one by one like a commoner. Ask len(). Counting is a question, not a walk.\"",
+  "brief": "The librarian gives you:\n\n```python\nword = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n```\n\nCreate these variables using `len()` (no loops):\n\n- `letters` = how many letters are in `word`\n- `vowel_count` = how many items are in `vowels`\n- `empty_length` = the length of `empty`\n- `doubled` = the length of `word + word`\n\n`vowels` is a list, and `len()` counts its items the same way it counts a string's characters.",
+  "starter_code": "word = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n\n# TODO: ask len() for each length instead of guessing.\nletters = 0\nvowel_count = 0\nempty_length = 0\ndoubled = 0\n",
+  "hints": [
+    "Each answer is a count, and Python keeps counts in a built-in called `len`. Give it the thing you want measured: `len(something)`.",
+    "`len(word)` counts characters in a string, `len(vowels)` counts items in a list, and `len(empty)` is 0 because there is nothing between the quotes. The same function handles all three.",
+    "For `doubled`, do the joining first and measure after: `len(word + word)`. That is 18, twice the 9 letters of `word`."
+  ],
+  "solution": "word = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n\nletters = len(word)\nvowel_count = len(vowels)\nempty_length = len(empty)\ndoubled = len(word + word)\n",
+  "tests": [
+    {
+      "name": "the word has nine letters",
+      "code": "eq(letters, 9, 'len(\"variables\") is 9')"
+    },
+    {
+      "name": "there are five vowels",
+      "code": "eq(vowel_count, 5, 'the list holds five items')"
+    },
+    {
+      "name": "the empty string is empty",
+      "code": "eq(empty_length, 0, 'len(\"\") is 0')"
+    },
+    {
+      "name": "doubling doubles the length",
+      "code": "eq(doubled, 18, 'len(word + word) is 18')"
+    },
+    {
+      "name": "the length is a number",
+      "code": "check(isinstance(letters, int) and not isinstance(letters, bool), 'len() returns an int')",
+      "hidden": true
+    },
+    {
+      "name": "all four values are plain ints",
+      "code": "check(all(isinstance(v, int) and not isinstance(v, bool) for v in (letters, vowel_count, empty_length, doubled)), 'len() always returns a plain int')",
+      "hidden": true
+    },
+    {
+      "name": "doubled agrees with letters",
+      "code": "eq(doubled, letters * 2, 'doubling the word doubles its length')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "word = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n\nletters = word\nvowel_count = len(vowels)\nempty_length = len(empty)\ndoubled = len(word + word)\n",
+      "reason": "forgot len(): letters is the string itself, not its length"
+    },
+    {
+      "code": "word = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n\nletters = len(word)\nvowel_count = len(vowels)\nempty_length = len(\" \")\ndoubled = len(word + word)\n",
+      "reason": "a space is not empty: len(\" \") is 1, not 0"
+    },
+    {
+      "code": "word = \"variables\"\nvowels = [\"a\", \"e\", \"i\", \"o\", \"u\"]\nempty = \"\"\n\nletters = len(word)\nvowel_count = len(vowels) - 1\nempty_length = len(empty)\ndoubled = len(word + word)\n",
+      "reason": "off by one: the list holds five vowels, not four"
+    }
+  ]
+}

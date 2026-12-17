@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-015",
+  "region": "async-archipelago",
+  "order": 15,
+  "kind": "quest",
+  "title": "The Door That Closes Itself",
+  "concepts": ["files", "context managers"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The records room on the fourth island has a door that closes itself. Not out of politeness - out of magic: the `with` spell closes the door when you leave the room, whether you leave calmly or run out screaming. The keeper insists on it. \"Last year an apprentice opened the door, tripped over a stack of records, and the door stayed open all night. The tide came in. We lost the whole century of 1200 to 1299.\"\n\nShe hands you the key. \"Read the records inside the with. Strip them. Skip the empty ones. And for the second errand: first and the count of the rest - one pass, no reading the room twice.\"",
+  "brief": "Write two functions using `with open(...)`:\n\n- `read_records(filename)` - iterate the file, strip each line, drop blank lines, return the list.\n- `first_and_rest(filename)` - in **one pass**, return `(first, rest_count)`: the first non-blank stripped line (or `None` for an empty file) and how many further non-blank lines follow.\n\n```python\n# records.txt: \"alpha\\n\\nbeta\\ngamma\\n\"\nread_records('records.txt')    # ['alpha', 'beta', 'gamma']\nfirst_and_rest('records.txt')  # ('alpha', 2)\n```\n\nWhy `with`? The brief's lesson: the file is closed even if the body raises. Do not call `close()` by hand.",
+  "starter_code": "def read_records(filename):\n    records = []\n    with open(filename, \"r\") as handle:\n        # TODO: strip, skip blanks, collect\n        pass\n    return records\n\n\ndef first_and_rest(filename):\n    first = None\n    rest_count = 0\n    with open(filename, \"r\") as handle:\n        # TODO: one pass, first non-blank line then count the rest\n        pass\n    return (first, rest_count)\n",
+  "hints": [
+    "`with open(...) as handle:` gives you the handle already managed - no close call, even on errors.",
+    "In a loop: `stripped = line.strip()`; if it is empty, `continue`.",
+    "For `first_and_rest`, keep a flag or test `first is None`: the first non-blank becomes `first`, later ones increment `rest_count`.",
+    "An empty file leaves first as None and rest_count as 0."
+  ],
+  "solution": "def read_records(filename):\n    records = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if stripped:\n                records.append(stripped)\n    return records\n\n\ndef first_and_rest(filename):\n    first = None\n    rest_count = 0\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            if first is None:\n                first = stripped\n            else:\n                rest_count += 1\n    return (first, rest_count)\n",
+  "tests": [
+    {
+      "name": "records are stripped and cleaned",
+      "code": "with open('records.txt', 'w') as handle:\n    handle.write(' alpha \\n\\nbeta\\n')\neq(read_records('records.txt'), ['alpha', 'beta'])\nimport os\nos.remove('records.txt')"
+    },
+    {
+      "name": "first and the count of the rest",
+      "code": "with open('records.txt', 'w') as handle:\n    handle.write('x\\ny\\nz\\n')\neq(first_and_rest('records.txt'), ('x', 2))\nimport os\nos.remove('records.txt')"
+    },
+    {
+      "name": "an empty file",
+      "code": "with open('records.txt', 'w') as handle:\n    handle.write('')\neq(read_records('records.txt'), [])\neq(first_and_rest('records.txt'), (None, 0))\nimport os\nos.remove('records.txt')"
+    },
+    {
+      "name": "blank lines do not count",
+      "code": "with open('records.txt', 'w') as handle:\n    handle.write('  \\na\\n\\nb\\n')\neq(first_and_rest('records.txt'), ('a', 1))\nimport os\nos.remove('records.txt')",
+      "hidden": true
+    },
+    {
+      "name": "inner spaces are kept",
+      "code": "with open('records.txt', 'w') as handle:\n    handle.write('two words\\n')\neq(read_records('records.txt'), ['two words'])\nimport os\nos.remove('records.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def read_records(filename):\n    records = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            records.append(line)\n    return records\n\n\ndef first_and_rest(filename):\n    first = None\n    rest_count = 0\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            if first is None:\n                first = stripped\n            else:\n                rest_count += 1\n    return (first, rest_count)\n",
+      "reason": "keeps raw lines with newlines and blanks instead of stripped records"
+    },
+    {
+      "code": "def read_records(filename):\n    records = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if stripped:\n                records.append(stripped)\n    return records\n\n\ndef first_and_rest(filename):\n    with open(filename, \"r\") as handle:\n        lines = [line.strip() for line in handle if line.strip()]\n    return (lines[0] if lines else None, len(lines))\n",
+      "reason": "counts the first record in the rest: it should be len(lines) - 1"
+    },
+    {
+      "code": "def read_records(filename):\n    records = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if stripped:\n                records.append(stripped)\n    return records\n\n\ndef first_and_rest(filename):\n    first = None\n    rest_count = 0\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            if first is None:\n                first = stripped\n            else:\n                rest_count += 1\n    return (rest_count, first)\n",
+      "reason": "returns the pair in the wrong order"
+    }
+  ]
+}

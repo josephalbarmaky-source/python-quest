@@ -2,6 +2,8 @@
 .env
 .env.*
 node_modules/
+/node_modules
+/work/
 dist/
 build/
 playwright-report/
@@ -10,3 +12,21 @@ coverage/
 .venv/
 __pycache__/
 
+/Recovery/
+/.trailcraft/
+/practice/saves/
+*.pyc
+*saved-work*.json
+
+# Locally recovered design materials, personal notes and old verification logs
+/PROJECT-HANDOFF/
+/docs/refinement/
+/docs/overhaul/*
+!/docs/overhaul/migration-table.md
+/docs/superpowers/plans/2026-09-*.md
+/docs/superpowers/specs/2026-09-*.md
+/docs/superpowers/plans/2026-12-17-trailcraft.md
+/docs/superpowers/specs/2026-12-17-trailcraft-design.md
+/practice/BRIEF.md
+/practice/PLAN.md
+/practice/PROGRESS.md

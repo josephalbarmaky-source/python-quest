@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "oc-004",
+  "region": "oop-castle",
+  "order": 4,
+  "kind": "quest",
+  "title": "Sensible Defaults",
+  "concepts": [
+    "__init__",
+    "default arguments"
+  ],
+  "difficulty": 2,
+  "xp": 35,
+  "lore": "The castle steward is a busy man and he refuses to say the same thing twice. \"If a room has no torches, assume none,\" he says. \"If nobody mentions a lock, assume open. Defaults, child: arguments that know what to do when nobody tells them anything.\"\n\nHe drops a key ring on the table. \"One call with nothing but a name. One call with everything. Both must work, and neither may remember the other.\"",
+  "brief": "Give `Room` an `__init__` with defaults:\n\n```python\ndef __init__(self, name, torches=0, locked=False):\n```\n\nIt stores `name`, `torches` and `locked` on the instance.\n\nThen write `room_details(name, torches=0, locked=False)` that builds a `Room` and returns:\n\n```python\n(room.name, room.torches, room.locked)\n```\n\n`Room(\"Cellar\")` should be an unlit, unlocked cellar. `Room(\"Ballroom\", 12, True)` should be a lit, locked ballroom. Keyword arguments like `Room(\"Vault\", locked=True)` must work too.",
+  "starter_code": "class Room:\n    def __init__(self, name, torches, locked):\n        # TODO: torches and locked should be optional.\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n\n\ndef room_details(name, torches=0, locked=False):\n    # TODO: build the Room and return its three values.\n    return ()\n",
+  "hints": [
+    "A default makes an argument optional: `def greet(name, polite=True)` can be called as `greet(\"Ada\")`. Here `torches` and `locked` should have defaults too.",
+    "Defaults go in the signature, after the required arguments: `def __init__(self, name, torches=0, locked=False)`. Then `self.torches = torches` still stores whatever arrived.",
+    "`room_details` builds a Room and returns its three values as a tuple. If you pass the arguments straight through, both the default call and the full call work."
+  ],
+  "solution": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n\n\ndef room_details(name, torches=0, locked=False):\n    room = Room(name, torches, locked)\n    return room.name, room.torches, room.locked\n",
+  "tests": [
+    {
+      "name": "a cellar needs no torches",
+      "code": "eq(Room('Cellar').torches, 0)"
+    },
+    {
+      "name": "a new room starts unlocked",
+      "code": "check(Room('Cellar').locked is False, 'locked should default to the boolean False')"
+    },
+    {
+      "name": "a fully furnished room works",
+      "code": "room = Room('Ballroom', 12, True)\neq((room.name, room.torches, room.locked), ('Ballroom', 12, True))"
+    },
+    {
+      "name": "details with defaults",
+      "code": "eq(room_details('Cellar'), ('Cellar', 0, False))"
+    },
+    {
+      "name": "one argument fills the rest",
+      "code": "room = Room('Attic', 3)\neq((room.torches, room.locked), (3, False))",
+      "hidden": true
+    },
+    {
+      "name": "keywords work",
+      "code": "room = Room('Vault', locked=True)\neq((room.torches, room.locked), (0, True))",
+      "hidden": true
+    },
+    {
+      "name": "defaults are fresh for every room",
+      "code": "Room('A', 5, True)\nroom = Room('B')\neq((room.torches, room.locked), (0, False), 'a default is used anew for each instance')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    def __init__(self, name, torches, locked):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n\n\ndef room_details(name, torches=0, locked=False):\n    room = Room(name, torches, locked)\n    return room.name, room.torches, room.locked\n",
+      "reason": "no defaults at all, so Room('Cellar') is missing two arguments"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0, locked=False):\n        self.name = name\n        self.torches = 0\n        self.locked = locked\n\n\ndef room_details(name, torches=0, locked=False):\n    room = Room(name, torches, locked)\n    return room.name, room.torches, room.locked\n",
+      "reason": "always stores 0 torches, even when a number was passed"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0, locked=True):\n        self.name = name\n        self.torches = torches\n        self.locked = locked\n\n\ndef room_details(name, torches=0, locked=False):\n    room = Room(name, torches, locked)\n    return room.name, room.torches, room.locked\n",
+      "reason": "defaults locked to True, but an untouched room should be open"
+    }
+  ]
+}

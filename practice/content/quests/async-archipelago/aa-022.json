@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "aa-022",
+  "region": "async-archipelago",
+  "order": 22,
+  "kind": "quest",
+  "title": "The Lazy Lantern",
+  "concepts": ["generators", "yield", "files"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The lantern room reads a book one page at a time, and it refuses to read ahead. \"Why should I swallow the whole book to light the first page?\" the keeper asks. \"Open it, read a page, show it. When you want the next one, ask again - I will still be holding the book where you left it.\"\n\nShe hands you a very long book and a short candle. \"Lazy means: nothing happens until asked. A generator body does not run until the first `next()`. If the book vanishes before you ask, you should find out then - not when you opened the cover.\"",
+  "brief": "Write `read_lines_lazy(filename)` - a generator that:\n\n- opens the file with a `with` block when iteration starts,\n- yields each line stripped of whitespace,\n- skips blank lines.\n\n```python\nlist(read_lines_lazy('book.txt'))   # ['first', 'second']\n```\n\nBecause it is a generator, nothing is read until the first `next()` - and the `with` block closes the file when the generator finishes or is closed.",
+  "starter_code": "def read_lines_lazy(filename):\n    # TODO: with open(...), yield stripped non-empty lines\n    pass\n",
+  "hints": [
+    "A generator function contains `yield`; the body runs only when the caller starts iterating.",
+    "`with open(filename, 'r') as handle:` inside the generator keeps the file open across yields and closes it at the end.",
+    "Strip each line; if the result is empty, skip it; otherwise `yield` it."
+  ],
+  "solution": "def read_lines_lazy(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if stripped:\n                yield stripped\n",
+  "tests": [
+    {
+      "name": "it reads every line",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('first\\nsecond\\n')\neq(list(read_lines_lazy('book.txt')), ['first', 'second'])\nimport os\nos.remove('book.txt')"
+    },
+    {
+      "name": "it can stop early",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\nb\\nc\\n')\ngen = read_lines_lazy('book.txt')\neq([next(gen), next(gen)], ['a', 'b'])\ngen.close()\nimport os\nos.remove('book.txt')"
+    },
+    {
+      "name": "nothing is read before the first next",
+      "code": "with open('lazy.txt', 'w') as handle:\n    handle.write('page\\n')\ngen = read_lines_lazy('lazy.txt')\nimport os\nos.remove('lazy.txt')\nraises(FileNotFoundError, next, gen)"
+    },
+    {
+      "name": "blank lines are skipped",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('a\\n\\n\\nb\\n')\neq(list(read_lines_lazy('book.txt')), ['a', 'b'])\nimport os\nos.remove('book.txt')",
+      "hidden": true
+    },
+    {
+      "name": "lines are stripped",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('  padded  \\n')\neq(list(read_lines_lazy('book.txt')), ['padded'])\nimport os\nos.remove('book.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def read_lines_lazy(filename):\n    lines = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if stripped:\n                lines.append(stripped)\n    return lines\n",
+      "reason": "eager: it reads the whole file before returning, and the result is a list, not a generator"
+    },
+    {
+      "code": "def read_lines_lazy(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            yield line\n",
+      "reason": "yields raw lines with newlines and does not skip blanks"
+    },
+    {
+      "code": "def read_lines_lazy(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            if line:\n                yield line.strip()\n",
+      "reason": "a line containing only a newline is still truthy, so blank lines are not skipped"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "achievements": [
+    { "id": "first_steps", "name": "First Steps", "icon": "👣", "tier": "bronze", "description": "Complete your very first quest." },
+    { "id": "village_hero", "name": "Village Hero", "icon": "🏡", "tier": "silver", "description": "Clear every quest in Variables Village." },
+    { "id": "forest_ranger", "name": "Forest Ranger", "icon": "🌲", "tier": "silver", "description": "Clear every quest in Loop Forest." },
+    { "id": "forge_master", "name": "Forge Master", "icon": "🔨", "tier": "gold", "description": "Clear every quest in Function Forge." },
+    { "id": "castle_conqueror", "name": "Castle Conqueror", "icon": "🏰", "tier": "gold", "description": "Clear every quest in OOP Castle." },
+    { "id": "island_hopper", "name": "Island Hopper", "icon": "🏝️", "tier": "gold", "description": "Clear every quest in Async Archipelago." },
+    { "id": "abyss_walker", "name": "Abyss Walker", "icon": "🌀", "tier": "platinum", "description": "Clear every quest in Algorithms Abyss." },
+    { "id": "boss_slayer", "name": "Boss Slayer", "icon": "⚔️", "tier": "bronze", "description": "Defeat your first region boss." },
+    { "id": "boss_collector", "name": "Boss Collector", "icon": "🗡️", "tier": "silver", "description": "Defeat ten region bosses." },
+    { "id": "boss_master", "name": "Boss Master", "icon": "🏆", "tier": "platinum", "description": "Defeat every boss in the world." },
+    { "id": "level_5", "name": "Apprentice", "icon": "⭐", "tier": "bronze", "description": "Reach level 5." },
+    { "id": "level_10", "name": "Adept", "icon": "🌟", "tier": "silver", "description": "Reach level 10." },
+    { "id": "level_15", "name": "Archmage", "icon": "💫", "tier": "gold", "description": "Reach level 15." },
+    { "id": "level_20", "name": "Python Sage", "icon": "🧙", "tier": "platinum", "description": "Reach level 20." },
+    { "id": "ten_quests", "name": "Getting Warm", "icon": "🔟", "tier": "bronze", "description": "Complete 10 quests." },
+    { "id": "fifty_quests", "name": "Halfway Hero", "icon": "5️⃣", "tier": "silver", "description": "Complete 50 quests." },
+    { "id": "hundred_quests", "name": "Century of Code", "icon": "💯", "tier": "gold", "description": "Complete 100 quests." },
+    { "id": "two_hundred_quests", "name": "Double Century", "icon": "🚀", "tier": "platinum", "description": "Complete 200 quests." },
+    { "id": "all_quests", "name": "The Whole Quest", "icon": "🌈", "tier": "platinum", "description": "Complete every quest in Python Quest." },
+    { "id": "first_try_5", "name": "Clean Streak", "icon": "✨", "tier": "silver", "description": "Complete 5 quests in a row on the first attempt." },
+    { "id": "first_try_10", "name": "Flawless Flow", "icon": "🌠", "tier": "gold", "description": "Complete 10 quests in a row on the first attempt." },
+    { "id": "persistent", "name": "Persistent", "icon": "🧗", "tier": "bronze", "description": "Complete a quest after failing it at least 3 times." },
+    { "id": "hintless_10", "name": "No Hints Needed", "icon": "🙈", "tier": "silver", "description": "Complete 10 quests without revealing a single hint." },
+    { "id": "collector_10", "name": "Treasure Hunter", "icon": "🎒", "tier": "silver", "description": "Own 10 different items." },
+    { "id": "collector_20", "name": "Curator", "icon": "🏛️", "tier": "gold", "description": "Own 20 different items." },
+    { "id": "all_regions", "name": "World Traveler", "icon": "🗺️", "tier": "gold", "description": "Complete at least one quest in every region." }
+  ]
+}

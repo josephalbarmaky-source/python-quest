@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-011",
+  "region": "oop-castle",
+  "order": 11,
+  "kind": "quest",
+  "title": "The First Gesture",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The castle's herald has a cloak, a staff, and absolutely no manners: nobody ever taught him to greet. He stands in the great hall introducing himself by staring. Guests have started to complain, politely, in writing.\n\nA steward hands you a needle and thread and a very simple instruction: \"Teach him one gesture. He already knows his own name - he just needs to use it when he speaks.\"",
+  "brief": "The `Herald` class already stores a name in `__init__`. Add a method `greet(self)` that:\n\n- returns the string `\"Welcome, <name>.\"` (with the herald's own name and a final period),\n- uses `self.name`, not a global variable,\n- prints nothing.\n\n```python\nHerald('Ada').greet()   # 'Welcome, Ada.'\n```",
+  "starter_code": "class Herald:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        # TODO: return the welcome line\n        pass\n",
+  "hints": [
+    "A method is a function that lives in a class and takes `self` as its first parameter.",
+    "Inside the method, `self.name` is this herald's name - not another herald's, and not a global.",
+    "An f-string does the punctuation for you: `f\"Welcome, {self.name}.\"` - mind the period at the end."
+  ],
+  "solution": "class Herald:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return f\"Welcome, {self.name}.\"\n",
+  "tests": [
+    {
+      "name": "greets with the herald's name",
+      "code": "eq(Herald('Ada').greet(), 'Welcome, Ada.')"
+    },
+    {
+      "name": "each herald greets as themselves",
+      "code": "eq([Herald('Ada').greet(), Herald('Bo').greet()], ['Welcome, Ada.', 'Welcome, Bo.'])"
+    },
+    {
+      "name": "it reads the current name",
+      "code": "herald = Herald('x')\nherald.name = 'Yara'\neq(herald.greet(), 'Welcome, Yara.', 'read self.name when greet runs')",
+      "hidden": true
+    },
+    {
+      "name": "exactly one period",
+      "code": "line = Herald('Ada').greet()\ncheck(line.endswith('.') and not line.endswith('..'), 'one period at the end')",
+      "hidden": true
+    },
+    {
+      "name": "it returns instead of printing",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    result = Herald('Ada').greet()\neq(buffer.getvalue(), '', 'greet should return, not print')\neq(result, 'Welcome, Ada.')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Herald:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        print(f\"Welcome, {self.name}.\")\n",
+      "reason": "prints the greeting instead of returning it"
+    },
+    {
+      "code": "class Herald:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return \"Welcome, Ada.\"\n",
+      "reason": "hardcodes one name instead of reading self.name"
+    },
+    {
+      "code": "class Herald:\n    def __init__(self, name):\n        self.name = name\n\n    def greet(self):\n        return f\"Welcome, {name}.\"\n",
+      "reason": "uses a bare name that does not exist - the attribute is self.name"
+    }
+  ]
+}

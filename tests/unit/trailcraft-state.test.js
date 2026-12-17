@@ -11,6 +11,9 @@ import {
   selectProgress,
 } from "../../src/state/selectors.js";
 
+import { getLevel } from "../../src/curriculum/index.js";
+import { TOTAL_LEVELS } from "../../src/persistence/defaults.js";
+
 const TIME = "2026-07-30T10:00:00.000Z";
 
 describe("Trailcraft local learner state", () => {
@@ -39,7 +42,7 @@ describe("Trailcraft local learner state", () => {
   test("shows Trail Tokens while preserving the lifetime xp contract", () => {
     const state = { ...createInitialState(), xp: 70 };
     expect(selectProgress(state)).toMatchObject({
-      total: 100,
+      total: TOTAL_LEVELS,
       trailTokens: 70,
       xp: 70,
     });
@@ -56,11 +59,11 @@ describe("Trailcraft local learner state", () => {
     };
     const state = {
       ...createInitialState(),
-      completed: { 85: project },
-      attempts: { 1: 2, 85: 3 },
-      revealedHints: { 1: 1, 85: 1 },
+      completed: { 153: project },
+      attempts: { 1: 2, 153: 3 },
+      revealedHints: { 1: 1, 153: 1 },
       projectSnapshots: {
-        85: {
+        153: {
           code: project.passingCode,
           revision: 2,
           savedAt: TIME,
@@ -75,8 +78,8 @@ describe("Trailcraft local learner state", () => {
     });
     expect(selectPortfolio(state)).toEqual([
       expect.objectContaining({
-        levelId: 85,
-        title: "Project: Parse Quantities",
+        levelId: 153,
+        title: getLevel(153).title,
         code: 'print("project")',
       }),
     ]);

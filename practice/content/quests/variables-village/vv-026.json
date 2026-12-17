@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "vv-026",
+  "region": "variables-village",
+  "order": 26,
+  "kind": "quest",
+  "title": "Order of Operations",
+  "concepts": ["operators"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "An apprentice scribe has been copying sums into the village ledger all morning, and every line is a little wrong in a different way. The ledger-keeper rubs her temples. \"The numbers are right. The operators are right. It is the order that is off - and order is everything.\"\n\nShe circles five lines in red ink. Beside each one she has written the value the line must produce. \"Add parentheses. Only parentheses. Do not touch a number or an operator, and do not rewrite the expression from scratch.\"",
+  "brief": "The five lines below each carry a comment with the value they must produce. Fix every line by **adding parentheses only** - keep every number and operator exactly as it is.\n\n```python\nbase = 5\nboost = 3\n\nline_a = base + boost * 2      # must be 16\nline_b = base ** 2 + boost     # must be 3125\nline_c = -base ** 2           # must be 25\nline_d = base - boost - 1      # must be 3\nline_e = base * boost + 2      # must be 25\n```\n\nWhen you are done each line should equal its comment, and no line should equal the value it had before you fixed it.",
+  "starter_code": "base = 5\nboost = 3\n\n# The apprentice forgot the parentheses.\n# Each comment shows the value the line must produce.\n# Fix every line by adding parentheses only: keep the numbers and the operators.\n\nline_a = base + boost * 2      # must be 16\nline_b = base ** 2 + boost     # must be 3125\nline_c = -base ** 2           # must be 25\nline_d = base - boost - 1      # must be 3\nline_e = base * boost + 2      # must be 25\n",
+  "hints": [
+    "`**` beats `*` beats `+` and `-`, and when operators tie they run left to right. Each comment tells you where that default order is wrong.",
+    "Parentheses always win: put them around the part that must happen first. For `line_b` the exponent itself needs the addition, so the addition goes inside the exponent's parentheses.",
+    "Watch the unary minus in `line_c`: `-base ** 2` means `-(base ** 2)`. To square the negative base you must parenthesise the base. And `line_d` groups left to right as `(base - boost) - 1`, so group the subtraction you actually want first."
+  ],
+  "solution": "base = 5\nboost = 3\n\nline_a = (base + boost) * 2\nline_b = base ** (2 + boost)\nline_c = (-base) ** 2\nline_d = base - (boost - 1)\nline_e = base * (boost + 2)\n",
+  "tests": [
+    {
+      "name": "line_a is 16",
+      "code": "eq(line_a, 16, 'base + boost * 2 is 11; (base + boost) * 2 is 16')"
+    },
+    {
+      "name": "line_b is 3125",
+      "code": "eq(line_b, 3125, 'base ** 2 + boost is 28; base ** (2 + boost) is 3125')"
+    },
+    {
+      "name": "line_c is 25",
+      "code": "eq(line_c, 25, '-base ** 2 is -25; (-base) ** 2 is 25')"
+    },
+    {
+      "name": "line_d is 3",
+      "code": "eq(line_d, 3, 'base - boost - 1 is 1; base - (boost - 1) is 3')"
+    },
+    {
+      "name": "line_e is 25",
+      "code": "eq(line_e, 25, 'base * boost + 2 is 17; base * (boost + 2) is 25')"
+    },
+    {
+      "name": "the unary minus is on the outside of the square",
+      "code": "ne(line_c, -25, 'the parentheses must go around the base, not around the whole power')",
+      "hidden": true
+    },
+    {
+      "name": "every line is an int",
+      "code": "check(isinstance(line_a, int) and isinstance(line_b, int) and isinstance(line_c, int) and isinstance(line_d, int) and isinstance(line_e, int), 'powers and products of ints stay ints - do not introduce floats')",
+      "hidden": true
+    },
+    {
+      "name": "subtraction still groups left to right",
+      "code": "ne(line_d, 1, 'without new parentheses 5 - 3 - 1 is 1, not 3')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "base = 5\nboost = 3\n\nline_a = base + boost * 2\nline_b = base ** (2 + boost)\nline_c = (-base) ** 2\nline_d = base - (boost - 1)\nline_e = base * (boost + 2)\n",
+      "reason": "line_a was left alone: multiplication happens before addition, giving 11 instead of 16"
+    },
+    {
+      "code": "base = 5\nboost = 3\n\nline_a = (base + boost) * 2\nline_b = base ** (2 + boost)\nline_c = -(base ** 2)\nline_d = base - (boost - 1)\nline_e = base * (boost + 2)\n",
+      "reason": "line_c parenthesised the whole power instead of the base, keeping the result at -25"
+    },
+    {
+      "code": "base = 5\nboost = 3\n\nline_a = (base + boost) * 2\nline_b = base ** (2 + boost)\nline_c = (-base) ** 2\nline_d = (base - boost) - 1\nline_e = base * (boost + 2)\n",
+      "reason": "line_d kept the default left-to-right grouping, which is 1 instead of 3"
+    }
+  ]
+}

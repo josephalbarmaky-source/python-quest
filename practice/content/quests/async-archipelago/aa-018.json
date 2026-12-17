@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-018",
+  "region": "async-archipelago",
+  "order": 18,
+  "kind": "quest",
+  "title": "Writing the Chart",
+  "concepts": ["files", "lists"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Reading the tide charts was half the job. The other half is drawing them: the keeper must write today's rows back to the chart so tomorrow's keeper can read them. She has watched apprentices build the lines by hand - commas, quotes, a prayer - and she has watched the prayer fail the moment a place name contains a comma.\n\n\"A chart is a conversation between writers and readers,\" she says. \"If you write with the same module I read with, the commas behave. Write the rows. Then write the named records: the header comes from the field names, and the values follow their names, not their positions.\"",
+  "brief": "Write two functions with the `csv` module:\n\n- `write_table(filename, rows)` - open for writing (`newline=\"\"`), use `csv.writer` and write every row.\n- `write_records(filename, records, fieldnames)` - use `csv.DictWriter`, write the header row (`writeheader()`), then every record.\n\n```python\nwrite_table('out.csv', [['a', 'b'], ['c', 'd']])\n# file:\n# a,b\n# c,d\n\nwrite_records('out.csv', [{'name': 'Ada', 'score': 3}], ['name', 'score'])\n# file:\n# name,score\n# Ada,3\n```",
+  "starter_code": "import csv\n\n\ndef write_table(filename, rows):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        # TODO: write all the rows\n        pass\n\n\ndef write_records(filename, records, fieldnames):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.DictWriter(handle, fieldnames=fieldnames)\n        # TODO: header, then records\n        pass\n",
+  "hints": [
+    "`csv.writer(handle).writerows(rows)` writes a list of rows in one go (or use a loop with `writerow`).",
+    "A DictWriter needs its field names at construction, and `writeheader()` writes them as the first row.",
+    "`writer.writerows(records)` writes dict rows by looking up each field name in each record."
+  ],
+  "solution": "import csv\n\n\ndef write_table(filename, rows):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerows(rows)\n\n\ndef write_records(filename, records, fieldnames):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.DictWriter(handle, fieldnames=fieldnames)\n        writer.writeheader()\n        writer.writerows(records)\n",
+  "tests": [
+    {
+      "name": "rows round-trip",
+      "code": "write_table('out.csv', [['a', 'b'], ['c', 'd']])\nwith open('out.csv', newline='') as handle:\n    eq(list(csv.reader(handle)), [['a', 'b'], ['c', 'd']])\nimport os\nos.remove('out.csv')"
+    },
+    {
+      "name": "records get a header",
+      "code": "write_records('out.csv', [{'name': 'Ada', 'score': 3}], ['name', 'score'])\nwith open('out.csv', newline='') as handle:\n    rows = list(csv.reader(handle))\neq(rows[0], ['name', 'score'])\neq(rows[1], ['Ada', '3'])\nimport os\nos.remove('out.csv')"
+    },
+    {
+      "name": "a comma in a value survives",
+      "code": "write_table('out.csv', [['Dock, East', 'ferry']])\nwith open('out.csv', newline='') as handle:\n    eq(list(csv.reader(handle)), [['Dock, East', 'ferry']])\nimport os\nos.remove('out.csv')",
+      "hidden": true
+    },
+    {
+      "name": "several records keep their order",
+      "code": "records = [{'k': 'one', 'v': 1}, {'k': 'two', 'v': 2}]\nwrite_records('out.csv', records, ['k', 'v'])\nwith open('out.csv', newline='') as handle:\n    eq(list(csv.reader(handle)), [['k', 'v'], ['one', '1'], ['two', '2']])\nimport os\nos.remove('out.csv')",
+      "hidden": true
+    },
+    {
+      "name": "no rows means an empty file",
+      "code": "write_table('out.csv', [])\nwith open('out.csv', newline='') as handle:\n    eq(list(csv.reader(handle)), [])\nimport os\nos.remove('out.csv')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def write_table(filename, rows):\n    with open(filename, \"w\") as handle:\n        for row in rows:\n            handle.write(','.join(row) + '\\n')\n\n\ndef write_records(filename, records, fieldnames):\n    with open(filename, \"w\") as handle:\n        handle.write(','.join(fieldnames) + '\\n')\n        for record in records:\n            handle.write(','.join(str(record[name]) for name in fieldnames) + '\\n')\n",
+      "reason": "joins by hand, so a value containing a comma is written as two fields"
+    },
+    {
+      "code": "import csv\n\n\ndef write_table(filename, rows):\n    with open(filename, \"w\", newline=\"\") as handle:\n        csv.writer(handle).writerows(rows)\n\n\ndef write_records(filename, records, fieldnames):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.DictWriter(handle, fieldnames=fieldnames)\n        writer.writerows(records)\n",
+      "reason": "never writes the header row"
+    },
+    {
+      "code": "import csv\n\n\ndef write_table(filename, rows):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow(rows)\n\n\ndef write_records(filename, records, fieldnames):\n    with open(filename, \"w\", newline=\"\") as handle:\n        writer = csv.DictWriter(handle, fieldnames=fieldnames)\n        writer.writeheader()\n        writer.writerows(records)\n",
+      "reason": "writes the whole list as one row instead of writing each row"
+    }
+  ]
+}

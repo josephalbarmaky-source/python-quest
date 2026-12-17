@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-032",
+  "region": "loop-forest",
+  "order": 32,
+  "kind": "quest",
+  "title": "Filter the Harvest",
+  "concepts": ["for", "if", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The berry harvest comes in all sweetnesses, and the ranger's pie only wants the ripe ones. Sorting them by hand is how you lose an afternoon and half the berries. So the basket gets walked once, and each berry answers one question: are you sweet enough?\n\n\"A filter is just a walk with an opinion,\" says the pie-keeper, tying on an apron. \"Look at each one. If it makes the cut, put it in the new basket. If not, leave it where it lies. The old basket never changes - we only add to the new one.\"",
+  "brief": "Write `ripe_berries(berries, minimum)`:\n\n- `berries` is a list of integer sweetness scores.\n- Return a **new list** with only the berries whose score is `>= minimum`, in their original order.\n- The minimum itself counts as ripe.\n- An empty basket returns `[]`.\n- Do not remove anything from `berries`.\n\n```python\nripe_berries([1, 5, 3, 7], 5) -> [5, 7]\nripe_berries([1, 2], 5) -> []\n```",
+  "starter_code": "def ripe_berries(berries, minimum):\n    \"\"\"Keep only the berries at least as sweet as minimum.\n\n    ripe_berries([1, 5, 3, 7], 5) -> [5, 7]\n    \"\"\"\n    ripe = []\n    for berry in berries:\n        # TODO: if berry is at least minimum, append it to ripe.\n        pass\n    return ripe\n",
+  "hints": [
+    "One walk, one decision per berry. You are not changing the berries - you are choosing which ones get copied into a second basket.",
+    "Keep `ripe = []` before the loop. Inside: `if berry >= minimum:` then append. The `>=` matters - a berry exactly at the minimum is ripe.",
+    "Berries that fail the test are simply skipped by the if. Return `ripe` after the loop; if nothing passed, it is still the empty list you started with."
+  ],
+  "solution": "def ripe_berries(berries, minimum):\n    ripe = []\n    for berry in berries:\n        if berry >= minimum:\n            ripe.append(berry)\n    return ripe\n",
+  "tests": [
+    {
+      "name": "only the sweetest berries are kept",
+      "code": "eq(ripe_berries([1, 5, 3, 7], 5), [5, 7])"
+    },
+    {
+      "name": "the minimum berry is ripe enough",
+      "code": "eq(ripe_berries([5], 5), [5])"
+    },
+    {
+      "name": "nothing is ripe",
+      "code": "eq(ripe_berries([1, 2], 5), [])"
+    },
+    {
+      "name": "an empty basket stays empty",
+      "code": "eq(ripe_berries([], 3), [])"
+    },
+    {
+      "name": "order is preserved",
+      "code": "eq(ripe_berries([4, 2, 4, 1, 4], 2), [4, 2, 4, 4])"
+    },
+    {
+      "name": "negative scores can still be ripe",
+      "code": "eq(ripe_berries([-3, -1, -5], -3), [-3, -1])",
+      "hidden": true
+    },
+    {
+      "name": "the basket is not changed",
+      "code": "berries = [1, 9, 2]\nripe_berries(berries, 5)\neq(berries, [1, 9, 2])",
+      "hidden": true
+    },
+    {
+      "name": "duplicates are all kept",
+      "code": "eq(ripe_berries([4, 4, 1], 2), [4, 4])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def ripe_berries(berries, minimum):\n    ripe = []\n    for berry in berries:\n        if berry > minimum:\n            ripe.append(berry)\n    return ripe\n",
+      "reason": "uses > instead of >=, so a berry exactly at the minimum is left behind"
+    },
+    {
+      "code": "def ripe_berries(berries, minimum):\n    ripe = []\n    for berry in berries:\n        if berry < minimum:\n            ripe.append(berry)\n    return ripe\n",
+      "reason": "keeps the unripe berries - the condition is backwards"
+    },
+    {
+      "code": "def ripe_berries(berries, minimum):\n    ripe = []\n    for berry in berries:\n        if berry >= minimum:\n            ripe = [berry]\n    return ripe\n",
+      "reason": "reassigns the basket instead of appending, so only the last ripe berry survives"
+    }
+  ]
+}

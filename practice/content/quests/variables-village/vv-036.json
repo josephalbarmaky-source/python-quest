@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "vv-036",
+  "region": "variables-village",
+  "order": 36,
+  "kind": "quest",
+  "title": "Is It a Number?",
+  "concepts": ["string methods"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The census wizard of Variables Village has three baskets and a mountain of tokens: tally marks, names, and the strange mixed labels the merchants use, like `forty2`. \"Everything arrives as text,\" she says, \"even the numbers. `42` is not forty-two until you decide it is. My job is just to sort what each token is made of.\"\n\nShe points at the baskets. \"Digits only goes in the first. Letters only in the second. The third takes letters or digits, mixed is fine, but a space or a punctuation mark spoils the whole token. And the empty token? It goes in none of them. Nothing is not a number, not a word, and not a code.\"",
+  "brief": "Write four functions:\n\n- `is_number(text)` - `True` if `text` is non-empty and made only of digits.\n- `is_word(text)` - `True` if `text` is non-empty and made only of letters.\n- `is_code(text)` - `True` if `text` is non-empty and made only of letters or digits.\n- `classify(text)` - returns the tuple `(is_number(text), is_word(text), is_code(text))`.\n\nExamples:\n\n```python\nclassify(\"42\")      # (True, False, True)\nclassify(\"forty\")   # (False, True, True)\nclassify(\"forty2\")  # (False, False, True)\nclassify(\"4 2\")     # (False, False, False)\n```\n\nThe string methods are `isdigit`, `isalpha` and `isalnum`. Each one already returns `False` for the empty string, and each one is strict: a space, a minus sign or a dot makes the whole token fail.",
+  "starter_code": "def is_number(text):\n    # TODO: digits only.\n    return type(text) == int\n\n\ndef is_word(text):\n    # TODO: letters only.\n    return text.isalnum()\n\n\ndef is_code(text):\n    # TODO: letters or digits.\n    return text.isdigit() or text.isalpha()\n\n\ndef classify(text):\n    # TODO: return the three answers as a tuple.\n    return [is_number(text), is_word(text), is_code(text)]\n",
+  "hints": [
+    "Every token is a string, even `42` - so asking `type(text) == int` can never be true. Ask what characters it is made of instead.",
+    "`text.isdigit()` is True only when every character is a digit; `text.isalpha()` only for letters; `text.isalnum()` for letters or digits together. All three say False for `\"\"`.",
+    "For `classify`, return the three answers in one tuple: parentheses and commas, not square brackets. For `is_code`, reach for `isalnum` rather than combining `isdigit` and `isalpha` - `forty2` is neither, but it is alphanumeric."
+  ],
+  "solution": "def is_number(text):\n    return text.isdigit()\n\n\ndef is_word(text):\n    return text.isalpha()\n\n\ndef is_code(text):\n    return text.isalnum()\n\n\ndef classify(text):\n    return (is_number(text), is_word(text), is_code(text))\n",
+  "tests": [
+    {
+      "name": "digits are a number",
+      "code": "eq(classify('42'), (True, False, True))"
+    },
+    {
+      "name": "letters are a word",
+      "code": "eq(classify('forty'), (False, True, True))"
+    },
+    {
+      "name": "mixed tokens are codes",
+      "code": "eq(classify('forty2'), (False, False, True))"
+    },
+    {
+      "name": "a space is none of them",
+      "code": "eq(classify('4 2'), (False, False, False))"
+    },
+    {
+      "name": "punctuation breaks a code",
+      "code": "eq(is_code('abc!'), False)"
+    },
+    {
+      "name": "the empty string is none of them",
+      "code": "eq(classify(''), (False, False, False))",
+      "hidden": true
+    },
+    {
+      "name": "a minus sign is not a digit",
+      "code": "eq(is_number('-5'), False, 'isdigit only accepts 0-9')",
+      "hidden": true
+    },
+    {
+      "name": "a dot is not alphanumeric",
+      "code": "eq(classify('3.5'), (False, False, False))",
+      "hidden": true
+    },
+    {
+      "name": "classify returns a tuple",
+      "code": "check(isinstance(classify('x'), tuple), 'a tuple, not a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def is_number(text):\n    return type(text) == int\n\n\ndef is_word(text):\n    return text.isalpha()\n\n\ndef is_code(text):\n    return text.isalnum()\n\n\ndef classify(text):\n    return (is_number(text), is_word(text), is_code(text))\n",
+      "reason": "checks the type of the token, but every token arrives as a string"
+    },
+    {
+      "code": "def is_number(text):\n    return text.isdigit()\n\n\ndef is_word(text):\n    return text.isalnum()\n\n\ndef is_code(text):\n    return text.isalnum()\n\n\ndef classify(text):\n    return (is_number(text), is_word(text), is_code(text))\n",
+      "reason": "isalnum is not isalpha: forty2 is accepted as a word"
+    },
+    {
+      "code": "def is_number(text):\n    return text.isdigit()\n\n\ndef is_word(text):\n    return text.isalpha()\n\n\ndef is_code(text):\n    return text.isdigit() or text.isalpha()\n\n\ndef classify(text):\n    return (is_number(text), is_word(text), is_code(text))\n",
+      "reason": "digit-or-letter misses mixed tokens like forty2, which are alphanumeric"
+    },
+    {
+      "code": "def is_number(text):\n    return text.isdigit()\n\n\ndef is_word(text):\n    return text.isalpha()\n\n\ndef is_code(text):\n    return text.isalnum()\n\n\ndef classify(text):\n    return [is_number(text), is_word(text), is_code(text)]\n",
+      "reason": "returns a list instead of a tuple"
+    }
+  ]
+}

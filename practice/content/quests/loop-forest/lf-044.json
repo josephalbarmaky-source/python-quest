@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "lf-044",
+  "region": "loop-forest",
+  "order": 44,
+  "kind": "quest",
+  "title": "Chars of a Word",
+  "concepts": [
+    "strings",
+    "for"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The lettering moths of the eastern glade do not read words. They land on one character at a time, decide what it is, and fly on. A word to them is not a thing - it is a queue of tiny things, each with its own opinion.\n\n\"Walk a word the way a moth does,\" the ranger says, holding up a leaf with LOOP written on it. \"One letter per landing. Is it a vowel? Is it some other letter? Or is it neither - a number, a space, a punctuation mark? Count each kind and give me the three tallies. Uppercase letters are still letters; do not let the big ones fool you.\"",
+  "brief": "Write `inspect_word(word)`:\n\n- Return a tuple `(vowels, consonants, others)`.\n- **vowels**: the letters `a`, `e`, `i`, `o`, `u`, uppercase or lowercase.\n- **consonants**: every other letter (so `y` is a consonant).\n- **others**: anything that is not a letter - digits, spaces, punctuation.\n- An empty word gives `(0, 0, 0)`.\n\n```python\ninspect_word(\"Loop\") -> (2, 2, 0)     # o, o are vowels; L, p are consonants\ninspect_word(\"hi 3!\") -> (1, 1, 3)    # i; h; then space, 3, !\n```",
+  "starter_code": "def inspect_word(word):\n    \"\"\"Count vowels, consonants and everything else.\n\n    inspect_word(\"Loop\") -> (2, 2, 0)\n    \"\"\"\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        # TODO: decide what this character is and add it to the right tally.\n        pass\n    return (vowels, consonants, others)\n",
+  "hints": [
+    "One character per round of the loop. Lowercase it once, then ask three questions in order: is it a vowel, is it any other letter, or is it neither?",
+    "`char.lower() in \"aeiou\"` finds the vowels. `char.isalpha()` is True for every letter, so a letter that is not a vowel is a consonant. Everything that fails both falls to others.",
+    "The branch order matters: `if lower in \"aeiou\": vowels += 1`, `elif char.isalpha(): consonants += 1`, `else: others += 1`. If you check isalpha first, vowels get swallowed by the consonant branch."
+  ],
+  "solution": "def inspect_word(word):\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        lower = char.lower()\n        if lower in \"aeiou\":\n            vowels += 1\n        elif char.isalpha():\n            consonants += 1\n        else:\n            others += 1\n    return (vowels, consonants, others)\n",
+  "tests": [
+    {
+      "name": "vowels and consonants split",
+      "code": "eq(inspect_word('Loop'), (2, 2, 0))"
+    },
+    {
+      "name": "uppercase vowels count",
+      "code": "eq(inspect_word('AEIOU'), (5, 0, 0))"
+    },
+    {
+      "name": "an empty word is silent",
+      "code": "eq(inspect_word(''), (0, 0, 0))"
+    },
+    {
+      "name": "digits and punctuation are others",
+      "code": "eq(inspect_word('hi 3!'), (1, 1, 3))"
+    },
+    {
+      "name": "y is a consonant",
+      "code": "eq(inspect_word('myth'), (0, 4, 0))",
+      "hidden": true
+    },
+    {
+      "name": "mixed case counts the same",
+      "code": "eq(inspect_word('aA'), (2, 0, 0))",
+      "hidden": true
+    },
+    {
+      "name": "the answer is a tuple of three",
+      "code": "result = inspect_word('x')\ncheck(isinstance(result, tuple), 'return a tuple')\neq(len(result), 3)",
+      "hidden": true
+    },
+    {
+      "name": "only letters are vowels or consonants",
+      "code": "eq(inspect_word('123'), (0, 0, 3))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def inspect_word(word):\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        if char in \"aeiou\":\n            vowels += 1\n        elif char.isalpha():\n            consonants += 1\n        else:\n            others += 1\n    return (vowels, consonants, others)\n",
+      "reason": "compares without lowercasing, so uppercase vowels are counted as consonants (or others)"
+    },
+    {
+      "code": "def inspect_word(word):\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        if char.lower() in \"aeiou\":\n            vowels += 1\n        else:\n            consonants += 1\n    return (vowels, consonants, others)\n",
+      "reason": "treats everything that is not a vowel as a consonant - digits, spaces and punctuation are not letters"
+    },
+    {
+      "code": "def inspect_word(word):\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        if char.lower() in \"aeiou\":\n            vowels += 1\n        elif char.isalpha():\n            others += 1\n        else:\n            others += 1\n    return (vowels, consonants, others)\n",
+      "reason": "never increments consonants - non-vowel letters land in others, which stays at zero for consonants"
+    },
+    {
+      "code": "def inspect_word(word):\n    vowels = 0\n    consonants = 0\n    others = 0\n    for char in word:\n        lower = char.lower()\n        if lower in \"aeiouy\":\n            vowels += 1\n        elif char.isalpha():\n            consonants += 1\n        else:\n            others += 1\n    return (vowels, consonants, others)\n",
+      "reason": "treats y as a vowel, but the brief lists only a, e, i, o, u"
+    }
+  ]
+}

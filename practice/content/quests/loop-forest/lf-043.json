@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "lf-043",
+  "region": "loop-forest",
+  "order": 43,
+  "kind": "quest",
+  "title": "Unique Fireflies",
+  "concepts": ["sets", "for", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "At dusk the fireflies of Loop Forest blink their colours in a long, wandering stream: amber, green, amber, blue, amber. The ranger wants the stream cleaned for the lantern chart - one blink per colour, in the order each colour first appeared - and she wants to know which colours blinked more than once, because those are the ones worth following.\n\n\"A set is a pocket with no duplicates,\" she says. \"Throw a colour in twice and it is still one colour in there. But a set does not remember who came first, so you will need both: the pocket for remembering, the list for the answer.\"",
+  "brief": "Write two functions:\n\n**`unique_fireflies(glows)`**\n- `glows` is a list of strings (colour names).\n- Return a list of the distinct colours in **first-seen order**.\n- Return `[]` for an empty list.\n\n**`repeated_fireflies(glows)`**\n- Return a **set** of the colours that appear at least twice.\n- Return `set()` for an empty list or when nothing repeats.\n\nDo not change `glows`.\n\n```python\nunique_fireflies([\"amber\", \"green\", \"amber\", \"blue\"]) -> [\"amber\", \"green\", \"blue\"]\nrepeated_fireflies([\"amber\", \"green\", \"amber\"]) -> {\"amber\"}\n```",
+  "starter_code": "def unique_fireflies(glows):\n    \"\"\"Keep the first blink of each colour, in the order seen.\n\n    unique_fireflies([\"amber\", \"green\", \"amber\", \"blue\"])\n        -> [\"amber\", \"green\", \"blue\"]\n    \"\"\"\n    seen = set()\n    unique = []\n    for glow in glows:\n        # TODO: only keep a colour the first time it appears.\n        pass\n    return unique\n\n\ndef repeated_fireflies(glows):\n    \"\"\"Return the set of colours that blink more than once.\n\n    repeated_fireflies([\"amber\", \"green\", \"amber\"]) -> {\"amber\"}\n    \"\"\"\n    # TODO: remember what you have seen; a colour already in memory repeats.\n    return set()\n",
+  "hints": [
+    "The set is your memory of what you have already seen; the list is your answer. A colour joins the answer only if the memory says it is new.",
+    "The gate is `if glow not in seen:`. Inside the gate do both things: `seen.add(glow)` and `unique.append(glow)`. If you do only one, the next duplicate slips through or every colour looks new.",
+    "For repeats, keep two pockets: `seen` and `repeated`. If a colour is already in `seen`, add it to `repeated`; otherwise add it to `seen`. A colour that appears three times is still added to `repeated` once - it is a set."
+  ],
+  "solution": "def unique_fireflies(glows):\n    seen = set()\n    unique = []\n    for glow in glows:\n        if glow not in seen:\n            seen.add(glow)\n            unique.append(glow)\n    return unique\n\n\ndef repeated_fireflies(glows):\n    seen = set()\n    repeated = set()\n    for glow in glows:\n        if glow in seen:\n            repeated.add(glow)\n        else:\n            seen.add(glow)\n    return repeated\n",
+  "tests": [
+    {
+      "name": "each colour kept once",
+      "code": "eq(unique_fireflies(['amber', 'green', 'amber', 'blue']), ['amber', 'green', 'blue'])"
+    },
+    {
+      "name": "no fireflies, no colours",
+      "code": "eq(unique_fireflies([]), [])"
+    },
+    {
+      "name": "first-seen order is kept",
+      "code": "eq(unique_fireflies(['c', 'a', 'c', 'b']), ['c', 'a', 'b'])"
+    },
+    {
+      "name": "all different stays all different",
+      "code": "eq(unique_fireflies(['x', 'y']), ['x', 'y'])"
+    },
+    {
+      "name": "the glows are unchanged",
+      "code": "glows = ['a', 'a']\nunique_fireflies(glows)\neq(glows, ['a', 'a'])",
+      "hidden": true
+    },
+    {
+      "name": "the unique colours come back as a list",
+      "code": "result = unique_fireflies(['a', 'b'])\ncheck(isinstance(result, list), 'return a list')"
+    },
+    {
+      "name": "colours that blink twice are reported",
+      "code": "eq(repeated_fireflies(['amber', 'green', 'amber', 'green', 'blue']), {'amber', 'green'})"
+    },
+    {
+      "name": "nothing to repeat",
+      "code": "eq(repeated_fireflies([]), set())"
+    },
+    {
+      "name": "no repeats means an empty set",
+      "code": "eq(repeated_fireflies(['a', 'b']), set())",
+      "hidden": true
+    },
+    {
+      "name": "three blinks still count once",
+      "code": "eq(repeated_fireflies(['a', 'a', 'a']), {'a'})",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def unique_fireflies(glows):\n    seen = set()\n    unique = []\n    for glow in glows:\n        if glow not in seen:\n            seen.add(glow)\n        unique.append(glow)\n    return unique\n\n\ndef repeated_fireflies(glows):\n    seen = set()\n    repeated = set()\n    for glow in glows:\n        if glow in seen:\n            repeated.add(glow)\n        else:\n            seen.add(glow)\n    return repeated\n",
+      "reason": "appends outside the gate, so every duplicate is kept - the set is updated but never used to filter"
+    },
+    {
+      "code": "def unique_fireflies(glows):\n    seen = set()\n    unique = []\n    for glow in glows:\n        if glow not in seen:\n            unique.append(glow)\n    return unique\n\n\ndef repeated_fireflies(glows):\n    seen = set()\n    repeated = set()\n    for glow in glows:\n        if glow in seen:\n            repeated.add(glow)\n        else:\n            seen.add(glow)\n    return repeated\n",
+      "reason": "never adds anything to seen, so every colour always looks new and the list keeps its duplicates"
+    },
+    {
+      "code": "def unique_fireflies(glows):\n    seen = set()\n    unique = []\n    for glow in glows:\n        if glow not in seen:\n            seen.add(glow)\n            unique.append(glow)\n    return unique\n\n\ndef repeated_fireflies(glows):\n    repeated = set()\n    for glow in glows:\n        repeated.add(glow)\n    return repeated\n",
+      "reason": "reports every colour that appears at all - a colour seen once is not a repeat"
+    },
+    {
+      "code": "def unique_fireflies(glows):\n    seen = set()\n    unique = []\n    for glow in glows:\n        if glow not in seen:\n            seen.add(glow)\n            unique.append(glow)\n    return unique\n\n\ndef repeated_fireflies(glows):\n    seen = set()\n    repeated = []\n    for glow in glows:\n        if glow in seen:\n            repeated.append(glow)\n        else:\n            seen.add(glow)\n    return repeated\n",
+      "reason": "returns a list with one entry per repeat instead of the set of repeated colours"
+    }
+  ]
+}

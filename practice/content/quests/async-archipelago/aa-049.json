@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "id": "aa-049",
+  "region": "async-archipelago",
+  "order": 49,
+  "kind": "quest",
+  "title": "Don't Block the Deck",
+  "concepts": [
+    "asyncio",
+    "await"
+  ],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "Two scribes share the deck of the lighthouse. When one pauses to think, the other should get to write. That is the deal. But there is a kind of pause that does not hand the deck over: `time.sleep` sits on the deck and refuses to move until it is done, and the second scribe stands there fuming with an empty quill.\n\n\"`await asyncio.sleep` steps aside,\" the keeper explains. \"`time.sleep` blocks the whole loop - every task, every scribe, every lantern. Same number of seconds. Completely different deck.\" She hands you both versions and a sheet of paper. \"Show me the order of the words. That will tell the truth.\"",
+  "brief": "Write `async def interleave(blocking)`:\n\n- two inner async writers, A and B, each appending its first word (`\"a1\"` / `\"b1\"`), pausing, then appending its second (`\"a2\"` / `\"b2\"`),\n- the pause is `await asyncio.sleep(0.001)` when `blocking` is False, and `time.sleep(0.002)` when it is True,\n- run both writers with `asyncio.gather` and return the events list.\n\n```python\nasyncio.run(interleave(False))  # ['a1', 'b1', 'a2', 'b2']\nasyncio.run(interleave(True))   # ['a1', 'a2', 'b1', 'b2']\n```\n\nThe second order is the tell-tale: a blocking sleep never lets B start until A is done.",
+  "starter_code": "import asyncio\nimport time\n\n\nasync def interleave(blocking):\n    events = []\n\n    async def writer_a():\n        events.append(\"a1\")\n        # TODO: blocking ? time.sleep : await asyncio.sleep\n        events.append(\"a2\")\n\n    async def writer_b():\n        events.append(\"b1\")\n        # TODO: same pause\n        events.append(\"b2\")\n\n    # TODO: gather both writers\n    return events\n",
+  "hints": [
+    "`await asyncio.sleep(...)` yields to the event loop; `time.sleep(...)` does not - it freezes everything.",
+    "Branch on `blocking` in both writers so the two modes really differ.",
+    "`await asyncio.gather(writer_a(), writer_b())` starts both; without gather they run one after the other."
+  ],
+  "solution": "import asyncio\nimport time\n\n\nasync def interleave(blocking):\n    events = []\n\n    async def writer_a():\n        events.append(\"a1\")\n        if blocking:\n            time.sleep(0.002)\n        else:\n            await asyncio.sleep(0.001)\n        events.append(\"a2\")\n\n    async def writer_b():\n        events.append(\"b1\")\n        if blocking:\n            time.sleep(0.002)\n        else:\n            await asyncio.sleep(0.001)\n        events.append(\"b2\")\n\n    await asyncio.gather(writer_a(), writer_b())\n    return events\n",
+  "tests": [
+    {
+      "name": "the cooperative order",
+      "code": "import asyncio\neq(asyncio.run(interleave(False)), ['a1', 'b1', 'a2', 'b2'])"
+    },
+    {
+      "name": "the blocking order",
+      "code": "import asyncio\neq(asyncio.run(interleave(True)), ['a1', 'a2', 'b1', 'b2'])"
+    },
+    {
+      "name": "nothing is lost in either mode",
+      "code": "import asyncio\nfor blocking in (False, True):\n    eq(sorted(asyncio.run(interleave(blocking))), ['a1', 'a2', 'b1', 'b2'])",
+      "hidden": true
+    },
+    {
+      "name": "the result is a list",
+      "code": "import asyncio\ncheck(isinstance(asyncio.run(interleave(False)), list))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\nimport time\n\n\nasync def interleave(blocking):\n    events = []\n\n    async def writer_a():\n        events.append(\"a1\")\n        await asyncio.sleep(0.001)\n        events.append(\"a2\")\n\n    async def writer_b():\n        events.append(\"b1\")\n        await asyncio.sleep(0.001)\n        events.append(\"b2\")\n\n    await asyncio.gather(writer_a(), writer_b())\n    return events\n",
+      "reason": "ignores the blocking flag: the blocking mode shows the cooperative order anyway"
+    },
+    {
+      "code": "import asyncio\nimport time\n\n\nasync def interleave(blocking):\n    events = []\n\n    async def writer_a():\n        events.append(\"a1\")\n        time.sleep(0.002)\n        events.append(\"a2\")\n\n    async def writer_b():\n        events.append(\"b1\")\n        time.sleep(0.002)\n        events.append(\"b2\")\n\n    await asyncio.gather(writer_a(), writer_b())\n    return events\n",
+      "reason": "always blocks: the non-blocking mode never interleaves"
+    },
+    {
+      "code": "import asyncio\nimport time\n\n\nasync def interleave(blocking):\n    events = []\n\n    async def writer_a():\n        events.append(\"a1\")\n        if blocking:\n            time.sleep(0.002)\n        else:\n            await asyncio.sleep(0.001)\n        events.append(\"a2\")\n\n    async def writer_b():\n        events.append(\"b1\")\n        if blocking:\n            time.sleep(0.002)\n        else:\n            await asyncio.sleep(0.001)\n        events.append(\"b2\")\n\n    await writer_a()\n    await writer_b()\n    return events\n",
+      "reason": "awaits the writers one after another instead of gathering them, so even the cooperative mode never interleaves"
+    }
+  ]
+}

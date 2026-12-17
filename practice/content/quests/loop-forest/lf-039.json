@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-039",
+  "region": "loop-forest",
+  "order": 39,
+  "kind": "quest",
+  "title": "Comprehension with a Filter",
+  "concepts": ["comprehensions", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The grove has learned to keep things and to change things. Now it learns to be picky. A comprehension can carry a gate at the end: keep the item only if it passes. Names shorter than the gardener's minimum are not refused - they are simply never invited in.\n\n\"The gate goes last,\" says the gardener, measuring a fern. \"First you say what you want, then where it comes from, then who is allowed. Read it left to right like a sentence with a bouncer at the door. And the ones who do not pass? They are not errors. They are just not in the list.\"",
+  "brief": "Write `long_names(names, minimum_length)`:\n\n- `names` is a list of strings.\n- Return a **new list** of the names whose length is `>= minimum_length`, using a **list comprehension with an `if`**.\n- A name exactly at the minimum length is kept.\n- Return `[]` for an empty list.\n- Do not change `names`.\n\n```python\nlong_names([\"moss\", \"fern\", \"oak\"], 4) -> [\"moss\", \"fern\"]\nlong_names([\"a\", \"bc\"], 5) -> []\n```",
+  "starter_code": "def long_names(names, minimum_length):\n    \"\"\"Keep only names at least minimum_length characters long.\n\n    long_names([\"moss\", \"fern\", \"oak\"], 4) -> [\"moss\", \"fern\"]\n    \"\"\"\n    # TODO: the comprehension is missing its if gate.\n    return [name for name in names]\n",
+  "hints": [
+    "Start from the plain comprehension and add one gate at the end - only items that pass the gate make it into the list.",
+    "The gate goes after the `for` part: `[name for name in names if ...]`. Inside the if, test the length: `len(name) >= minimum_length`.",
+    "Order inside the brackets is always: expression, then for, then if. The expression at the front stays just `name` - the if decides who gets there, it does not change them."
+  ],
+  "solution": "def long_names(names, minimum_length):\n    return [name for name in names if len(name) >= minimum_length]\n",
+  "tests": [
+    {
+      "name": "only long names are kept",
+      "code": "eq(long_names(['moss', 'fern', 'oak'], 4), ['moss', 'fern'])"
+    },
+    {
+      "name": "the boundary length counts",
+      "code": "eq(long_names(['oak'], 3), ['oak'])"
+    },
+    {
+      "name": "nothing is long enough",
+      "code": "eq(long_names(['a', 'bc'], 5), [])"
+    },
+    {
+      "name": "an empty grove",
+      "code": "eq(long_names([], 2), [])"
+    },
+    {
+      "name": "order is preserved",
+      "code": "eq(long_names(['fern', 'moss', 'ivy'], 4), ['fern', 'moss'])"
+    },
+    {
+      "name": "exact length at the boundary",
+      "code": "eq(long_names(['ab'], 2), ['ab'])",
+      "hidden": true
+    },
+    {
+      "name": "the names are not changed",
+      "code": "names = ['moss', 'oak']\nlong_names(names, 4)\neq(names, ['moss', 'oak'])",
+      "hidden": true
+    },
+    {
+      "name": "empty strings are dropped",
+      "code": "eq(long_names(['', 'a'], 1), ['a'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def long_names(names, minimum_length):\n    return [len(name) for name in names if len(name) >= minimum_length]\n",
+      "reason": "returns the lengths instead of the names"
+    },
+    {
+      "code": "def long_names(names, minimum_length):\n    return [name for name in names if len(name) > minimum_length]\n",
+      "reason": "uses > so a name exactly at the minimum length is dropped"
+    },
+    {
+      "code": "def long_names(names, minimum_length):\n    return [name for name in names if len(name) < minimum_length]\n",
+      "reason": "keeps the short names - the condition is backwards"
+    }
+  ]
+}

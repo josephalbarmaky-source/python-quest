@@ -1,5 +1,3 @@
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
 
 import { levels } from "../../src/curriculum/index.js";
@@ -11,22 +9,11 @@ import {
   resolveStarterCode,
   runCodeWithPolicy,
 } from "./helpers/curriculum-test-utils.js";
+import { fixtures } from "../fixtures/v3/index.js";
 import { AppDriver } from "./helpers/app-driver.js";
 
 const referenceSolutions = new Map(
-  await Promise.all(
-    Array.from({ length: 100 }, async (_, index) => {
-      const levelId = index + 1;
-      const code = await readFile(
-        new URL(
-          `../fixtures/v2/reference-solutions/level-${String(levelId).padStart(2, "0")}.py`,
-          import.meta.url,
-        ),
-        "utf8",
-      );
-      return [levelId, code];
-    }),
-  ),
+  fixtures.map((fixture) => [fixture.levelId, fixture.reference]),
 );
 
 const BLOCKED_STARTER_FAILURES = new Set([
@@ -47,7 +34,7 @@ test("all declared examples execute in real Pyodide and produce exact output", a
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(100, referenceSolutions),
+    seedState: buildProgressThrough(levels.length, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -102,7 +89,7 @@ test("resolved starters fail with authored challenge feedback and do not unlock 
 }) => {
   const app = new AppDriver(page);
   await app.open({
-    seedState: buildProgressThrough(100, referenceSolutions),
+    seedState: buildProgressThrough(levels.length, referenceSolutions),
     clearStorage: true,
   });
   await expect(app.runtimeStatus).toHaveText("Python ready", {
@@ -110,6 +97,9 @@ test("resolved starters fail with authored challenge feedback and do not unlock 
   });
 
   for (const level of levels) {
+    // Project stages intentionally carry the previous demo, including its
+    // input() calls, so an EOF is expected there rather than a graded miss.
+    if (level.challenge.starter.kind === "carry-forward") continue;
     await app.goToLevel(level.id);
     const starterCode = resolveStarterCode(level, referenceSolutions);
     await app.setEditorCode(starterCode);

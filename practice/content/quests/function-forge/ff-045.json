@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ff-045",
+  "region": "function-forge",
+  "order": 45,
+  "kind": "quest",
+  "title": "Sort by a Key",
+  "concepts": ["sorting", "lambdas"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "Sorting by the thing itself is easy. Sorting by a property of the thing – length, lowercase name, the weight of its soul – needs a key: a small spell that runs once per item and says what to compare.\n\nThe smiths call this 'giving the herd a measuring stick'.",
+  "brief": "`sorted(values, key=fn)` sorts by whatever `fn` returns instead of by the value itself. The key function is called once per item, and ties keep their original order (sorting is stable).\n\nWrite:\n\n- `by_length(words)` – shortest word first.\n- `alphabetical(words)` – dictionary order ignoring case: `key=lambda s: s.lower()`.\n- `longest_first(words)` – longest word first, ties keeping their original order.\n\nEach function returns a new list; the input list is not changed.",
+  "starter_code": "def by_length(words):\n    # TODO: sort with key=len.\n    pass\n\n\ndef alphabetical(words):\n    # TODO: sort with a lambda that lowercases each word.\n    pass\n\n\ndef longest_first(words):\n    # TODO: sort by length, longest first.\n    pass\n",
+  "hints": [
+    "`key` is a function, not a value: `sorted(words, key=len)` compares the lengths. `sorted(words, key=len, reverse=True)` flips the order.",
+    "A lambda makes a tiny key inline: `key=lambda s: s.lower()` compares lowercase copies, so 'Banana' and 'apple' sort together.",
+    "`longest_first` is `sorted(words, key=len, reverse=True)`. `reverse=True` keeps ties stable – it does not reverse the tied items themselves."
+  ],
+  "solution": "def by_length(words):\n    return sorted(words, key=len)\n\n\ndef alphabetical(words):\n    return sorted(words, key=lambda s: s.lower())\n\n\ndef longest_first(words):\n    return sorted(words, key=len, reverse=True)\n",
+  "tests": [
+    {"name": "short words first", "code": "eq(by_length(['ccc', 'a', 'bb']), ['a', 'bb', 'ccc'])"},
+    {"name": "ties keep their order", "code": "eq(by_length(['bb', 'aa', 'c']), ['c', 'bb', 'aa'])"},
+    {"name": "dictionary order ignores case", "code": "eq(alphabetical(['apple', 'Banana', 'cherry']), ['apple', 'Banana', 'cherry'])"},
+    {"name": "longest first", "code": "eq(longest_first(['a', 'ccc', 'bb']), ['ccc', 'bb', 'a'])"},
+    {"name": "empty lists stay empty", "code": "eq(by_length([]), [])\neq(alphabetical([]), [])\neq(longest_first([]), [])"},
+    {"name": "case-insensitive ties are stable", "code": "eq(alphabetical(['b', 'A', 'a']), ['A', 'a', 'b'])", "hidden": true},
+    {"name": "the original list is untouched", "code": "words = ['bb', 'a']\neq(by_length(words), ['a', 'bb'])\neq(words, ['bb', 'a'])", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def by_length(words):\n    return sorted(words, key=str)\n\n\ndef alphabetical(words):\n    return sorted(words, key=lambda s: s.lower())\n\n\ndef longest_first(words):\n    return sorted(words, key=len, reverse=True)\n",
+      "reason": "sorts alphabetically instead of by length"
+    },
+    {
+      "code": "def by_length(words):\n    return sorted(words, key=len)\n\n\ndef alphabetical(words):\n    return sorted(words)\n\n\ndef longest_first(words):\n    return sorted(words, key=len, reverse=True)\n",
+      "reason": "plain sorted() compares capitals before lowercase"
+    },
+    {
+      "code": "def by_length(words):\n    return sorted(words, key=len)\n\n\ndef alphabetical(words):\n    return sorted(words, key=lambda s: s.lower())\n\n\ndef longest_first(words):\n    return sorted(words, key=len)\n",
+      "reason": "shortest first – reverse=True is missing"
+    }
+  ]
+}

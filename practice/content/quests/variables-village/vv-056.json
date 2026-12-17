@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "vv-056",
+  "region": "variables-village",
+  "order": 56,
+  "kind": "quest",
+  "title": "Two Gifts at Once",
+  "concepts": [
+    "assignment"
+  ],
+  "difficulty": 2,
+  "xp": 20,
+  "lore": "The gift stall in the market square is run by a very fast elf who refuses to wrap one present at a time. \"Two hands,\" she says, wiggling both. \"Two gifts. One motion.\" She demonstrates: a ribbon in the left hand, a bow in the right, and then - a blur - the bow is left and the ribbon is right. \"Multiple assignment,\" she says. \"The right side is packed first, then the left side is labelled. No extra box needed.\"\n\nOn the counter sits a gift ledger with a strange entry: `first = second = third = \"sealed\"`. Three labels, one gift. She hands you an apron. \"Show me you can pack, swap, and label. The Variable Dragon has been sniffing around the square, and I want my gifts ready.\"",
+  "brief": "Write three functions for the gift stall:\n\n- `swap(a, b)` returns the two values in swapped order, as a tuple, using one multiple-assignment line.\n- `split_gift(total)` returns a tuple `(half, rest)`: `half` is `total // 2` and `rest` is whatever remains. Use one multiple-assignment line, e.g. `half, rest = ..., ...`.\n- `label_everything(label)` returns a 3-tuple of the same label, created with chained assignment like `first = second = third = label`.\n\nNo loops, no conditionals - just assignment doing several things at once.\n\nThe tests check results, not style: any correct code passes, but the one-line assignments are the intended technique.",
+  "starter_code": "def swap(a, b):\n    # TODO: swap the two values with one multiple-assignment line.\n    return a, b\n\n\ndef split_gift(total):\n    # TODO: use multiple assignment: half gets the floor half, rest gets what remains.\n    return total, 0\n\n\ndef label_everything(label):\n    # TODO: use chained assignment: first = second = third = label.\n    return label\n",
+  "hints": [
+    "Multiple assignment packs the right-hand side first, then unpacks it into the names on the left. That is why `a, b = b, a` swaps without a temporary variable.",
+    "`a, b = b, a` swaps. `half, rest = total // 2, total - total // 2` computes both values from the old total before either name changes. `first = second = third = label` binds all three names to the same value in one line.",
+    "Each function is one assignment plus a return: swap with `a, b = b, a`; split with `half, rest = total // 2, total - total // 2`; label with a chained line for three names. Return tuples with commas: `return half, rest`."
+  ],
+  "solution": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef split_gift(total):\n    half, rest = total // 2, total - total // 2\n    return half, rest\n\n\ndef label_everything(label):\n    first = second = third = label\n    return first, second, third\n",
+  "tests": [
+    {
+      "name": "swaps two numbers",
+      "code": "eq(swap(1, 2), (2, 1))"
+    },
+    {
+      "name": "swaps strings too",
+      "code": "eq(swap('left', 'right'), ('right', 'left'))"
+    },
+    {
+      "name": "splits an even gift",
+      "code": "eq(split_gift(10), (5, 5))"
+    },
+    {
+      "name": "keeps the odd coin",
+      "code": "eq(split_gift(7), (3, 4), 'the rest gets the extra coin: 7 // 2 is 3, and 7 - 3 is 4')"
+    },
+    {
+      "name": "labels everything",
+      "code": "eq(label_everything('sealed'), ('sealed', 'sealed', 'sealed'))"
+    },
+    {
+      "name": "swap returns a tuple",
+      "code": "check(isinstance(swap(1, 2), tuple), 'return the pair as a tuple')",
+      "hidden": true
+    },
+    {
+      "name": "splits the smallest gifts",
+      "code": "eq(split_gift(0), (0, 0)) and eq(split_gift(1), (0, 1))",
+      "hidden": true
+    },
+    {
+      "name": "the swapped tuple unpacks back",
+      "code": "first, second = swap('a', 'b')\neq((first, second), ('b', 'a'), 'the returned tuple unpacks into the two names')",
+      "hidden": true
+    },
+    {
+      "name": "an empty label is still three labels",
+      "code": "eq(label_everything(''), ('', '', ''))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def swap(a, b):\n    return a, b\n\n\ndef split_gift(total):\n    half, rest = total // 2, total - total // 2\n    return half, rest\n\n\ndef label_everything(label):\n    first = second = third = label\n    return first, second, third\n",
+      "reason": "returns the values untouched: the swap never happened"
+    },
+    {
+      "code": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef split_gift(total):\n    half = total // 2\n    return half, half\n\n\ndef label_everything(label):\n    first = second = third = label\n    return first, second, third\n",
+      "reason": "gives both halves the same value and loses the remainder"
+    },
+    {
+      "code": "def swap(a, b):\n    a, b = b, a\n    return a, b\n\n\ndef split_gift(total):\n    half, rest = total // 2, total - total // 2\n    return half, rest\n\n\ndef label_everything(label):\n    return label\n",
+      "reason": "returns one label instead of a 3-tuple from chained assignment"
+    }
+  ]
+}

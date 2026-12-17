@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "oc-052",
+  "region": "oop-castle",
+  "order": 52,
+  "kind": "quest",
+  "title": "Building from Parts",
+  "concepts": ["composition"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "A wizard is not a staff. A wizard is not a spellbook. A wizard is a person holding a staff and carrying a book, and if either part is upgraded the wizard is still the same wizard. The court has been trying to model this with inheritance, which produced a class called `WizardStaffBookPerson` and three arguments at every dinner.\n\n\"Has-a,\" the archmage says, setting both objects on the table. \"The wizard has a staff for power and a book for knowledge. When he casts, he asks the book whether the spell exists, and if it does, the staff supplies the strength. Two parts, one small graph, no family tree.\"",
+  "brief": "Build the wizard from parts:\n\n- `Staff(power)` - stores the power.\n- `Spellbook(spells)` - stores a list of spell names; `knows(name)` returns whether the name is in the list (exact match).\n- `Wizard(staff, book)` - stores both as fields; `cast(name)`:\n  - returns `\"unknown spell\"` when the book does not know the spell,\n  - otherwise returns the staff's power.\n\n```python\nwizard = Wizard(Staff(5), Spellbook(['fire']))\nwizard.cast('fire')   # 5\nwizard.cast('ice')    # 'unknown spell'\n```",
+  "starter_code": "class Staff:\n    def __init__(self, power):\n        self.power = power\n\n\nclass Spellbook:\n    def __init__(self, spells):\n        self.spells = spells\n\n    def knows(self, name):\n        # TODO\n        return False\n\n\nclass Wizard:\n    def __init__(self, staff, book):\n        self.staff = staff\n        self.book = book\n\n    def cast(self, name):\n        # TODO: check the book, then return the staff's power\n        return 0\n",
+  "hints": [
+    "`knows` is one membership test: `name in self.spells`.",
+    "`cast` asks the book first and returns the unknown answer early if it says no.",
+    "The power comes from the part: `self.staff.power`."
+  ],
+  "solution": "class Staff:\n    def __init__(self, power):\n        self.power = power\n\n\nclass Spellbook:\n    def __init__(self, spells):\n        self.spells = spells\n\n    def knows(self, name):\n        return name in self.spells\n\n\nclass Wizard:\n    def __init__(self, staff, book):\n        self.staff = staff\n        self.book = book\n\n    def cast(self, name):\n        if not self.book.knows(name):\n            return \"unknown spell\"\n        return self.staff.power\n",
+  "tests": [
+    {
+      "name": "a known spell uses the staff",
+      "code": "eq(Wizard(Staff(5), Spellbook(['fire'])).cast('fire'), 5)"
+    },
+    {
+      "name": "an unknown spell is refused",
+      "code": "eq(Wizard(Staff(5), Spellbook(['fire'])).cast('ice'), 'unknown spell')"
+    },
+    {
+      "name": "a better staff casts harder",
+      "code": "wizard = Wizard(Staff(5), Spellbook(['fire']))\nwizard.staff = Staff(9)\neq(wizard.cast('fire'), 9)",
+      "hidden": true
+    },
+    {
+      "name": "a wizard is not a staff",
+      "code": "check(not isinstance(Wizard(Staff(1), Spellbook([])), Staff), 'composition is has-a')",
+      "hidden": true
+    },
+    {
+      "name": "spell names are exact",
+      "code": "eq(Wizard(Staff(3), Spellbook(['Fire'])).cast('fire'), 'unknown spell')",
+      "hidden": true
+    },
+    {
+      "name": "an empty book knows nothing",
+      "code": "eq(Wizard(Staff(3), Spellbook([])).cast('anything'), 'unknown spell')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Staff:\n    def __init__(self, power):\n        self.power = power\n\n\nclass Spellbook:\n    def __init__(self, spells):\n        self.spells = spells\n\n    def knows(self, name):\n        return name in self.spells\n\n\nclass Wizard(Staff):\n    def __init__(self, staff, book):\n        self.staff = staff\n        self.book = book\n\n    def cast(self, name):\n        if not self.book.knows(name):\n            return \"unknown spell\"\n        return self.staff.power\n",
+      "reason": "inherits from Staff instead of holding one - a wizard is not a staff"
+    },
+    {
+      "code": "class Staff:\n    def __init__(self, power):\n        self.power = power\n\n\nclass Spellbook:\n    def __init__(self, spells):\n        self.spells = spells\n\n    def knows(self, name):\n        return name in self.spells\n\n\nclass Wizard:\n    def __init__(self, staff, book):\n        self.staff = staff\n        self.book = book\n\n    def cast(self, name):\n        return self.staff.power\n",
+      "reason": "ignores the spellbook: any spell, known or not, casts"
+    },
+    {
+      "code": "class Staff:\n    def __init__(self, power):\n        self.power = power\n\n\nclass Spellbook:\n    def __init__(self, spells):\n        self.spells = spells\n\n    def knows(self, name):\n        return name in self.spells\n\n\nclass Wizard:\n    def __init__(self, staff, book):\n        self.staff = staff\n        self.book = book\n\n    def cast(self, name):\n        if not self.book.knows(name):\n            return \"unknown spell\"\n        return name\n",
+      "reason": "returns the spell name instead of the staff's power"
+    }
+  ]
+}

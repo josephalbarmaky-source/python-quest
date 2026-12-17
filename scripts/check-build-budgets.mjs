@@ -5,6 +5,7 @@ import { gzipSync } from "node:zlib";
 
 export const APP_SHELL_GZIP_BUDGET_BYTES = 220 * 1024;
 export const CSS_BUDGET_BYTES = 80 * 1024;
+export const ART_BUDGET_BYTES = 512 * 1024;
 
 const AUTHORIZED_EXCLUSION_NAMES = new Set([
   "codemirror",
@@ -179,6 +180,13 @@ export function analyzeBuildBudget({ distDirectory, manifest }) {
     file,
     bytes: statSync(join(resolvedDist, file)).size,
   }));
+  const artCounted = emittedFiles(resolvedDist)
+    .filter((file) => /\.(?:png|jpe?g|webp|avif|gif|svg)$/i.test(file))
+    .map((absolute) => ({
+      file: normalizedPath(relative(resolvedDist, absolute)),
+      bytes: statSync(absolute).size,
+    }))
+    .sort((left, right) => left.file.localeCompare(right.file));
   return {
     javascript: {
       counted,
@@ -192,6 +200,10 @@ export function analyzeBuildBudget({ distDirectory, manifest }) {
     css: {
       counted: cssCounted,
       bytes: cssCounted.reduce((total, file) => total + file.bytes, 0),
+    },
+    art: {
+      counted: artCounted,
+      bytes: artCounted.reduce((total, file) => total + file.bytes, 0),
     },
   };
 }
@@ -245,6 +257,10 @@ export function checkBuildBudgets({
   console.log(
     `CSS subtotal: ${kibibytes(report.css.bytes)} / ${kibibytes(CSS_BUDGET_BYTES)} uncompressed`,
   );
+  printFiles("Counted artwork:", report.art.counted, "bytes");
+  console.log(
+    `Artwork subtotal: ${kibibytes(report.art.bytes)} / ${kibibytes(ART_BUDGET_BYTES)} uncompressed`,
+  );
 
   const failures = [];
   if (report.javascript.gzipBytes > APP_SHELL_GZIP_BUDGET_BYTES) {
@@ -254,6 +270,11 @@ export function checkBuildBudgets({
   }
   if (report.css.bytes > CSS_BUDGET_BYTES) {
     failures.push(`CSS exceeds ${kibibytes(CSS_BUDGET_BYTES)} uncompressed`);
+  }
+  if (report.art.bytes > ART_BUDGET_BYTES) {
+    failures.push(
+      `artwork exceeds ${kibibytes(ART_BUDGET_BYTES)} uncompressed`,
+    );
   }
   if (failures.length > 0) {
     throw new Error(`Build budget failed: ${failures.join("; ")}`);

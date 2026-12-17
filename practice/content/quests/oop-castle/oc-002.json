@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "oc-002",
+  "region": "oop-castle",
+  "order": 2,
+  "kind": "quest",
+  "title": "The Blueprint Awakens",
+  "concepts": [
+    "classes",
+    "__init__"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The blueprints in the east wing are alive. A mason unrolls one across a table and taps a square labelled `__init__`. \"This is the moment of awakening,\" she says. \"A class is only a drawing until something is built from it - and when it is built, this little ritual runs by itself. Every room gets its name at birth, not afterwards.\"\n\nShe hands you two blank sketches. \"Wake two rooms. Give them different names, and prove to me they are not the same room wearing two hats.\"",
+  "brief": "Define a class `Room` with an `__init__` method:\n\n```python\ndef __init__(self, name):\n    ...\n```\n\nIt should store the given name on the instance as `self.name`.\n\nThen write `make_pair()` that:\n\n1. builds one room named `\"Sunset Chamber\"`,\n2. builds another named `\"Moonlit Cellar\"`,\n3. returns them as the tuple `(first, second)`.\n\nThe two rooms must be separate objects: renaming one must not rename the other.",
+  "starter_code": "class Room:\n    def __init__(self, name):\n        # TODO: store the name on this instance.\n        self.name = \"unnamed\"\n\n\ndef make_pair():\n    # TODO: build two rooms with different names and return them.\n    return ()\n",
+  "hints": [
+    "A class is a blueprint, but `__init__` is where each new instance gets its own details. It runs automatically every time you call `Room(...)`.",
+    "`self` is the instance being built. `self.name = name` hangs the value on that one object; `name = name` would only touch a local variable and vanish.",
+    "In `make_pair`, build `first = Room(\"Sunset Chamber\")` and `second = Room(\"Moonlit Cellar\")`, then `return first, second`. Two separate calls to `Room(...)` mean two separate objects."
+  ],
+  "solution": "class Room:\n    def __init__(self, name):\n        self.name = name\n\n\ndef make_pair():\n    first = Room(\"Sunset Chamber\")\n    second = Room(\"Moonlit Cellar\")\n    return first, second\n",
+  "tests": [
+    {
+      "name": "the first room is named",
+      "code": "first, second = make_pair()\neq(first.name, 'Sunset Chamber')"
+    },
+    {
+      "name": "the second room is named",
+      "code": "first, second = make_pair()\neq(second.name, 'Moonlit Cellar')"
+    },
+    {
+      "name": "both are Room instances",
+      "code": "first, second = make_pair()\ncheck(isinstance(first, Room) and isinstance(second, Room), 'make_pair should return two Room objects')"
+    },
+    {
+      "name": "the rooms are separate objects",
+      "code": "first, second = make_pair()\ncheck(first is not second, 'each room should be its own object')",
+      "hidden": true
+    },
+    {
+      "name": "renaming one room leaves the other alone",
+      "code": "first, second = make_pair()\nfirst.name = 'Changed'\neq(second.name, 'Moonlit Cellar', 'the rooms must not share their name')",
+      "hidden": true
+    },
+    {
+      "name": "every call builds fresh rooms",
+      "code": "check(make_pair()[0] is not make_pair()[0], 'make_pair should create new rooms each time')",
+      "hidden": true
+    },
+    {
+      "name": "the constructor stores any name it is given",
+      "code": "eq(Room('Kitchen').name, 'Kitchen')\neq(Room('Hall').name, 'Hall')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    def __init__(name):\n        self.name = name\n\n\ndef make_pair():\n    first = Room(\"Sunset Chamber\")\n    second = Room(\"Moonlit Cellar\")\n    return first, second\n",
+      "reason": "forgets `self` in the signature, so building a Room passes two arguments into one slot"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name):\n        self.name = \"Room\"\n\n\ndef make_pair():\n    return Room(\"Sunset Chamber\"), Room(\"Moonlit Cellar\")\n",
+      "reason": "ignores the name argument, so every room is called 'Room'"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name):\n        Room.name = name\n\n\ndef make_pair():\n    return Room(\"Sunset Chamber\"), Room(\"Moonlit Cellar\")\n",
+      "reason": "writes the name on the class instead of the instance, so the second room renames the first"
+    }
+  ]
+}

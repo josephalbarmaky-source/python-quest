@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-054",
+  "region": "async-archipelago",
+  "order": 54,
+  "kind": "quest",
+  "title": "Cancel with Grace",
+  "concepts": ["asyncio", "exceptions", "finally"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "A worker waits at an empty buoy with a hook in the water. Nothing comes. The keeper rings the bell: cancelled. A graceful worker does three things in order - notes the cancellation, tidies its hook in a `finally`, and passes the bell along so the foreman knows it really stopped. A graceless worker eats the bell and leaves the hook in the water.\n\n\"Write the graceful one,\" she says. \"And when you ring the bell from outside, catch it once more at the await. Two catches, one tidy-up, no hang.\"",
+  "brief": "Write:\n\n- `async def queue_worker(queue, events)` - `await queue.get()` inside a `try`. On `asyncio.CancelledError`: append `\"cancelled\"` and re-raise. In a `finally`: append `\"cleanup\"`.\n- `async def run_cancel()` - create the worker as a task on an empty queue, sleep 1 ms, cancel it, await it while catching `CancelledError`, and return the events.\n\n```python\nasyncio.run(run_cancel())   # ['cancelled', 'cleanup']\n```",
+  "starter_code": "import asyncio\n\n\nasync def queue_worker(queue, events):\n    try:\n        await queue.get()\n    except asyncio.CancelledError:\n        # TODO: log and re-raise\n        pass\n    finally:\n        # TODO: log the cleanup\n        pass\n\n\nasync def run_cancel():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    # TODO: sleep, cancel, await (catching CancelledError)\n    return events\n",
+  "hints": [
+    "The worker is stuck on `queue.get()` - cancelling it interrupts exactly there.",
+    "In the except: append 'cancelled' and `raise`. In the finally: append 'cleanup'.",
+    "In run_cancel, `task.cancel()` then `await task` inside try/except CancelledError."
+  ],
+  "solution": "import asyncio\n\n\nasync def queue_worker(queue, events):\n    try:\n        await queue.get()\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_cancel():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+  "tests": [
+    {
+      "name": "cancelled then cleanup",
+      "code": "import asyncio\neq(asyncio.run(run_cancel()), ['cancelled', 'cleanup'])"
+    },
+    {
+      "name": "the task is marked cancelled",
+      "code": "import asyncio\nasync def scenario():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return task.cancelled()\ncheck(asyncio.run(scenario()), 're-raise CancelledError')"
+    },
+    {
+      "name": "a worker that gets its message finishes cleanly",
+      "code": "import asyncio\nasync def scenario():\n    events = []\n    queue = asyncio.Queue()\n    await queue.put('x')\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    return task.done(), events\neq(asyncio.run(scenario()), (True, ['cleanup']))",
+      "hidden": true
+    },
+    {
+      "name": "the events are a list",
+      "code": "import asyncio\ncheck(isinstance(asyncio.run(run_cancel()), list))",
+      "hidden": true
+    },
+    {
+      "name": "nothing hangs",
+      "code": "import asyncio\nasyncio.run(asyncio.wait_for(run_cancel(), 1))\neq(True, True)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def queue_worker(queue, events):\n    try:\n        await queue.get()\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_cancel():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "swallows CancelledError, so the task is not marked cancelled"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def queue_worker(queue, events):\n    try:\n        await queue.get()\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n\n\nasync def run_cancel():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "no finally, so the cleanup entry never appears"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def queue_worker(queue, events):\n    try:\n        await queue.get()\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_cancel():\n    events = []\n    queue = asyncio.Queue()\n    task = asyncio.create_task(queue_worker(queue, events))\n    await asyncio.sleep(0.001)\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "never cancels the task, so run_cancel waits on the empty queue forever"
+    }
+  ]
+}

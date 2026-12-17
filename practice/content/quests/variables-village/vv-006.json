@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "vv-006",
+  "region": "variables-village",
+  "order": 6,
+  "kind": "quest",
+  "title": "The Same Name Twice",
+  "concepts": [
+    "reassignment",
+    "naming"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The inn has one sign and one name plate, reused all night long. Guests come, guests go, and the plate is wiped and rewritten each time. \"A name is a hook,\" says the innkeeper, hanging a fresh coat on it. \"You can hang a new coat there whenever you like. The old coat is gone. That is the whole trick, and the whole danger.\"\n\nTonight the count on the sign starts at one, and the mood on the plate starts sleepy. By morning, both should tell a different story.",
+  "brief": "Start with these two variables:\n\n```python\ncount = 1\nmood = \"sleepy\"\n```\n\nReassign the *same names* to follow the night, in order:\n\n1. Double `count` (use its current value).\n2. Add five guests to `count`.\n3. One guest leaves: subtract one from `count`.\n4. Change `mood` to `\"awake\"`, then change it again to `\"cheerful\"`.\n\nWhen you are done, `count` should be `6` and `mood` should be `\"cheerful\"`. Reuse the existing names; do not invent `count2` or `new_mood`.",
+  "starter_code": "count = 1\nmood = \"sleepy\"\n\n# TODO: reassign count: double it, add five, then subtract one.\n\n# TODO: reassign mood to \"awake\", then to \"cheerful\".\n",
+  "hints": [
+    "Reassignment means the right-hand side is worked out first, then the name on the left is pointed at the result: `count = count * 2` reads \"new count is old count doubled\".",
+    "You can reassign as many times as you like, one step at a time: `count = count + 5` uses whatever `count` holds at that moment.",
+    "Write three lines for count (times 2, plus 5, minus 1) and two lines for mood (\"awake\", then \"cheerful\"). The last value assigned to a name is the one that stays."
+  ],
+  "solution": "count = 1\nmood = \"sleepy\"\n\ncount = count * 2\ncount = count + 5\ncount = count - 1\n\nmood = \"awake\"\nmood = \"cheerful\"\n",
+  "tests": [
+    {
+      "name": "the count ends at six",
+      "code": "eq(count, 6, 'double 1, add 5, subtract 1: the final count is 6')"
+    },
+    {
+      "name": "the mood ends cheerful",
+      "code": "eq(mood, 'cheerful', 'the last mood assigned is the one that stays')"
+    },
+    {
+      "name": "the count is a whole number",
+      "code": "check(isinstance(count, int) and not isinstance(count, bool), 'count should be a plain int')"
+    },
+    {
+      "name": "the mood is a string",
+      "code": "check(isinstance(mood, str), 'mood should be a string')",
+      "hidden": true
+    },
+    {
+      "name": "both names really changed",
+      "code": "check(count != 1 and mood != 'sleepy', 'reassign the existing names instead of leaving them at their starting values')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "count = 1\nmood = \"sleepy\"\n\ncount2 = count * 2\ncount2 = count2 + 5\ncount2 = count2 - 1\nmood = \"cheerful\"\n",
+      "reason": "a new name was created instead of reassigning count, so count never changes"
+    },
+    {
+      "code": "count = 1\nmood = \"sleepy\"\n\ncount = count - 1\nmood = \"cheerful\"\n",
+      "reason": "only the last step was kept: 1 - 1 is 0, not 6"
+    },
+    {
+      "code": "count = 1\nmood = \"sleepy\"\n\ncount = count * 2\ncount = count + 5\nmood = \"awake\"\n",
+      "reason": "the guest never left (no minus one) and mood stopped at \"awake\""
+    }
+  ]
+}

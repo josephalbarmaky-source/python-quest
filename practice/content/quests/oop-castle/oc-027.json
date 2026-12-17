@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-027",
+  "region": "oop-castle",
+  "order": 27,
+  "kind": "quest",
+  "title": "How Many, How Heavy?",
+  "concepts": ["dunder methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle chest room has a rule older than the castle: an empty chest is a chest you can walk past, and a full chest is a chest you must carry. For years the guards tested this by lifting each chest, which is why the guards are shaped like guards.\n\nA young engineer has a better idea. \"Let the chest answer for itself,\" she says. \"Ask how heavy: it counts its contents. Ask whether it is worth carrying: it says yes or no. Then nobody has to lift anything.\"",
+  "brief": "Write a `Chest` class holding a list of contents:\n\n- `__len__(self)` returns how many things are inside,\n- `__bool__(self)` returns whether there is anything inside at all.\n\n```python\nchest = Chest(['rope', 'gem'])\nlen(chest)   # 2\nbool(chest)  # True\nbool(Chest([]))  # False\n```\n\n`__bool__` must return a real boolean.",
+  "starter_code": "class Chest:\n    def __init__(self, contents):\n        self.contents = contents\n\n    # TODO: __len__ and __bool__\n",
+  "hints": [
+    "`len(chest)` looks for `__len__`; `if chest:` or `bool(chest)` looks for `__bool__`.",
+    "Both answers come straight from `self.contents`: its length and whether it has any items.",
+    "`len(self.contents)` and `len(self.contents) > 0` - or `bool(self.contents)` - are all you need."
+  ],
+  "solution": "class Chest:\n    def __init__(self, contents):\n        self.contents = contents\n\n    def __len__(self):\n        return len(self.contents)\n\n    def __bool__(self):\n        return len(self.contents) > 0\n",
+  "tests": [
+    {
+      "name": "len counts the contents",
+      "code": "eq(len(Chest(['a', 'b'])), 2)"
+    },
+    {
+      "name": "an empty chest is falsy",
+      "code": "check(not Chest([]), 'an empty chest should be falsy')"
+    },
+    {
+      "name": "a full chest is truthy",
+      "code": "check(Chest(['x']), 'a full chest should be truthy')"
+    },
+    {
+      "name": "an empty chest has length zero",
+      "code": "eq(len(Chest([])), 0)",
+      "hidden": true
+    },
+    {
+      "name": "bool is a real boolean",
+      "code": "check(bool(Chest(['x'])) is True and bool(Chest([])) is False, 'return True/False, not the list')",
+      "hidden": true
+    },
+    {
+      "name": "an if statement uses the truthiness",
+      "code": "message = 'carry' if Chest(['gem']) else 'leave'\neq(message, 'carry')\nmessage = 'carry' if Chest([]) else 'leave'\neq(message, 'leave')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Chest:\n    def __init__(self, contents):\n        self.contents = contents\n\n    def __len__(self):\n        return len(self.contents)\n\n    def __bool__(self):\n        return self.contents\n",
+      "reason": "__bool__ returns the list itself instead of a boolean"
+    },
+    {
+      "code": "class Chest:\n    def __init__(self, contents):\n        self.contents = contents\n\n    def __len__(self):\n        return len(self.contents) + 1\n\n    def __bool__(self):\n        return len(self.contents) > 0\n",
+      "reason": "the length is off by one (an empty chest would have length 1)"
+    },
+    {
+      "code": "class Chest:\n    def __init__(self, contents):\n        self.contents = contents\n\n    def __len__(self):\n        return len(self.contents)\n\n    def __bool__(self):\n        return True\n",
+      "reason": "every chest is truthy, even the empty one"
+    }
+  ]
+}

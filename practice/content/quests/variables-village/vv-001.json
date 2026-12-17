@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "vv-001",
+  "region": "variables-village",
+  "order": 1,
+  "kind": "quest",
+  "title": "Hello, World!",
+  "concepts": ["print", "strings"],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The road into Variables Village is dusty and long, and the gatekeeper is... a gate. It has one job: greet travellers in the exact words the village has used for a hundred years. Say them wrong and the gate stays shut. Say them right and the whole valley wakes up.\n\nYour first spell is the humblest one in Python: print. It writes whatever you give it onto the screen. No wand required — just a pair of parentheses and a string.",
+  "brief": "Print exactly this line:\n\n```\nHello, world!\n```\n\nCapital `H`, a comma, a space, lowercase `w`, and an exclamation mark. Use `print(...)` with a string.",
+  "starter_code": "# The gatekeeper listens for one exact phrase.\n# TODO: print the greeting.\n",
+  "hints": [
+    "The gate only cares about what appears on screen: one line of text.",
+    "`print(\"some text\")` displays `some text`. The quotes tell Python where the string ends; they are not printed themselves.",
+    "Put the exact phrase `Hello, world!` between the quotes: capital H, comma, space, lowercase w, exclamation mark."
+  ],
+  "solution": "print(\"Hello, world!\")\n",
+  "tests": [
+    {
+      "name": "prints the greeting",
+      "code": "eq(captured.strip(), 'Hello, world!')"
+    },
+    {
+      "name": "prints exactly one line",
+      "code": "eq(len(captured.strip().splitlines()), 1, 'the greeting should be a single line')"
+    },
+    {
+      "name": "uses the right capitalisation",
+      "code": "check(captured.strip().startswith('Hello, '), 'the greeting should start with \"Hello, \"')"
+    },
+    {
+      "name": "no extra output",
+      "code": "eq(captured, 'Hello, world!\\n', 'print only the greeting, nothing else')",
+      "hidden": true
+    },
+    {
+      "name": "the quotes are not printed",
+      "code": "check('\\\"' not in captured, 'the quote characters are not part of the greeting')",
+      "hidden": true
+    },
+    {
+      "name": "output ends with a newline",
+      "code": "check(captured.endswith('\\n'), 'print() adds a newline at the end')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "print(\"hello, world!\")\n",
+      "reason": "lowercase h and w: Python is case-sensitive and so is the gate"
+    },
+    {
+      "code": "print(\"Hello world!\")\n",
+      "reason": "missing the comma after Hello"
+    },
+    {
+      "code": "print(\"Hello, world\")\n",
+      "reason": "missing the exclamation mark"
+    }
+  ]
+}

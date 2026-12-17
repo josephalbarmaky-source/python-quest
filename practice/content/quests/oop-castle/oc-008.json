@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "oc-008",
+  "region": "oop-castle",
+  "order": 8,
+  "kind": "quest",
+  "title": "Mixed Company",
+  "concepts": [
+    "attributes"
+  ],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "A traveller arrives at the gate with a name, an age, a height, a brave little nod and a bag of belongings. The gate clerk squints. \"An attribute can hold anything,\" he says. \"A word, a number, a yes-or-no, even a list. The object does not care. It just hangs each thing on a name.\"\n\nHe hands you a form. \"But I do care about shapes. Tell me, for each thing this traveller carries, what kind of thing it is.\"",
+  "brief": "Define `Traveller` with:\n\n```python\ndef __init__(self, name, age, height, is_brave, belongings):\n```\n\nIt stores all five values as attributes of the same names.\n\nThen write `type_report(traveller)` that returns a dict mapping each attribute name to its **type name** as a string:\n\n```python\n{\n    \"name\": \"str\",\n    \"age\": \"int\",\n    \"height\": \"float\",\n    \"is_brave\": \"bool\",\n    \"belongings\": \"list\",\n}\n```\n\nCompute each entry from the object with `type(value).__name__` - never hardcode it. A whole-number float is still a float, and a boolean is not an int even though Python is friendly about it.",
+  "starter_code": "class Traveller:\n    def __init__(self, name, age, height, is_brave, belongings):\n        # TODO: store all five attributes.\n        self.name = name\n\n\ndef type_report(traveller):\n    # TODO: describe each attribute's type.\n    return {}\n",
+  "hints": [
+    "Each attribute has a value and a type. The value is what you stored; the type is what kind of thing it is.",
+    "`type(7).__name__` is `'int'`, `type('7').__name__` is `'str'`, `type(7.0).__name__` is `'float'`. A bool reports `'bool'` even though Python treats it like an int in arithmetic.",
+    "Store all five arguments on `self` first, then build the dict entry by entry: `\"age\": type(traveller.age).__name__`, and so on."
+  ],
+  "solution": "class Traveller:\n    def __init__(self, name, age, height, is_brave, belongings):\n        self.name = name\n        self.age = age\n        self.height = height\n        self.is_brave = is_brave\n        self.belongings = belongings\n\n\ndef type_report(traveller):\n    return {\n        \"name\": type(traveller.name).__name__,\n        \"age\": type(traveller.age).__name__,\n        \"height\": type(traveller.height).__name__,\n        \"is_brave\": type(traveller.is_brave).__name__,\n        \"belongings\": type(traveller.belongings).__name__,\n    }\n",
+  "tests": [
+    {
+      "name": "the name is a string",
+      "code": "traveller = Traveller('Mira', 30, 1.7, True, ['map'])\neq(type_report(traveller)['name'], 'str')"
+    },
+    {
+      "name": "the age is an int",
+      "code": "traveller = Traveller('Mira', 30, 1.7, True, ['map'])\neq(type_report(traveller)['age'], 'int')"
+    },
+    {
+      "name": "the height is a float",
+      "code": "traveller = Traveller('Mira', 30, 1.7, True, ['map'])\neq(type_report(traveller)['height'], 'float')"
+    },
+    {
+      "name": "bravery is a bool",
+      "code": "traveller = Traveller('Mira', 30, 1.7, True, ['map'])\neq(type_report(traveller)['is_brave'], 'bool')"
+    },
+    {
+      "name": "belongings are a list",
+      "code": "traveller = Traveller('Mira', 30, 1.7, True, ['map'])\neq(type_report(traveller)['belongings'], 'list')"
+    },
+    {
+      "name": "a whole-number float stays a float",
+      "code": "traveller = Traveller('A', 1, 2.0, False, [])\neq(type_report(traveller)['height'], 'float', '2.0 is a float even without a decimal part')",
+      "hidden": true
+    },
+    {
+      "name": "an empty bag is still a list",
+      "code": "traveller = Traveller('A', 1, 1.0, False, [])\neq(type_report(traveller)['belongings'], 'list')",
+      "hidden": true
+    },
+    {
+      "name": "the traveller keeps what it was given",
+      "code": "bag = ['rope']\ntraveller = Traveller('A', 7, 1.5, False, bag)\neq((traveller.name, traveller.age, traveller.height, traveller.is_brave), ('A', 7, 1.5, False))\neq(traveller.belongings, ['rope'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Traveller:\n    def __init__(self, name, age, height, is_brave, belongings):\n        self.name = name\n        self.age = age\n        self.height = height\n        self.is_brave = is_brave\n        self.belongings = belongings\n\n\ndef type_report(traveller):\n    return {\n        \"name\": type(traveller.name),\n        \"age\": type(traveller.age),\n        \"height\": type(traveller.height),\n        \"is_brave\": type(traveller.is_brave),\n        \"belongings\": type(traveller.belongings),\n    }\n",
+      "reason": "returns the type objects themselves; the brief asks for their names as strings"
+    },
+    {
+      "code": "class Traveller:\n    def __init__(self, name, age, height, is_brave, belongings):\n        self.name = name\n        self.age = age\n        self.height = int(height)\n        self.is_brave = is_brave\n        self.belongings = belongings\n\n\ndef type_report(traveller):\n    return {\n        \"name\": type(traveller.name).__name__,\n        \"age\": type(traveller.age).__name__,\n        \"height\": type(traveller.height).__name__,\n        \"is_brave\": type(traveller.is_brave).__name__,\n        \"belongings\": type(traveller.belongings).__name__,\n    }\n",
+      "reason": "truncates the height to an int, so 1.7 becomes 1 and the float disappears"
+    },
+    {
+      "code": "class Traveller:\n    def __init__(self, name, age, height, is_brave, belongings):\n        self.name = name\n        self.age = age\n        self.height = height\n        self.is_brave = is_brave\n        self.belongings = belongings\n\n\ndef type_report(traveller):\n    return {\n        \"name\": \"str\",\n        \"age\": \"int\",\n        \"height\": \"float\",\n        \"is_brave\": \"int\",\n        \"belongings\": \"list\",\n    }\n",
+      "reason": "hardcodes the report and calls the boolean an int - bool is a kind of int, but its type name is 'bool'"
+    }
+  ]
+}

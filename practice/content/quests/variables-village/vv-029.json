@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-029",
+  "region": "variables-village",
+  "order": 29,
+  "kind": "quest",
+  "title": "All the Truths at Once",
+  "concepts": ["booleans", "operators"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The gate of Variables Village has a new keeper, and it is a committee: three stone faces that each answer yes or no. The first asks if you are old enough *and* rich enough. The second asks if you are rich *or* merely carrying a map. The third is the unpleasant one - it asks if you are lost, and it accepts only a real yes or no.\n\nAn old adventurer hands you a folded note. \"Booleans are just answers,\" it says. \"`and` wants both. `or` wants one. `not` flips. And a chain like `1 < age < 20` is two comparisons sharing a middle.\"",
+  "brief": "Given:\n\n```python\nage = 12\ngold = 1\nhas_map = True\n```\n\nCompute these booleans:\n\n- `can_ride` - `age` is at least 10 **and** `gold` is at least 3\n- `is_rich` - `gold` is more than 100 **or** you have a map\n- `is_lost` - the opposite of having a map\n- `needs_rest` - `age` is more than 15 **and** `gold` is less than 3\n\nThen write two functions so the gate can judge any traveller:\n\n- `in_range(age)` - `True` when `age` is strictly between 1 and 20. Use a chained comparison: `1 < age < 20`.\n- `young_or_brave(age, has_map, gold)` - `True` when `age` is less than 15 **and** either `has_map` or `gold` is more than 10. Parenthesise the `or` half.\n\n```python\nin_range(0)                   # False - 0 is not above 1\nyoung_or_brave(20, False, 20)  # False - not young, however brave\n```",
+  "starter_code": "age = 12\ngold = 1\nhas_map = True\n\n# TODO: old enough AND rich enough.\ncan_ride = False\n\n# TODO: very rich OR carrying a map.\nis_rich = False\n\n# TODO: the opposite of has_map.\nis_lost = False\n\n# TODO: a chained comparison: 1 < age < 20.\nin_range = False\n\n# TODO: older than 15 AND poor.\nneeds_rest = False\n\n# TODO: young AND (has a map OR rich).\nyoung_or_brave = False\n",
+  "hints": [
+    "Read each expression like a sentence: `and` needs both sides true, `or` needs only one, and `not` flips the answer.",
+    "A chained comparison `1 < age < 20` means `1 < age and age < 20` - Python compares the middle value with both neighbours.",
+    "`gold` is 1, so `gold >= 3` is False. Check `can_ride`: with `and` the whole thing is False; with `or` it would wrongly be True."
+  ],
+  "solution": "age = 12\ngold = 1\nhas_map = True\n\ncan_ride = age >= 10 and gold >= 3\nis_rich = gold > 100 or has_map\nis_lost = not has_map\nin_range = 1 < age < 20\nneeds_rest = age > 15 and gold < 3\nyoung_or_brave = age < 15 and (has_map or gold > 10)\n",
+  "tests": [
+    {
+      "name": "can_ride is False",
+      "code": "eq(can_ride, False, 'age is fine but gold is only 1: and needs both')"
+    },
+    {
+      "name": "is_rich is True",
+      "code": "eq(is_rich, True, 'the map alone makes this true')"
+    },
+    {
+      "name": "is_lost is False",
+      "code": "eq(is_lost, False, 'you do have the map')"
+    },
+    {
+      "name": "in_range is True",
+      "code": "eq(in_range, True, '12 is between 1 and 20')"
+    },
+    {
+      "name": "needs_rest is False",
+      "code": "eq(needs_rest, False, '12 is not older than 15, so the and fails')"
+    },
+    {
+      "name": "young_or_brave is True",
+      "code": "eq(young_or_brave, True, '12 is under 15 and the map makes the bracket true')"
+    },
+    {
+      "name": "the answers are real booleans",
+      "code": "check(isinstance(can_ride, bool) and isinstance(is_rich, bool) and isinstance(is_lost, bool), 'comparisons return bools - do not assign 0 or 1')",
+      "hidden": true
+    },
+    {
+      "name": "in_range is exactly True",
+      "code": "check(in_range is True, 'a chained comparison gives a real bool, not a number')",
+      "hidden": true
+    },
+    {
+      "name": "needs_rest is exactly False",
+      "code": "check(needs_rest is False, 'or would wrongly make this true; the brief says and')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "age = 12\ngold = 1\nhas_map = True\n\ncan_ride = age >= 10 or gold >= 3\nis_rich = gold > 100 or has_map\nis_lost = not has_map\nin_range = 1 < age < 20\nneeds_rest = age > 15 and gold < 3\nyoung_or_brave = age < 15 and (has_map or gold > 10)\n",
+      "reason": "uses or for can_ride: with only 1 gold, or is true when and should be false"
+    },
+    {
+      "code": "age = 12\ngold = 1\nhas_map = True\n\ncan_ride = age >= 10 and gold >= 3\nis_rich = gold > 100 or has_map\nis_lost = has_map\nin_range = 1 < age < 20\nneeds_rest = age > 15 and gold < 3\nyoung_or_brave = age < 15 and (has_map or gold > 10)\n",
+      "reason": "forgets the not: is_lost should be the opposite of having a map"
+    },
+    {
+      "code": "age = 12\ngold = 1\nhas_map = True\n\ncan_ride = age >= 10 and gold >= 3\nis_rich = gold > 100 or has_map\nis_lost = not has_map\nin_range = 1 < age < 20\nneeds_rest = age > 15 or gold < 3\nyoung_or_brave = age < 15 and (has_map or gold > 10)\n",
+      "reason": "uses or for needs_rest: gold is low, but age is not over 15, so the answer should be False"
+    }
+  ]
+}

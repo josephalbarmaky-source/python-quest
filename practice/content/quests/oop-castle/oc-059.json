@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-059",
+  "region": "oop-castle",
+  "order": 59,
+  "kind": "quest",
+  "title": "The Unfinished Blueprint",
+  "concepts": ["abc"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle's artifact workshop has a blueprint for every magical object, and one page is deliberately unfinished: `activate`. Every artifact must be able to activate, the blueprint says, but how could a blank blueprint know how? It cannot. It is not supposed to.\n\n\"An abstract base class is a promise with no body,\" the artificer explains. \"It says: my children will implement this. And then it refuses to be built itself - because a blank artifact that activates into nothing is a lie. If a child forgets to keep the promise, the child is refused too. The blueprint stays unfinished on purpose.\"",
+  "brief": "Finish the blueprint:\n\n- `Artifact(ABC)` has an **abstract** method `activate(self)` (use `@abstractmethod`), so `Artifact()` cannot be instantiated.\n- `Lantern(Artifact)` implements `activate()` returning `\"glows\"` and can be built.\n\n```python\nArtifact()     # TypeError: can't instantiate abstract class\nLantern().activate()   # 'glows'\n```\n\nThe abstract base also works with `isinstance`: a `Lantern` is an `Artifact`.",
+  "starter_code": "from abc import ABC, abstractmethod\n\n\nclass Artifact(ABC):\n    def activate(self):\n        # TODO: make this an abstract method\n        return \"\"\n\n\nclass Lantern(Artifact):\n    def activate(self):\n        return \"glows\"\n",
+  "hints": [
+    "The decorator `@abstractmethod` above `activate` is what marks the promise as unfinished.",
+    "The class must inherit from `ABC` (it already does) - `@abstractmethod` only works in an ABC.",
+    "A subclass that implements every abstract method becomes concrete; one that misses any stays abstract and cannot be instantiated."
+  ],
+  "solution": "from abc import ABC, abstractmethod\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\nclass Lantern(Artifact):\n    def activate(self):\n        return \"glows\"\n",
+  "tests": [
+    {
+      "name": "the lantern works",
+      "code": "eq(Lantern().activate(), 'glows')"
+    },
+    {
+      "name": "the blueprint cannot be built",
+      "code": "raises(TypeError, Artifact)"
+    },
+    {
+      "name": "a lantern is an artifact",
+      "code": "check(isinstance(Lantern(), Artifact))"
+    },
+    {
+      "name": "activate is the unfinished method",
+      "code": "eq(Artifact.__abstractmethods__, frozenset({'activate'}))",
+      "hidden": true
+    },
+    {
+      "name": "a child that breaks the promise is refused",
+      "code": "class Broken(Artifact):\n    pass\nraises(TypeError, Broken)",
+      "hidden": true
+    },
+    {
+      "name": "a child that keeps it is built",
+      "code": "class Torch(Artifact):\n    def activate(self):\n        return 'burns'\neq(Torch().activate(), 'burns')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from abc import ABC\n\n\nclass Artifact(ABC):\n    def activate(self):\n        return \"\"\n\n\nclass Lantern(Artifact):\n    def activate(self):\n        return \"glows\"\n",
+      "reason": "no @abstractmethod: the blueprint can be built and activate returns an empty string"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\nclass Lantern(Artifact):\n    def light(self):\n        return \"glows\"\n",
+      "reason": "implements a different method name, so Lantern is still abstract and cannot be built"
+    },
+    {
+      "code": "from abc import ABC, abstractmethod\n\n\nclass Artifact(ABC):\n    @abstractmethod\n    def activate(self):\n        ...\n\n\nclass Lantern(Artifact):\n    pass\n",
+      "reason": "the child forgets to keep the promise, so creating a Lantern raises TypeError"
+    }
+  ]
+}

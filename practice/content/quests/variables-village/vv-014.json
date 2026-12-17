@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "vv-014",
+  "region": "variables-village",
+  "order": 14,
+  "kind": "quest",
+  "title": "Shout, Whisper, Trim",
+  "concepts": [
+    "string methods"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The notice-board keeper has lost her voice, which is awkward for someone who reads notices aloud. She hands you a smudged notice and three verbs instead: shout it across the square, whisper it to a friend, or tidy it up before pinning it to the board.\n\n\"Strings are polite,\" she croaks. \"They never change themselves. Ask them nicely and they hand you a new one.\"",
+  "brief": "The notice board is a mess of half-finished messages. Write three tiny functions:\n\n- `shout(text)` returns `text` in ALL CAPS (`upper`).\n- `whisper(text)` returns `text` in all lowercase (`lower`).\n- `tidy(text)` removes the whitespace at both ends and capitalises the first letter of every word (`strip`, then `title`).\n\n```python\nshout(\"hello\")           # \"HELLO\"\nwhisper(\"Hello\")         # \"hello\"\ntidy(\"  the Quick fox  \") # \"The Quick Fox\"\n```",
+  "starter_code": "def shout(text):\n    # TODO: return the text in all caps.\n    return text\n\n\ndef whisper(text):\n    # TODO: return the text in all lowercase.\n    return text\n\n\ndef tidy(text):\n    # TODO: strip the edges, then title-case the words.\n    return text\n",
+  "hints": [
+    "Each function is one string method away. The method returns a new string - remember to hand it back with `return`.",
+    "`text.upper()` shouts, `text.lower()` whispers, `text.strip()` trims the edges and `text.title()` capitalises each word.",
+    "`tidy` needs two methods in a row: trim first, then title-case. `\"  hi  \".strip().title()` is `\"Hi\"`."
+  ],
+  "solution": "def shout(text):\n    return text.upper()\n\n\ndef whisper(text):\n    return text.lower()\n\n\ndef tidy(text):\n    return text.strip().title()\n",
+  "tests": [
+    {
+      "name": "shout makes it loud",
+      "code": "eq(shout(\"hello\"), \"HELLO\")"
+    },
+    {
+      "name": "shout keeps digits and punctuation",
+      "code": "eq(shout(\"a1!?\"), \"A1!?\")"
+    },
+    {
+      "name": "whisper makes it quiet",
+      "code": "eq(whisper(\"HELLO World\"), \"hello world\")"
+    },
+    {
+      "name": "tidy strips and titles",
+      "code": "eq(tidy(\"  the quick brown fox  \"), \"The Quick Brown Fox\")"
+    },
+    {
+      "name": "tidy handles tabs and newlines",
+      "code": "eq(tidy(\"\\n\\ttabbed\\t\\n\"), \"Tabbed\")",
+      "hidden": true
+    },
+    {
+      "name": "tidy fixes messy casing",
+      "code": "eq(tidy(\"  MIXED case  \"), \"Mixed Case\")",
+      "hidden": true
+    },
+    {
+      "name": "whisper keeps non-letters",
+      "code": "eq(whisper(\"MiXeD 123!\"), \"mixed 123!\")",
+      "hidden": true
+    },
+    {
+      "name": "empty text stays empty",
+      "code": "eq(shout(\"\"), \"\")\neq(whisper(\"\"), \"\")\neq(tidy(\"\"), \"\")"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def shout(text):\n    return text.title()\n\n\ndef whisper(text):\n    return text.lower()\n\n\ndef tidy(text):\n    return text.strip().title()\n",
+      "reason": "title() capitalises words, it does not shout: \"hello\" becomes \"Hello\", not \"HELLO\""
+    },
+    {
+      "code": "def shout(text):\n    return text.upper()\n\n\ndef whisper(text):\n    return text.lower()\n\n\ndef tidy(text):\n    return text.title()\n",
+      "reason": "title() does not remove surrounding whitespace; strip first"
+    },
+    {
+      "code": "def shout(text):\n    return text.upper()\n\n\ndef whisper(text):\n    return text.lower\n\n\ndef tidy(text):\n    return text.strip().title()\n",
+      "reason": "without parentheses, text.lower is the method itself; call it with () to get a string"
+    }
+  ]
+}

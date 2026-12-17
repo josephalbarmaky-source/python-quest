@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "id": "aa-010",
+  "region": "async-archipelago",
+  "order": 10,
+  "kind": "boss",
+  "title": "The Warden of Wrecks",
+  "concepts": ["exceptions", "try/except", "finally", "classes"],
+  "difficulty": 4,
+  "xp": 140,
+  "lore": "At the end of the Wreckline stands the Warden of Wrecks: a tall, patient figure of rusted chain and salvage, with a ledger where a heart should be. It has sorted every broken thing that ever washed ashore, and it does not intend to let you leave with so much as a bent nail until you prove you can keep your errors in order. \"Everything that arrives here is a wreck,\" it says, in a voice like a hull settling. \"The question is whether you know which ones you can carry, and which ones you must simply record.\"\n\nIt lays out a manifest of salvage operations - lifts, drops, and a few lines written by the sea itself, meaning nonsense - and folds its arms. \"Work the shift. Catch what you raise. Log what you keep. And at the end of every line, whatever happens, write that the shift is over. I will check all of it.\"",
+  "brief": "Write `salvage(ops)`, working through a list of operation strings like `\"lift 3\"`, `\"drop 2\"`, `\"lift x\"` or `\"sink 1\"`. Each line has exactly two words: a verb and a weight. Number the lines from 1.\n\nStart with `cargo`, `errors` and `log` as empty lists. For each line, inside a `try`:\n\n- split the line into `verb` and `raw`;\n- only `lift` and `drop` are known verbs. Anything else raises `SalvageError(f\"unknown verb: {verb}\")`;\n- convert the weight with `int(raw)`. If that raises `ValueError`, raise `SalvageError(f\"bad weight on line {i}\") from err` - keep the original error chained;\n- a negative weight raises `SalvageError(f\"negative weight on line {i}\")`;\n- `lift w` appends `w` to `cargo`;\n- `drop w` removes one crate of weight `w` from `cargo` (the first match). If there is none, raise `SalvageError(f\"no crate of weight {w} on line {i}\")`.\n\nDefine `class SalvageError(Exception)` yourself.\n\nIn the outer handlers:\n\n- `except SalvageError as err`: append the exception object itself (not its string) to `errors`, and keep going;\n- `else`: append `f\"{verb} {weight}\"` to `log`;\n- `finally`: append `\"shift over\"` to `log`, always.\n\nReturn `{\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}`. An empty `ops` list returns the same shape with everything empty.",
+  "starter_code": "class SalvageError(Exception):\n    \"\"\"A line of the salvage manifest that could not be carried out.\"\"\"\n    pass\n\n\ndef salvage(ops):\n    \"\"\"Work a salvage shift and report what happened.\n\n    salvage([\"lift 3\", \"drop 3\"]) ->\n        {\"cargo\": [], \"kept\": 0, \"errors\": [],\n         \"log\": [\"lift 3\", \"shift over\", \"drop 3\", \"shift over\"]}\n    \"\"\"\n    # TODO: handle each line on its own, record SalvageError, log successes,\n    # and close every line with \"shift over\" in a finally.\n    cargo = []\n    errors = []\n    log = []\n    for line in ops:\n        verb, raw = line.split()\n        cargo.append(int(raw))\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+  "hints": [
+    "Three lists, one loop, one try per line. The `finally` runs whether the line raised or not - that is exactly why \"shift over\" appears after every line, good or bad.",
+    "Chain with `raise SalvageError(...) from err` inside an inner `try/except ValueError`. The outer `except SalvageError` then catches both the wrapped error and the ones you raise directly (unknown verb, negative weight, missing crate).",
+    "`int(raw)` raises ValueError for \"x\". `cargo.remove(w)` raises ValueError too when w is missing - so check `if w not in cargo` and raise SalvageError yourself before removing.",
+    "The `else` block runs only when the `try` finished cleanly, so it is the perfect place for the success entry. Errors go in `errors`, successes go in `log`, and \"shift over\" goes in `finally`."
+  ],
+  "solution": "class SalvageError(Exception):\n    \"\"\"A line of the salvage manifest that could not be carried out.\"\"\"\n\n\ndef salvage(ops):\n    \"\"\"Work a salvage shift and report what happened.\"\"\"\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops, start=1):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError as err:\n                raise SalvageError(f\"bad weight on line {i}\") from err\n            if weight < 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(err)\n        else:\n            log.append(f\"{verb} {weight}\")\n        finally:\n            log.append(\"shift over\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+  "tests": [
+    {
+      "name": "a clean shift fills the hold",
+      "code": "report = salvage(['lift 3', 'lift 1', 'drop 3'])\neq(report['cargo'], [1])\neq(report['kept'], 1)\neq(report['errors'], [])\neq(report['log'], ['lift 3', 'shift over', 'lift 1', 'shift over', 'drop 3', 'shift over'])"
+    },
+    {
+      "name": "a bad weight is caught, not fatal",
+      "code": "report = salvage(['lift x', 'lift 2'])\neq(len(report['errors']), 1)\neq(str(report['errors'][0]), 'bad weight on line 1')\neq(report['cargo'], [2])"
+    },
+    {
+      "name": "unknown verbs are reported",
+      "code": "report = salvage(['sink 1'])\neq(str(report['errors'][0]), 'unknown verb: sink')\neq(report['cargo'], [])"
+    },
+    {
+      "name": "negative weights never load",
+      "code": "report = salvage(['lift -1'])\neq(str(report['errors'][0]), 'negative weight on line 1')\neq(report['cargo'], [])"
+    },
+    {
+      "name": "every line ends the shift",
+      "code": "report = salvage(['lift 1', 'oops 2', 'lift x'])\neq(report['log'].count('shift over'), 3)\neq(report['log'][0], 'lift 1')\ncheck('oops 2' not in report['log'], 'a failed line is not logged as a success')"
+    },
+    {
+      "name": "the bad weight keeps its cause",
+      "code": "report = salvage(['lift x'])\ncheck(isinstance(report['errors'][0].__cause__, ValueError), 'the SalvageError should be chained from the ValueError')",
+      "hidden": true
+    },
+    {
+      "name": "line numbers count from one",
+      "code": "report = salvage(['lift 1', 'lift 2', 'drop x'])\neq(str(report['errors'][0]), 'bad weight on line 3')",
+      "hidden": true
+    },
+    {
+      "name": "drop removes exactly one crate",
+      "code": "report = salvage(['lift 2', 'lift 2', 'drop 2'])\neq(report['cargo'], [2])\neq(report['kept'], 1)",
+      "hidden": true
+    },
+    {
+      "name": "dropping what is not there is an error",
+      "code": "report = salvage(['drop 5'])\neq(str(report['errors'][0]), 'no crate of weight 5 on line 1')\neq(report['cargo'], [])",
+      "hidden": true
+    },
+    {
+      "name": "an empty manifest is a quiet shift",
+      "code": "eq(salvage([]), {'cargo': [], 'kept': 0, 'errors': [], 'log': []})",
+      "hidden": true
+    },
+    {
+      "name": "errors hold real exception objects",
+      "code": "report = salvage(['lift -3'])\ncheck(isinstance(report['errors'][0], SalvageError), 'errors should hold the exception objects, not strings')",
+      "hidden": true
+    },
+    {
+      "name": "successful lines are logged in order",
+      "code": "report = salvage(['lift 4', 'drop 4', 'lift 1'])\neq(report['log'], ['lift 4', 'shift over', 'drop 4', 'shift over', 'lift 1', 'shift over'])",
+      "hidden": true
+    },
+    {
+      "name": "a zero-weight crate is allowed",
+      "code": "report = salvage(['lift 0'])\neq(report['cargo'], [0])\neq(report['errors'], [])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class SalvageError(Exception):\n    pass\n\n\ndef salvage(ops):\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops, start=1):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError:\n                raise SalvageError(f\"bad weight on line {i}\")\n            if weight < 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(err)\n        else:\n            log.append(f\"{verb} {weight}\")\n        finally:\n            log.append(\"shift over\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+      "reason": "re-raises without from err, so the original ValueError is lost and the cause is None"
+    },
+    {
+      "code": "class SalvageError(Exception):\n    pass\n\n\ndef salvage(ops):\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops, start=1):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError as err:\n                raise SalvageError(f\"bad weight on line {i}\") from err\n            if weight < 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(str(err))\n        else:\n            log.append(f\"{verb} {weight}\")\n        finally:\n            log.append(\"shift over\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+      "reason": "stores the error messages as strings instead of the exception objects, so the cause is unreachable"
+    },
+    {
+      "code": "class SalvageError(Exception):\n    pass\n\n\ndef salvage(ops):\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops, start=1):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError as err:\n                raise SalvageError(f\"bad weight on line {i}\") from err\n            if weight <= 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(err)\n        else:\n            log.append(f\"{verb} {weight}\")\n        finally:\n            log.append(\"shift over\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+      "reason": "rejects zero as well as negative weights - a zero-weight crate is unusual but legal"
+    },
+    {
+      "code": "class SalvageError(Exception):\n    pass\n\n\ndef salvage(ops):\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops, start=1):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError as err:\n                raise SalvageError(f\"bad weight on line {i}\") from err\n            if weight < 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(err)\n        else:\n            log.append(f\"{verb} {weight}\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+      "reason": "no finally, so \"shift over\" is missing after every line"
+    },
+    {
+      "code": "class SalvageError(Exception):\n    pass\n\n\ndef salvage(ops):\n    cargo = []\n    errors = []\n    log = []\n    for i, line in enumerate(ops):\n        try:\n            verb, raw = line.split()\n            if verb not in (\"lift\", \"drop\"):\n                raise SalvageError(f\"unknown verb: {verb}\")\n            try:\n                weight = int(raw)\n            except ValueError as err:\n                raise SalvageError(f\"bad weight on line {i}\") from err\n            if weight < 0:\n                raise SalvageError(f\"negative weight on line {i}\")\n            if verb == \"lift\":\n                cargo.append(weight)\n            else:\n                if weight not in cargo:\n                    raise SalvageError(f\"no crate of weight {weight} on line {i}\")\n                cargo.remove(weight)\n        except SalvageError as err:\n            errors.append(err)\n        else:\n            log.append(f\"{verb} {weight}\")\n        finally:\n            log.append(\"shift over\")\n    return {\"cargo\": cargo, \"kept\": len(cargo), \"errors\": errors, \"log\": log}\n",
+      "reason": "numbers the lines from 0 instead of 1"
+    }
+  ],
+  "reward_item": "exception-ward"
+}

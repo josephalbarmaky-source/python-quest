@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "vv-023",
+  "region": "variables-village",
+  "order": 23,
+  "kind": "quest",
+  "title": "Rounding the Coin",
+  "concepts": [
+    "floats"
+  ],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The mint of Variables Village smells of hot metal and arithmetic. Every coin that clinks into the chest is a float: 7.66 grams of silver, a debt of -12.4, a price that never quite settles on a whole number. The Coin Counter squints at the ledger. \"The gate accepts any number,\" she says, \"but the ledger only accepts tidy ones.\"\n\nShe slides four sums across the counter and taps each with her quill: round the price to a whole coin, turn the debt into a size, keep one decimal, and reach the nearest ten. \"And no chopping,\" she adds. \"Chopping is for vegetables. This is rounding.\"",
+  "brief": "Given these values:\n\n```python\nprice = 7.66\ndebt = -12.4\n```\n\nCompute four new variables:\n\n- `rounded_price` - `price` rounded to the nearest whole number (`round` with no second argument)\n- `debt_size` - the size of the debt, ignoring its sign (`abs`)\n- `price_1dp` - `price` rounded to one decimal place\n- `nearest_ten` - `price` rounded to the nearest ten (the second argument to `round` may be negative)\n\nLeave `price` and `debt` unchanged and do not print anything.",
+  "starter_code": "price = 7.66\ndebt = -12.4\n\n# TODO: round the price to the nearest whole coin.\nrounded_price = 0\n\n# TODO: how big is the debt, ignoring its sign?\ndebt_size = 0.0\n\n# TODO: keep the price but with one decimal place.\nprice_1dp = 0.0\n\n# TODO: round the price to the nearest ten (ndigits may be negative).\nnearest_ten = 0.0\n",
+  "hints": [
+    "The mint deals in floats, but the ledger wants tidy numbers. Read the brief again: four values, four different rounding jobs.",
+    "`round(7.66)` gives `8` (an int), while `round(7.66, 1)` gives `7.7` (still a float). The second argument is how many decimal places to keep; when it is negative you round to tens: `round(1234, -2)` gives `1200`.",
+    "`abs` strips the minus sign from a number: `abs(-3)` gives `3`. For the debt you want its size, not the debt itself."
+  ],
+  "solution": "price = 7.66\ndebt = -12.4\n\nrounded_price = round(price)\ndebt_size = abs(debt)\nprice_1dp = round(price, 1)\nnearest_ten = round(price, -1)\n",
+  "tests": [
+    {
+      "name": "the price rounds up to 8",
+      "code": "eq(rounded_price, 8, 'round(7.66) should give 8')"
+    },
+    {
+      "name": "the debt becomes a positive size",
+      "code": "eq(debt_size, 12.4, 'the size of -12.4 is 12.4')"
+    },
+    {
+      "name": "one decimal place is kept",
+      "code": "eq(price_1dp, 7.7, 'round(7.66, 1) should give 7.7')"
+    },
+    {
+      "name": "the nearest ten is 10",
+      "code": "eq(nearest_ten, 10.0, 'a negative ndigits rounds to tens: round(7.66, -1) is 10.0')"
+    },
+    {
+      "name": "round() without decimals returns an int",
+      "code": "check(isinstance(rounded_price, int), 'round(price) gives a whole number of type int')",
+      "hidden": true
+    },
+    {
+      "name": "rounding really changed the price",
+      "code": "ne(price_1dp, price, 'round(7.66, 1) is 7.7, not 7.66')",
+      "hidden": true
+    },
+    {
+      "name": "the debt keeps its minus sign",
+      "code": "check(debt < 0 < debt_size, 'debt is negative; its size is positive')",
+      "hidden": true
+    },
+    {
+      "name": "the given values are untouched",
+      "code": "check(price == 7.66 and debt == -12.4, 'compute new variables without changing price or debt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "price = 7.66\ndebt = -12.4\n\nrounded_price = int(price)\ndebt_size = abs(debt)\nprice_1dp = round(price, 1)\nnearest_ten = round(price, -1)\n",
+      "reason": "int() chops the decimals off (7) instead of rounding to the nearest whole number (8)"
+    },
+    {
+      "code": "price = 7.66\ndebt = -12.4\n\nrounded_price = round(price)\ndebt_size = debt\nprice_1dp = round(price, 1)\nnearest_ten = round(price, -1)\n",
+      "reason": "abs() was skipped, so the debt keeps its minus sign"
+    },
+    {
+      "code": "price = 7.66\ndebt = -12.4\n\nrounded_price = round(price)\ndebt_size = abs(debt)\nprice_1dp = round(price, 1)\nnearest_ten = round(price, 1)\n",
+      "reason": "a positive ndigits rounds to decimals; reaching the tens needs a negative ndigits"
+    }
+  ]
+}

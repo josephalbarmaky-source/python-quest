@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "id": "oc-030",
+  "region": "oop-castle",
+  "order": 30,
+  "kind": "boss",
+  "title": "The Masked Mimic",
+  "concepts": ["dunder methods", "sorting"],
+  "difficulty": 4,
+  "xp": 180,
+  "lore": "The Masked Mimic is a treasure chest that learned to wear faces. It has been stealing the identities of the castle's relics for years: a sword that claims to equal a shield, a crown that hashes differently every time you look at it, a sorting ceremony that rearranges itself halfway through. The steward only noticed when three different relics answered to the name 'Ruby'.\n\nIt creaks open before you, wearing your own face. \"You cannot compare what you cannot define,\" it says in your own voice. \"Teach your relics who they are: how to speak, how to be equal, how to be ordered, how to be counted. Then sort my hoard - and no duplicates this time.\"\n\nThe Mimic's heart is a dictionary keyed by relics. Break it and the castle gets its names back.",
+  "brief": "Build the relic vault:\n\n**`Relic(name, power, charges)`** with:\n- `__str__` returning `\"<name> (<power> power, <charges> charges)\"`,\n- `__repr__` returning `\"Relic(name='<name>', power=<power>, charges=<charges>)\"` (name in single quotes),\n- `__eq__` comparing name, power and charges (all three); non-relics are `NotImplemented`,\n- `__lt__` comparing **power** only,\n- `__len__` returning the number of charges.\n\n**`forge_report(relics)`** returns a dict:\n- sort the relics by power (your `__lt__`), then drop duplicates by equality, keeping the first of each,\n- `\"names\"` - `str()` of each unique relic, in sorted order,\n- `\"total_power\"` - the sum of the unique relics' power,\n- `\"most_charges\"` - the biggest `len()` among them (`0` for an empty hoard),\n- `\"vault\"` - a dict mapping each unique relic's name to the relic.\n\n```python\nRelic('moon', 5, 2) == Relic('moon', 5, 2)   # True\nstr(Relic('moon', 5, 2))                     # 'moon (5 power, 2 charges)'\n```",
+  "starter_code": "class Relic:\n    def __init__(self, name, power, charges):\n        self.name = name\n        self.power = power\n        self.charges = charges\n\n    # TODO: __str__, __repr__, __eq__, __lt__, __len__\n\n\ndef forge_report(relics):\n    # TODO: sort, dedupe, report\n    return {\"names\": [], \"total_power\": 0, \"most_charges\": 0, \"vault\": {}}\n",
+  "hints": [
+    "Write the five dunders one at a time and test each in your head: what does `str`, `repr`, `==`, `<` and `len` each need?",
+    "`__eq__` compares the three fields; `__lt__` compares only power; `__len__` returns charges. Equality and ordering can use different fields - that is the point.",
+    "In `forge_report`, `sorted(relics)` uses `__lt__`. Dedupe with `if relic not in unique` (which uses `__eq__`). Build the dict at the end from the unique list."
+  ],
+  "solution": "class Relic:\n    def __init__(self, name, power, charges):\n        self.name = name\n        self.power = power\n        self.charges = charges\n\n    def __str__(self):\n        return f\"{self.name} ({self.power} power, {self.charges} charges)\"\n\n    def __repr__(self):\n        return f\"Relic(name={self.name!r}, power={self.power!r}, charges={self.charges!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Relic):\n            return NotImplemented\n        return (self.name, self.power, self.charges) == (other.name, other.power, other.charges)\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __len__(self):\n        return self.charges\n\n\ndef forge_report(relics):\n    unique = []\n    for relic in sorted(relics):\n        if relic not in unique:\n            unique.append(relic)\n    return {\n        \"names\": [str(relic) for relic in unique],\n        \"total_power\": sum(relic.power for relic in unique),\n        \"most_charges\": max((len(relic) for relic in unique), default=0),\n        \"vault\": {relic.name: relic for relic in unique},\n    }\n",
+  "tests": [
+    {
+      "name": "the friendly face",
+      "code": "eq(str(Relic('moon', 5, 2)), 'moon (5 power, 2 charges)')"
+    },
+    {
+      "name": "the developer face",
+      "code": "eq(repr(Relic('moon', 5, 2)), \"Relic(name='moon', power=5, charges=2)\")"
+    },
+    {
+      "name": "equal relics are equal",
+      "code": "eq(Relic('moon', 5, 2), Relic('moon', 5, 2))\nne(Relic('moon', 5, 2), Relic('moon', 5, 3), 'charges count too')"
+    },
+    {
+      "name": "ordering is by power",
+      "code": "eq(sorted([Relic('a', 3, 1), Relic('b', 1, 9), Relic('c', 2, 5)])[0].name, 'b')"
+    },
+    {
+      "name": "len is the charges",
+      "code": "eq(len(Relic('moon', 5, 2)), 2)"
+    },
+    {
+      "name": "the report sorts and dedupes",
+      "code": "report = forge_report([Relic('b', 2, 1), Relic('a', 1, 4), Relic('b', 2, 1)])\neq(report['names'], ['a (1 power, 4 charges)', 'b (2 power, 1 charges)'])\neq(report['total_power'], 3)\neq(report['most_charges'], 4)"
+    },
+    {
+      "name": "the vault is keyed by name",
+      "code": "report = forge_report([Relic('ruby', 4, 2), Relic('opal', 2, 1)])\neq(report['vault']['ruby'].power, 4)",
+      "hidden": true
+    },
+    {
+      "name": "an empty hoard",
+      "code": "eq(forge_report([]), {'names': [], 'total_power': 0, 'most_charges': 0, 'vault': {}})",
+      "hidden": true
+    },
+    {
+      "name": "the input list is not mutated",
+      "code": "relics = [Relic('b', 2, 1), Relic('a', 1, 4)]\nforge_report(relics)\neq([relic.name for relic in relics], ['b', 'a'], 'sorted() returns a new list')",
+      "hidden": true
+    },
+    {
+      "name": "equality is not fooled by power alone",
+      "code": "ne(Relic('a', 1, 1), Relic('b', 1, 1))",
+      "hidden": true
+    },
+    {
+      "name": "comparing with a string is safe",
+      "code": "check(Relic('a', 1, 1) != 'a', 'non-relics compare False, not crash')",
+      "hidden": true
+    },
+    {
+      "name": "total power counts unique relics only",
+      "code": "eq(forge_report([Relic('x', 5, 1), Relic('x', 5, 1)])['total_power'], 5)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Relic:\n    def __init__(self, name, power, charges):\n        self.name = name\n        self.power = power\n        self.charges = charges\n\n    def __str__(self):\n        return f\"{self.name} ({self.power} power, {self.charges} charges)\"\n\n    def __repr__(self):\n        return f\"Relic(name={self.name!r}, power={self.power!r}, charges={self.charges!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Relic):\n            return NotImplemented\n        return self.name == other.name\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __len__(self):\n        return self.charges\n\n\ndef forge_report(relics):\n    unique = []\n    for relic in sorted(relics):\n        if relic not in unique:\n            unique.append(relic)\n    return {\n        \"names\": [str(relic) for relic in unique],\n        \"total_power\": sum(relic.power for relic in unique),\n        \"most_charges\": max((len(relic) for relic in unique), default=0),\n        \"vault\": {relic.name: relic for relic in unique},\n    }\n",
+      "reason": "equality compares only the name, so relics with different power/charges collapse together"
+    },
+    {
+      "code": "class Relic:\n    def __init__(self, name, power, charges):\n        self.name = name\n        self.power = power\n        self.charges = charges\n\n    def __str__(self):\n        return f\"{self.name} ({self.power} power, {self.charges} charges)\"\n\n    def __repr__(self):\n        return f\"Relic(name={self.name!r}, power={self.power!r}, charges={self.charges!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Relic):\n            return NotImplemented\n        return (self.name, self.power, self.charges) == (other.name, other.power, other.charges)\n\n    def __lt__(self, other):\n        return self.charges < other.charges\n\n    def __len__(self):\n        return self.charges\n\n\ndef forge_report(relics):\n    unique = []\n    for relic in sorted(relics):\n        if relic not in unique:\n            unique.append(relic)\n    return {\n        \"names\": [str(relic) for relic in unique],\n        \"total_power\": sum(relic.power for relic in unique),\n        \"most_charges\": max((len(relic) for relic in unique), default=0),\n        \"vault\": {relic.name: relic for relic in unique},\n    }\n",
+      "reason": "orders by charges instead of power, so the sorting tests and the report order are wrong"
+    },
+    {
+      "code": "class Relic:\n    def __init__(self, name, power, charges):\n        self.name = name\n        self.power = power\n        self.charges = charges\n\n    def __str__(self):\n        return f\"{self.name} ({self.power} power, {self.charges} charges)\"\n\n    def __repr__(self):\n        return f\"Relic(name={self.name!r}, power={self.power!r}, charges={self.charges!r})\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Relic):\n            return NotImplemented\n        return (self.name, self.power, self.charges) == (other.name, other.power, other.charges)\n\n    def __lt__(self, other):\n        return self.power < other.power\n\n    def __len__(self):\n        return self.charges\n\n\ndef forge_report(relics):\n    return {\n        \"names\": [str(relic) for relic in sorted(relics)],\n        \"total_power\": sum(relic.power for relic in relics),\n        \"most_charges\": max((len(relic) for relic in relics), default=0),\n        \"vault\": {relic.name: relic for relic in relics},\n    }\n",
+      "reason": "sorts but never dedupes, so duplicates inflate the totals"
+    }
+  ],
+  "reward_item": "dunder-grimoire"
+}

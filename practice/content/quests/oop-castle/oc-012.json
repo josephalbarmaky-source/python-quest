@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-012",
+  "region": "oop-castle",
+  "order": 12,
+  "kind": "quest",
+  "title": "This Is Me",
+  "concepts": ["methods", "attributes"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The castle turnstile is a very literal machine: every visitor who passes gets counted, and the count belongs to the turnstile, not to the visitor and certainly not to the castle. An engineer taps the brass housing. \"`self` is just the machine you were called on. Two turnstiles, two counters. One turnstile, one counter that keeps its memory between turns.\"\n\nShe hands you a wrench. \"Make it count. And make it hand the number back - the gatekeeper refuses to guess.\"",
+  "brief": "Write a class `Turnstile`:\n\n- `__init__(self)` starts an instance attribute `visits` at `0`,\n- `visit(self)` adds one to **this instance's** `visits`, and returns the new count.\n\n```python\nturnstile = Turnstile()\nturnstile.visit()   # 1\nturnstile.visit()   # 2\nturnstile.visits    # 2\n```\n\nTwo turnstiles never share a count, and the class itself has no `visits` - only the instances do.",
+  "starter_code": "class Turnstile:\n    def __init__(self):\n        # TODO: start this instance's count\n        pass\n\n    def visit(self):\n        # TODO: add one to self.visits and return it\n        pass\n",
+  "hints": [
+    "`self` is the instance the method was called on. `self.visits = 0` in `__init__` gives each instance its own number.",
+    "Inside `visit`, `self.visits += 1` updates the instance attribute. Then `return self.visits`.",
+    "Do not put `visits = 0` in the class body - that would be one shared class attribute. It belongs in `__init__`."
+  ],
+  "solution": "class Turnstile:\n    def __init__(self):\n        self.visits = 0\n\n    def visit(self):\n        self.visits += 1\n        return self.visits\n",
+  "tests": [
+    {
+      "name": "counts up",
+      "code": "turnstile = Turnstile()\neq([turnstile.visit(), turnstile.visit()], [1, 2])"
+    },
+    {
+      "name": "the attribute keeps the count",
+      "code": "turnstile = Turnstile()\nturnstile.visit()\nturnstile.visit()\neq(turnstile.visits, 2)"
+    },
+    {
+      "name": "two turnstiles are independent",
+      "code": "a = Turnstile()\nb = Turnstile()\na.visit()\neq(b.visits, 0, 'b was never used')\neq(b.visit(), 1)"
+    },
+    {
+      "name": "the class has no shared counter",
+      "code": "check('visits' not in vars(Turnstile), 'visits belongs to each instance, not the class')",
+      "hidden": true
+    },
+    {
+      "name": "visit hands the number back",
+      "code": "turnstile = Turnstile()\nresult = turnstile.visit()\neq(result, 1, 'return the new count instead of None')",
+      "hidden": true
+    },
+    {
+      "name": "each instance starts at zero",
+      "code": "a = Turnstile()\na.visit()\nb = Turnstile()\neq(b.visits, 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Turnstile:\n    def __init__(self):\n        self.visits = 0\n\n    def visit(self):\n        visits = visits + 1\n        return visits\n",
+      "reason": "a local variable shadows the attribute and is read before assignment"
+    },
+    {
+      "code": "class Turnstile:\n    visits = 0\n\n    def __init__(self):\n        pass\n\n    def visit(self):\n        Turnstile.visits += 1\n        return Turnstile.visits\n",
+      "reason": "one shared class-level counter: every turnstile counts together"
+    },
+    {
+      "code": "class Turnstile:\n    def __init__(self):\n        self.visits = 0\n\n    def visit(self):\n        self.visits += 1\n        print(self.visits)\n",
+      "reason": "prints the count and returns None"
+    }
+  ]
+}

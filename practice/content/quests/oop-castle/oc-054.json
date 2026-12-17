@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-054",
+  "region": "oop-castle",
+  "order": 54,
+  "kind": "quest",
+  "title": "Shared or Own?",
+  "concepts": ["classes", "attributes"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle chambers have a strange affliction: when one chamber gets a visitor, every chamber suddenly claims that visitor. The head of housekeeping is furious. \"I cleaned the East Hall for one guest and the West Tower is full of him!\"\n\nA patient engineer draws two boxes on the wall. \"A class attribute lives on the blueprint: one copy, shared by every chamber ever built. That is right for the kingdom's name - all chambers are in the same kingdom. But a guest list is not a blueprint fact. It belongs to each chamber. Put it in `__init__`, and every chamber builds its own.\"\n\nShe circles the list. \"The shared list is the classic trap. The blueprint hands the same list to everyone.\"",
+  "brief": "The `Chamber` class has a shared-attribute bug:\n\n- `kingdom = \"OOP Castle\"` is a class attribute and should stay shared.\n- `visits` is a list in the class body, so every chamber shares one list. Move it into `__init__` so each chamber owns its own.\n\nFinish the class:\n\n- `__init__(self, name)` stores the name and creates an empty `self.visits` list.\n- `add_visitor(self, who)` appends to this chamber's list and returns the new count.\n- `describe(self)` returns `\"<name> of <kingdom>\"`.\n\n```python\na = Chamber('Hall')\nb = Chamber('Tower')\na.add_visitor('Ada')   # 1\nb.visits              # [] - the Tower never met Ada\nChamber.kingdom       # 'OOP Castle'\n```",
+  "starter_code": "class Chamber:\n    kingdom = \"OOP Castle\"\n    visits = []  # BUG: shared by every chamber\n\n    def __init__(self, name):\n        self.name = name\n\n    def add_visitor(self, who):\n        # BUG: writes to the shared list\n        Chamber.visits.append(who)\n        return len(Chamber.visits)\n\n    def describe(self):\n        # TODO\n        return \"\"\n",
+  "hints": [
+    "Class attributes are defined in the class body; instance attributes are assigned on `self` inside `__init__`.",
+    "Move the list: `self.visits = []` in `__init__`, then `self.visits.append(who)` in `add_visitor`.",
+    "`kingdom` stays on the class - instances read it through normal attribute lookup. `describe` is an f-string of the two."
+  ],
+  "solution": "class Chamber:\n    kingdom = \"OOP Castle\"\n\n    def __init__(self, name):\n        self.name = name\n        self.visits = []\n\n    def add_visitor(self, who):\n        self.visits.append(who)\n        return len(self.visits)\n\n    def describe(self):\n        return f\"{self.name} of {self.kingdom}\"\n",
+  "tests": [
+    {
+      "name": "the name is an instance attribute",
+      "code": "eq(Chamber('Hall').name, 'Hall')"
+    },
+    {
+      "name": "the kingdom is shared",
+      "code": "eq(Chamber.kingdom, 'OOP Castle')\neq(Chamber('Hall').kingdom, 'OOP Castle')"
+    },
+    {
+      "name": "two chambers have two guest lists",
+      "code": "a = Chamber('Hall')\nb = Chamber('Tower')\na.add_visitor('Ada')\neq(b.visits, [], 'the Tower never met Ada')"
+    },
+    {
+      "name": "the list is not on the class",
+      "code": "check('visits' not in vars(Chamber), 'visits belongs to each instance')",
+      "hidden": true
+    },
+    {
+      "name": "an instance can shadow the class attribute",
+      "code": "chamber = Chamber('Hall')\nchamber.kingdom = 'Elsewhere'\neq(Chamber.kingdom, 'OOP Castle', 'the class is unchanged')\neq(chamber.kingdom, 'Elsewhere')",
+      "hidden": true
+    },
+    {
+      "name": "add_visitor reports the count",
+      "code": "chamber = Chamber('Hall')\neq([chamber.add_visitor('a'), chamber.add_visitor('b')], [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "describe names the chamber and kingdom",
+      "code": "eq(Chamber('Hall').describe(), 'Hall of OOP Castle')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Chamber:\n    kingdom = \"OOP Castle\"\n    visits = []\n\n    def __init__(self, name):\n        self.name = name\n\n    def add_visitor(self, who):\n        self.visits.append(who)\n        return len(self.visits)\n\n    def describe(self):\n        return f\"{self.name} of {self.kingdom}\"\n",
+      "reason": "keeps the list on the class: every chamber still shares one guest list"
+    },
+    {
+      "code": "class Chamber:\n    def __init__(self, name):\n        self.name = name\n        self.kingdom = \"OOP Castle\"\n        self.visits = []\n\n    def add_visitor(self, who):\n        self.visits.append(who)\n        return len(self.visits)\n\n    def describe(self):\n        return f\"{self.name} of {self.kingdom}\"\n",
+      "reason": "moves kingdom onto the instance too, so Chamber.kingdom no longer exists"
+    },
+    {
+      "code": "class Chamber:\n    kingdom = \"OOP Castle\"\n\n    def __init__(self, name):\n        self.name = name\n        self.visits = []\n\n    def add_visitor(self, who):\n        self.visits = [who]\n        return len(self.visits)\n\n    def describe(self):\n        return f\"{self.name} of {self.kingdom}\"\n",
+      "reason": "replaces the list on every visit instead of appending, so only the latest guest survives"
+    }
+  ]
+}

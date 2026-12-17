@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "oc-014",
+  "region": "oop-castle",
+  "order": 14,
+  "kind": "quest",
+  "title": "Helpers Calling Helpers",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The castle archivist has a problem with names. Visitors arrive with their names in every possible state: lowercase, shouting, wrapped in spaces like a badly packed parcel. She could write the tidying rules twice - once for the first name and once for the last - but archivists hate writing anything twice.\n\n\"A method can call another method on the same object,\" she says, tapping her quill. \"Write the tidying once as `clean`, then let `full_name` use it twice. That is what `self` is for: a way for one part of the object to ask another part for help.\"",
+  "brief": "Finish the `Archivist` class:\n\n- `clean(self, name)` - strip surrounding whitespace and title-case the result.\n- `full_name(self)` - return the cleaned first name, a space, and the cleaned last name. It must call `self.clean(...)` for each part (do not repeat the cleaning logic).\n\n```python\nArchivist('  ada ', ' LOVELACE ').full_name()   # 'Ada Lovelace'\n```\n\n`full_name` must not change the stored attributes.",
+  "starter_code": "class Archivist:\n    def __init__(self, first, last):\n        self.first = first\n        self.last = last\n\n    def clean(self, name):\n        # TODO: strip and title-case\n        return name\n\n    def full_name(self):\n        # TODO: use self.clean on both parts\n        return \"\"\n",
+  "hints": [
+    "`clean` is a string tidy-up: `name.strip().title()`.",
+    "Inside `full_name`, the cleaned parts are `self.clean(self.first)` and `self.clean(self.last)`.",
+    "Join the two cleaned parts with a single space. Do not assign back into `self.first` - cleaning is a read, not a rename."
+  ],
+  "solution": "class Archivist:\n    def __init__(self, first, last):\n        self.first = first\n        self.last = last\n\n    def clean(self, name):\n        return name.strip().title()\n\n    def full_name(self):\n        return f\"{self.clean(self.first)} {self.clean(self.last)}\"\n",
+  "tests": [
+    {
+      "name": "tidies both names",
+      "code": "eq(Archivist('  ada ', ' LOVELACE ').full_name(), 'Ada Lovelace')"
+    },
+    {
+      "name": "clean works on its own",
+      "code": "eq(Archivist('a', 'b').clean('  grace HOPPER '), 'Grace Hopper')"
+    },
+    {
+      "name": "title-case every word, not just the first",
+      "code": "eq(Archivist('ada maria', 'lovelace').full_name(), 'Ada Maria Lovelace')"
+    },
+    {
+      "name": "the stored names are not changed",
+      "code": "archivist = Archivist(' x ', ' y ')\narchivist.full_name()\neq((archivist.first, archivist.last), (' x ', ' y '), 'clean should not mutate the attributes')",
+      "hidden": true
+    },
+    {
+      "name": "single-word names still work",
+      "code": "eq(Archivist('ada', 'lovelace').full_name(), 'Ada Lovelace')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Archivist:\n    def __init__(self, first, last):\n        self.first = first\n        self.last = last\n\n    def clean(self, name):\n        return name.strip().title()\n\n    def full_name(self):\n        return f\"{self.first} {self.last}\"\n",
+      "reason": "skips the cleaning entirely, so the spaces survive"
+    },
+    {
+      "code": "class Archivist:\n    def __init__(self, first, last):\n        self.first = first\n        self.last = last\n\n    def clean(self, name):\n        return name.strip().capitalize()\n\n    def full_name(self):\n        return f\"{self.clean(self.first)} {self.clean(self.last)}\"\n",
+      "reason": "capitalize lowercases the rest of each name: 'ada maria' becomes 'Ada maria', not 'Ada Maria'"
+    },
+    {
+      "code": "class Archivist:\n    def __init__(self, first, last):\n        self.first = first\n        self.last = last\n\n    def clean(self, name):\n        return name.strip().title()\n\n    def full_name(self):\n        return f\"{self.clean(self.last)} {self.clean(self.first)}\"\n",
+      "reason": "cleans both parts but puts the last name first"
+    }
+  ]
+}

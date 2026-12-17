@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ff-042",
+  "region": "function-forge",
+  "order": 42,
+  "kind": "quest",
+  "title": "Pass the Spell",
+  "concepts": ["higher-order functions", "functions"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge has a tradition: when a spell is too small to deserve its own name, you hand it to a bigger spell. A function that takes another function is called higher-order, and the smiths treat it like a good apprentice – it can carry anything, including other apprentices.\n\nToday you are the carrier. Three small spells need a ride.",
+  "brief": "Write three functions that take another function as an argument. `fn` will always be a one-argument function that returns a value.\n\n- `apply_twice(fn, x)` – returns `fn(fn(x))`: apply `fn` two times in a row.\n- `apply_many(fn, x, times)` – applies `fn` to `x` exactly `times` times and returns the result. `times` is never negative; `0` returns `x` unchanged.\n- `apply_all(fn, values)` – returns a new list with `fn` applied to every value, in order. An empty list gives `[]`.\n\nExample: `apply_twice(lambda n: n + 10, 5)` is `25`.",
+  "starter_code": "def apply_twice(fn, x):\n    # TODO: call fn on x, then call it again on the result.\n    pass\n\n\ndef apply_many(fn, x, times):\n    # TODO: repeat times times, updating x each round.\n    pass\n\n\ndef apply_all(fn, values):\n    # TODO: build a new list with fn applied to each value.\n    pass\n",
+  "hints": [
+    "`fn` is a parameter like any other – it just happens to hold a function. Call it exactly like a function: `fn(x)`.",
+    "`apply_twice` needs the result of the first call as the argument of the second: `y = fn(x)` and then `fn(y)`. One line: `return fn(fn(x))`.",
+    "`apply_many` is a loop that rebinds: `for _ in range(times): x = fn(x)`, then return `x`. `apply_all` is a list comprehension: `[fn(value) for value in values]`."
+  ],
+  "solution": "def apply_twice(fn, x):\n    return fn(fn(x))\n\n\ndef apply_many(fn, x, times):\n    for _ in range(times):\n        x = fn(x)\n    return x\n\n\ndef apply_all(fn, values):\n    return [fn(value) for value in values]\n",
+  "tests": [
+    {"name": "twice adds ten twice", "code": "def plus_ten(n):\n    return n + 10\n\neq(apply_twice(plus_ten, 5), 25)"},
+    {"name": "twice with a string spell", "code": "eq(apply_twice(lambda s: s + '!', 'hi'), 'hi!!')"},
+    {"name": "many times zero", "code": "def plus_ten(n):\n    return n + 10\n\neq(apply_many(plus_ten, 3, 0), 3)"},
+    {"name": "many times three", "code": "def plus_ten(n):\n    return n + 10\n\neq(apply_many(plus_ten, 3, 3), 33)"},
+    {"name": "all the values", "code": "eq(apply_all(abs, [-1, 2, -3]), [1, 2, 3])"},
+    {"name": "empty and untouched", "code": "values = [1, -2]\neq(apply_all(abs, values), [1, 2])\neq(values, [1, -2], 'apply_all should not change the original list')\neq(apply_all(abs, []), [])", "hidden": true},
+    {"name": "doubling ten times", "code": "eq(apply_many(lambda n: n * 2, 1, 10), 1024)", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def apply_twice(fn, x):\n    return fn(x)\n\n\ndef apply_many(fn, x, times):\n    for _ in range(times):\n        x = fn(x)\n    return x\n\n\ndef apply_all(fn, values):\n    return [fn(value) for value in values]\n",
+      "reason": "applies fn once instead of twice"
+    },
+    {
+      "code": "def apply_twice(fn, x):\n    return fn(fn(x))\n\n\ndef apply_many(fn, x, times):\n    return fn(x)\n\n\ndef apply_all(fn, values):\n    return [fn(value) for value in values]\n",
+      "reason": "ignores times and applies fn exactly once"
+    },
+    {
+      "code": "def apply_twice(fn, x):\n    return fn(fn(x))\n\n\ndef apply_many(fn, x, times):\n    for _ in range(times):\n        x = fn(x)\n    return x\n\n\ndef apply_all(fn, values):\n    return values\n",
+      "reason": "never applies fn to the values"
+    }
+  ]
+}

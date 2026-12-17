@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "lf-027",
+  "region": "loop-forest",
+  "order": 27,
+  "kind": "quest",
+  "title": "Fizzing and Buzzing",
+  "concepts": [
+    "for",
+    "if"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Deep in the grove is a hive of very literal bees. Every tenth of a second they hum a number, and every number divisible by three makes them shout \"Fizz\" instead. Divisible by five: \"Buzz\". Divisible by both: they try to shout both at once and produce \"FizzBuzz\", which is the closest thing to chaos the hive allows. The queen finds it soothing.\n\nYou sit by the hive with a notepad, writing down every number the bees hum and every shout they make.",
+  "brief": "Write `fizzbuzz(n)` that returns a list of strings for the numbers 1 to `n` (inclusive):\n\n- multiples of 3 become `\"Fizz\"`\n- multiples of 5 become `\"Buzz\"`\n- multiples of both become `\"FizzBuzz\"`\n- everything else becomes the number as a string\n\n```\nfizzbuzz(5)     -> ['1', '2', 'Fizz', '4', 'Buzz']\nfizzbuzz(15)[14] -> 'FizzBuzz'\n```\n\n`fizzbuzz(0)` returns `[]`.",
+  "starter_code": "def fizzbuzz(n):\n    \"\"\"Return FizzBuzz words for 1..n.\n\n    fizzbuzz(5) -> [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]\n    \"\"\"\n    result = []\n    for number in range(1, n + 1):\n        # TODO: decide the word for this number, in the right order.\n        result.append(str(number))\n    return result\n",
+  "hints": [
+    "Three cases overlap: 15 is divisible by 3 and 5, so the most specific check has to come first.",
+    "`number % 3 == 0` means divisible by 3. Use `if / elif / else` so exactly one word is chosen per number.",
+    "Check `number % 15 == 0` first for FizzBuzz, then 3 for Fizz, then 5 for Buzz, else `str(number)`."
+  ],
+  "solution": "def fizzbuzz(n):\n    result = []\n    for number in range(1, n + 1):\n        if number % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif number % 3 == 0:\n            result.append(\"Fizz\")\n        elif number % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(number))\n    return result\n",
+  "tests": [
+    {
+      "name": "up to five",
+      "code": "eq(fizzbuzz(5), ['1', '2', 'Fizz', '4', 'Buzz'])"
+    },
+    {
+      "name": "fifteen ends with FizzBuzz",
+      "code": "eq(fizzbuzz(15)[14], 'FizzBuzz', '15 is divisible by 3 and 5')"
+    },
+    {
+      "name": "no numbers",
+      "code": "eq(fizzbuzz(0), [])"
+    },
+    {
+      "name": "three is Fizz",
+      "code": "eq(fizzbuzz(3)[2], 'Fizz')"
+    },
+    {
+      "name": "the full fifteen",
+      "code": "eq(fizzbuzz(15), ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz'])",
+      "hidden": true
+    },
+    {
+      "name": "every entry is a string",
+      "code": "check(all(isinstance(word, str) for word in fizzbuzz(20)), 'the hive only speaks strings')",
+      "hidden": true
+    },
+    {
+      "name": "one is the string 1",
+      "code": "eq(fizzbuzz(1), ['1'])",
+      "hidden": true
+    },
+    {
+      "name": "thirty has two FizzBuzzes",
+      "code": "eq(fizzbuzz(30).count('FizzBuzz'), 2)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def fizzbuzz(n):\n    result = []\n    for number in range(1, n + 1):\n        if number % 3 == 0:\n            result.append(\"Fizz\")\n        elif number % 5 == 0:\n            result.append(\"Buzz\")\n        elif number % 15 == 0:\n            result.append(\"FizzBuzz\")\n        else:\n            result.append(str(number))\n    return result\n",
+      "reason": "checks 3 before 15, so 15 gets Fizz and never reaches FizzBuzz"
+    },
+    {
+      "code": "def fizzbuzz(n):\n    result = []\n    for number in range(1, n + 1):\n        if number % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif number % 3 == 0:\n            result.append(\"Fizz\")\n        elif number % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(number)\n    return result\n",
+      "reason": "appends the int for ordinary numbers, mixing types in the list"
+    },
+    {
+      "code": "def fizzbuzz(n):\n    result = []\n    for number in range(n):\n        if number % 15 == 0:\n            result.append(\"FizzBuzz\")\n        elif number % 3 == 0:\n            result.append(\"Fizz\")\n        elif number % 5 == 0:\n            result.append(\"Buzz\")\n        else:\n            result.append(str(number))\n    return result\n",
+      "reason": "range(n) starts at 0 and stops before n - off by one at both ends"
+    },
+    {
+      "code": "def fizzbuzz(n):\n    result = []\n    for number in range(1, n + 1):\n        if number % 3 == 0:\n            result.append(\"Fizz\")\n        if number % 5 == 0:\n            result.append(\"Buzz\")\n    return result\n",
+      "reason": "two separate ifs append twice for 15, and ordinary numbers are never added"
+    }
+  ]
+}

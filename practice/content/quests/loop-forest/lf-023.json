@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-023",
+  "region": "loop-forest",
+  "order": 23,
+  "kind": "quest",
+  "title": "The Multiplication Grove",
+  "concepts": [
+    "nested loops",
+    "f-strings"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The Multiplication Grove grows in neat square plots. Each tree in a plot is planted where a row and a column meet, and its fruit count is the product of the two. The grove keeper insists on a tidy ledger: every row the same width, every number in its own column, or the squirrels will rearrange it out of spite.\n\nYou have been handed the ledger and the rake: a square plot for the grove keeper, every row the same width, or the squirrels will hear about it.",
+  "brief": "Write `times_table(n)` that prints the n-by-n multiplication table.\n\nFor every row `r` from 1 to `n`, print the products `r * 1, r * 2, ..., r * n` on one line, separated by single spaces. Each product is right-aligned in a field **3 characters wide** (an f-string like `f\"{value:3d}\"` gives that).\n\n```\ntimes_table(2) prints:\n  1   2\n  2   4\n```\n\n`times_table(0)` - or a negative `n` - prints nothing. Use an outer loop for the rows and an inner loop for the columns.",
+  "starter_code": "def times_table(n):\n    \"\"\"Print the n by n multiplication table, each product padded to width 3.\n\n    times_table(2) prints:\n      1   2\n      2   4\n    \"\"\"\n    for row in range(1, n + 1):\n        # TODO: build this row's cells with an inner loop over the columns.\n        # TODO: print the cells on one line, separated by spaces.\n        print(row)\n",
+  "hints": [
+    "One line of the table is one row: the row number stays fixed while a second loop walks the columns.",
+    "Outer `for row in range(1, n + 1):`, inner `for col in range(1, n + 1):` - the product is `row * col`.",
+    "Collect the formatted cells (`f\"{row * col:3d}\"`) in a list, then `print(\" \".join(cells))` once per row."
+  ],
+  "solution": "def times_table(n):\n    for row in range(1, n + 1):\n        cells = []\n        for col in range(1, n + 1):\n            cells.append(f\"{row * col:3d}\")\n        print(\" \".join(cells))\n",
+  "tests": [
+    {
+      "name": "a two by two table",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(2)\neq(out.getvalue().splitlines(), ['  1   2', '  2   4'])"
+    },
+    {
+      "name": "one by one",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(1)\neq(out.getvalue().splitlines(), ['  1'])"
+    },
+    {
+      "name": "nothing for zero",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(0)\neq(out.getvalue(), '', 'no rows means no output at all')"
+    },
+    {
+      "name": "a three by three table",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(3)\neq(out.getvalue().splitlines(), ['  1   2   3', '  2   4   6', '  3   6   9'])",
+      "hidden": true
+    },
+    {
+      "name": "negative sizes print nothing",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(-2)\neq(out.getvalue(), '')",
+      "hidden": true
+    },
+    {
+      "name": "every row has n cells",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(4)\nlines = out.getvalue().splitlines()\neq(len(lines), 4)\nfor line in lines:\n    eq(len(line.split()), 4)",
+      "hidden": true
+    },
+    {
+      "name": "the last row is right aligned",
+      "code": "import contextlib, io\nout = io.StringIO()\nwith contextlib.redirect_stdout(out):\n    times_table(4)\neq(out.getvalue().splitlines()[3], '  4   8  12  16')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def times_table(n):\n    for row in range(1, n + 1):\n        print(row)\n",
+      "reason": "prints only the row number - the inner loop over the columns is missing"
+    },
+    {
+      "code": "def times_table(n):\n    for row in range(1, n + 1):\n        cells = []\n        for col in range(1, n):\n            cells.append(f\"{row * col:3d}\")\n        print(\" \".join(cells))\n",
+      "reason": "the inner range stops before n, so the last column is missing"
+    },
+    {
+      "code": "def times_table(n):\n    for row in range(1, n + 1):\n        cells = []\n        for col in range(1, n + 1):\n            cells.append(str(row * col))\n        print(\" \".join(cells))\n",
+      "reason": "no padding - the columns wander instead of lining up"
+    },
+    {
+      "code": "def times_table(n):\n    for row in range(n):\n        cells = []\n        for col in range(n):\n            cells.append(f\"{row * col:3d}\")\n        print(\" \".join(cells))\n",
+      "reason": "starts at 0 instead of 1, so the table is shifted and misses the last row and column"
+    }
+  ]
+}

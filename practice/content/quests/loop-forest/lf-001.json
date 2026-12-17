@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "lf-001",
+  "region": "loop-forest",
+  "order": 1,
+  "kind": "quest",
+  "title": "The Forked Path",
+  "concepts": [
+    "if",
+    "else"
+  ],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The first thing you learn in Loop Forest is that the path is not one path. A mossy marker points left into the damp green; anything else points right into the bramble. The forest does not care which way you go. It only insists that you choose.\n\nAn old ranger hands you a walking stick and a scrap of bark: \"Write the rule down. If the marker says moss, go left. Otherwise, go right. Then the path stops arguing with you.\"",
+  "brief": "Write a function `choose_path(marker)`:\n\n- return the string `\"left\"` when `marker` is exactly `\"moss\"`\n- return the string `\"right\"` for anything else (including an empty string)\n\nMatching is exact and case-sensitive: `\"MOSS\"` is not `\"moss\"`.",
+  "starter_code": "def choose_path(marker):\n    # TODO: if marker is \"moss\", return \"left\".\n    # Otherwise, return \"right\".\n    pass\n",
+  "hints": [
+    "You need to make one decision: is the marker equal to the word moss?",
+    "Use `if marker == \"moss\":` for the left branch. Everything that does not match should still return something.",
+    "Keep it flat: one `if` for the moss branch that returns left, then a plain `return` for everything else. You do not need an `else` when the branch already returns."
+  ],
+  "solution": "def choose_path(marker):\n    if marker == \"moss\":\n        return \"left\"\n    return \"right\"\n",
+  "tests": [
+    {
+      "name": "moss goes left",
+      "code": "eq(choose_path('moss'), 'left')"
+    },
+    {
+      "name": "stone goes right",
+      "code": "eq(choose_path('stone'), 'right')"
+    },
+    {
+      "name": "an empty marker still chooses a path",
+      "code": "eq(choose_path(''), 'right')"
+    },
+    {
+      "name": "matching is case-sensitive",
+      "code": "eq(choose_path('MOSS'), 'right', 'only the exact word moss counts')",
+      "hidden": true
+    },
+    {
+      "name": "only an exact match counts",
+      "code": "eq(choose_path('mossy'), 'right', 'mossy is not moss')",
+      "hidden": true
+    },
+    {
+      "name": "always returns a string",
+      "code": "check(isinstance(choose_path('anything'), str), 'both branches should return a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def choose_path(marker):\n    if marker == \"moss\":\n        return \"left\"\n",
+      "reason": "the non-moss branch falls off the end and returns None"
+    },
+    {
+      "code": "def choose_path(marker):\n    if marker == \"moss\":\n        return \"right\"\n    return \"left\"\n",
+      "reason": "the branches are swapped"
+    },
+    {
+      "code": "def choose_path(marker):\n    if marker == \"MOSS\":\n        return \"left\"\n    return \"right\"\n",
+      "reason": "compares against uppercase MOSS, but the marker is lowercase"
+    }
+  ]
+}

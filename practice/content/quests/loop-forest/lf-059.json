@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "lf-059",
+  "region": "loop-forest",
+  "order": 59,
+  "kind": "quest",
+  "title": "The Optimised Loop",
+  "concepts": ["for"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Fireflies in Loop Forest blink their names in a long, long ribbon of light, and the rangers need to know whether any name appears twice. The old way was to hold a name up and walk the entire ribbon again for every name - which took all night and most of the next one.\n\n\"The ribbon grows longer every season,\" the ranger says. \"You cannot afford to look at it twice. Remember what you have seen, and the moment you meet it again, stop - the answer cannot get more true. A set remembers in one step; a list makes you walk the guest list every time.\"",
+  "brief": "Write `has_duplicate(items)`:\n\n- Return `True` if any value in `items` appears more than once, `False` otherwise.\n- `items` can be huge - tens of thousands of values - so do not rescan the whole list for every item, and do not keep looking once you have an answer.\n- Remember what you have already seen (a `set` is ideal) and return as soon as a repeat appears.\n\n```\nhas_duplicate([1, 2, 3]) -> False\nhas_duplicate([1, 2, 1]) -> True\nhas_duplicate([])       -> False\n```",
+  "starter_code": "def has_duplicate(items):\n    \"\"\"True if any value appears more than once.\"\"\"\n    seen = []\n    for item in items:\n        # TODO: if item is already in seen, return True right away.\n        # TODO: otherwise remember it and continue.\n        pass\n    return False\n",
+  "hints": [
+    "You are a gatekeeper with a guest list: write down everyone who comes in, and the moment a name repeats you can stop checking - the answer cannot change.",
+    "`if item in seen: return True` then `seen.append(item)`. Returning inside the loop is the whole optimisation.",
+    "A list works, but `in` on a list costs a scan per item. `seen = set()` answers 'have I seen this?' in one step no matter how big the forest gets."
+  ],
+  "solution": "def has_duplicate(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return True\n        seen.add(item)\n    return False\n",
+  "tests": [
+    {
+      "name": "all different",
+      "code": "eq(has_duplicate([1, 2, 3]), False)"
+    },
+    {
+      "name": "a repeat",
+      "code": "eq(has_duplicate([1, 2, 1]), True)"
+    },
+    {
+      "name": "nothing at all",
+      "code": "eq(has_duplicate([]), False)"
+    },
+    {
+      "name": "strings repeat too",
+      "code": "eq(has_duplicate(['a', 'b', 'a']), True)"
+    },
+    {
+      "name": "one item is not a duplicate",
+      "code": "eq(has_duplicate([5]), False)"
+    },
+    {
+      "name": "a repeat right at the front",
+      "code": "eq(has_duplicate([1, 1, 2, 3]), True)",
+      "hidden": true
+    },
+    {
+      "name": "a repeat among words",
+      "code": "eq(has_duplicate(['x', 'y', 'z', 'y']), True)",
+      "hidden": true
+    },
+    {
+      "name": "a huge list with an early repeat finishes fast",
+      "code": "eq(has_duplicate([7, 7] + list(range(30000))), True)",
+      "hidden": true
+    },
+    {
+      "name": "a huge list with a late repeat",
+      "code": "eq(has_duplicate(list(range(30000)) + [29999]), True)",
+      "hidden": true
+    },
+    {
+      "name": "a huge list with no repeat",
+      "code": "eq(has_duplicate(list(range(20000))), False)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def has_duplicate(items):\n    for i in range(len(items) - 1):\n        if items[i] == items[i + 1]:\n            return True\n    return False\n",
+      "reason": "only compares neighbours, missing repeats that are far apart"
+    },
+    {
+      "code": "def has_duplicate(items):\n    for item in items:\n        seen = []\n        if item in seen:\n            return True\n        seen.append(item)\n    return False\n",
+      "reason": "creates a fresh guest list every round, so it never remembers anything"
+    },
+    {
+      "code": "def has_duplicate(items):\n    for item in items:\n        if items.count(item) >= 1:\n            return True\n    return False\n",
+      "reason": "returns True for every non-empty list because a present item counts at least once"
+    }
+  ]
+}

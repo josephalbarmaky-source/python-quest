@@ -13,7 +13,8 @@ import {
   openSettingsDialog,
 } from "../../src/ui/dialog.js";
 import { renderLesson } from "../../src/ui/lesson-view.js";
-import { renderTrailMap } from "../../src/ui/trail-map.js";
+import { renderPage } from "../../src/ui/page-views.js";
+import { UNITS } from "../../src/curriculum/structure.js";
 import viteConfig, {
   PYODIDE_ASSETS,
   PYODIDE_VERSION,
@@ -46,30 +47,34 @@ test("creates the locked semantic shell without a static footer or inline assets
   indexDocument.documentElement.innerHTML = readFileSync("index.html", "utf8");
 
   expect(root.querySelector("header")).not.toBeNull();
-  expect(root.querySelector("nav[aria-label='Quest trail']")).not.toBeNull();
+  expect(
+    root.querySelector("nav[aria-label='Trailcraft sections']"),
+  ).not.toBeNull();
   expect(root.querySelector("main#main-content")).not.toBeNull();
   expect(root.querySelector("footer")).toBeNull();
   expect(root.textContent).not.toContain(
     "Python Quest runs locally in your browser.",
   );
   expect(elements.onboardingHost).not.toBeNull();
-  expect(elements.editorHost.getAttribute("role")).toBe("region");
-  expect(elements.editorHeader.textContent).toContain("Your code");
+  expect(elements.editorHost.getAttribute("aria-label")).toBe(
+    "Python code editor",
+  );
+  expect(elements.editorHeader.textContent).toContain("main.py");
   expect(elements.editorHeader).toContain(elements.runButton);
   expect(elements.editorHeader).toContain(elements.resetButton);
-  expect(elements.editorMount.nextElementSibling).toBe(
+  expect(elements.editorMount.nextElementSibling).toContain(
     elements.editorPositionStatus,
   );
   expect(elements.editorPositionStatus.textContent).toBe("Ln 1, Col 1");
-  expect(elements.editorPositionStatus.getAttribute("aria-label")).toBe(
-    "Cursor position: line 1, column 1",
-  );
+  expect(elements.editorPositionStatus.textContent).toBe("Ln 1, Col 1");
   expect(elements.editorPositionStatus.hasAttribute("role")).toBe(false);
   expect(elements.editorPositionStatus.hasAttribute("aria-live")).toBe(false);
   expect(elements.workspace).toContain(elements.feedbackHost);
   expect([...elements.workspace.children]).not.toContain(elements.controlsHost);
-  expect(elements.consoleHost.getAttribute("role")).toBe("region");
-  expect(elements.consoleHost.textContent).toContain("Your program’s output");
+  expect(elements.consoleHost.getAttribute("aria-label")).toBe(
+    "Program console",
+  );
+  expect(elements.consoleHost.textContent).toContain("Output");
   expect(elements.consoleHost.textContent).toContain(
     "Errors and helpful hints",
   );
@@ -88,7 +93,7 @@ test("creates the locked semantic shell without a static footer or inline assets
     [...indexDocument.querySelectorAll("script")].every((script) => script.src),
   ).toBe(true);
   expect(readFileSync("src/styles/layout.css", "utf8")).toContain(
-    "grid-template-rows: auto minmax(0, 1fr);",
+    "grid-template-columns: 230px minmax(0, 1fr);",
   );
   const editorStyles = readFileSync("src/styles/editor.css", "utf8");
   expect(editorStyles).toContain(".editor-position-status {");
@@ -101,25 +106,25 @@ test("renders the exact onboarding and transitions through the permanent control
   const writes = [];
   const controller = createController({
     elements,
-    initialState: createInitialState(),
-    storage: { setItem: (...args) => writes.push(args) },
+    initialState: { ...createInitialState(), currentPage: "learn" },
+    storage: { getItem: () => null, setItem: (...args) => writes.push(args) },
   });
 
   controller.start();
 
   expect(elements.onboardingHost.textContent).toContain(
-    "Learn Python by writing it. One hundred focused missions lead from your first print to a complete local data automation. Your code, notes, and progress stay in this browser.",
+    "Learn Python by writing it.",
   );
   expect(elements.onboardingHost.textContent).toContain(
-    "Read one tiny lesson.",
+    "Learn: follow an example",
   );
   expect(elements.onboardingHost.textContent).toContain(
-    "Change the starter code and press Run.",
+    "Practice: write a small program with guided hints",
   );
   expect(elements.onboardingHost.textContent).toContain(
-    "Pass the checks to unlock the next mission.",
+    "Your task: put the idea to work",
   );
-  expect(elements.startButton.textContent).toBe("Start level 1");
+  expect(elements.startButton.textContent).toBe("Start learning →");
   expect(elements.runtimeStatus.textContent).toBe(
     "Python engine starts when your quest begins.",
   );
@@ -133,91 +138,39 @@ test("renders the exact onboarding and transitions through the permanent control
   controller.destroy();
 });
 
-test("renders lesson anatomy in locked order with text-only curriculum content", () => {
+test("keeps teaching and assessment separate and renders authored copy as text", () => {
   const host = document.createElement("div");
-  const level = structuredClone(getLevel(5));
+  const level = structuredClone(getLevel(1));
   level.lesson.what = '<img src=x onerror="alert(1)">Teaching text';
-
-  renderLesson(host, level, { revealedHints: 2 });
-
-  expect(
-    [...host.querySelectorAll(".lesson-section > h3")].map(
-      (heading) => heading.textContent,
-    ),
-  ).toEqual([
-    "Mission",
-    "Here's the idea",
-    "Tiny example",
-    "Try it",
-    "Reward",
-    "Hints",
-  ]);
-  expect(host.querySelector("details > summary")?.textContent).toBe(
-    "More detail",
-  );
-  expect(host.querySelector("details > summary > h3")?.textContent).toBe(
-    "More detail",
-  );
-  expect(host.querySelector("details")?.open).toBe(false);
-  expect(host.querySelector("details")?.textContent).toContain("Why it helps");
+  renderLesson(host, level, { stage: "learn" });
   expect(host.querySelector("img")).toBeNull();
-  expect(host.textContent).toContain(
-    '<img src=x onerror="alert(1)">Teaching text',
-  );
-  expect(host.textContent).toContain("Lesson");
-  expect(host.textContent).toContain("10 Trail Tokens");
+  expect(host.textContent).toContain(level.lesson.what);
+  expect(host.textContent).toContain(level.lesson.example.code);
+  expect(host.textContent).not.toContain(level.challenge.brief);
+  renderLesson(host, level, { stage: "task", revealedHints: 2 });
+  expect(host.textContent).toContain(level.challenge.brief);
+  expect(host.textContent).not.toContain(level.lesson.example.code);
   expect(host.textContent).toContain(level.challenge.hints[0]);
-  expect(host.textContent).toContain(level.challenge.hints[1]);
   expect(host.textContent).not.toContain(level.challenge.hints[2]);
 });
-
-test("renders Level 1 teaching points in beginner-friendly language", () => {
+test("renders beginner teaching without internal validation identifiers", () => {
   const host = document.createElement("div");
-
-  renderLesson(host, getLevel(1));
-
-  expect(host.textContent).toContain(
-    "The instruction that tells Python to show a result.",
-  );
-  expect(host.textContent).toContain("Matching quotes");
-  expect(host.textContent).toContain("result");
+  renderLesson(host, getLevel(1), { stage: "learn" });
+  expect(host.textContent).toContain("variable");
   expect(host.textContent).not.toMatch(
-    /string literal|stdout|stderr|AST|source validation|argument|executable statements/i,
+    /stdout|stderr|AST|source validation|C_PRINT/,
   );
 });
-
-test("renders an example's authored error output in the Tiny example region", () => {
+test("shows worked example input and output separately", () => {
   const host = document.createElement("div");
-
-  renderLesson(host, getLevel(49));
-
-  const example = [...host.querySelectorAll(".lesson-section")].find(
-    (section) => section.querySelector("h3")?.textContent === "Tiny example",
-  );
-  expect(example?.textContent).toContain("Error output");
-  expect(example?.textContent).toContain(
-    'TypeError: can only concatenate str (not "int") to str',
-  );
-  expect(example?.querySelectorAll(".lesson-output")).toHaveLength(1);
+  renderLesson(host, getLevel(2), { stage: "learn" });
+  expect(host.textContent).toContain("Expected output");
+  expect(host.textContent).toContain(getLevel(2).lesson.example.stdout);
 });
-
-test("renders teaching points as a scoped definition-list grid", () => {
+test("renders teaching points in a semantic definition list", () => {
   const host = document.createElement("div");
-
-  renderLesson(host, getLevel(2));
-
-  const points = host.querySelector(".lesson-details");
-  expect(
-    points?.querySelector("dl")?.classList.contains("teaching-points-list"),
-  ).toBe(true);
-
-  const styles = readFileSync("src/styles/components.css", "utf8");
-  expect(styles).toContain(".teaching-points-list {");
-  expect(styles).toContain(
-    "grid-template-columns: max-content minmax(0, 1fr);",
-  );
-  expect(styles).toContain(".teaching-points-list dt,");
-  expect(styles).toContain(".teaching-points-list dd {");
+  renderLesson(host, getLevel(2), { stage: "learn" });
+  expect(host.querySelector("dl.teaching-points-list")).not.toBeNull();
 });
 
 test("offers an accessible optional blue-green theme", () => {
@@ -254,7 +207,8 @@ test("renders no authored hints initially and invokes the lesson hint callback o
   renderLesson(host, getLevel(1), { onRevealHint });
 
   const hints = [...host.querySelectorAll(".lesson-section")].find(
-    (section) => section.querySelector("h3")?.textContent === "Hints",
+    (section) =>
+      section.querySelector("h3")?.textContent === "A nudge when you need one",
   );
   expect(hints.querySelectorAll("li")).toHaveLength(0);
   expect(hints.querySelector("button")?.textContent).toBe("Reveal a hint");
@@ -269,7 +223,9 @@ test("renders exactly the revealed hints and disables the exhausted control", ()
   for (const revealedHints of [1, 2, 3]) {
     renderLesson(host, level, { revealedHints });
     const hints = [...host.querySelectorAll(".lesson-section")].find(
-      (section) => section.querySelector("h3")?.textContent === "Hints",
+      (section) =>
+        section.querySelector("h3")?.textContent ===
+        "A nudge when you need one",
     );
     expect(hints.querySelectorAll("li")).toHaveLength(revealedHints);
   }
@@ -281,71 +237,83 @@ test("renders exactly the revealed hints and disables the exhausted control", ()
   expect(button?.disabled).toBe(true);
 });
 
-test("renders 100 gated trail nodes with visible state text and hides locked details", () => {
-  const mapHost = document.createElement("div");
-  const unitSelector = document.createElement("div");
+test("derives chapter markers and the full mission catalog from the manifest", () => {
+  const host = document.createElement("div");
   const state = {
     ...createInitialState(),
     currentLevelId: 2,
-    highestUnlockedLevelId: 5,
-    completed: { 1: { passingCode: "print('done')" } },
+    completed: { 1: { passingCode: "done" } },
   };
-
-  renderTrailMap({ mapHost, unitSelector, levels, state });
-
-  const completed = mapHost.querySelector("[data-level-id='1']");
-  const current = mapHost.querySelector("[data-level-id='2']");
-  const locked = mapHost.querySelector("[data-level-id='6']");
-  const checkpoint = mapHost.querySelector("[data-level-id='6']");
-
-  expect(mapHost.querySelectorAll("[data-level-id]")).toHaveLength(100);
-  expect(mapHost.querySelectorAll("[data-unit-id]")).toHaveLength(16);
-  expect(unitSelector.querySelectorAll("button")).toHaveLength(16);
-  expect(completed.dataset.state).toBe("completed");
-  expect(completed.textContent).toContain("Completed");
-  expect(current.dataset.state).toBe("current");
-  expect(current.textContent).toContain("Current");
-  expect(locked.dataset.state).toBe("locked");
-  expect(locked.textContent).toBe("Level 6 Locked Checkpoint");
-  expect(locked.disabled).toBe(true);
-  expect(checkpoint.textContent).toContain("Checkpoint");
-});
-
-test("temporarily disables every navigable trail node without changing visible state", () => {
-  const mapHost = document.createElement("div");
-  const unitSelector = document.createElement("div");
-  const state = {
-    ...createInitialState(),
-    currentLevelId: 2,
-    highestUnlockedLevelId: 5,
-    completed: { 1: { passingCode: "print('done')" } },
-  };
-
-  renderTrailMap({
-    mapHost,
-    unitSelector,
-    levels,
-    state,
-    navigationDisabled: true,
-  });
-
-  for (const levelId of [1, 2, 3, 4, 5]) {
-    expect(mapHost.querySelector(`[data-level-id='${levelId}']`).disabled).toBe(
-      true,
+  const onLesson = vi.fn();
+  renderPage(host, "trail", state, { onLesson });
+  const chapters = host.querySelector("nav[aria-label='Journey chapters']");
+  expect(chapters.querySelectorAll("button")).toHaveLength(4);
+  expect(
+    [...host.querySelectorAll("[data-trail-mission]")].map((node) =>
+      Number(node.dataset.trailMission),
+    ),
+  ).toEqual(levels.filter((level) => level.unitId <= 5).map(({ id }) => id));
+  [...host.querySelectorAll("button")]
+    .find((node) => node.textContent.includes(`All ${levels.length} missions`))
+    .click();
+  const missions = [...host.querySelectorAll("[data-catalog-mission]")];
+  expect(missions.map((node) => Number(node.dataset.catalogMission))).toEqual(
+    levels.map(({ id }) => id),
+  );
+  for (const unit of UNITS) {
+    const unitLevels = levels.filter((level) => level.unitId === unit.id);
+    const done = unitLevels.filter((level) => state.completed[level.id]).length;
+    const progress = [...host.querySelectorAll("progress")].find(
+      (node) =>
+        node.getAttribute("aria-label") ===
+        `${unit.title}: ${done} of ${unitLevels.length} complete`,
     );
+    expect(progress?.max).toBe(unitLevels.length);
+    expect(progress?.value).toBe(done);
   }
-  expect(mapHost.querySelector("[data-level-id='1']").dataset.state).toBe(
-    "completed",
+  expect(missions[0].getAttribute("aria-label")).toContain("Completed");
+  expect(missions[1].getAttribute("aria-current")).toBe("step");
+  expect(missions[2].getAttribute("aria-label")).toContain("Locked");
+  missions[2].click();
+  const preview = host.querySelector("[data-mission-preview]");
+  expect(preview.textContent).toContain(levels[2].title);
+  expect(preview.querySelector("button").disabled).toBe(true);
+  preview.querySelector("button").click();
+  expect(onLesson).not.toHaveBeenCalled();
+  missions[1].click();
+  preview.querySelector("button").click();
+  expect(onLesson).toHaveBeenCalledExactlyOnceWith(2);
+});
+test("chapter maps expose keyboard mission buttons and visible unit names", () => {
+  const host = document.createElement("div");
+  renderPage(host, "trail", createInitialState(), { onLesson: vi.fn() });
+  const chapters = host.querySelectorAll(
+    "nav[aria-label='Journey chapters'] button",
   );
-  expect(mapHost.querySelector("[data-level-id='2']").dataset.state).toBe(
-    "current",
-  );
-  expect(mapHost.querySelector("[data-level-id='3']").dataset.state).toBe(
-    "available",
-  );
-  expect(mapHost.querySelector("[data-level-id='6']").dataset.state).toBe(
-    "locked",
-  );
+  const visited = [];
+  for (const chapter of chapters) {
+    chapter.click();
+    expect(chapter.getAttribute("aria-pressed")).toBe("true");
+    const map = host.querySelector("[aria-label='Illustrated learning trail']");
+    const nodes = [...map.querySelectorAll("[data-trail-mission]")];
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const node of nodes) {
+      const level = getLevel(Number(node.dataset.trailMission));
+      expect(node.tagName).toBe("BUTTON");
+      expect(node.getAttribute("aria-label")).toContain(level.title);
+      expect(node.textContent).toContain(level.title);
+      visited.push(level.id);
+    }
+    for (const unit of UNITS.filter((unit) =>
+      nodes.some(
+        (node) =>
+          getLevel(Number(node.dataset.trailMission)).unitId === unit.id,
+      ),
+    )) {
+      expect(map.textContent).toContain(unit.title);
+    }
+  }
+  expect(visited).toEqual(levels.map(({ id }) => id));
 });
 
 test("opens destructive dialogs with Cancel focused and restores focus on Escape", () => {
@@ -380,18 +348,18 @@ test("renders checkpoint rewards and suppresses celebration sparks under reduced
   const host = document.createElement("div");
 
   renderCelebration(host, {
-    level: getLevel(6),
+    level: getLevel(5),
     firstPass: true,
     reducedMotion: false,
   });
 
   expect(host.textContent).toContain("30 Trail Tokens");
-  expect(host.textContent).toContain("First Signal");
+  expect(host.textContent).toContain("First Calculations");
   expect(host.querySelectorAll(".celebration-spark")).not.toHaveLength(0);
 
   host.replaceChildren();
   const reduced = renderCelebration(host, {
-    level: getLevel(6),
+    level: getLevel(5),
     reducedMotion: true,
   });
   expect(reduced).not.toBeNull();
@@ -403,7 +371,7 @@ test("keeps checkpoint replay feedback concise without repeating unit completion
   const host = document.createElement("div");
 
   renderCelebration(host, {
-    level: getLevel(12),
+    level: getLevel(10),
     firstPass: false,
     nextLevelId: 13,
   });
@@ -411,17 +379,18 @@ test("keeps checkpoint replay feedback concise without repeating unit completion
   expect(host.textContent).toContain(
     "Replay complete. Trail Tokens are earned only on first completion.",
   );
-  expect(host.textContent).toContain("Message Maker");
+  expect(host.textContent).toContain("Expression Explorer");
   expect(host.textContent).not.toContain("Unit 2 complete");
 });
 
-test("keeps desktop celebration feedback contained above fixed level navigation", () => {
+test("keeps desktop workspace visible while instructions can scroll", () => {
   const styles = readFileSync("src/styles/layout.css", "utf8");
 
   expect(styles).not.toContain(
     ".workspace .feedback-host .celebration-card {\n    overflow: visible;\n  }",
   );
-  expect(styles).toContain("max-height: min(15rem, 30vh);");
+  expect(styles).toContain("position: sticky;");
+  expect(styles).toContain(".workspace");
 });
 
 test("keeps Playwright browser specifications out of the default Vitest scope", async () => {

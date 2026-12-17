@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "oc-020",
+  "region": "oop-castle",
+  "order": 20,
+  "kind": "boss",
+  "title": "The Puppet Marshal",
+  "concepts": ["methods", "attributes"],
+  "difficulty": 4,
+  "xp": 170,
+  "lore": "The Puppet Marshal runs the castle's duelling ring with two wooden champions and a very long list of orders. It does not fight you itself: it reads a script aloud and the puppets obey, move after move, until one of them falls. The Marshal has been running the same script for a hundred years and is deeply offended when a puppet disobeys.\n\n\"Your champion is an object,\" it says, strings twitching. \"Its health is an attribute. Its attack is a method that changes another object's health. And the script? The script is just a loop with a story. Make them obey the story - and stop when the story says someone has fallen.\"",
+  "brief": "Build the duelling ring:\n\n**`Champion(name, hp, power)`**\n- stores `name`, `hp`, `power` and `max_hp` (the starting hp),\n- `attack(self, other)` reduces `other.hp` by `self.power`, never below `0`, and returns the damage actually dealt,\n- `heal(self, amount)` increases `hp` by `amount` but never above `max_hp`, and returns the new hp,\n- `is_alive(self)` returns `hp > 0`.\n\n**`run_duel(a, b, moves)`**\n- `moves` is a list of `(actor, action, amount)` where actor is `\"a\"` or `\"b\"` and action is `\"attack\"` or `\"heal\"`,\n- apply each move in order; stop as soon as one champion is not alive,\n- return `{\"winner\": <name or None>, \"hp\": {\"a\": a.hp, \"b\": b.hp}}`.\n- A winner is the champion still alive; if the moves run out with both alive, the one with more hp wins, and a tie is `None`.\n\n```python\na = Champion('Ash', 10, 4)\nb = Champion('Birch', 8, 2)\nrun_duel(a, b, [('a', 'attack', 0), ('b', 'attack', 0)])\n# {'winner': 'Ash', 'hp': {'a': 10, 'b': 4}}\n```",
+  "starter_code": "class Champion:\n    def __init__(self, name, hp, power):\n        self.name = name\n        self.hp = hp\n        self.power = power\n        self.max_hp = hp\n\n    def attack(self, other):\n        # TODO: damage the other champion (never below zero), return the damage\n        other.hp -= self.power\n        return self.power\n\n    def heal(self, amount):\n        # TODO: heal without passing max_hp, return the new hp\n        self.hp += amount\n        return self.hp\n\n    def is_alive(self):\n        return True\n\n\ndef run_duel(a, b, moves):\n    # TODO: obey the script, stop when someone falls\n    return {\"winner\": None, \"hp\": {\"a\": a.hp, \"b\": b.hp}}\n",
+  "hints": [
+    "Attack: the damage dealt is the smaller of your power and the target's remaining hp - that is why a finishing blow returns less than your full power.",
+    "Heal: `self.hp = min(self.max_hp, self.hp + amount)` - the cap is the point of max_hp.",
+    "In run_duel, pick the actor with an if/else, call the method, then check both `is_alive()` after every move and break out. After the loop decide the winner from who is alive, or from hp when both are."
+  ],
+  "solution": "class Champion:\n    def __init__(self, name, hp, power):\n        self.name = name\n        self.hp = hp\n        self.power = power\n        self.max_hp = hp\n\n    def attack(self, other):\n        damage = min(self.power, other.hp)\n        other.hp -= damage\n        return damage\n\n    def heal(self, amount):\n        self.hp = min(self.max_hp, self.hp + amount)\n        return self.hp\n\n    def is_alive(self):\n        return self.hp > 0\n\n\ndef run_duel(a, b, moves):\n    for actor, action, amount in moves:\n        champion = a if actor == \"a\" else b\n        target = b if actor == \"a\" else a\n        if action == \"attack\":\n            champion.attack(target)\n        else:\n            champion.heal(amount)\n        if not a.is_alive() or not b.is_alive():\n            break\n    winner = None\n    if a.is_alive() != b.is_alive():\n        winner = (a if a.is_alive() else b).name\n    elif a.hp != b.hp:\n        winner = (a if a.hp > b.hp else b).name\n    return {\"winner\": winner, \"hp\": {\"a\": a.hp, \"b\": b.hp}}\n",
+  "tests": [
+    {
+      "name": "attack reduces health",
+      "code": "a = Champion('A', 10, 3)\nb = Champion('B', 10, 1)\neq(a.attack(b), 3)\neq(b.hp, 7)"
+    },
+    {
+      "name": "a finishing blow cannot go below zero",
+      "code": "a = Champion('A', 10, 8)\nb = Champion('B', 5, 1)\neq(a.attack(b), 5)\neq(b.hp, 0)\neq(b.is_alive(), False)"
+    },
+    {
+      "name": "healing respects the maximum",
+      "code": "a = Champion('A', 10, 1)\na.hp = 6\neq(a.heal(9), 10)"
+    },
+    {
+      "name": "the duel script runs",
+      "code": "a = Champion('Ash', 10, 4)\nb = Champion('Birch', 8, 2)\neq(run_duel(a, b, [('a', 'attack', 0), ('b', 'attack', 0)]), {'winner': 'Ash', 'hp': {'a': 8, 'b': 4}})"
+    },
+    {
+      "name": "the duel stops when someone falls",
+      "code": "a = Champion('Ash', 10, 6)\nb = Champion('Birch', 5, 2)\nresult = run_duel(a, b, [('a', 'attack', 0), ('b', 'attack', 0), ('a', 'attack', 0), ('b', 'attack', 0)])\neq(result['winner'], 'Ash')\neq(result['hp'], {'a': 10, 'b': 0}, 'the script stops at the fall')",
+      "hidden": true
+    },
+    {
+      "name": "healing in the middle of a duel",
+      "code": "a = Champion('Ash', 20, 2)\nb = Champion('Birch', 20, 5)\nresult = run_duel(a, b, [('b', 'attack', 0), ('a', 'heal', 4)])\neq(result['hp'], {'a': 19, 'b': 20})",
+      "hidden": true
+    },
+    {
+      "name": "a tie is nobody's win",
+      "code": "a = Champion('Ash', 10, 2)\nb = Champion('Birch', 10, 2)\neq(run_duel(a, b, [])['winner'], None)",
+      "hidden": true
+    },
+    {
+      "name": "more hp wins when the script runs out",
+      "code": "a = Champion('Ash', 10, 2)\nb = Champion('Birch', 10, 2)\nrun_duel(a, b, [('a', 'attack', 0)])\neq(run_duel(a, b, [('a', 'attack', 0)])['winner'], 'Ash')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Champion:\n    def __init__(self, name, hp, power):\n        self.name = name\n        self.hp = hp\n        self.power = power\n        self.max_hp = hp\n\n    def attack(self, other):\n        other.hp -= self.power\n        return self.power\n\n    def heal(self, amount):\n        self.hp = min(self.max_hp, self.hp + amount)\n        return self.hp\n\n    def is_alive(self):\n        return self.hp > 0\n\n\ndef run_duel(a, b, moves):\n    for actor, action, amount in moves:\n        champion = a if actor == \"a\" else b\n        target = b if actor == \"a\" else a\n        if action == \"attack\":\n            champion.attack(target)\n        else:\n            champion.heal(amount)\n        if not a.is_alive() or not b.is_alive():\n            break\n    winner = None\n    if a.is_alive() != b.is_alive():\n        winner = (a if a.is_alive() else b).name\n    elif a.hp != b.hp:\n        winner = (a if a.hp > b.hp else b).name\n    return {\"winner\": winner, \"hp\": {\"a\": a.hp, \"b\": b.hp}}\n",
+      "reason": "attack does not clamp at zero, so a finishing blow drives hp negative and the damage report is wrong"
+    },
+    {
+      "code": "class Champion:\n    def __init__(self, name, hp, power):\n        self.name = name\n        self.hp = hp\n        self.power = power\n        self.max_hp = hp\n\n    def attack(self, other):\n        damage = min(self.power, other.hp)\n        other.hp -= damage\n        return damage\n\n    def heal(self, amount):\n        self.hp += amount\n        return self.hp\n\n    def is_alive(self):\n        return self.hp > 0\n\n\ndef run_duel(a, b, moves):\n    for actor, action, amount in moves:\n        champion = a if actor == \"a\" else b\n        target = b if actor == \"a\" else a\n        if action == \"attack\":\n            champion.attack(target)\n        else:\n            champion.heal(amount)\n        if not a.is_alive() or not b.is_alive():\n            break\n    winner = None\n    if a.is_alive() != b.is_alive():\n        winner = (a if a.is_alive() else b).name\n    elif a.hp != b.hp:\n        winner = (a if a.hp > b.hp else b).name\n    return {\"winner\": winner, \"hp\": {\"a\": a.hp, \"b\": b.hp}}\n",
+      "reason": "healing ignores max_hp, so health can climb above the starting value"
+    },
+    {
+      "code": "class Champion:\n    def __init__(self, name, hp, power):\n        self.name = name\n        self.hp = hp\n        self.power = power\n        self.max_hp = hp\n\n    def attack(self, other):\n        damage = min(self.power, other.hp)\n        other.hp -= damage\n        return damage\n\n    def heal(self, amount):\n        self.hp = min(self.max_hp, self.hp + amount)\n        return self.hp\n\n    def is_alive(self):\n        return self.hp > 0\n\n\ndef run_duel(a, b, moves):\n    for actor, action, amount in moves:\n        champion = a if actor == \"a\" else b\n        target = b if actor == \"a\" else a\n        if action == \"attack\":\n            champion.attack(target)\n        else:\n            champion.heal(amount)\n    winner = None\n    if a.is_alive() != b.is_alive():\n        winner = (a if a.is_alive() else b).name\n    elif a.hp != b.hp:\n        winner = (a if a.hp > b.hp else b).name\n    return {\"winner\": winner, \"hp\": {\"a\": a.hp, \"b\": b.hp}}\n",
+      "reason": "never stops early: a fallen champion keeps taking moves from the script"
+    }
+  ],
+  "reward_item": "method-gauntlet"
+}

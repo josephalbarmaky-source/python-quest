@@ -51,7 +51,12 @@ const defaultCsp =
 
 export default defineConfig({
   test: {
-    exclude: ["**/node_modules/**", "tests/browser/**"],
+    exclude: [
+      "**/node_modules/**",
+      "tests/browser/**",
+      "practice/**",
+      "Recovery/**",
+    ],
   },
   build: {
     assetsDir: "assets",
@@ -84,8 +89,25 @@ export default defineConfig({
       : []),
   ],
   server: {
+    strictPort: true,
+    fs: {
+      // Keep the Vite defaults alongside local-only project data.
+      deny: [
+        ".env",
+        ".env.*",
+        "*.{crt,pem,key,p12,pfx,cer,der}",
+        ".npmrc",
+        ".yarnrc.yml",
+        "**/.git/**",
+        "**/Recovery/**",
+        "**/*saved-work*.json",
+        "**/.trailcraft/**",
+        "**/practice/saves/**",
+      ],
+    },
+    hmr: process.env.TRAILCRAFT_QA_STABLE === "1" ? false : undefined,
     host: "127.0.0.1",
-    port: 4173,
+    port: 14173,
     headers: {
       "Content-Security-Policy": defaultCsp,
       "Cross-Origin-Opener-Policy": "same-origin",
@@ -96,8 +118,9 @@ export default defineConfig({
     },
   },
   preview: {
+    strictPort: true,
     host: "127.0.0.1",
-    port: 4173,
+    port: 14173,
     headers: {
       "Content-Security-Policy": defaultCsp,
       "Cross-Origin-Opener-Policy": "same-origin",

@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "vv-052",
+  "region": "variables-village",
+  "order": 52,
+  "kind": "quest",
+  "title": "Good Names, Good Magic",
+  "concepts": ["naming"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The oldest spell in Variables Village still works: a potion order comes out exactly right, coins and all. Nobody can read it. It was written by a wizard who named things after sneezes - `x`, `f`, `h` - and the archivist has banned it from the library until someone gives its contents honest names.\n\nNames are handles, and a good handle makes a thing easy to hold. Rename what is inside the spell: the values, the functions, the parameters, the working variables. Change nothing else - same numbers, same operators, same behaviour - and the archivist will let it back on the shelf.",
+  "brief": "The script below works, but its names are a riddle. Rename each one according to the table, and keep every other character doing exactly what it did before.\n\n| old name | what it is | new name |\n|---|---|---|\n| `x` | module-level rate | `discount_rate` |\n| `y` | module-level count | `potion_count` |\n| `z` | module-level price | `potion_price` |\n| `f` | function | `order_total` |\n| `a` | `f`'s first parameter | `price` |\n| `b` | `f`'s second parameter | `quantity` |\n| `c` | `f`'s third parameter (it has a default) | `rate` |\n| `d` | local in `f` | `subtotal` |\n| `e` | local in `f` | `discount` |\n| `g` | function | `format_total` |\n| `h` | `g`'s parameter | `total` |\n\nThe tests call the functions by keyword, so parameter names matter as much as function names.",
+  "starter_code": "# This spell works. It is also unreadable.\n# TODO: rename everything in the table, and change nothing else.\nx = 0.2\ny = 3\nz = 12.5\n\n\ndef f(a, b, c=0.0):\n    d = a * b\n    e = d * c\n    return d - e\n\n\ndef g(h):\n    return f\"{h:.2f} coins\"\n",
+  "hints": [
+    "Every name here is a handle too short to hold its meaning. Start by asking what each one holds: `x` is a rate, `z` is a price, `f` is the thing that totals an order.",
+    "Renaming a parameter is not cosmetic: after `def order_total(price, quantity, rate=0.0)` you can call `order_total(quantity=2, price=10)`. The tests do exactly that, so the names must match the table exactly.",
+    "Go top to bottom: the three module values first, then `f` and its parameters, then the two locals inside it, then `g` and its parameter. Change only names - every number and operator stays put."
+  ],
+  "solution": "discount_rate = 0.2\npotion_count = 3\npotion_price = 12.5\n\n\ndef order_total(price, quantity, rate=0.0):\n    subtotal = price * quantity\n    discount = subtotal * rate\n    return subtotal - discount\n\n\ndef format_total(total):\n    return f\"{total:.2f} coins\"\n",
+  "tests": [
+    {
+      "name": "the price keeps its value",
+      "code": "eq(potion_price, 12.5)"
+    },
+    {
+      "name": "the count keeps its value",
+      "code": "eq(potion_count, 3)"
+    },
+    {
+      "name": "the rate keeps its value",
+      "code": "eq(discount_rate, 0.2)"
+    },
+    {
+      "name": "order_total adds up an order",
+      "code": "eq(order_total(price=10, quantity=2), 20)"
+    },
+    {
+      "name": "order_total applies the rate",
+      "code": "eq(order_total(price=10, quantity=2, rate=0.5), 10.0)"
+    },
+    {
+      "name": "the default rate is still zero",
+      "code": "eq(order_total(price=5, quantity=2), 10)"
+    },
+    {
+      "name": "format_total writes coins with two decimals",
+      "code": "eq(format_total(7.5), '7.50 coins')"
+    },
+    {
+      "name": "no cryptic name survives",
+      "code": "check('x' not in dir() and 'y' not in dir() and 'z' not in dir() and 'f' not in dir() and 'g' not in dir(), 'some of the old one-letter names are still defined')",
+      "hidden": true
+    },
+    {
+      "name": "format_total handles zero",
+      "code": "eq(format_total(0), '0.00 coins')",
+      "hidden": true
+    },
+    {
+      "name": "order_total with an empty order",
+      "code": "eq(order_total(price=9.5, quantity=0), 0.0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "discount_rate = 0.2\npotion_count = 3\npotion_price = 12.5\n\n\ndef order_total(price, b, rate=0.0):\n    subtotal = price * b\n    discount = subtotal * rate\n    return subtotal - discount\n\n\ndef format_total(total):\n    return f\"{total:.2f} coins\"\n",
+      "reason": "renamed almost everything, but left the second parameter as `b`, so calling it with quantity= fails"
+    },
+    {
+      "code": "discount_rate = 0.2\npotion_count = 12.5\npotion_price = 3\n\n\ndef order_total(price, quantity, rate=0.0):\n    subtotal = price * quantity\n    discount = subtotal * rate\n    return subtotal - discount\n\n\ndef format_total(total):\n    return f\"{total:.2f} coins\"\n",
+      "reason": "swapped the meanings: the count now holds the price and the price holds the count"
+    },
+    {
+      "code": "discount_rate = 0.2\npotion_count = 3\npotion_price = 12.5\n\n\ndef order_total(price, quantity, rate=0.0):\n    subtotal = price * quantity\n    discount = subtotal * rate\n    return subtotal + discount\n\n\ndef format_total(total):\n    return f\"{total:.2f} coins\"\n",
+      "reason": "renamed cleanly but changed the behaviour: the discount is added instead of subtracted"
+    }
+  ]
+}

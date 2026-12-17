@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-003",
+  "region": "async-archipelago",
+  "order": 3,
+  "kind": "quest",
+  "title": "Two Kinds of Trouble",
+  "concepts": ["try/except", "exceptions"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The salvage sheds stand at the end of the pier, and this morning they are full of argument. Three crews have hauled in a mixed catch and every one of them claims the biggest share. The shed keeper drops a pile of crates on the scales and folds her arms. \"Split it fairly. If the numbers make sense, divide. If someone hands you a crate with no weight at all, that's zero on the scales, and you can't split nothing by nothing. And if someone hands you an actual word instead of a number, don't guess - tell them the input was bad.\"\n\nShe taps a chalkboard where two exception names are written side by side: `ZeroDivisionError` and `TypeError`. \"Order matters,\" she says. \"Catch the wrong one first and the right one never gets a say.\"",
+  "brief": "Write `divide(a, b)`:\n\n- normally return `a / b`;\n- if the division raises `ZeroDivisionError`, return `None`;\n- if it raises `TypeError` (for example `divide(\"x\", 2)`), return `\"bad input\"`.\n\nBoth handlers live in one `try`. The order of `except` clauses matters: Python hands the exception to the first clause that matches, so a broad `except Exception` written first would swallow both cases and the specific clauses after it would never run. Catch only what you mean to handle, and keep the clauses specific.",
+  "starter_code": "def divide(a, b):\n    \"\"\"Split a by b, surviving the two obvious kinds of trouble.\n\n    divide(6, 3) -> 2.0\n    divide(1, 0) -> None\n    divide(\"x\", 2) -> \"bad input\"\n    \"\"\"\n    # TODO: catch ZeroDivisionError and TypeError separately.\n    return a / b\n",
+  "hints": [
+    "Two different things can go wrong in `a / b`: the bottom can be zero, or one of the values can be the wrong type. They have different names.",
+    "`except ZeroDivisionError:` and `except TypeError:` are separate clauses. Each one can `return` its own answer.",
+    "Put both clauses around a single `try: return a / b`. Return `None` from the zero-division clause and `\"bad input\"` from the type clause. Never catch `Exception` here."
+  ],
+  "solution": "def divide(a, b):\n    \"\"\"Split a by b, surviving the two obvious kinds of trouble.\n\n    divide(6, 3) -> 2.0\n    divide(1, 0) -> None\n    divide(\"x\", 2) -> \"bad input\"\n    \"\"\"\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n    except TypeError:\n        return \"bad input\"\n",
+  "tests": [
+    {
+      "name": "six crates, three hands",
+      "code": "eq(divide(6, 3), 2.0)"
+    },
+    {
+      "name": "nothing split by nothing returns None",
+      "code": "check(divide(1, 0) is None, 'dividing by zero should return None')"
+    },
+    {
+      "name": "halves survive",
+      "code": "eq(divide(5, 2), 2.5)"
+    },
+    {
+      "name": "a word is bad input",
+      "code": "eq(divide('x', 2), 'bad input')"
+    },
+    {
+      "name": "a word divisor is bad input too",
+      "code": "eq(divide(1, '2'), 'bad input')",
+      "hidden": true
+    },
+    {
+      "name": "zero over zero is still zero division",
+      "code": "check(divide(0, 0) is None, '0 / 0 raises ZeroDivisionError too')",
+      "hidden": true
+    },
+    {
+      "name": "negatives divide normally",
+      "code": "eq(divide(-9, 3), -3.0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def divide(a, b):\n    try:\n        return a / b\n    except Exception:\n        return None\n",
+      "reason": "swallows TypeError too, so bad input silently looks like a division by zero"
+    },
+    {
+      "code": "def divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return \"bad input\"\n    except TypeError:\n        return None\n",
+      "reason": "the two failures are swapped: zero division should be None and a bad type should be the message"
+    },
+    {
+      "code": "def divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return 0\n    except TypeError:\n        return \"bad input\"\n",
+      "reason": "returns 0 for a division by zero instead of None"
+    },
+    {
+      "code": "def divide(a, b):\n    if b == 0:\n        return None\n    return a / b\n",
+      "reason": "checks for zero by hand but never guards the types, so divide(\"x\", 2) crashes instead of returning \"bad input\""
+    }
+  ]
+}

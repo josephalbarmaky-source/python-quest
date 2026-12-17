@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-002",
+  "region": "algorithms-abyss",
+  "order": 2,
+  "kind": "quest",
+  "title": "One Loop or Two?",
+  "concepts": ["complexity", "nested loops"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The counter of the staircase has a cousin who counts lanterns. She sets one candle before every stone of a single row, then a second arrangement where every stone in the row gets a candle for every other stone. \"Same number of stones,\" she says. \"Very different number of candles. Count both for me, and do not round.\"\n\nShe does not need a stopwatch. She needs the shape of the work.",
+  "brief": "Write `compare_loops(n)`:\n\n- `single` is how many times the body of `for i in range(n):` runs.\n- `nested` is how many times the body of `for i in range(n): for j in range(n):` runs.\n- Return the tuple `(single, nested)`.\n\n```python\ncompare_loops(3)  -> (3, 9)\n```\n\nYou may count with real loops (the nested one really is n² work - that is the lesson) or reason it out. The tests only look at the result.",
+  "starter_code": "def compare_loops(n):\n    single = 0\n    nested = 0\n    # TODO: count a single loop, then a loop inside a loop.\n    return (single, nested)\n",
+  "hints": [
+    "The outer loop runs n times. The inner loop runs n times *for every outer pass*, so its body runs n × n times.",
+    "If `range(n)` is empty (n = 0 or negative), neither loop runs at all.",
+    "Return a tuple in the order the brief asks: the single count first, the nested count second."
+  ],
+  "solution": "def compare_loops(n):\n    single = 0\n    for i in range(n):\n        single += 1\n    nested = 0\n    for i in range(n):\n        for j in range(n):\n            nested += 1\n    return (single, nested)\n",
+  "tests": [
+    {
+      "name": "no stones, no candles",
+      "code": "eq(compare_loops(0), (0, 0))"
+    },
+    {
+      "name": "three stones",
+      "code": "eq(compare_loops(3), (3, 9))"
+    },
+    {
+      "name": "ten stones",
+      "code": "eq(compare_loops(10), (10, 100))"
+    },
+    {
+      "name": "the nested count is the square of the single count",
+      "code": "single, nested = compare_loops(7)\neq(nested, single * single)",
+      "hidden": true
+    },
+    {
+      "name": "one stone is one candle each way",
+      "code": "eq(compare_loops(1), (1, 1))",
+      "hidden": true
+    },
+    {
+      "name": "the result is a pair of ints",
+      "code": "result = compare_loops(4)\ncheck(isinstance(result, tuple) and len(result) == 2, 'return a 2-tuple')\ncheck(all(isinstance(v, int) and not isinstance(v, bool) for v in result), 'both counts are plain ints')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def compare_loops(n):\n    single = 0\n    nested = 0\n    for i in range(n):\n        single += 1\n        for j in range(n):\n            nested += 1\n    return (single, nested * 0 + n * 2)\n",
+      "reason": "counts the inner loop once per row instead of once per cell: the nested body runs n × n times"
+    },
+    {
+      "code": "def compare_loops(n):\n    single = 0\n    for i in range(n + 1):\n        single += 1\n    return (single, n * n)\n",
+      "reason": "off by one: range(n + 1) is one pass too many"
+    },
+    {
+      "code": "def compare_loops(n):\n    return (n * n, n)\n",
+      "reason": "returns the counts in the wrong order: the brief asks for single first, nested second"
+    }
+  ]
+}

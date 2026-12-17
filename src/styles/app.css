@@ -5,3 +5,7 @@
 @import "./components.css";
 @import "./motion.css";
 @import "./editor.css";
+
+@import "./trailcraft.css";
+@import "./dashboard.css";
+@import "./trail-map.css";

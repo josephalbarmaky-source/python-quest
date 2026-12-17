@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "vv-002",
+  "region": "variables-village",
+  "order": 2,
+  "kind": "quest",
+  "title": "Three Things a Hero Needs",
+  "concepts": ["variables", "assignment"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The village ledger has a page for every adventurer, and the first page is always the same three columns: a name, a level, and whether you are still breathing. The archivist hands you a quill. \"Names are how Python remembers things,\" she says. \"A value without a name is just a rumour.\"\n\nFill in your row. The gate will not open for an unnamed hero.",
+  "brief": "Create exactly three variables:\n\n- `hero_name` set to the string `\"Ada\"`\n- `hero_level` set to the integer `1`\n- `hero_alive` set to the boolean `True`\n\nDo not print anything. Just assign the values.",
+  "starter_code": "# The ledger has three empty columns.\n# Replace each placeholder with the real value.\nhero_name = \"your name here\"\nhero_level = 0\nhero_alive = False\n",
+  "hints": [
+    "A variable is a name attached to a value: `name = value`. The name goes on the left, the value on the right.",
+    "Strings need quotes (`\"Ada\"`), integers do not (`1`), and booleans are the capitalised words `True` and `False`.",
+    "Assign all three: `hero_name = \"Ada\"`, `hero_level = 1`, `hero_alive = True`. Check there is no `print` in your code."
+  ],
+  "solution": "hero_name = \"Ada\"\nhero_level = 1\nhero_alive = True\n",
+  "tests": [
+    {
+      "name": "the hero is named Ada",
+      "code": "eq(hero_name, 'Ada')"
+    },
+    {
+      "name": "the hero is level 1",
+      "code": "eq(hero_level, 1)"
+    },
+    {
+      "name": "the hero is alive",
+      "code": "check(hero_alive is True, 'hero_alive should be the boolean True')"
+    },
+    {
+      "name": "the name is a string",
+      "code": "check(isinstance(hero_name, str), 'hero_name should be a string')",
+      "hidden": true
+    },
+    {
+      "name": "the level is an int, not a bool or string",
+      "code": "check(isinstance(hero_level, int) and not isinstance(hero_level, bool), 'hero_level should be a plain int')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest only assigns variables, it should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "hero_name = \"ada\"\nhero_level = 1\nhero_alive = True\n",
+      "reason": "names are case-sensitive: \"ada\" is not \"Ada\""
+    },
+    {
+      "code": "hero_name = \"Ada\"\nhero_level = \"1\"\nhero_alive = True\n",
+      "reason": "level is a string, not an integer"
+    },
+    {
+      "code": "hero_name = \"Ada\"\nhero_level = 1\nhero_alive = 1\n",
+      "reason": "1 is an int, not the boolean True"
+    }
+  ],
+  "reward_item": "wooden-badge"
+}

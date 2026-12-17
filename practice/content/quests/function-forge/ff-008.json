@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "ff-008",
+  "region": "function-forge",
+  "order": 8,
+  "kind": "quest",
+  "title": "Practice Makes Perfect",
+  "concepts": [
+    "functions",
+    "parameters"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "In Loop Forest you learned to walk a path again and again. In the Forge, you learn to wrap that walk in a spell so you can hand it to anyone. The smith sets a row of blank scrolls on the bench.\n\n\"One spell,\" she says, \"many calls. The loop lives inside; the caller only asks for what it wants.\" She writes `repeat(word, times)` on the first scroll. \"Give me the word, give me how many, and I will do the walking.\"",
+  "brief": "Write two functions:\n\n1. `repeat(word, times)` – returns a single string with `word` repeated `times` times. Try building it with a loop first; `word * times` is the shortcut you will appreciate later. `times` can be 0.\n2. `repeat_all(words, times)` – takes a list of words and returns a list where every word has been repeated `times` times. It must call `repeat`.\n\n```\nrepeat(\"ab\", 3)          -> \"ababab\"\nrepeat_all([\"a\", \"b\"], 2) -> [\"aa\", \"bb\"]\n```",
+  "starter_code": "def repeat(word, times):\n    # TODO: start with an empty string and add the word in a loop.\n    result = \"\"\n    return result\n\n\ndef repeat_all(words, times):\n    # TODO: call repeat once per word and collect the results in a list.\n    return []\n",
+  "hints": [
+    "`repeat` is a Loop Forest loop wearing a function's cloak: start with `result = \"\"`, run the body `times` times, and add `word` each round.",
+    "For `repeat`, you are building a string: start empty, add the word once per turn, and let the loop run `times` times. `range` is your friend.",
+    "For `repeat_all`, collect one `repeat(...)` result per word into a new list. A list comprehension is just a loop that keeps each result."
+  ],
+  "solution": "def repeat(word, times):\n    result = \"\"\n    for _ in range(times):\n        result += word\n    return result\n\n\ndef repeat_all(words, times):\n    return [repeat(word, times) for word in words]\n",
+  "tests": [
+    {
+      "name": "three copies",
+      "code": "eq(repeat('ab', 3), 'ababab')"
+    },
+    {
+      "name": "one copy",
+      "code": "eq(repeat('x', 1), 'x')"
+    },
+    {
+      "name": "zero copies is empty",
+      "code": "eq(repeat('ha', 0), '')"
+    },
+    {
+      "name": "every word in the list",
+      "code": "eq(repeat_all(['a', 'b'], 2), ['aa', 'bb'])"
+    },
+    {
+      "name": "an empty list stays empty",
+      "code": "eq(repeat_all([], 3), [])"
+    },
+    {
+      "name": "repeating nothing",
+      "code": "eq(repeat('', 5), '')",
+      "hidden": true
+    },
+    {
+      "name": "four copies",
+      "code": "eq(repeat('go', 4), 'gogogogo')",
+      "hidden": true
+    },
+    {
+      "name": "zero copies inside the list",
+      "code": "eq(repeat_all(['z'], 0), [''])",
+      "hidden": true
+    },
+    {
+      "name": "repeat returns a string",
+      "code": "check(isinstance(repeat('q', 2), str), 'repeat should return one joined string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def repeat(word, times):\n    result = \"\"\n    for _ in range(times - 1):\n        result += word\n    return result\n\n\ndef repeat_all(words, times):\n    return [repeat(word, times) for word in words]\n",
+      "reason": "off-by-one: range(times - 1) repeats one time too few"
+    },
+    {
+      "code": "def repeat(word, times):\n    result = \"\"\n    for _ in range(times):\n        result += word\n    return result\n\n\ndef repeat_all(words, times):\n    return [repeat(words[0], times)]\n",
+      "reason": "handles only the first word and drops the rest of the list"
+    },
+    {
+      "code": "def repeat(word, times):\n    return [word] * times\n\n\ndef repeat_all(words, times):\n    return [repeat(word, times) for word in words]\n",
+      "reason": "returns a list of words instead of one joined string"
+    },
+    {
+      "code": "def repeat(word, times):\n    return word\n\n\ndef repeat_all(words, times):\n    return [repeat(word, times) for word in words]\n",
+      "reason": "ignores times entirely"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "vv-057",
+  "region": "variables-village",
+  "order": 57,
+  "kind": "quest",
+  "title": "Chains of Magic",
+  "concepts": ["string methods"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village scribe keeps a wand with a hundred tiny rings on it, and each ring does one small thing to a sentence. \"No single ring is impressive,\" she admits. \"But chain them and you can turn a shout into a whisper, a whisper into a title, a title into a proper address for a letter. The trick is order. `strip` before `lower` is not the same as `lower` before `strip` - well, here it is, but you take my point.\"\n\nShe sets a stack of tangled name tags in front of you. \"Clean them. One expression per tag, please. The Variable Dragon keeps slipping extra spaces into my paperwork.\"",
+  "brief": "Write four chain-wielding functions, each as a single expression where you can:\n\n- `slugify(title)` returns the title lowercased, trimmed, with runs of whitespace collapsed into single hyphens: `\"  The Dragon's Hoard \"` becomes `\"the-dragon's-hoard\"`.\n- `shout(text)` returns the text trimmed and uppercased, with a `!` at the end.\n- `count_word(text, word)` counts how often `word` appears in `text`, ignoring case.\n- `initials(name)` takes a two-word name, splits it, unpacks it into first and last, and returns initials like `\"A.L.\"` for `\"ada lovelace\"`.\n\nChain method calls - `text.strip().lower()` - rather than using many temporary variables.",
+  "starter_code": "def slugify(title):\n    # TODO: chain strip -> lower -> split, then join the pieces with \"-\".\n    return title\n\n\ndef shout(text):\n    # TODO: chain strip -> upper, then add \"!\".\n    return text\n\n\ndef count_word(text, word):\n    # TODO: count case-insensitively: lower both sides first.\n    return 0\n\n\ndef initials(name):\n    # TODO: split the name, unpack into first and last, then take [0] of each.\n    return \"\"\n",
+  "hints": [
+    "Each function is one pipeline: a value goes through a method, the result goes through the next method. Read your chain left to right and ask what shape it has at each step.",
+    "`\"  Hello  World \".strip()` is `\"Hello  World\"`; `.lower()` gives `\"hello  world\"`; `.split()` gives `[\"hello\", \"world\"]` - a list! `\"-\".join([...])` turns a list of words back into one string. Method calls can be chained because each returns a new string (or list).",
+    "slugify: `\"-\".join(title.strip().lower().split())`. shout: strip, upper, then `+ \"!\"`. count_word: `text.lower().count(word.lower())`. initials: `first, last = name.split()` and then an f-string with `first[0].upper()` and `last[0].upper()`."
+  ],
+  "solution": "def slugify(title):\n    return \"-\".join(title.strip().lower().split())\n\n\ndef shout(text):\n    return text.strip().upper() + \"!\"\n\n\ndef count_word(text, word):\n    return text.lower().count(word.lower())\n\n\ndef initials(name):\n    first, last = name.split()\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+  "tests": [
+    {
+      "name": "slugifies a title",
+      "code": "eq(slugify(\"  The Dragon's Hoard \"), \"the-dragon's-hoard\")"
+    },
+    {
+      "name": "collapses extra spaces",
+      "code": "eq(slugify('Hello   World'), 'hello-world')"
+    },
+    {
+      "name": "shouts cleanly",
+      "code": "eq(shout('  quiet village '), 'QUIET VILLAGE!')"
+    },
+    {
+      "name": "counts case-insensitively",
+      "code": "eq(count_word('The cat and the Cat', 'cat'), 2)"
+    },
+    {
+      "name": "takes initials",
+      "code": "eq(initials('ada lovelace'), 'A.L.')"
+    },
+    {
+      "name": "an empty title slugifies to nothing",
+      "code": "eq(slugify(''), '')",
+      "hidden": true
+    },
+    {
+      "name": "an empty shout is still a shout",
+      "code": "eq(shout(''), '!')",
+      "hidden": true
+    },
+    {
+      "name": "no match counts zero",
+      "code": "eq(count_word('no dragon here', 'wyrm'), 0)",
+      "hidden": true
+    },
+    {
+      "name": "initials of another name",
+      "code": "eq(initials('grace hopper'), 'G.H.')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def slugify(title):\n    return title.lower().replace(' ', '-')\n\n\ndef shout(text):\n    return text.strip().upper() + \"!\"\n\n\ndef count_word(text, word):\n    return text.lower().count(word.lower())\n\n\ndef initials(name):\n    first, last = name.split()\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "replace() turns every space into a hyphen, including the edges and the doubles"
+    },
+    {
+      "code": "def slugify(title):\n    return \"-\".join(title.strip().lower().split())\n\n\ndef shout(text):\n    return text.upper() + \"!\"\n\n\ndef count_word(text, word):\n    return text.lower().count(word.lower())\n\n\ndef initials(name):\n    first, last = name.split()\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "forgot strip(): the padding spaces are shouted too"
+    },
+    {
+      "code": "def slugify(title):\n    return \"-\".join(title.strip().lower().split())\n\n\ndef shout(text):\n    return text.strip().upper() + \"!\"\n\n\ndef count_word(text, word):\n    return text.count(word)\n\n\ndef initials(name):\n    first, last = name.split()\n    return f\"{first[0].upper()}.{last[0].upper()}.\"\n",
+      "reason": "count() is case-sensitive: Cat and cat are different strings"
+    }
+  ]
+}

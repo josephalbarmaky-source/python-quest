@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "id": "lf-060",
+  "region": "loop-forest",
+  "order": 60,
+  "kind": "boss",
+  "title": "The Timeless Tree",
+  "concepts": [
+    "for",
+    "strings",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 160,
+  "lore": "At the heart of Loop Forest stands the Timeless Tree, and it is not one tree but every generation of one, stacked like rings in a trunk. It grows by a simple rule: each symbol in its crown becomes something else in the next ring - sometimes longer, sometimes shorter, always exactly one step at a time. The Rootbound Sentinel guards its gate, the Mirror Stag showed you what a shape becomes when you transform it, and the Hollow Choir sang you its counts. Now the Tree asks the last question of the region: can you run a rule forward without losing a generation?\n\nThe Blight of Endless Loops hangs in the branches, whispering shortcuts. \"Use `replace`,\" it purrs. \"Apply every rule at once.\" But a rule applied to its own output eats its own tail - a B born from an A gets rewritten before the generation is done - and the Tree's rings come out wrong. The Blight's other trick is worse: run the same seed forever and it looks almost right, until you compare it with the truth.\n\nYou have walked every loop in this forest to reach the trunk. Take the rules one generation at a time, and the Tree will give you its map: every path in Loop Forest, folded and drawn.",
+  "brief": "Write two functions:\n\n**`next_generation(text, rules)`** - apply the growth rules once:\n- `rules` maps a single character to its replacement string (which may be empty).\n- Walk `text` left to right and build a new string: if a character has a rule, append its replacement, otherwise append the character unchanged.\n- Apply each rule to the **original** character only - never to text you just produced in the same generation.\n\n**`grow(seed, rules, generations)`** - repeat the growth:\n- Start from `seed` and apply `next_generation` exactly `generations` times (`0` means no change).\n- Each generation's output is the next generation's input.\n\n```\nrules = {\"A\": \"AB\", \"B\": \"A\"}\nnext_generation(\"AB\", rules) -> \"ABA\"\ngrow(\"A\", rules, 0)          -> \"A\"\ngrow(\"A\", rules, 3)          -> \"ABAAB\"\n```",
+  "starter_code": "def next_generation(text, rules):\n    \"\"\"Apply the growth rules once to text.\n\n    next_generation(\"AB\", {\"A\": \"AB\", \"B\": \"A\"}) -> \"ABA\"\n    \"\"\"\n    result = \"\"\n    for ch in text:\n        # TODO: look ch up in rules and append the replacement.\n        # Unknown characters are copied unchanged.\n        pass\n    return result\n\n\ndef grow(seed, rules, generations):\n    \"\"\"Apply the growth rules generations times, starting from seed.\"\"\"\n    text = seed\n    # TODO: repeat next_generation exactly generations times.\n    return text\n",
+  "hints": [
+    "One ring at a time. To make the next generation, read the current crown character by character and write down what each one becomes - never changing the string you are reading.",
+    "`rules.get(ch, ch)` is the whole lookup: a replacement when one exists, the character itself otherwise. Append every result to a fresh string.",
+    "In `grow`, the result of one generation is the input of the next: `for _ in range(generations): text = next_generation(text, rules)`. Starting again from the seed each round would make every ring identical.",
+    "Do not apply rules with `text.replace(...)` in a loop over the rules: a character produced by one rule would be rewritten by the next rule in the same generation. One left-to-right pass is the correct simulation."
+  ],
+  "solution": "def next_generation(text, rules):\n    result = \"\"\n    for ch in text:\n        result += rules.get(ch, ch)\n    return result\n\n\ndef grow(seed, rules, generations):\n    text = seed\n    for _ in range(generations):\n        text = next_generation(text, rules)\n    return text\n",
+  "tests": [
+    {
+      "name": "one generation",
+      "code": "eq(next_generation('A', {'A': 'AB', 'B': 'A'}), 'AB')"
+    },
+    {
+      "name": "a generation of two symbols",
+      "code": "eq(next_generation('AB', {'A': 'AB', 'B': 'A'}), 'ABA')"
+    },
+    {
+      "name": "unknown symbols are kept",
+      "code": "eq(next_generation('XYZ', {}), 'XYZ')"
+    },
+    {
+      "name": "empty text stays empty",
+      "code": "eq(next_generation('', {'A': 'AB'}), '')"
+    },
+    {
+      "name": "zero generations is the seed",
+      "code": "eq(grow('A', {'A': 'AB', 'B': 'A'}, 0), 'A')"
+    },
+    {
+      "name": "grow one generation",
+      "code": "eq(grow('A', {'A': 'AB', 'B': 'A'}, 1), 'AB')"
+    },
+    {
+      "name": "grow two generations",
+      "code": "eq(grow('A', {'A': 'AB', 'B': 'A'}, 2), 'ABA')"
+    },
+    {
+      "name": "grow three generations",
+      "code": "eq(grow('A', {'A': 'AB', 'B': 'A'}, 3), 'ABAAB')"
+    },
+    {
+      "name": "grow four generations",
+      "code": "eq(grow('A', {'A': 'AB', 'B': 'A'}, 4), 'ABAABABA')",
+      "hidden": true
+    },
+    {
+      "name": "a rule can erase a symbol",
+      "code": "eq(grow('aXbXc', {'X': ''}, 1), 'abc')",
+      "hidden": true
+    },
+    {
+      "name": "a rule can grow several characters",
+      "code": "eq(next_generation('a#b', {'#': '--'}), 'a--b')",
+      "hidden": true
+    },
+    {
+      "name": "the seed is not reused",
+      "code": "eq(grow('AB', {'A': 'B', 'B': 'AB'}, 2), 'ABBAB')",
+      "hidden": true
+    },
+    {
+      "name": "an empty seed grows nothing",
+      "code": "eq(grow('', {'A': 'AB'}, 5), '')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def next_generation(text, rules):\n    for old, new in rules.items():\n        text = text.replace(old, new)\n    return text\n\n\ndef grow(seed, rules, generations):\n    text = seed\n    for _ in range(generations):\n        text = next_generation(text, rules)\n    return text\n",
+      "reason": "applies rules to each other's output: a B born from an A is rewritten in the same generation"
+    },
+    {
+      "code": "def next_generation(text, rules):\n    result = \"\"\n    for ch in text:\n        result += rules.get(ch, ch)\n    return result\n\n\ndef grow(seed, rules, generations):\n    text = seed\n    for _ in range(generations - 1):\n        text = next_generation(text, rules)\n    return text\n",
+      "reason": "runs one generation too few"
+    },
+    {
+      "code": "def next_generation(text, rules):\n    result = \"\"\n    for ch in text:\n        if ch in rules:\n            result += rules[ch]\n    return result\n\n\ndef grow(seed, rules, generations):\n    text = seed\n    for _ in range(generations):\n        text = next_generation(text, rules)\n    return text\n",
+      "reason": "unknown characters disappear instead of being copied"
+    },
+    {
+      "code": "def next_generation(text, rules):\n    result = \"\"\n    for ch in text:\n        result += rules.get(ch, ch)\n    return result\n\n\ndef grow(seed, rules, generations):\n    text = seed\n    for _ in range(generations):\n        text = next_generation(seed, rules)\n    return text\n",
+      "reason": "feeds the original seed to every generation instead of the previous result"
+    }
+  ],
+  "reward_item": "forest-map"
+}

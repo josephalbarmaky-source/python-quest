@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "id": "ff-020",
+  "region": "function-forge",
+  "order": 20,
+  "kind": "boss",
+  "title": "The Argument Chimera",
+  "concepts": ["parameters", "arguments", "keyword arguments", "default arguments"],
+  "difficulty": 3,
+  "xp": 130,
+  "lore": "It has been following you through the whole Hall: a lion's head that only eats positionals, a goat's head that insists on names, and a serpent tail that swallows whatever is left over. The Argument Chimera blocks the Forge's inner door, and it is hungry for signatures.\n\n\"Do not fight it with fewer arguments,\" the smith says. \"Fight it with more shapes. Summon it properly, then describe any call it throws at you – positional, named, both, neither.\" The Chimera grins with three mouths. You open your notebook and start writing two functions."
+  ,"brief": "Write two functions.\n\n1. `summon(name, *pets, mood=\"calm\", **traits)` returns:\n   `\"<name> summons <n> pet(s) in a <mood> mood\"`\n   – use `pet` when `n` is 1, `pets` otherwise.\n   – if any `traits` were given, append ` [key=value, key=value]` with the keys sorted alphabetically.\n2. `describe_call(fn, *args, **kwargs)` calls `fn(*args, **kwargs)` and returns:\n   `\"<n> positional, <m> keyword -> <result>\"`\n   where `n = len(args)` and `m = len(kwargs)`.\n\n```\nsummon(\"Ada\")                                        -> \"Ada summons 0 pets in a calm mood\"\nsummon(\"Ada\", \"cat\")                                 -> \"Ada summons 1 pet in a calm mood\"\nsummon(\"Ada\", mood=\"fierce\", colour=\"red\", wings=2)   -> \"Ada summons 0 pets in a fierce mood [colour=red, wings=2]\"\ndescribe_call(len, [1, 2, 3])                         -> \"1 positional, 0 keyword -> 3\"\ndescribe_call(summon, \"Ada\", mood=\"shy\")             -> \"1 positional, 1 keyword -> Ada summons 0 pets in a shy mood\"\n```",
+  "starter_code": "def summon(name, *pets, mood=\"calm\", **traits):\n    # TODO: build the sentence, pluralise the pets, and append sorted traits.\n    return name\n\n\ndef describe_call(fn, *args, **kwargs):\n    # TODO: forward everything to fn and describe how it was called.\n    return \"\"\n",
+  "hints": [
+    "The Chimera has three mouths: one only eats positionals, one only eats named values, one takes whatever is left. Read the signature left to right and decide which bucket each value lands in.",
+    "`*pets` collects into a tuple, `**traits` collects into a dict, and `mood` sits between them – so it can only be passed by name. `sorted(traits)` sorts the keys; `traits.items()` gives key/value pairs.",
+    "Pluralise with `word = \"pet\" if len(pets) == 1 else \"pets\"`. For traits: `\", \".join(f\"{k}={v}\" for k, v in sorted(traits.items()))`, appended only when non-empty. In `describe_call`, the whole body can be one f-string around `fn(*args, **kwargs)`."
+  ],
+  "solution": "def summon(name, *pets, mood=\"calm\", **traits):\n    pet_word = \"pet\" if len(pets) == 1 else \"pets\"\n    line = f\"{name} summons {len(pets)} {pet_word} in a {mood} mood\"\n    if traits:\n        pairs = \", \".join(f\"{key}={value}\" for key, value in sorted(traits.items()))\n        line += f\" [{pairs}]\"\n    return line\n\n\ndef describe_call(fn, *args, **kwargs):\n    result = fn(*args, **kwargs)\n    return f\"{len(args)} positional, {len(kwargs)} keyword -> {result}\"\n",
+  "tests": [
+    {
+      "name": "a quiet summon",
+      "code": "eq(summon('Ada'), 'Ada summons 0 pets in a calm mood')"
+    },
+    {
+      "name": "one pet is singular",
+      "code": "eq(summon('Ada', 'cat'), 'Ada summons 1 pet in a calm mood')"
+    },
+    {
+      "name": "pets and a mood",
+      "code": "eq(summon('Ada', 'cat', 'dog', mood='fierce'), 'Ada summons 2 pets in a fierce mood')"
+    },
+    {
+      "name": "traits are sorted and bracketed",
+      "code": "eq(summon('Ada', mood='bold', colour='red', wings=2), 'Ada summons 0 pets in a bold mood [colour=red, wings=2]')"
+    },
+    {
+      "name": "describing a builtin call",
+      "code": "eq(describe_call(len, [1, 2, 3]), '1 positional, 0 keyword -> 3')"
+    },
+    {
+      "name": "describing a summon call",
+      "code": "eq(describe_call(summon, 'Ada', mood='shy'), '1 positional, 1 keyword -> Ada summons 0 pets in a shy mood')"
+    },
+    {
+      "name": "many pets",
+      "code": "eq(summon('Ada', 'cat', 'dog', 'fox', 'owl'), 'Ada summons 4 pets in a calm mood')",
+      "hidden": true
+    },
+    {
+      "name": "name by keyword",
+      "code": "eq(summon(name='Bo'), 'Bo summons 0 pets in a calm mood')",
+      "hidden": true
+    },
+    {
+      "name": "traits sort alphabetically",
+      "code": "eq(summon('Bo', mood='wry', teeth=8, arms=2), 'Bo summons 0 pets in a wry mood [arms=2, teeth=8]')",
+      "hidden": true
+    },
+    {
+      "name": "describing a local function",
+      "code": "def whisper(word, times=1):\n    return word * times\neq(describe_call(whisper, 'ha', times=3), '1 positional, 1 keyword -> hahaha')",
+      "hidden": true
+    },
+    {
+      "name": "three positionals",
+      "code": "eq(describe_call(max, 3, 9, 4), '3 positional, 0 keyword -> 9')",
+      "hidden": true
+    },
+    {
+      "name": "a keyword reaches the callee",
+      "code": "eq(describe_call(sorted, [3, 1], key=str), '1 positional, 1 keyword -> [1, 3]')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def summon(name, *pets, mood=\"calm\", **traits):\n    return f\"{name} summons {len(pets)} pets in a {mood} mood\"\n\n\ndef describe_call(fn, *args, **kwargs):\n    return f\"{len(args)} positional, {len(kwargs)} keyword -> {fn(*args, **kwargs)}\"\n",
+      "reason": "never pluralises and throws the traits away – the **traits dict is ignored"
+    },
+    {
+      "code": "def summon(name, *pets, mood=\"calm\", **traits):\n    pet_word = \"pet\" if len(pets) == 1 else \"pets\"\n    line = f\"{name} summons {len(pets)} {pet_word} in a {mood} mood\"\n    if traits:\n        pairs = \", \".join(f\"{key}={value}\" for key, value in sorted(traits.items()))\n        line += f\" [{pairs}]\"\n    return line\n\n\ndef describe_call(fn, *args, **kwargs):\n    return f\"{len(args)} positional, {len(kwargs)} keyword -> {fn(*args)}\"\n",
+      "reason": "forwards positionals but drops the keyword arguments on the way to fn"
+    },
+    {
+      "code": "def summon(name, *pets, mood=\"calm\", **traits):\n    pet_word = \"pet\" if len(pets) == 1 else \"pets\"\n    line = f\"{name} summons {len(pets)} {pet_word} in a {mood} mood\"\n    if traits:\n        pairs = \", \".join(f\"{key}={value}\" for key, value in sorted(traits.items()))\n        line += f\" [{pairs}]\"\n    return line\n\n\ndef describe_call(fn, *args, **kwargs):\n    result = fn(*args, **kwargs)\n    return f\"{len(args) + len(kwargs)} positional, 0 keyword -> {result}\"\n",
+      "reason": "counts named arguments as positional, so the call shape is reported wrong"
+    },
+    {
+      "code": "def summon(name, *pets, mood=\"calm\", **traits):\n    line = f\"{name} summons {len(pets)} pets in a {mood} mood\"\n    if traits:\n        pairs = \", \".join(f\"{key}={value}\" for key, value in sorted(traits.items()))\n        line += f\" [{pairs}]\"\n    return line\n\n\ndef describe_call(fn, *args, **kwargs):\n    result = fn(*args, **kwargs)\n    return f\"{len(args)} positional, {len(kwargs)} keyword -> {result}\"\n",
+      "reason": "always says 'pets', even when there is exactly one pet"
+    }
+  ],
+  "reward_item": "parameter-pouch"
+}

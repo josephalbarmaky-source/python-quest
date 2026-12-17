@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "id": "oc-048",
+  "region": "oop-castle",
+  "order": 48,
+  "kind": "quest",
+  "title": "Who Are You, Really?",
+  "concepts": ["polymorphism", "mro"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "A knight walks up to the gate and the gate asks the ancient question: 'Who are you?' The knight says 'a knight'. The gate checks its list: is a knight a hero? The list says yes. Is a knight exactly a hero? The list says no. The knight is confused, so the gate explains, patiently, that a knight is a hero *and more* - the family includes the child, but the child is not merely the parent.\n\n\"`isinstance` asks who you belong to,\" the gate says. \"`type` asks who you are exactly. Both are useful. Do not use one when you mean the other.\"",
+  "brief": "Write two classifiers for the given `Hero` / `Knight` classes:\n\n- `classify(objects)` returns a list of labels, one per object, in order:\n  - `\"knight\"` when `isinstance(obj, Knight)`,\n  - else `\"hero\"` when `isinstance(obj, Hero)`,\n  - else `\"other\"`.\n- `exact_knight(obj)` returns `type(obj) is Knight` (a bool).\n\n```python\nclassify([Knight(), Hero(), 3])   # ['knight', 'hero', 'other']\nexact_knight(Knight())           # True\n```\n\nA subclass of Knight is a knight to `isinstance` but not to `type`.",
+  "starter_code": "class Hero:\n    pass\n\n\nclass Knight(Hero):\n    pass\n\n\ndef classify(objects):\n    # TODO: most specific first\n    return []\n\n\ndef exact_knight(obj):\n    # TODO: exact type, not isinstance\n    return False\n",
+  "hints": [
+    "Check the most specific class first: a Knight is also a Hero, so `Knight` must be tested before `Hero`.",
+    "`isinstance` walks the family tree; `type(obj) is X` asks about the exact class.",
+    "Build a list with append, or a list comprehension with a nested conditional - the if/elif version is easier to read."
+  ],
+  "solution": "class Hero:\n    pass\n\n\nclass Knight(Hero):\n    pass\n\n\ndef classify(objects):\n    labels = []\n    for obj in objects:\n        if isinstance(obj, Knight):\n            labels.append('knight')\n        elif isinstance(obj, Hero):\n            labels.append('hero')\n        else:\n            labels.append('other')\n    return labels\n\n\ndef exact_knight(obj):\n    return type(obj) is Knight\n",
+  "tests": [
+    {
+      "name": "a mixed court",
+      "code": "eq(classify([Knight(), Hero(), 3]), ['knight', 'hero', 'other'])"
+    },
+    {
+      "name": "an exact knight",
+      "code": "check(exact_knight(Knight()) is True)"
+    },
+    {
+      "name": "a hero is not an exact knight",
+      "code": "check(exact_knight(Hero()) is False)"
+    },
+    {
+      "name": "a subclass is a knight but not exactly one",
+      "code": "class Squire(Knight):\n    pass\nsquire = Squire()\neq(classify([squire]), ['knight'])\ncheck(exact_knight(squire) is False, 'type() is exact; isinstance() follows the family')",
+      "hidden": true
+    },
+    {
+      "name": "the family tree is real",
+      "code": "check(Hero in Knight.__mro__ and Knight.__mro__[1] is Hero)"
+    },
+    {
+      "name": "isinstance and type disagree",
+      "code": "knight = Knight()\ncheck(isinstance(knight, Hero) is True)\ncheck((type(knight) is Hero) is False)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    pass\n\n\nclass Knight(Hero):\n    pass\n\n\ndef classify(objects):\n    labels = []\n    for obj in objects:\n        if type(obj) is Knight:\n            labels.append('knight')\n        elif type(obj) is Hero:\n            labels.append('hero')\n        else:\n            labels.append('other')\n    return labels\n\n\ndef exact_knight(obj):\n    return type(obj) is Knight\n",
+      "reason": "uses exact types for the family classification, so a Squire is 'other'"
+    },
+    {
+      "code": "class Hero:\n    pass\n\n\nclass Knight(Hero):\n    pass\n\n\ndef classify(objects):\n    labels = []\n    for obj in objects:\n        if isinstance(obj, Hero):\n            labels.append('hero')\n        elif isinstance(obj, Knight):\n            labels.append('knight')\n        else:\n            labels.append('other')\n    return labels\n\n\ndef exact_knight(obj):\n    return type(obj) is Knight\n",
+      "reason": "tests Hero before Knight, so every knight is labelled a hero"
+    },
+    {
+      "code": "class Hero:\n    pass\n\n\nclass Knight(Hero):\n    pass\n\n\ndef classify(objects):\n    labels = []\n    for obj in objects:\n        if isinstance(obj, Knight):\n            labels.append('knight')\n        elif isinstance(obj, Hero):\n            labels.append('hero')\n        else:\n            labels.append('other')\n    return labels\n\n\ndef exact_knight(obj):\n    return isinstance(obj, Knight)\n",
+      "reason": "exact_knight uses isinstance, so a Squire counts as exactly a Knight"
+    }
+  ]
+}

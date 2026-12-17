@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "lf-054",
+  "region": "loop-forest",
+  "order": 54,
+  "kind": "quest",
+  "title": "Caesar's Cipher",
+  "concepts": ["strings", "for"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Deep in the forest stands a stone dial carved with the whole alphabet, and beside it a sign in an old ranger's hand: \"Messages for the next post are written with the dial turned. Turn it too far and the letters fall off the edge; turn it backwards and they wrap the other way.\"\n\nThe scribes of Loop Forest still use the dial to gossip without the owls reading over their shoulders. The owls, for their part, have learned to turn it back. Today the dial is yours - and so is the wrapping.\n\nThere is no key to steal: a shifted letter is just a letter wearing a different hat, and `ord` and `chr` are the hat rack.",
+  "brief": "Write `caesar(text, shift)`:\n\n- Shift every letter of `text` forward by `shift` places in the alphabet, wrapping around at the end (`z` + 1 is `a`).\n- Lowercase letters stay lowercase, uppercase stay uppercase.\n- Everything that is not a letter - spaces, punctuation, digits - is copied unchanged.\n- `shift` may be negative or bigger than 26; the result should still be a letter.\n\n```\ncaesar(\"abc\", 1)     -> \"bcd\"\ncaesar(\"xyz\", 3)     -> \"abc\"\ncaesar(\"Hi, you!\", 2) -> \"Jk, aqw!\"\n```\n\nUse `ord` and `chr`; there is nothing to import.",
+  "starter_code": "def caesar(text, shift):\n    \"\"\"Shift every letter by shift places, keeping case.\n\n    caesar(\"abc\", 1) -> \"bcd\"\n    \"\"\"\n    result = \"\"\n    for ch in text:\n        # TODO: lowercase letters shift inside 'a'..'z'.\n        # TODO: uppercase letters shift inside 'A'..'Z'.\n        # TODO: everything else is copied unchanged.\n        pass\n    return result\n",
+  "hints": [
+    "A letter is a number wearing a costume. `ord` takes the costume off and `chr` puts it back on.",
+    "Do not shift the raw code point: `ord('z') + 1` is `{`, not `a`. Shift relative to the base letter, wrap with `% 26`, then add the base back: `chr((ord(ch) - ord('a') + shift) % 26 + ord('a'))`.",
+    "Three branches: lowercase, uppercase, everything else. The same formula works for both cases if you swap the base (`'a'` or `'A'`). `% 26` also handles negative shifts correctly."
+  ],
+  "solution": "def caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        if \"a\" <= ch <= \"z\":\n            result += chr((ord(ch) - ord(\"a\") + shift) % 26 + ord(\"a\"))\n        elif \"A\" <= ch <= \"Z\":\n            result += chr((ord(ch) - ord(\"A\") + shift) % 26 + ord(\"A\"))\n        else:\n            result += ch\n    return result\n",
+  "tests": [
+    {
+      "name": "a simple shift",
+      "code": "eq(caesar('abc', 1), 'bcd')"
+    },
+    {
+      "name": "wrap from z to a",
+      "code": "eq(caesar('xyz', 3), 'abc')"
+    },
+    {
+      "name": "case is preserved",
+      "code": "eq(caesar('AbC', 1), 'BcD')"
+    },
+    {
+      "name": "punctuation and spaces stay put",
+      "code": "eq(caesar('hi there!', 2), 'jk vjgtg!')"
+    },
+    {
+      "name": "a negative shift goes backwards",
+      "code": "eq(caesar('bcd', -1), 'abc')"
+    },
+    {
+      "name": "twenty-six changes nothing",
+      "code": "eq(caesar('Loop', 26), 'Loop')",
+      "hidden": true
+    },
+    {
+      "name": "twenty-seven is one more",
+      "code": "eq(caesar('abc', 27), 'bcd')",
+      "hidden": true
+    },
+    {
+      "name": "empty text",
+      "code": "eq(caesar('', 5), '')",
+      "hidden": true
+    },
+    {
+      "name": "rot thirteen on the whole sentence",
+      "code": "eq(caesar('Loop Forest 42!', 13), 'Ybbc Sberfg 42!')",
+      "hidden": true
+    },
+    {
+      "name": "a large negative shift wraps",
+      "code": "eq(caesar('abc', -27), 'zab')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        if 'a' <= ch <= 'z':\n            result += chr(ord(ch) + shift)\n        elif 'A' <= ch <= 'Z':\n            result += chr(ord(ch) + shift)\n        else:\n            result += ch\n    return result\n",
+      "reason": "shifts raw code points, so z falls off the end of the alphabet"
+    },
+    {
+      "code": "def caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        result += chr(ord(ch) + shift)\n    return result\n",
+      "reason": "shifts spaces and punctuation too"
+    },
+    {
+      "code": "def caesar(text, shift):\n    result = \"\"\n    for ch in text:\n        if 'a' <= ch <= 'z':\n            result += chr((ord(ch) - ord('a') + shift) % 26)\n        elif 'A' <= ch <= 'Z':\n            result += chr((ord(ch) - ord('A') + shift) % 26)\n        else:\n            result += ch\n    return result\n",
+      "reason": "forgets to add the base letter back, producing control characters"
+    }
+  ]
+}

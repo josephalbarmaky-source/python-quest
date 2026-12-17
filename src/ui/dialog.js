@@ -1,3 +1,4 @@
+import { MAX_INPUT_VALUES } from "../runtime/protocol.js";
 function focusableElements(dialog) {
   return [
     ...dialog.querySelectorAll(
@@ -123,8 +124,10 @@ export function openInputDialog(
     onCancel = null,
   } = {},
 ) {
-  if (!Number.isInteger(count) || count < 1 || count > 8) {
-    throw new TypeError("count must be an integer between 1 and 8");
+  if (!Number.isInteger(count) || count < 1 || count > MAX_INPUT_VALUES) {
+    throw new TypeError(
+      `count must be an integer between 1 and ${MAX_INPUT_VALUES}`,
+    );
   }
   const { document } = host.ownerDocument.defaultView;
   const content = document.createElement("div");

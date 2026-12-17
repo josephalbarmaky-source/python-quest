@@ -2,8 +2,11 @@ import { describe, expect, test } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { levels, validations } from "../../src/curriculum/v2/index.js";
-import { validateCurriculumV2 } from "../../src/curriculum/v2/schema.js";
+import {
+  levels,
+  validations,
+} from "../../tests/fixtures/legacy/curriculum/v2/index.js";
+import { validateCurriculumV2 } from "../../tests/fixtures/legacy/curriculum/v2/schema.js";
 import unit04NearMisses from "../fixtures/v2/near-misses/unit-04.js";
 
 describe("version two curriculum registry", () => {

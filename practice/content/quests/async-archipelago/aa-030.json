@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "aa-030",
+  "region": "async-archipelago",
+  "order": 30,
+  "kind": "boss",
+  "title": "The Lazy Leviathan",
+  "concepts": [
+    "generators",
+    "yield",
+    "files"
+  ],
+  "difficulty": 5,
+  "xp": 150,
+  "lore": "The Leviathan is a very long logbook that has grown a personality. It has read every line ever written on the islands and it will not be read all at once - it uncoils one entry at a time, and it notices if you gulp. \"Stream me,\" it rumbles. \"Filter me. Count me. And when you have seen enough, let me go - do not force the whole sea down your throat for one error.\"\n\nEach entry is a level and a message: `ERROR the lantern fell`, `INFO tide normal`. The keeper wants four small tools: a reader, a filter, a first-few-errors collector and a tally. All lazy. All one pass.\n\n\"The logbook is a file,\" the keeper adds, \"so close it. A `with` inside a generator closes when the generator is exhausted or closed. That is the whole reason generators and files are friends.\"",
+  "brief": "Build the streaming log analyser:\n\n- `log_lines(filename)` - a generator yielding `(level, message)` tuples for each non-blank line, where the line is `LEVEL message` (split on the first space). Blank lines are skipped.\n- `only(lines, level)` - a generator yielding just the messages whose level matches.\n- `first_errors(filename, n)` - return a list of the first `n` ERROR messages using `itertools.islice` over the lazy chain (never read the whole file eagerly).\n- `count_levels(filename)` - return a dict tallying every level in one pass.\n\n```python\n# log.txt:\n# INFO hello\n# ERROR bad\n# ERROR worse\nfirst_errors('log.txt', 1)   # ['bad']\ncount_levels('log.txt')      # {'INFO': 1, 'ERROR': 2}\n```",
+  "starter_code": "import itertools\n\n\ndef log_lines(filename):\n    # TODO: with open(...), yield (level, message), skip blanks\n    pass\n\n\ndef only(lines, level):\n    # TODO: filter lazily by level\n    pass\n\n\ndef first_errors(filename, n):\n    # TODO: islice the lazy chain\n    return []\n\n\ndef count_levels(filename):\n    # TODO: tally levels in one pass\n    return {}\n",
+  "hints": [
+    "log_lines: open inside the generator with `with`, loop the handle, strip, skip empty, and split the first space with `partition(' ')` or `split(' ', 1)`.",
+    "only: loop over the (level, message) pairs and yield the message only when the level matches.",
+    "first_errors: `list(itertools.islice(only(log_lines(filename), 'ERROR'), n))` - islice stops pulling once it has n.",
+    "count_levels: one loop over log_lines, updating a dict with `counts.get(level, 0) + 1`."
+  ],
+  "solution": "import itertools\n\n\ndef log_lines(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            level, _, message = stripped.partition(\" \")\n            yield (level, message.strip())\n\n\ndef only(lines, level):\n    for entry_level, message in lines:\n        if entry_level == level:\n            yield message\n\n\ndef first_errors(filename, n):\n    return list(itertools.islice(only(log_lines(filename), \"ERROR\"), n))\n\n\ndef count_levels(filename):\n    counts = {}\n    for level, _message in log_lines(filename):\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n",
+  "tests": [
+    {
+      "name": "lines are parsed into pairs",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('INFO hello\\n\\nERROR bad\\n')\neq(list(log_lines('log.txt')), [('INFO', 'hello'), ('ERROR', 'bad')])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "only filters by level",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('INFO hello\\nERROR bad\\nWARN hmm\\nERROR worse\\n')\neq(list(only(log_lines('log.txt'), 'ERROR')), ['bad', 'worse'])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "the first errors",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('INFO a\\nERROR bad\\nERROR worse\\n')\neq(first_errors('log.txt', 1), ['bad'])\neq(first_errors('log.txt', 5), ['bad', 'worse'])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "count every level",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('INFO a\\nERROR b\\nERROR c\\nWARN d\\n')\neq(count_levels('log.txt'), {'INFO': 1, 'ERROR': 2, 'WARN': 1})\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "an empty log",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('')\neq(list(log_lines('log.txt')), [])\neq(first_errors('log.txt', 3), [])\neq(count_levels('log.txt'), {})\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is read until asked",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('INFO first\\n')\ngen = log_lines('log.txt')\nwith open('log.txt', 'a') as handle:\n    handle.write('LATE second\\n')\neq(list(gen), [('INFO', 'first'), ('LATE', 'second')], 'the file is opened on the first next(), not before')\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    },
+    {
+      "name": "the filter is lazy",
+      "code": "def source():\n    yield ('INFO', 'a')\n    yield ('ERROR', 'b')\n    raise AssertionError('the filter read too far')\neq(next(only(source(), 'ERROR')), 'b')",
+      "hidden": true
+    },
+    {
+      "name": "zero errors requested",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('ERROR one\\n')\neq(first_errors('log.txt', 0), [])\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    },
+    {
+      "name": "messages may contain spaces",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('ERROR the lantern fell hard\\n')\neq(list(log_lines('log.txt')), [('ERROR', 'the lantern fell hard')])\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import itertools\n\n\ndef log_lines(filename):\n    entries = []\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            level, _, message = stripped.partition(\" \")\n            entries.append((level, message.strip()))\n    return entries\n\n\ndef only(lines, level):\n    for entry_level, message in lines:\n        if entry_level == level:\n            yield message\n\n\ndef first_errors(filename, n):\n    return list(itertools.islice(only(log_lines(filename), \"ERROR\"), n))\n\n\ndef count_levels(filename):\n    counts = {}\n    for level, _message in log_lines(filename):\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n",
+      "reason": "log_lines returns a list (eager): the file is read before the first next()"
+    },
+    {
+      "code": "import itertools\n\n\ndef log_lines(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            level, _, message = stripped.partition(\" \")\n            yield (level, message.strip())\n\n\ndef only(lines, level):\n    for entry_level, message in lines:\n        yield message\n\n\ndef first_errors(filename, n):\n    return list(itertools.islice(only(log_lines(filename), \"ERROR\"), n))\n\n\ndef count_levels(filename):\n    counts = {}\n    for level, _message in log_lines(filename):\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n",
+      "reason": "only ignores the level and keeps every message"
+    },
+    {
+      "code": "import itertools\n\n\ndef log_lines(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            level, _, message = stripped.partition(\" \")\n            yield (level, message.strip())\n\n\ndef only(lines, level):\n    for entry_level, message in lines:\n        if entry_level == level:\n            yield message\n\n\ndef first_errors(filename, n):\n    return list(itertools.islice(log_lines(filename), n))\n\n\ndef count_levels(filename):\n    counts = {}\n    for level, _message in log_lines(filename):\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n",
+      "reason": "first_errors takes the first n lines, not the first n ERROR lines"
+    },
+    {
+      "code": "import itertools\n\n\ndef log_lines(filename):\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            stripped = line.strip()\n            if not stripped:\n                continue\n            level, _, message = stripped.partition(\" \")\n            yield (level, message.strip())\n\n\ndef only(lines, level):\n    for entry_level, message in lines:\n        if entry_level == level:\n            yield message\n\n\ndef first_errors(filename, n):\n    return list(itertools.islice(only(log_lines(filename), \"ERROR\"), n))\n\n\ndef count_levels(filename):\n    return len(list(log_lines(filename)))\n",
+      "reason": "returns the number of log lines instead of a per-level tally"
+    }
+  ],
+  "reward_item": "generator-shell"
+}

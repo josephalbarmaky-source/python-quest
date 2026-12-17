@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "vv-017",
+  "region": "variables-village",
+  "order": 17,
+  "kind": "quest",
+  "title": "Growing the Row",
+  "concepts": ["lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The shelf keeper has a crate of new stock and a list that refuses to stay the same size. \"A list is not a row of statues,\" she says. \"Things arrive, things leave, and sometimes a thing gets slipped into the middle when nobody is looking.\"\n\nShe hands you four errands and one warning: do them in order. Lists care about order.\n",
+  "brief": "Write `restock(shelf)` that changes the list it is given, in this order:\n\n1. append the string `\"candle\"`,\n2. insert the string `\"map\"` at position `1`,\n3. remove the first `\"rope\"`,\n4. pop the last item and return it.\n\n```python\nshelf = [\"scroll\", \"rope\", \"lamp\"]\nleft = restock(shelf)\n# shelf is now [\"scroll\", \"map\", \"lamp\"]\n# left is \"candle\"\n```\n\nChange the list in place - do not build a new one - and return only the popped item. Do not print anything.",
+  "starter_code": "def restock(shelf):\n    \"\"\"Restock shelf in place and return the last item.\n\n    restock([\"scroll\", \"rope\", \"lamp\"]) -> \"candle\"\n    and the shelf becomes [\"scroll\", \"map\", \"lamp\"].\n    \"\"\"\n    # TODO: append \"candle\".\n    # TODO: insert \"map\" at position 1.\n    # TODO: remove the first \"rope\".\n    # TODO: pop the last item and return it.\n    return None\n",
+  "hints": [
+    "Four list methods, four errands - and the order matters, because removing \"rope\" after inserting \"map\" shifts positions around.",
+    "`shelf.append(\"candle\")` adds to the end, `shelf.insert(1, \"map\")` puts an item at a position, `shelf.remove(\"rope\")` deletes the first matching value, and `shelf.pop()` removes and returns the last item.",
+    "Write the four lines in the order the brief gives them. On the last line, `return shelf.pop()` both removes the item and hands it back - do not return the shelf itself."
+  ],
+  "solution": "def restock(shelf):\n    shelf.append(\"candle\")\n    shelf.insert(1, \"map\")\n    shelf.remove(\"rope\")\n    return shelf.pop()\n",
+  "tests": [
+    {
+      "name": "the shelf is restocked",
+      "code": "shelf = [\"scroll\", \"rope\", \"lamp\"]\nrestock(shelf)\neq(shelf, [\"scroll\", \"map\", \"lamp\"])"
+    },
+    {
+      "name": "returns the popped item",
+      "code": "shelf = [\"scroll\", \"rope\", \"lamp\"]\neq(restock(shelf), \"candle\")"
+    },
+    {
+      "name": "the map sits second",
+      "code": "shelf = [\"scroll\", \"rope\", \"lamp\"]\nrestock(shelf)\neq(shelf[1], \"map\")"
+    },
+    {
+      "name": "only the first rope is removed",
+      "code": "shelf = [\"rope\", \"lamp\", \"rope\"]\nrestock(shelf)\neq(shelf, [\"map\", \"lamp\", \"rope\"])"
+    },
+    {
+      "name": "works on a one-item shelf",
+      "code": "shelf = [\"rope\"]\npopped = restock(shelf)\neq(shelf, [\"map\"])\neq(popped, \"candle\")",
+      "hidden": true
+    },
+    {
+      "name": "changes the list in place",
+      "code": "shelf = [\"rope\", \"lamp\"]\nalias = shelf\nrestock(shelf)\neq(alias, [\"map\", \"lamp\"], \"restock should change the list it was given, not create a new one\")",
+      "hidden": true
+    },
+    {
+      "name": "returns a string, not the shelf",
+      "code": "popped = restock([\"rope\"])\ncheck(isinstance(popped, str), \"return the popped item, not the list\")",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"restock should return the item, not print it\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def restock(shelf):\n    shelf.append(\"candle\")\n    shelf.insert(\"map\", 1)\n    shelf.remove(\"rope\")\n    return shelf.pop()\n",
+      "reason": "insert takes the position first: shelf.insert(1, \"map\")"
+    },
+    {
+      "code": "def restock(shelf):\n    shelf.append([\"candle\"])\n    shelf.insert(1, \"map\")\n    shelf.remove(\"rope\")\n    return shelf.pop()\n",
+      "reason": "append adds one object; [\"candle\"] is a list containing the string, not the string itself"
+    },
+    {
+      "code": "def restock(shelf):\n    shelf.append(\"candle\")\n    shelf.insert(1, \"map\")\n    shelf.remove(\"rope\")\n    shelf.pop()\n    return shelf\n",
+      "reason": "pop() already returns the removed item; returning the shelf gives the wrong value"
+    }
+  ]
+}

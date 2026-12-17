@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-001",
+  "region": "algorithms-abyss",
+  "order": 1,
+  "kind": "quest",
+  "title": "The Step Counter",
+  "concepts": ["complexity"],
+  "difficulty": 2,
+  "xp": 20,
+  "lore": "The Abyss does not begin with a monster. It begins with a staircase, and at the top of the staircase sits a very old counter with a very small abacus. \"Everyone wants to know how long their spell takes,\" she says. \"Nobody wants to count. But the number of steps is the only honest answer, and counting is how you learn to see it.\"\n\nShe hands you a loop: one pass for every step of the stairs. Your job is to count the passes for any number of stairs, and to name how that count grows. \"A name for the shape,\" she says, \"not the exact number. The shape survives when the number gets big.\"",
+  "brief": "Write `count_operations(n)`:\n\n- It walks a loop from `0` up to (but not including) `n`, counting one operation per pass.\n- It returns a tuple `(operations, growth)` where `operations` is the count and `growth` is the string `\"O(n)\"`.\n- `n = 0` (or negative) means no passes at all.\n\n```python\ncount_operations(5)  -> (5, 'O(n)')\ncount_operations(0)  -> (0, 'O(n)')\n```\n\nThe label never changes: a single loop over `n` items always grows linearly.",
+  "starter_code": "def count_operations(n):\n    \"\"\"Count one operation per loop pass and label the growth.\n\n    count_operations(5) -> (5, 'O(n)')\n    \"\"\"\n    operations = 0\n    # TODO: loop over range(n) and count each pass.\n    # TODO: return the count together with the growth label.\n    return (operations, \"\")\n",
+  "hints": [
+    "Use `for i in range(n):` - one pass of the body per step - and add one to a counter inside.",
+    "`range(n)` is empty for `n = 0`, and for negative `n` it is empty too. Your loop naturally handles both.",
+    "Return a tuple: the counter first, then the exact string `\"O(n)\"`. Big-O notation has a capital O, the letter n, and parentheses."
+  ],
+  "solution": "def count_operations(n):\n    operations = 0\n    for i in range(n):\n        operations += 1\n    return (operations, \"O(n)\")\n",
+  "tests": [
+    {
+      "name": "five steps",
+      "code": "eq(count_operations(5), (5, 'O(n)'))"
+    },
+    {
+      "name": "no steps",
+      "code": "eq(count_operations(0), (0, 'O(n)'))"
+    },
+    {
+      "name": "a hundred steps",
+      "code": "eq(count_operations(100), (100, 'O(n)'))"
+    },
+    {
+      "name": "negative stairs are empty",
+      "code": "eq(count_operations(-3), (0, 'O(n)'), 'range(-3) has no passes')",
+      "hidden": true
+    },
+    {
+      "name": "the label is exactly O(n)",
+      "code": "result = count_operations(7)\ncheck(isinstance(result, tuple), 'return a tuple')\neq(result[1], 'O(n)', 'capital O, lowercase n, parentheses')",
+      "hidden": true
+    },
+    {
+      "name": "one step is one operation",
+      "code": "eq(count_operations(1), (1, 'O(n)'))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def count_operations(n):\n    operations = 0\n    for i in range(n):\n        operations += 1\n    return (operations, \"O(1)\")\n",
+      "reason": "labels a single loop constant time: the count grows with n, so it is O(n)"
+    },
+    {
+      "code": "def count_operations(n):\n    operations = 0\n    for i in range(n + 1):\n        operations += 1\n    return (operations, \"O(n)\")\n",
+      "reason": "off by one: range(n + 1) has one extra pass"
+    },
+    {
+      "code": "def count_operations(n):\n    operations = 0\n    for i in range(n):\n        operations += 1\n    print(operations, \"O(n)\")\n",
+      "reason": "prints the answer instead of returning it, so the function gives back None"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-006",
+  "region": "loop-forest",
+  "order": 6,
+  "kind": "quest",
+  "title": "Round and Round",
+  "concepts": [
+    "while"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Round and Round is a clearing with a spiral of stepping stones, and at its centre a turnstile that has been turning since before anyone counted. The k-th full turn drops k pebbles into a bowl, so the bowl is the answer to a question: if you turn n times, how many pebbles in total?\n\nThe keeper is a tortoise who has seen every wrong answer at least twice. \"You cannot add them all at once,\" she says. \"You add one, then remember the total, then move to the next. The loop is just you being patient in code.\"",
+  "brief": "Write `sum_to(n)` that returns `1 + 2 + ... + n` using a `while` loop with a manual counter.\n\n- for `n = 5` the answer is `15` (1+2+3+4+5)\n- for `n = 0` (or anything below it) the answer is `0`\n\nKeep a running total and a step counter. The loop runs while the counter is still at or below `n`, and the counter must move forward every round or the loop never ends.",
+  "starter_code": "def sum_to(n):\n    total = 0\n    step = 1\n    while step <= n:\n        # TODO: add the step itself, not one per turn.\n        total = total + 1\n        step += 1\n    return total\n",
+  "hints": [
+    "You are keeping two numbers: the running total and the step you are on. The loop runs while there are still steps to add.",
+    "Focus on the total: each turn adds the current step to it, and the total keeps its old value between turns. The counter has to change every time or the loop never ends.",
+    "Start `total = 0` and `step = 1`. For n = 5 the turns are 1,2,3,4,5 and the total climbs 1, 3, 6, 10, 15."
+  ],
+  "solution": "def sum_to(n):\n    total = 0\n    step = 1\n    while step <= n:\n        total += step\n        step += 1\n    return total\n",
+  "tests": [
+    {
+      "name": "one step",
+      "code": "eq(sum_to(1), 1)"
+    },
+    {
+      "name": "five steps",
+      "code": "eq(sum_to(5), 15)"
+    },
+    {
+      "name": "no steps",
+      "code": "eq(sum_to(0), 0)"
+    },
+    {
+      "name": "negative counts as nothing",
+      "code": "eq(sum_to(-3), 0)",
+      "hidden": true
+    },
+    {
+      "name": "a hundred steps",
+      "code": "eq(sum_to(100), 5050)",
+      "hidden": true
+    },
+    {
+      "name": "two steps",
+      "code": "eq(sum_to(2), 3)",
+      "hidden": true
+    },
+    {
+      "name": "ten steps",
+      "code": "eq(sum_to(10), 55)",
+      "hidden": true
+    },
+    {
+      "name": "returns a whole number",
+      "code": "check(isinstance(sum_to(4), int), 'the total should be an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def sum_to(n):\n    total = 0\n    step = 1\n    while step < n:\n        total += step\n        step += 1\n    return total\n",
+      "reason": "the loop stops one step early – n itself is never added"
+    },
+    {
+      "code": "def sum_to(n):\n    total = 0\n    step = 1\n    while step <= n:\n        total = step\n        step += 1\n    return total\n",
+      "reason": "`total = step` throws the running total away each round; it should be `+=`"
+    },
+    {
+      "code": "def sum_to(n):\n    total = 0\n    step = 1\n    while step <= n:\n        total += step\n        step += 2\n    return total\n",
+      "reason": "`step += 2` skips every even number"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-054",
+  "region": "function-forge",
+  "order": 54,
+  "kind": "quest",
+  "title": "Keep Your Name",
+  "concepts": ["decorators"],
+  "difficulty": 4,
+  "xp": 40,
+  "lore": "The Forge keeps a registry of spells, and the registry is very literal: a spell is whatever its `__name__` says it is. Last week a decorator ate a spell's name and every ledger in the building started calling it `wrapper`. The archivist was not amused.\n\nShe hands you a stamp that marks a spell as inspected. \"Mark the wrapper, not the spell itself - and use the library charm that copies the name and the documentation across. A spell with a stranger's name is a spell with no identity.\"",
+  "brief": "Write a decorator `tagged(fn)`:\n\n- it returns a **new wrapper** function (do not return `fn` itself),\n- the wrapper calls `fn` with the same arguments and returns its result,\n- the wrapper carries the attribute `tagged = True`,\n- use `functools.wraps(fn)` so the wrapper keeps `fn.__name__` and `fn.__doc__`.\n\nThen decorate `greet(name)` with `@tagged`.\n\n```python\ngreet('Ada')        # 'Hello, Ada!'\ngreet.__name__      # 'greet'\ngreet.tagged        # True\n```",
+  "starter_code": "import functools\n\n\ndef tagged(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    # TODO: copy the name/doc with functools, then mark the wrapper.\n    return wrapper\n\n\n@tagged\ndef greet(name):\n    \"\"\"Say hello to someone.\"\"\"\n    return f\"Hello, {name}!\"\n",
+  "hints": [
+    "`functools.wraps(fn)` is itself a decorator: put `@functools.wraps(fn)` directly above `def wrapper`.",
+    "Mark the wrapper, not the original: `wrapper.tagged = True` before returning it.",
+    "Keep `*args, **kwargs` and `return fn(*args, **kwargs)` - the wrapped function must behave exactly as before."
+  ],
+  "solution": "import functools\n\n\ndef tagged(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n\n    wrapper.tagged = True\n    return wrapper\n\n\n@tagged\ndef greet(name):\n    \"\"\"Say hello to someone.\"\"\"\n    return f\"Hello, {name}!\"\n",
+  "tests": [
+    {
+      "name": "the greeting still works",
+      "code": "eq(greet('Ada'), 'Hello, Ada!')"
+    },
+    {
+      "name": "the name survives",
+      "code": "eq(greet.__name__, 'greet')"
+    },
+    {
+      "name": "the docstring survives",
+      "code": "eq(greet.__doc__, 'Say hello to someone.')"
+    },
+    {
+      "name": "the wrapper is tagged",
+      "code": "check(greet.tagged is True, 'the wrapper should carry tagged = True')",
+      "hidden": true
+    },
+    {
+      "name": "keyword arguments are forwarded",
+      "code": "eq(greet(name='Bo'), 'Hello, Bo!')",
+      "hidden": true
+    },
+    {
+      "name": "a second spell keeps its own identity",
+      "code": "@tagged\ndef shout(word):\n    \"\"\"Shout it.\"\"\"\n    return word.upper() + '!'\neq(shout('hi'), 'HI!')\neq(shout.__name__, 'shout')\neq(shout.__doc__, 'Shout it.')",
+      "hidden": true
+    },
+    {
+      "name": "the original function is not mutated",
+      "code": "def plain():\n    \"\"\"Plain.\"\"\"\n    return 1\nwrapped = tagged(plain)\ncheck(wrapped is not plain, 'return a wrapper, not the original function')\ncheck(not hasattr(plain, 'tagged'), 'tag the wrapper, not the original')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def tagged(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    wrapper.tagged = True\n    return wrapper\n\n\n@tagged\ndef greet(name):\n    \"\"\"Say hello to someone.\"\"\"\n    return f\"Hello, {name}!\"\n",
+      "reason": "no functools.wraps, so greet.__name__ is 'wrapper' and the docstring is lost"
+    },
+    {
+      "code": "import functools\n\n\ndef tagged(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs)\n    wrapper.__name__ = fn.__name__\n    return wrapper\n\n\n@tagged\ndef greet(name):\n    \"\"\"Say hello to someone.\"\"\"\n    return f\"Hello, {name}!\"\n",
+      "reason": "the name is patched by hand but the docstring is not copied, and the wrapper is never tagged"
+    },
+    {
+      "code": "def tagged(fn):\n    fn.tagged = True\n    return fn\n\n\n@tagged\ndef greet(name):\n    \"\"\"Say hello to someone.\"\"\"\n    return f\"Hello, {name}!\"\n",
+      "reason": "mutates and returns the original function instead of wrapping it"
+    }
+  ]
+}

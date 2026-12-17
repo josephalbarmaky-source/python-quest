@@ -1,0 +1,116 @@
+{
+  "schema": 1,
+  "id": "ff-010",
+  "region": "function-forge",
+  "order": 10,
+  "kind": "boss",
+  "title": "The Rust Warden",
+  "concepts": [
+    "functions",
+    "parameters",
+    "return",
+    "if"
+  ],
+  "difficulty": 3,
+  "xp": 120,
+  "lore": "Deep under the Forge, where the heat is oldest, something enormous is still working. The Rust Warden was the first automaton the smiths ever built, and it has been guarding the vault ever since – but its joints have seized and its three gadgets now lie to anyone who asks.\n\n\"It is not evil,\" the smith says. \"It is rusty. Repair what it carries, and it will open the vault for you.\" The Warden looms over you, red flakes drifting from its shoulders, and holds out a bell, a scale and a gate. Behind it, a ledger waits for one last report.",
+  "brief": "The Rust Warden carries three rusty gadgets. Repair each one, then write its report.\n\n1. `bell(times)` – returns the string `\"ding\"` repeated `times` times (for `times` 0 or more). It currently *prints* instead of returning.\n2. `scale(value, factor)` – returns `value * factor`. It currently ignores `factor`.\n3. `gate(temp)` – returns `\"hot\"` when `temp` is 50 or more, `\"cold\"` when `temp` is below 10, and `\"warm\"` in between. Its branches are scrambled.\n4. `forge_report(name, power)` – returns exactly:\n   `\"<name> wields <power> power: <grade>\"`\n   where the grade is `\"legendary\"` when `power >= 90`, `\"strong\"` when `power >= 50`, and `\"fragile\"` otherwise.\n\n```\nbell(3)                  -> \"dingdingding\"\ngate(50)                 -> \"hot\"\nforge_report(\"Ada\", 60)   -> \"Ada wields 60 power: strong\"\n```",
+  "starter_code": "# The Rust Warden's gadgets are rusted. Each one has a BUG to repair,\n# and the last function is still unwritten.\n\n\ndef bell(times):\n    # BUG: it shouts into the room instead of handing the sound back.\n    print(\"ding\" * times)\n\n\ndef scale(value, factor):\n    # BUG: it never looks at one of its parameters.\n    return value * 2\n\n\ndef gate(temp):\n    # BUG: the branches are scrambled.\n    if temp > 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"warm\"\n    else:\n        return \"cold\"\n\n\ndef forge_report(name, power):\n    # TODO: return \"<name> wields <power> power: <grade>\"\n    # grade: \"legendary\" at 90+, \"strong\" at 50+, \"fragile\" below.\n    return \"\"\n",
+  "hints": [
+    "Read the gadgets like a mechanic: bell shouts where it should hand back, scale has a slot it never touches, gate checks its temperature against the wrong side. Fix the smallest thing in each.",
+    "For `gate`, the boundaries are the test: 50 is hot, 10 is warm, 9 is cold. Write the branches in order – `if temp >= 50`, `elif temp < 10`, `else`.",
+    "In `forge_report`, compute the grade with if/elif/else (or two ifs), then return one f-string: `f\"{name} wields {power} power: {grade}\"`."
+  ],
+  "solution": "def bell(times):\n    return \"ding\" * times\n\n\ndef scale(value, factor):\n    return value * factor\n\n\ndef gate(temp):\n    if temp >= 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    if power >= 90:\n        grade = \"legendary\"\n    elif power >= 50:\n        grade = \"strong\"\n    else:\n        grade = \"fragile\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+  "tests": [
+    {
+      "name": "the bell rings",
+      "code": "eq(bell(3), 'dingdingding')"
+    },
+    {
+      "name": "the bell is silent at zero",
+      "code": "eq(bell(0), '')"
+    },
+    {
+      "name": "the scale uses its factor",
+      "code": "eq(scale(5, 3), 15)"
+    },
+    {
+      "name": "hot at the boundary",
+      "code": "eq(gate(50), 'hot')"
+    },
+    {
+      "name": "cold below ten",
+      "code": "eq(gate(9), 'cold')"
+    },
+    {
+      "name": "a strong report",
+      "code": "eq(forge_report('Ada', 60), 'Ada wields 60 power: strong')"
+    },
+    {
+      "name": "a fragile report",
+      "code": "eq(forge_report('Bo', 20), 'Bo wields 20 power: fragile')"
+    },
+    {
+      "name": "the scale can reach zero",
+      "code": "eq(scale(7, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "negative factors work",
+      "code": "eq(scale(-2, 4), -8)",
+      "hidden": true
+    },
+    {
+      "name": "warm in the middle",
+      "code": "eq(gate(10), 'warm')",
+      "hidden": true
+    },
+    {
+      "name": "legendary at the boundary",
+      "code": "eq(forge_report('Cy', 90), 'Cy wields 90 power: legendary')",
+      "hidden": true
+    },
+    {
+      "name": "the bell returns a string",
+      "code": "check(isinstance(bell(2), str), 'bell should return a string, not None')\neq(bell(1), 'ding')",
+      "hidden": true
+    },
+    {
+      "name": "strong exactly at fifty",
+      "code": "eq(forge_report('Dee', 50), 'Dee wields 50 power: strong')"
+    },
+    {
+      "name": "fragile just below fifty",
+      "code": "eq(forge_report('Eli', 49), 'Eli wields 49 power: fragile')"
+    },
+    {
+      "name": "the bell does not print",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    result = bell(2)\neq(buffer.getvalue(), '', 'bell should return, not print')\neq(result, 'dingding')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def bell(times):\n    print(\"ding\" * times)\n\n\ndef scale(value, factor):\n    return value * factor\n\n\ndef gate(temp):\n    if temp >= 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    if power >= 90:\n        grade = \"legendary\"\n    elif power >= 50:\n        grade = \"strong\"\n    else:\n        grade = \"fragile\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+      "reason": "bell still prints instead of returning, so bell(n) is None"
+    },
+    {
+      "code": "def bell(times):\n    return \"ding\" * times\n\n\ndef scale(value, factor):\n    return value * 2\n\n\ndef gate(temp):\n    if temp >= 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    if power >= 90:\n        grade = \"legendary\"\n    elif power >= 50:\n        grade = \"strong\"\n    else:\n        grade = \"fragile\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+      "reason": "scale never uses factor – it always doubles"
+    },
+    {
+      "code": "def bell(times):\n    return \"ding\" * times\n\n\ndef scale(value, factor):\n    return value * factor\n\n\ndef gate(temp):\n    if temp > 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    if power >= 90:\n        grade = \"legendary\"\n    elif power >= 50:\n        grade = \"strong\"\n    else:\n        grade = \"fragile\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+      "reason": "gate uses > instead of >=, so 50 comes out warm instead of hot"
+    },
+    {
+      "code": "def bell(times):\n    return \"ding\" * times\n\n\ndef scale(value, factor):\n    return value * factor\n\n\ndef gate(temp):\n    if temp >= 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    grade = \"legendary\" if power >= 90 else \"strong\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+      "reason": "the report has no fragile branch – low power is called strong"
+    },
+    {
+      "code": "def bell(times):\n    return \"ding\" * (times - 1)\n\n\ndef scale(value, factor):\n    return value * factor\n\n\ndef gate(temp):\n    if temp >= 50:\n        return \"hot\"\n    elif temp < 10:\n        return \"cold\"\n    else:\n        return \"warm\"\n\n\ndef forge_report(name, power):\n    if power >= 90:\n        grade = \"legendary\"\n    elif power >= 50:\n        grade = \"strong\"\n    else:\n        grade = \"fragile\"\n    return f\"{name} wields {power} power: {grade}\"\n",
+      "reason": "off-by-one in the bell – one ding too few"
+    }
+  ],
+  "reward_item": "hammer-of-returns"
+}

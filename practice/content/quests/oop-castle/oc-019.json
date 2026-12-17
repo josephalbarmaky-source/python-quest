@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "oc-019",
+  "region": "oop-castle",
+  "order": 19,
+  "kind": "quest",
+  "title": "The Busy Ledger",
+  "concepts": ["methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle treasurer keeps one long parchment of every coin that crosses the drawbridge, and four clerks who each insist on reading it differently: the count, the sum, the biggest entry, the whole story. Last month the clerks each started keeping their own copy of the parchment. The numbers stopped agreeing. There was a incident.\n\n\"One ledger,\" the treasurer says, pressing the parchment into your hands. \"Four questions, one source of truth. Every clerk reads the same entries. If they disagree, it is the ledger's fault, not the questions'.\"",
+  "brief": "Write a class `Ledger`:\n\n- `__init__(self)` sets `self.entries` to an empty list,\n- `add(self, amount)` appends the amount and returns the new number of entries,\n- `total(self)` returns the sum of the entries,\n- `count(self)` returns how many entries there are,\n- `largest(self)` returns the biggest entry, or `None` when the ledger is empty.\n\nAll four questions must read the same `self.entries` list.\n\n```python\nledger = Ledger()\nledger.add(5)      # 1\nledger.add(7)      # 2\nledger.total()     # 12\nledger.largest()   # 7\n```",
+  "starter_code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def add(self, amount):\n        # TODO: append and return the count\n        pass\n\n    def total(self):\n        # TODO\n        return 0\n\n    def count(self):\n        # TODO\n        return 0\n\n    def largest(self):\n        # TODO: None when empty\n        return 0\n",
+  "hints": [
+    "`add` is the only method that changes state: append to `self.entries` and return `len(self.entries)`.",
+    "The other three are one expression each over `self.entries`: `sum`, `len`, and `max`.",
+    "`max` of an empty list raises - check for emptiness first and return None in that case."
+  ],
+  "solution": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def add(self, amount):\n        self.entries.append(amount)\n        return len(self.entries)\n\n    def total(self):\n        return sum(self.entries)\n\n    def count(self):\n        return len(self.entries)\n\n    def largest(self):\n        if not self.entries:\n            return None\n        return max(self.entries)\n",
+  "tests": [
+    {
+      "name": "an empty ledger",
+      "code": "ledger = Ledger()\neq((ledger.total(), ledger.count(), ledger.largest()), (0, 0, None))"
+    },
+    {
+      "name": "adding and summing",
+      "code": "ledger = Ledger()\nledger.add(5)\nledger.add(7)\neq(ledger.total(), 12)"
+    },
+    {
+      "name": "the count follows the entries",
+      "code": "ledger = Ledger()\nledger.add(1)\nledger.add(2)\nledger.add(3)\neq(ledger.count(), 3)"
+    },
+    {
+      "name": "the largest entry wins",
+      "code": "ledger = Ledger()\nfor amount in (5, 7, 3):\n    ledger.add(amount)\neq(ledger.largest(), 7)"
+    },
+    {
+      "name": "add returns the new count",
+      "code": "ledger = Ledger()\neq([ledger.add(1), ledger.add(2)], [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "negative entries are still entries",
+      "code": "ledger = Ledger()\nledger.add(-3)\nledger.add(5)\neq((ledger.total(), ledger.count(), ledger.largest()), (2, 2, 5))",
+      "hidden": true
+    },
+    {
+      "name": "two ledgers are independent",
+      "code": "a = Ledger()\nb = Ledger()\na.add(9)\neq((b.total(), b.count()), (0, 0))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def add(self, amount):\n        self.entries.append(amount)\n        return len(self.entries)\n\n    def total(self):\n        return sum([])\n\n    def count(self):\n        return len([])\n\n    def largest(self):\n        if not self.entries:\n            return None\n        return max(self.entries)\n",
+      "reason": "total and count read empty lists instead of self.entries"
+    },
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def add(self, amount):\n        self.entries.append(amount)\n        return len(self.entries)\n\n    def total(self):\n        return sum(self.entries)\n\n    def count(self):\n        return len(self.entries)\n\n    def largest(self):\n        return max(self.entries)\n",
+      "reason": "max of an empty list raises instead of returning None"
+    },
+    {
+      "code": "class Ledger:\n    def __init__(self):\n        self.entries = []\n\n    def add(self, amount):\n        self.entries.append(amount)\n        return len(self.entries)\n\n    def total(self):\n        return sum(self.entries)\n\n    def count(self):\n        return self.total()\n\n    def largest(self):\n        if not self.entries:\n            return None\n        return max(self.entries)\n",
+      "reason": "count returns the sum, not the number of entries"
+    }
+  ]
+}

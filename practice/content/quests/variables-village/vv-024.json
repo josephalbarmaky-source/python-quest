@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "vv-024",
+  "region": "variables-village",
+  "order": 24,
+  "kind": "quest",
+  "title": "The Tallest and the Smallest",
+  "concepts": ["lists"],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The crates outside the market are stacked in two crooked rows, and the quartermaster needs numbers, not guesses. \"Tallest crate, smallest crate, and how much wood is in the whole pile,\" she says. \"Three questions, three built-in answers - if you know the right functions.\"\n\nShe hands you the two rows as lists. \"Glue them together first. A list of lists is a crate inside a crate. I want one flat row.\"",
+  "brief": "Given:\n\n```python\nnorth = [4, 9, 2]\nsouth = [7, 5, 8]\n```\n\nCompute:\n\n- `all_heights` - the two rows joined into one flat list\n- `tallest` - the largest value in `all_heights`\n- `smallest` - the smallest value in `all_heights`\n- `total` - the sum of `all_heights`\n- `average` - `total` divided by the number of items, rounded to 2 decimals\n\nDo not change `north` or `south`.",
+  "starter_code": "north = [4, 9, 2]\nsouth = [7, 5, 8]\n\n# TODO: glue the two rows into one flat list.\nall_heights = []\n\n# TODO: find the tallest and the smallest crate.\ntallest = 0\nsmallest = 0\n\n# TODO: add them all up, then take the average rounded to 2 decimals.\ntotal = 0\naverage = 0.0\n",
+  "hints": [
+    "Three built-in functions do most of the work here: `max`, `min` and `sum` each eat a whole list and give back one answer.",
+    "`+` on two lists glues them into one: `[1, 2] + [3]` gives `[1, 2, 3]`. That is different from `[[1, 2], [3]]`, which is a list of lists.",
+    "The average is the total divided by how many items there are: `total / len(all_heights)`. That is a float, so wrap it in `round(..., 2)`."
+  ],
+  "solution": "north = [4, 9, 2]\nsouth = [7, 5, 8]\n\nall_heights = north + south\ntallest = max(all_heights)\nsmallest = min(all_heights)\ntotal = sum(all_heights)\naverage = round(total / len(all_heights), 2)\n",
+  "tests": [
+    {
+      "name": "the two rows are glued together",
+      "code": "eq(all_heights, [4, 9, 2, 7, 5, 8], 'north + south should be one flat list of six numbers')"
+    },
+    {
+      "name": "the tallest crate is 9",
+      "code": "eq(tallest, 9, 'max() should find 9')"
+    },
+    {
+      "name": "the smallest crate is 2",
+      "code": "eq(smallest, 2, 'min() should find 2')"
+    },
+    {
+      "name": "the pile adds up to 35",
+      "code": "eq(total, 35, 'sum() should add all six heights')"
+    },
+    {
+      "name": "the average is 5.83",
+      "code": "eq(average, 5.83, '35 / 6 rounded to 2 decimals is 5.83')"
+    },
+    {
+      "name": "the average is a float",
+      "code": "check(isinstance(average, float), 'division with / produces a float')",
+      "hidden": true
+    },
+    {
+      "name": "the original rows are untouched",
+      "code": "check(north == [4, 9, 2] and south == [7, 5, 8], 'combine the rows without changing them')",
+      "hidden": true
+    },
+    {
+      "name": "the average is true division, not floor division",
+      "code": "check(average == round(sum(all_heights) / len(all_heights), 2), 'average is the pile total divided by the number of crates, rounded to 2 decimals')\ncheck(average != total // len(all_heights), 'floor division would throw the 0.83 away')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "north = [4, 9, 2]\nsouth = [7, 5, 8]\n\nall_heights = north + south\ntallest = north[0]\nsmallest = min(all_heights)\ntotal = sum(all_heights)\naverage = round(total / len(all_heights), 2)\n",
+      "reason": "the first crate is not the tallest: max() must search the whole pile"
+    },
+    {
+      "code": "north = [4, 9, 2]\nsouth = [7, 5, 8]\n\nall_heights = north + south\ntallest = max(all_heights)\nsmallest = min(all_heights)\ntotal = sum(all_heights)\naverage = total // len(all_heights)\n",
+      "reason": "floor division throws away the decimals: 35 // 6 is 5, not 5.83"
+    },
+    {
+      "code": "north = [4, 9, 2]\nsouth = [7, 5, 8]\n\nall_heights = [north, south]\ntallest = max(all_heights)\nsmallest = min(all_heights)\ntotal = sum(all_heights)\naverage = round(total / len(all_heights), 2)\n",
+      "reason": "a list of lists, not one flat list: sum() cannot add lists together"
+    }
+  ]
+}

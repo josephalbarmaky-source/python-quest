@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-029",
+  "region": "oop-castle",
+  "order": 29,
+  "kind": "quest",
+  "title": "The Indexed Vault",
+  "concepts": ["dunder methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The vault has always been a list wearing a very fancy door. Guards ask it for the first shelf and get a shelf; visitors ask whether the ruby is inside and get a yes or a no. Lately the door has been answering wrong: asked for shelf zero, it hands over the entire vault; asked whether 'rub' is inside, it says yes because the word appears somewhere in the manifest.\n\n\"The door is not lying,\" the vault keeper says. \"It is answering a different question than the one it was asked. Square brackets mean one item. `in` means one item, exactly. Teach the door the difference.\"",
+  "brief": "Write a `Vault` class wrapping a list of items:\n\n- `__len__(self)` - the number of items,\n- `__getitem__(self, index)` - return one item by index, exactly like a list (negative indexes work, and an out-of-range index raises `IndexError`),\n- `__contains__(self, name)` - True only when `name` is exactly one of the items.\n\n```python\nvault = Vault(['ruby', 'opal'])\nvault[0]      # 'ruby'\nvault[-1]     # 'opal'\n'ruby' in vault   # True\n'rub' in vault    # False\n```",
+  "starter_code": "class Vault:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return 0\n\n    def __getitem__(self, index):\n        # TODO: return one item\n        return self.items\n\n    def __contains__(self, name):\n        # TODO: exact membership\n        return name in str(self.items)\n",
+  "hints": [
+    "The underlying list already knows how to index: hand the index to it and return what it gives back.",
+    "Do not catch the IndexError - the brief says an out-of-range index should raise, exactly like a list.",
+    "For `in`, ask the list, not the string of the list: `name in self.items`."
+  ],
+  "solution": "class Vault:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\n    def __contains__(self, name):\n        return name in self.items\n",
+  "tests": [
+    {
+      "name": "index zero",
+      "code": "eq(Vault(['ruby', 'opal'])[0], 'ruby')"
+    },
+    {
+      "name": "membership",
+      "code": "check('ruby' in Vault(['ruby', 'opal']))"
+    },
+    {
+      "name": "non-membership",
+      "code": "check('jade' not in Vault(['ruby', 'opal']))"
+    },
+    {
+      "name": "negative indexes work",
+      "code": "eq(Vault(['ruby', 'opal'])[-1], 'opal')",
+      "hidden": true
+    },
+    {
+      "name": "out of range raises IndexError",
+      "code": "vault = Vault(['a'])\nraises(IndexError, lambda: vault[10])",
+      "hidden": true
+    },
+    {
+      "name": "membership is exact, not substring",
+      "code": "check('rub' not in Vault(['ruby']), 'rub is not ruby')",
+      "hidden": true
+    },
+    {
+      "name": "length",
+      "code": "eq(len(Vault(['a', 'b', 'c'])), 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Vault:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items\n\n    def __contains__(self, name):\n        return name in self.items\n",
+      "reason": "__getitem__ ignores the index and returns the whole list"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        return self.items[index]\n\n    def __contains__(self, name):\n        return name in str(self.items)\n",
+      "reason": "checks membership in the string form, so substrings match"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self, items):\n        self.items = items\n\n    def __len__(self):\n        return len(self.items)\n\n    def __getitem__(self, index):\n        try:\n            return self.items[index]\n        except IndexError:\n            return None\n\n    def __contains__(self, name):\n        return name in self.items\n",
+      "reason": "swallows the IndexError and returns None, hiding real mistakes"
+    }
+  ]
+}

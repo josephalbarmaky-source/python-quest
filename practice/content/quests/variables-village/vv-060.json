@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "id": "vv-060",
+  "region": "variables-village",
+  "order": 60,
+  "kind": "boss",
+  "title": "The Variable Dragon",
+  "concepts": [
+    "variables",
+    "strings",
+    "lists",
+    "hash maps",
+    "type conversion",
+    "f-strings"
+  ],
+  "difficulty": 2,
+  "xp": 110,
+  "lore": "The Variable Dragon has been circling Variables Village for three days, and every market stall it breathes on comes out... scrambled. Prices become words. Names lose their capital letters. Lists of goods collapse into one long comma-riddled sentence. It does not eat people; it eats *types*, and it hoards the leftover mess in a cave lined with unlabelled jars.\n\nYou have learned everything the village knows: how to name a value, how to ask its shape, how to open an empty chest, how to chain spells on a string, how to hand two gifts at once. Now the dragon coughs up the village ledger - one record, thoroughly mangled - and grins a toothy, type-unsafe grin. \"Clean it,\" it says. \"If you can.\"\n\nThe archivist whispers behind you: \"It never learned to convert. It only ever *accumulated*.\" You raise your pencil. This is the last spell of the region, and it is made of all the others.",
+  "brief": "The dragon gives you a messy record: a dictionary whose values are strings pretending to be other things.\n\n```\n{\n  \"name\": \"  aDA \",          # text\n  \"title\": None,             # text or None\n  \"level\": \"7\",             # digits as text\n  \"gold\": \"12.5\",           # a decimal as text\n  \"alive\": \"yes\",           # \"yes\" or \"no\", any case\n  \"items\": \"rope, Sword , rope\",  # comma-separated text\n  \"skills\": \"stealth, LORE\"       # comma-separated text\n}\n```\n\nWrite two functions:\n\n- `clean_record(raw)` returns a new dictionary with the same keys, cleaned:\n  - `name`: trimmed, title-cased (`\"Ada\"`)\n  - `title`: trimmed and title-cased, or `\"Adventurer\"` when missing or blank\n  - `level`: an `int`\n  - `gold`: a `float`\n  - `alive`: the boolean `True` when the text says yes (ignoring case and spaces), else `False`\n  - `items`: the comma-separated words lowercased, duplicates removed, sorted into a list\n  - `skills`: trimmed and title-cased, as one string\n- `summary(raw)` returns one line built from `clean_record(raw)`:\n\n```\n{name} the {title} | level {level} | {gold:.2f} gold | alive: {alive} | items: {items joined by ', ' or 'nothing'} | skills: {skills}\n```\n\nThe original `raw` dictionary must not be changed. No loops - `set`, `sorted`, `join`, `split` and `strip` are your whole arsenal.",
+  "starter_code": "def clean_record(raw):\n    # TODO: clean every field into the right type and build a new dict.\n    # name/title/skills: strip and title; level: int; gold: float; alive: == \"yes\".\n    # items: split the text, then set, sorted, list.\n    return {}\n\n\ndef summary(raw):\n    # TODO: use clean_record(raw) and an f-string with {gold:.2f} and a joined item list.\n    return \"\"\n",
+  "hints": [
+    "Every field is a string in a costume. Decide what each one really is - text, number, bool, list - then pick the smallest method that gets it there. The original record is evidence: do not scribble on it.",
+    "`strip()` trims, `title()` capitalises words, `lower()` flattens case. `int()` and `float()` convert digits. A comparison like `text == \"yes\"` produces a bool. For items: replace commas with spaces, `split()`, then `sorted(set(...))` dedupes and orders without a loop. For the title, strip and title-case first, then fall back to `\"Adventurer\"` if the result is empty - a title made of spaces is still blank after stripping.",
+    "Items: `raw[\"items\"].lower().replace(\",\", \" \").split()` gives clean words; wrap it in `sorted(set(...))`. Summary: one f-string with `{gold:.2f}` and `\", \".join(items) or \"nothing\"`. Build a fresh dict in clean_record - never assign back into raw."
+  ],
+  "solution": "def clean_record(raw):\n    name = raw[\"name\"].strip().title()\n    title = (raw[\"title\"] or \"\").strip().title() or \"Adventurer\"\n    level = int(raw[\"level\"])\n    gold = float(raw[\"gold\"])\n    alive = raw[\"alive\"].strip().lower() == \"yes\"\n    items = sorted(set(raw[\"items\"].lower().replace(\",\", \" \").split()))\n    skills = raw[\"skills\"].strip().title()\n    return {\n        \"name\": name,\n        \"title\": title,\n        \"level\": level,\n        \"gold\": gold,\n        \"alive\": alive,\n        \"items\": items,\n        \"skills\": skills,\n    }\n\n\ndef summary(raw):\n    record = clean_record(raw)\n    item_text = \", \".join(record[\"items\"]) or \"nothing\"\n    return (\n        f\"{record['name']} the {record['title']} | \"\n        f\"level {record['level']} | {record['gold']:.2f} gold | \"\n        f\"alive: {record['alive']} | items: {item_text} | \"\n        f\"skills: {record['skills']}\"\n    )\n",
+  "tests": [
+    {
+      "name": "the name is cleaned",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\neq(clean_record(record)['name'], 'Ada')"
+    },
+    {
+      "name": "the level becomes an int",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\neq(clean_record(record)['level'], 7)"
+    },
+    {
+      "name": "the gold becomes a float",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\neq(clean_record(record)['gold'], 12.5)"
+    },
+    {
+      "name": "alive becomes a bool",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\ncheck(clean_record(record)['alive'] is True, 'alive should be the boolean True for yes')"
+    },
+    {
+      "name": "items are cleaned, deduped and sorted",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\neq(clean_record(record)['items'], ['rope', 'sword'])"
+    },
+    {
+      "name": "the summary line",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\neq(summary(record), 'Ada the Adventurer | level 7 | 12.50 gold | alive: True | items: rope, sword | skills: Stealth, Lore')"
+    },
+    {
+      "name": "a blank title defaults",
+      "code": "record = {'name': 'aDA', 'title': '   ', 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope', 'skills': 'stealth'}\neq(clean_record(record)['title'], 'Adventurer')",
+      "hidden": true
+    },
+    {
+      "name": "an existing title is cleaned",
+      "code": "record = {'name': 'aDA', 'title': '  dragon slayer ', 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope', 'skills': 'stealth'}\neq(clean_record(record)['title'], 'Dragon Slayer')",
+      "hidden": true
+    },
+    {
+      "name": "alive no is False",
+      "code": "record = {'name': 'aDA', 'title': None, 'level': '7', 'gold': '12.5', 'alive': ' NO ', 'items': 'rope', 'skills': 'stealth'}\ncheck(clean_record(record)['alive'] is False, 'anything but yes should be False')",
+      "hidden": true
+    },
+    {
+      "name": "empty items become an empty list",
+      "code": "record = {'name': 'aDA', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': '', 'skills': 'stealth'}\neq(clean_record(record)['items'], [])",
+      "hidden": true
+    },
+    {
+      "name": "the original record is not mutated",
+      "code": "record = {'name': '  aDA ', 'title': None, 'level': '7', 'gold': '12.5', 'alive': 'yes', 'items': 'rope, Sword , rope', 'skills': 'stealth, LORE'}\nsnapshot = dict(record)\nclean_record(record)\neq(record, snapshot, 'clean_record must not change the original record')",
+      "hidden": true
+    },
+    {
+      "name": "another record, another summary",
+      "code": "record = {'name': '  bOB ', 'title': '  dragon slayer ', 'level': '12', 'gold': '0.5', 'alive': 'no', 'items': '', 'skills': 'bravery'}\neq(summary(record), 'Bob the Dragon Slayer | level 12 | 0.50 gold | alive: False | items: nothing | skills: Bravery')",
+      "hidden": true
+    },
+    {
+      "name": "alive yes in any case is True",
+      "code": "record = {'name': 'aDA', 'title': None, 'level': '7', 'gold': '12.5', 'alive': ' YES ', 'items': 'rope', 'skills': 'stealth'}\ncheck(clean_record(record)['alive'] is True, 'strip and lowercase before comparing with yes')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def clean_record(raw):\n    name = raw[\"name\"].title()\n    title = (raw[\"title\"] or \"adventurer\").strip().title()\n    level = int(raw[\"level\"])\n    gold = float(raw[\"gold\"])\n    alive = raw[\"alive\"].strip().lower() == \"yes\"\n    items = sorted(set(raw[\"items\"].lower().replace(\",\", \" \").split()))\n    skills = raw[\"skills\"].strip().title()\n    return {\"name\": name, \"title\": title, \"level\": level, \"gold\": gold, \"alive\": alive, \"items\": items, \"skills\": skills}\n\n\ndef summary(raw):\n    record = clean_record(raw)\n    item_text = \", \".join(record[\"items\"]) or \"nothing\"\n    return f\"{record['name']} the {record['title']} | level {record['level']} | {record['gold']:.2f} gold | alive: {record['alive']} | items: {item_text} | skills: {record['skills']}\"\n",
+      "reason": "title() alone keeps the padding spaces: strip must come first"
+    },
+    {
+      "code": "def clean_record(raw):\n    name = raw[\"name\"].strip().title()\n    title = (raw[\"title\"] or \"adventurer\").strip().title()\n    level = raw[\"level\"]\n    gold = float(raw[\"gold\"])\n    alive = raw[\"alive\"].strip().lower() == \"yes\"\n    items = sorted(set(raw[\"items\"].lower().replace(\",\", \" \").split()))\n    skills = raw[\"skills\"].strip().title()\n    return {\"name\": name, \"title\": title, \"level\": level, \"gold\": gold, \"alive\": alive, \"items\": items, \"skills\": skills}\n\n\ndef summary(raw):\n    record = clean_record(raw)\n    item_text = \", \".join(record[\"items\"]) or \"nothing\"\n    return f\"{record['name']} the {record['title']} | level {record['level']} | {record['gold']:.2f} gold | alive: {record['alive']} | items: {item_text} | skills: {record['skills']}\"\n",
+      "reason": "level stays a string: the digits were never converted to int"
+    },
+    {
+      "code": "def clean_record(raw):\n    name = raw[\"name\"].strip().title()\n    title = (raw[\"title\"] or \"adventurer\").strip().title()\n    level = int(raw[\"level\"])\n    gold = float(raw[\"gold\"])\n    alive = raw[\"alive\"].strip().lower() == \"yes\"\n    items = raw[\"items\"].lower().replace(\",\", \" \").split()\n    skills = raw[\"skills\"].strip().title()\n    return {\"name\": name, \"title\": title, \"level\": level, \"gold\": gold, \"alive\": alive, \"items\": items, \"skills\": skills}\n\n\ndef summary(raw):\n    record = clean_record(raw)\n    item_text = \", \".join(record[\"items\"]) or \"nothing\"\n    return f\"{record['name']} the {record['title']} | level {record['level']} | {record['gold']:.2f} gold | alive: {record['alive']} | items: {item_text} | skills: {record['skills']}\"\n",
+      "reason": "items keeps duplicates and the dragon's order: set and sorted are missing"
+    },
+    {
+      "code": "def clean_record(raw):\n    name = raw[\"name\"].strip().title()\n    title = (raw[\"title\"] or \"adventurer\").strip().title()\n    level = int(raw[\"level\"])\n    gold = float(raw[\"gold\"])\n    alive = raw[\"alive\"].strip().lower() == \"yes\"\n    items = sorted(set(raw[\"items\"].lower().replace(\",\", \" \").split()))\n    skills = raw[\"skills\"].strip().title()\n    return {\"name\": name, \"title\": title, \"level\": level, \"gold\": gold, \"alive\": alive, \"items\": items, \"skills\": skills}\n\n\ndef summary(raw):\n    record = clean_record(raw)\n    item_text = \", \".join(record[\"items\"]) or \"nothing\"\n    return f\"{record['name']} the {record['title']} | level {record['level']} | {record['gold']} gold | alive: {record['alive']} | items: {item_text} | skills: {record['skills']}\"\n",
+      "reason": "the summary prints raw gold (12.5) instead of formatting it to 12.50"
+    }
+  ],
+  "reward_item": "village-charm"
+}

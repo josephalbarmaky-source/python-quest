@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ff-062",
+  "region": "function-forge",
+  "order": 62,
+  "kind": "quest",
+  "title": "The Pipeline",
+  "concepts": ["higher-order functions", "closures"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The Forge's water runs through a row of troughs, each one doing one thing: sieve, warm, dye, polish. Nobody moves the water by hand - the row is the spell. An engineer shows you a single empty frame where the troughs slot in. \"Give me a spell that takes any number of steps and returns one spell that runs them all, in order. Left to right. Like water.\"\n\nShe taps the frame. \"And if there are no steps? The water should still come out the other side, unchanged.\"",
+  "brief": "Write `make_pipeline(*steps)`:\n\n- it returns a **new function** that takes one value and applies each step to it, left to right,\n- each step is a function of one argument returning the next value,\n- with no steps, the returned function is the identity (returns its argument unchanged),\n- the same pipeline can be called many times.\n\n```python\nclean = make_pipeline(str.strip, str.title)\nclean('  ada lovelace ')   # 'Ada Lovelace'\n```",
+  "starter_code": "def make_pipeline(*steps):\n    def pipeline(value):\n        # TODO: apply every step, in order.\n        return value\n    return pipeline\n",
+  "hints": [
+    "The steps are captured by the inner function - that is a closure. Loop over them inside `pipeline`.",
+    "For each step, replace the current value with `step(value)`. The order of the loop is the order of the pipeline.",
+    "No steps means the loop runs zero times and the original value is returned - identity for free."
+  ],
+  "solution": "def make_pipeline(*steps):\n    def pipeline(value):\n        for step in steps:\n            value = step(value)\n        return value\n\n    return pipeline\n",
+  "tests": [
+    {
+      "name": "two string steps",
+      "code": "clean = make_pipeline(str.strip, str.title)\neq(clean('  ada lovelace '), 'Ada Lovelace')"
+    },
+    {
+      "name": "no steps is identity",
+      "code": "same = make_pipeline()\neq(same('  x '), '  x ')"
+    },
+    {
+      "name": "order is left to right",
+      "code": "exclaim = make_pipeline(lambda s: s + '!', str.upper)\neq(exclaim('hi'), 'HI!')"
+    },
+    {
+      "name": "numbers work too",
+      "code": "maths = make_pipeline(lambda n: n + 1, lambda n: n * 2)\neq(maths(3), 8)",
+      "hidden": true
+    },
+    {
+      "name": "a pipeline can be reused",
+      "code": "trim = make_pipeline(str.strip)\neq(trim(' a '), 'a')\neq(trim(' b '), 'b')",
+      "hidden": true
+    },
+    {
+      "name": "steps run one at a time",
+      "code": "seen = []\np = make_pipeline(lambda x: seen.append('a') or x + 1, lambda x: seen.append('b') or x * 2)\np(1)\neq(seen, ['a', 'b'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_pipeline(*steps):\n    def pipeline(value):\n        for step in reversed(steps):\n            value = step(value)\n        return value\n    return pipeline\n",
+      "reason": "applies the steps backwards: the water flows right to left"
+    },
+    {
+      "code": "def make_pipeline(*steps):\n    def pipeline(value):\n        results = []\n        for step in steps:\n            results.append(step(value))\n        return results\n    return pipeline\n",
+      "reason": "returns a list of independent results instead of feeding each step into the next"
+    },
+    {
+      "code": "def make_pipeline(*steps):\n    def pipeline(value):\n        if steps:\n            value = steps[0](value)\n        return value\n    return pipeline\n",
+      "reason": "only runs the first step"
+    }
+  ]
+}

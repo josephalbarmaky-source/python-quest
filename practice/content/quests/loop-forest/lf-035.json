@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-035",
+  "region": "loop-forest",
+  "order": 35,
+  "kind": "quest",
+  "title": "Remove the Weeds",
+  "concepts": ["lists", "for"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "The herb plot behind the ranger post has a weed problem, and the weeds know exactly how lists work. Pull one, and every plant after it slides one place left. The old gardener learned this the hard way: she walked the plot front to back, pulled as she went, and watched half the weeds escape by stepping into the gap behind her.\n\n\"Removing while walking is like sawing the branch you sit on,\" she says, sharpening her trowel. \"Walk a copy, pull from the real thing. Or gather the keepers and put them back all at once. The plot outside has to actually change - a tidy new list nobody plants is no harvest.\"",
+  "brief": "Write `pull_weeds(plot)`:\n\n- `plot` is a list of strings (plant names).\n- Remove **every** occurrence of the exact string `\"weed\"` from `plot` **in place** - the caller's list must change.\n- Return the number of weeds pulled.\n- An empty plot returns `0`.\n- Other names stay in their original order. Matching is exact: `\"Weed\"` and `\"seaweed\"` are not `\"weed\"`.\n\n```python\nplot = [\"weed\", \"fern\", \"weed\"]\npull_weeds(plot)  ->  2\nplot              ->  [\"fern\"]\n```\n\nThe starter walks the same list it removes from - neighbours get skipped. Fix it.",
+  "starter_code": "def pull_weeds(plot):\n    \"\"\"Remove every \"weed\" from plot in place; return how many were pulled.\n\n    plot = [\"weed\", \"fern\", \"weed\"]\n    pull_weeds(plot) -> 2, and plot becomes [\"fern\"]\n    \"\"\"\n    pulled = 0\n    # TODO: this walks the same list it removes from - adjacent weeds escape.\n    for plant in plot:\n        if plant == \"weed\":\n            plot.remove(plant)\n            pulled = pulled + 1\n    return pulled\n",
+  "hints": [
+    "The remove is not the bug - the walk is. After a removal every later plant shifts one slot left, but the loop still moves one slot right, so an adjacent weed is stepped over.",
+    "Separate walking from removing: `for plant in plot[:]` walks a snapshot while `plot.remove(plant)` edits the real list. Or build a `kept` list and assign it back with `plot[:] = kept`.",
+    "Count each weed in `pulled` and return it after the loop. Exact match only: `plant == \"weed\"`."
+  ],
+  "solution": "def pull_weeds(plot):\n    pulled = 0\n    for plant in plot[:]:\n        if plant == \"weed\":\n            plot.remove(plant)\n            pulled = pulled + 1\n    return pulled\n",
+  "tests": [
+    {
+      "name": "weeds are pulled and counted",
+      "code": "plot = ['weed', 'fern', 'weed']\neq(pull_weeds(plot), 2)\neq(plot, ['fern'])"
+    },
+    {
+      "name": "adjacent weeds are all pulled",
+      "code": "plot = ['weed', 'weed', 'fern']\neq(pull_weeds(plot), 2)\neq(plot, ['fern'])"
+    },
+    {
+      "name": "a clean plot is left alone",
+      "code": "plot = ['fern', 'moss']\neq(pull_weeds(plot), 0)\neq(plot, ['fern', 'moss'])"
+    },
+    {
+      "name": "an empty plot",
+      "code": "eq(pull_weeds([]), 0)"
+    },
+    {
+      "name": "all weeds",
+      "code": "plot = ['weed', 'weed', 'weed']\neq(pull_weeds(plot), 3)\neq(plot, [])"
+    },
+    {
+      "name": "the order of survivors is kept",
+      "code": "plot = ['moss', 'weed', 'fern', 'weed', 'oak']\npull_weeds(plot)\neq(plot, ['moss', 'fern', 'oak'])",
+      "hidden": true
+    },
+    {
+      "name": "the caller's list is changed, not replaced",
+      "code": "plot = ['weed', 'fern']\noriginal = plot\npull_weeds(plot)\neq(original, ['fern'])",
+      "hidden": true
+    },
+    {
+      "name": "only exact weeds are pulled",
+      "code": "plot = ['Weed', 'weed', 'seaweed']\neq(pull_weeds(plot), 1)\neq(plot, ['Weed', 'seaweed'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def pull_weeds(plot):\n    pulled = 0\n    index = 0\n    while index < len(plot):\n        if plot[index] == \"weed\":\n            plot.pop(index)\n            pulled = pulled + 1\n        index = index + 1\n    return pulled\n",
+      "reason": "pops forward without staying on the same index, so adjacent weeds are skipped"
+    },
+    {
+      "code": "def pull_weeds(plot):\n    kept = []\n    pulled = 0\n    for plant in plot:\n        if plant == \"weed\":\n            pulled = pulled + 1\n        else:\n            kept.append(plant)\n    plot = kept\n    return pulled\n",
+      "reason": "rebinds the local name plot instead of changing the caller's list - the original still has its weeds"
+    },
+    {
+      "code": "def pull_weeds(plot):\n    pulled = 0\n    for plant in plot:\n        if plant == \"weed\":\n            pulled = pulled + 1\n    return pulled\n",
+      "reason": "counts the weeds but leaves them in the plot"
+    }
+  ]
+}

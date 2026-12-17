@@ -1,5 +1,7 @@
-import { getLevel } from "../curriculum/index.js";
+import { getLevel, levels } from "../curriculum/index.js";
+import { canAccessLevel } from "./access.js";
 import { TOTAL_LEVELS } from "../persistence/defaults.js";
+export { selectActivity } from "./activity.js";
 
 function isLevelId(value) {
   return Number.isInteger(value) && value >= 1 && value <= TOTAL_LEVELS;
@@ -14,7 +16,14 @@ export function selectCurrentLevel(state) {
 }
 
 export function selectCanNavigateTo(state, levelId) {
-  return isLevelId(levelId) && levelId <= state.highestUnlockedLevelId;
+  return (
+    isLevelId(levelId) &&
+    canAccessLevel(
+      state.completed,
+      levels.find((level) => level.id === levelId),
+      levels,
+    )
+  );
 }
 
 export function selectProgress(state) {
@@ -30,6 +39,11 @@ export function selectProgress(state) {
 }
 
 export function selectMastery(state) {
+  const sum = (record) =>
+    Object.values(record ?? {}).reduce((total, count) => total + count, 0);
+  const taskRuns = sum(state.attempts);
+  const practiceRuns = sum(state.practiceAttempts);
+  const learningRuns = sum(state.learningRuns);
   return {
     completed: completedCount(state),
     attempted: Object.values(state.attempts).filter((count) => count > 0)
@@ -38,10 +52,11 @@ export function selectMastery(state) {
       (total, count) => total + count,
       0,
     ),
-    hintsUsed: Object.values(state.revealedHints).reduce(
-      (total, count) => total + count,
-      0,
-    ),
+    taskRuns,
+    practiceRuns,
+    learningRuns,
+    runs: taskRuns + practiceRuns + learningRuns,
+    hintsUsed: sum(state.revealedHints) + sum(state.practiceHints),
   };
 }
 
@@ -77,13 +92,28 @@ export function selectNextLevel(state) {
 export function selectNavigation(state) {
   const next = selectNextLevel(state);
   return {
-    previous: state.currentLevelId > 1 ? state.currentLevelId - 1 : null,
+    previous:
+      state.currentLevelId > 1 &&
+      selectCanNavigateTo(state, state.currentLevelId - 1)
+        ? state.currentLevelId - 1
+        : null,
     next: next?.id ?? null,
     canAdvance: next !== null,
   };
 }
 
-export function selectResolvedStarter(state, level) {
+export function selectResolvedStarter(
+  state,
+  level,
+  stage = state.currentStage ?? "task",
+) {
+  if (stage === "learn")
+    return { code: level.lesson.example.code, baseSnapshot: null };
+  if (stage === "practice")
+    return {
+      code: state.practiceDrafts?.[level.id]?.code ?? level.practice.starter,
+      baseSnapshot: null,
+    };
   const draft = state.drafts[level.id];
   if (draft) {
     return { code: draft.code, baseSnapshot: draft.baseSnapshot };

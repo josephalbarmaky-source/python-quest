@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "ff-001",
+  "region": "function-forge",
+  "order": 1,
+  "kind": "quest",
+  "title": "The First Hammer Strike",
+  "concepts": [
+    "functions",
+    "return"
+  ],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The Forge is loud, warm, and full of half-finished spells. An apprentice smith waves you over to an empty anvil. \"Every spell begins the same way,\" she says. \"You give it a name, you teach it what to do, and then you call it. A spell nobody calls is just a very fancy note.\"\n\nShe taps a chipped hammer against the anvil. \"Start small. A greeting. Make it return the words, not shout them into the room. Returning is how one spell hands its work to another.\"",
+  "brief": "Write a function `greet()` that:\n\n- takes no arguments\n- returns the exact string `\"Welcome to the Forge!\"`\n\nDo not print anything. The tests check what the function gives back, not what it says out loud.",
+  "starter_code": "def greet():\n    # TODO: return the forge's welcome message.\n    pass\n",
+  "hints": [
+    "A function hands a value back with the `return` keyword. Right now `greet` returns nothing (well, `None`).",
+    "`def greet():` defines it; `return \"...\"` gives the answer back to whoever called `greet()`.",
+    "Return the exact welcome sentence from the brief: capital W, capital F, one exclamation mark. Use `return`, not `print`."
+  ],
+  "solution": "def greet():\n    return \"Welcome to the Forge!\"\n",
+  "tests": [
+    {
+      "name": "returns the welcome",
+      "code": "eq(greet(), 'Welcome to the Forge!')"
+    },
+    {
+      "name": "returns a string",
+      "code": "check(isinstance(greet(), str), 'greet() should return a string')"
+    },
+    {
+      "name": "no stray whitespace",
+      "code": "eq(greet().strip(), greet(), 'there should be no leading or trailing spaces')"
+    },
+    {
+      "name": "takes no arguments",
+      "code": "raises(TypeError, greet, 'x')",
+      "hidden": true
+    },
+    {
+      "name": "returns instead of printing",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    greet()\neq(buffer.getvalue(), '', 'greet should return, not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def greet():\n    print(\"Welcome to the Forge!\")\n",
+      "reason": "prints the welcome instead of returning it, so greet() is None"
+    },
+    {
+      "code": "def greet():\n    return \"welcome to the forge!\"\n",
+      "reason": "lowercase, but the exact string is capitalised"
+    },
+    {
+      "code": "def greet():\n    return \"Welcome to the Forge\"\n",
+      "reason": "missing the exclamation mark"
+    }
+  ]
+}

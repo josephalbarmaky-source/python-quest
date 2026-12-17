@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-024",
+  "region": "oop-castle",
+  "order": 24,
+  "kind": "quest",
+  "title": "Equal by Value",
+  "concepts": ["dunder methods"],
+  "difficulty": 3,
+  "xp": 45,
+  "lore": "Two identical seals sit on the table. A courtier says they are the same seal; a philosopher says they are two seals; Python, left alone, says they are not equal at all - because without instructions, `==` only asks 'are these the same object?' and two objects are two objects. The courtier is unmoved. The philosopher is delighted.\n\n\"The seal knows its word,\" the engraver says. \"Teach it that two seals with the same word are worth the same. Then `==` will mean what everyone already thought it meant.\"",
+  "brief": "The `Sigil` class stores a name but has no `__eq__`, so `Sigil('moon') == Sigil('moon')` is currently `False` (they are different objects). Add:\n\n- `__eq__(self, other)` returning `True` when `other` is a `Sigil` with the same `name`, otherwise `False`.\n\n```python\nSigil('moon') == Sigil('moon')   # True\nSigil('moon') == Sigil('sun')    # False\n```",
+  "starter_code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    # TODO: add __eq__\n",
+  "hints": [
+    "Without `__eq__`, `==` compares identity (`is`). Defining `__eq__` on the class changes every `==` for its instances.",
+    "Check the other object is a Sigil first, then compare the names: `isinstance(other, Sigil) and self.name == other.name`.",
+    "Return a real boolean. `__eq__` is called by `==`, by `in`, and by `list.remove` - everyone trusts its answer."
+  ],
+  "solution": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __eq__(self, other):\n        if not isinstance(other, Sigil):\n            return False\n        return self.name == other.name\n",
+  "tests": [
+    {
+      "name": "same name, equal seals",
+      "code": "eq(Sigil('moon'), Sigil('moon'))"
+    },
+    {
+      "name": "different names, different seals",
+      "code": "ne(Sigil('moon'), Sigil('sun'))"
+    },
+    {
+      "name": "a seal equals itself",
+      "code": "sigil = Sigil('moon')\neq(sigil, sigil)",
+      "hidden": true
+    },
+    {
+      "name": "not equal to a plain string",
+      "code": "check(Sigil('moon') != 'moon', 'a seal is not its name')",
+      "hidden": true
+    },
+    {
+      "name": "membership uses equality",
+      "code": "seals = [Sigil('sun'), Sigil('moon')]\ncheck(Sigil('moon') in seals, 'in uses __eq__')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __eq__(self, other):\n        return True\n",
+      "reason": "claims every seal equals every other seal"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __eq__(self, other):\n        return self.name == other\n",
+      "reason": "compares the name to the other object instead of the other object's name"
+    },
+    {
+      "code": "class Sigil:\n    def __init__(self, name):\n        self.name = name\n\n    def __str__(self):\n        return f\"Sigil of the {self.name}\"\n\n    def __eq__(self, other):\n        return f\"{self.name}\" == f\"{other.name}\"\n",
+      "reason": "crashes with AttributeError when the other object has no name (e.g. a string)"
+    }
+  ]
+}

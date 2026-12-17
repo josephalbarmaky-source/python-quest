@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "ff-005",
+  "region": "function-forge",
+  "order": 5,
+  "kind": "quest",
+  "title": "A Function That Decides",
+  "concepts": ["return", "if"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "A brass weather-vane outside the Forge spins wildly: it must say whether the day is rising, falling or perfectly still, and it currently says \"rising\" no matter what. The smith hands you a tuning fork.\n\n\"Three moods,\" she says. \"Above zero, below zero, and exactly zero. The exactly zero is the one that trips everyone: it is not above, and it is not below.\"",
+  "brief": "Write `sign(n)` that returns:\n\n- `\"positive\"` when `n` is greater than 0\n- `\"negative\"` when `n` is less than 0\n- `\"zero\"` when `n` is exactly 0\n\n```\nsign(5)   -> \"positive\"\nsign(-3)  -> \"negative\"\nsign(0)   -> \"zero\"\n```\n\nUse `if` / `elif` / `else`. Return a string, not a number or a boolean.",
+  "starter_code": "def sign(n):\n    # TODO: three cases – greater than zero, less than zero, exactly zero.\n    if n > 0:\n        pass\n    return \"\"\n",
+  "hints": [
+    "Three outcomes need three branches. Check one condition, then another, and let `else` catch whatever is left.",
+    "`if n > 0:` … `elif n < 0:` … `else:` – the else branch is reached only when neither condition held, which for a number means zero.",
+    "Each branch should `return` its own word. The `else` branch returns `\"zero\"`."
+  ],
+  "solution": "def sign(n):\n    if n > 0:\n        return \"positive\"\n    elif n < 0:\n        return \"negative\"\n    else:\n        return \"zero\"\n",
+  "tests": [
+    {
+      "name": "a positive number",
+      "code": "eq(sign(5), 'positive')"
+    },
+    {
+      "name": "a negative number",
+      "code": "eq(sign(-3), 'negative')"
+    },
+    {
+      "name": "exactly zero",
+      "code": "eq(sign(0), 'zero')"
+    },
+    {
+      "name": "zero as a decimal",
+      "code": "eq(sign(0.0), 'zero')",
+      "hidden": true
+    },
+    {
+      "name": "a small negative decimal",
+      "code": "eq(sign(-0.5), 'negative')",
+      "hidden": true
+    },
+    {
+      "name": "the edges of one",
+      "code": "eq(sign(1), 'positive')\neq(sign(-1), 'negative')",
+      "hidden": true
+    },
+    {
+      "name": "returns a word, not a boolean",
+      "code": "check(isinstance(sign(2), str), 'sign should return a string like \"positive\"')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def sign(n):\n    if n > 0:\n        return \"positive\"\n    return \"negative\"\n",
+      "reason": "zero falls through to negative because there is no zero branch"
+    },
+    {
+      "code": "def sign(n):\n    if n >= 0:\n        return \"positive\"\n    else:\n        return \"negative\"\n",
+      "reason": "zero is counted as positive because of >="
+    },
+    {
+      "code": "def sign(n):\n    if n > 0:\n        return True\n    elif n < 0:\n        return False\n    else:\n        return 0\n",
+      "reason": "returns booleans and a number instead of the three words"
+    },
+    {
+      "code": "def sign(n):\n    if n > 0:\n        return \"positive\"\n    elif n < 0:\n        return \"negative\"\n    return \"positive\"\n",
+      "reason": "the fallback for zero says positive"
+    }
+  ]
+}

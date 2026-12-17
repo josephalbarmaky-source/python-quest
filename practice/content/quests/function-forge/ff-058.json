@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-058",
+  "region": "function-forge",
+  "order": 58,
+  "kind": "quest",
+  "title": "Remember the Answer",
+  "concepts": ["memoization", "recursion", "hash maps"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "The Forge keeps a spiral staircase with one step for every number. Climbing it the honest way is fine for ten steps and unbearable for thirty-five: you keep re-climbing the same stairs you already climbed. An old quartermaster watches you wheeze.\n\n\"You are doing the same work twice,\" she says, tapping a ledger. \"Every answer you find, write it down. Next time someone asks, read the ledger instead of climbing. That is the whole trick: remember, and the impossible staircase becomes a short walk.\"",
+  "brief": "Write `fib(n, memo=None)`:\n\n- returns the n-th Fibonacci number, with `fib(0) = 0` and `fib(1) = 1`,\n- uses a dictionary `memo` (created when `None` is passed) to remember answers,\n- **check the memo first**, compute recursively only if the answer is missing, **store it**, then return it.\n\n```python\nfib(10)      # 55\nmemo = {}\nfib(10, memo)\n10 in memo   # True\n```\n\n`fib(35)` must finish comfortably inside the time limit - a naive recursion will not.",
+  "starter_code": "def fib(n, memo=None):\n    if memo is None:\n        memo = {}\n    # TODO: if n is already remembered, return it.\n    # TODO: compute it (base cases 0 and 1, otherwise recurse),\n    #       store it in memo, and return it.\n    if n < 2:\n        return n\n    return fib(n - 1, memo) + fib(n - 2, memo)\n",
+  "hints": [
+    "The memo is a dict from n to its answer. The very first thing the function should do is ask the dict whether n is already there.",
+    "Compute the result into a variable (base cases or the two recursive calls), then write `memo[n] = result` before returning it. Storing matters as much as checking.",
+    "Always pass the same memo down to both recursive calls, and use `if memo is None` rather than a mutable default - the same trap from the argument band."
+  ],
+  "solution": "def fib(n, memo=None):\n    if memo is None:\n        memo = {}\n    if n in memo:\n        return memo[n]\n    if n < 2:\n        result = n\n    else:\n        result = fib(n - 1, memo) + fib(n - 2, memo)\n    memo[n] = result\n    return result\n",
+  "tests": [
+    {
+      "name": "the zeroth number",
+      "code": "eq(fib(0), 0)"
+    },
+    {
+      "name": "the first number",
+      "code": "eq(fib(1), 1)"
+    },
+    {
+      "name": "the tenth number",
+      "code": "eq(fib(10), 55)"
+    },
+    {
+      "name": "the twelfth number without a memo",
+      "code": "eq(fib(12), 144)",
+      "hidden": true
+    },
+    {
+      "name": "the memo fills up",
+      "code": "memo = {}\nfib(10, memo)\ncheck(10 in memo and 0 in memo, 'every computed answer should be stored')",
+      "hidden": true
+    },
+    {
+      "name": "a second call reuses the memo",
+      "code": "memo = {}\nfib(15, memo)\nsize = len(memo)\nfib(15, memo)\neq(len(memo), size, 'no new entries on a repeated call')",
+      "hidden": true
+    },
+    {
+      "name": "the thirty-fifth number is fast",
+      "code": "eq(fib(35), 9227465, 'this only finishes quickly with memoization')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def fib(n, memo=None):\n    if n < 2:\n        return n\n    return fib(n - 1, memo) + fib(n - 2, memo)\n",
+      "reason": "never remembers anything, so fib(35) takes forever (each branch re-climbs the same stairs)"
+    },
+    {
+      "code": "def fib(n, memo=None):\n    if memo is None:\n        memo = {}\n    if n in memo:\n        return memo[n]\n    if n < 2:\n        return n\n    return fib(n - 1, memo) + fib(n - 2, memo)\n",
+      "reason": "checks the memo but never stores the answer, so nothing is ever remembered"
+    },
+    {
+      "code": "MEMO = {}\n\n\ndef fib(n, memo=None):\n    if n in MEMO:\n        return MEMO[n]\n    if n < 2:\n        result = n\n    else:\n        result = fib(n - 1, memo) + fib(n - 2, memo)\n    MEMO[n] = result\n    return result\n",
+      "reason": "uses a global cache and ignores the memo it was given"
+    }
+  ]
+}

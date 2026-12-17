@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-033",
+  "region": "oop-castle",
+  "order": 33,
+  "kind": "quest",
+  "title": "Getters and Setters",
+  "concepts": ["encapsulation", "methods"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle infirmary has one rule: a hero's health is a number between zero and one hundred, and the number is nobody's business but the infirmary's. Unfortunately the heroes have been writing their own numbers into the ledger - 150, -5, once a 3.14 - and the infirmary has been repairing the damage ever since.\n\n\"A getter is a window,\" the healer says. \"A setter is a door with a guard. The guard checks the number before it enters. Nobody writes to the ledger directly anymore.\"\n\nYou are the guard.",
+  "brief": "Finish the `Hero` class:\n\n- `get_health(self)` returns the stored health,\n- `set_health(self, value)` clamps the value into `0..100`, stores it, and returns the stored value.\n\n```python\nhero = Hero()\nhero.set_health(150)   # 100\nhero.set_health(-5)    # 0\nhero.get_health()     # 0\n```\n\nClamping means 150 becomes 100 and -5 becomes 0 - no exception, no error, just the nearest legal value.",
+  "starter_code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    def get_health(self):\n        return self._health\n\n    def set_health(self, value):\n        # TODO: clamp to 0..100, store it, return the stored value\n        self._health = value\n        return self._health\n",
+  "hints": [
+    "Clamping is two comparisons, not one: too low becomes 0, too high becomes 100, everything else stays.",
+    "`min(100, max(0, value))` clamps in one expression - or use if/elif if you prefer it explicit.",
+    "Store the clamped value in `self._health` and return that same value."
+  ],
+  "solution": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    def get_health(self):\n        return self._health\n\n    def set_health(self, value):\n        self._health = min(100, max(0, value))\n        return self._health\n",
+  "tests": [
+    {
+      "name": "the getter reads the value",
+      "code": "eq(Hero(50).get_health(), 50)"
+    },
+    {
+      "name": "too much health is capped",
+      "code": "hero = Hero()\nhero.set_health(150)\neq(hero.get_health(), 100)"
+    },
+    {
+      "name": "negative health is floored",
+      "code": "hero = Hero()\nhero.set_health(-5)\neq(hero.get_health(), 0)"
+    },
+    {
+      "name": "the boundaries are kept exactly",
+      "code": "hero = Hero()\nhero.set_health(0)\neq(hero.get_health(), 0)\nhero.set_health(100)\neq(hero.get_health(), 100)",
+      "hidden": true
+    },
+    {
+      "name": "the setter returns what it stored",
+      "code": "hero = Hero()\neq(hero.set_health(150), 100)",
+      "hidden": true
+    },
+    {
+      "name": "a legal value passes through unchanged",
+      "code": "hero = Hero()\neq(hero.set_health(42), 42)\neq(hero.get_health(), 42)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    def get_health(self):\n        return self._health\n\n    def set_health(self, value):\n        self._health = value\n        return self._health\n",
+      "reason": "no clamping at all: 150 and -5 are stored as-is"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    def get_health(self):\n        return self._health\n\n    def set_health(self, value):\n        self._health = min(100, value)\n        return self._health\n",
+      "reason": "clamps the top but lets negative health through"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    def get_health(self):\n        return self._health\n\n    def set_health(self, value):\n        health = min(100, max(0, value))\n        return health\n",
+      "reason": "clamps into a local variable and never stores it"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "id": "vv-050",
+  "region": "variables-village",
+  "order": 50,
+  "kind": "boss",
+  "title": "The Mirror Mage",
+  "concepts": [
+    "lists",
+    "hash maps",
+    "sets",
+    "assignment"
+  ],
+  "difficulty": 2,
+  "xp": 100,
+  "lore": "For weeks the villagers of Variables Village have been finding their reflections one step behind them. The archivist's records show levels nobody earned. The tailor's lists grow new cloth when nobody is looking. At the centre of it all stands the Mirror Mage in the Hall of Mirrors, polite, smiling, and holding a copy of everything - a copy that is secretly the same object.\n\nHe does not fight with fire. He fights with aliases: hand him a record and he returns a reflection that changes when you change the original, and changes the original when you change it. Break the reflections. Make a copy so true that the Mage has nothing left to share, and the hall will let you out.",
+  "brief": "The Mirror Mage hands you records shaped like this:\n\n```python\nrecord = {\n    'name': 'Elowen',\n    'titles': ['Mirror Mage', 'Keeper of Reflections'],\n    'stats': {'hp': 40, 'mp': 12},\n    'badges': {'silver', 'moon'},\n}\n```\n\nEvery record has exactly these four keys, and at least one title. Write four functions:\n\n- `mirror_copy(record)` returns a new dict with the same contents, where the `titles` list, the `stats` dict and the `badges` set are **new objects too**. Changing anything in the copy must never change the original.\n- `records_match(a, b)` returns `True` when both records hold the same contents, `False` otherwise.\n- `record_summary(record)` returns a tuple: `(number of titles, total of the stat values, number of badges)`.\n- `best_title(record)` returns the alphabetically first title.\n\nNo loops and no `copy` module - slice and convert what you have.",
+  "starter_code": "def mirror_copy(record):\n    # TODO: copy the record, and copy its list, dict and set values too.\n    return record\n\n\ndef records_match(a, b):\n    # TODO: compare contents, not identity.\n    return a is b\n\n\ndef record_summary(record):\n    # TODO: return (title count, stat total, badge count) as a tuple.\n    return [len(record['titles']), sum(record['stats'].values()), len(record['badges'])]\n\n\ndef best_title(record):\n    # TODO: return the alphabetically first title.\n    return record['titles'][0]\n",
+  "hints": [
+    "Copying the outer dict is not enough: the list, dict and set inside would still be shared, and the Mage feeds on exactly that.",
+    "`record['titles'][:]` copies the list, `dict(record['stats'])` copies the dict, and `set(record['badges'])` copies the set. Build a new outer dict out of those pieces.",
+    "`==` compares contents while `is` compares identity. Two records with equal contents are still different objects - `records_match` should use `==`.",
+    "For the summary, `sum(record['stats'].values())` totals the stats and `len(...)` counts the rest. Return a tuple: commas, not square brackets."
+  ],
+  "solution": "def mirror_copy(record):\n    return {\n        'name': record['name'],\n        'titles': record['titles'][:],\n        'stats': dict(record['stats']),\n        'badges': set(record['badges']),\n    }\n\n\ndef records_match(a, b):\n    return a == b\n\n\ndef record_summary(record):\n    return len(record['titles']), sum(record['stats'].values()), len(record['badges'])\n\n\ndef best_title(record):\n    return sorted(record['titles'])[0]\n",
+  "tests": [
+    {
+      "name": "the copy holds the same contents and is a new dict",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage', 'Keeper of Reflections'], 'stats': {'hp': 40, 'mp': 12}, 'badges': {'silver', 'moon'}}\ncopy = mirror_copy(record)\neq(copy, record)\ncheck(copy is not record, 'mirror_copy should return a new dict')"
+    },
+    {
+      "name": "changing the copy's titles does not touch the original",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage', 'Keeper of Reflections'], 'stats': {'hp': 40, 'mp': 12}, 'badges': {'silver', 'moon'}}\ncopy = mirror_copy(record)\ncopy['titles'].append('Boss')\neq(record['titles'], ['Mirror Mage', 'Keeper of Reflections'])"
+    },
+    {
+      "name": "changing the copy's stats does not touch the original",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage'], 'stats': {'hp': 40, 'mp': 12}, 'badges': {'silver'}}\ncopy = mirror_copy(record)\ncopy['stats']['hp'] = 0\neq(record['stats'], {'hp': 40, 'mp': 12})",
+      "hidden": true
+    },
+    {
+      "name": "changing the copy's badges does not touch the original",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage'], 'stats': {'hp': 40}, 'badges': {'silver', 'moon'}}\ncopy = mirror_copy(record)\ncopy['badges'].add('cursed')\ncheck('cursed' not in record['badges'], 'the badges set is shared with the original')",
+      "hidden": true
+    },
+    {
+      "name": "each copy is independent",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage'], 'stats': {'hp': 40}, 'badges': {'silver'}}\nfirst = mirror_copy(record)\nsecond = mirror_copy(record)\nfirst['stats']['hp'] = 0\neq(second['stats']['hp'], 40)",
+      "hidden": true
+    },
+    {
+      "name": "records_match compares contents",
+      "code": "a = {'name': 'Elowen', 'titles': ['Mirror Mage'], 'stats': {'hp': 40}, 'badges': {'silver'}}\nb = {'name': 'Elowen', 'titles': ['Mirror Mage'], 'stats': {'hp': 40}, 'badges': {'silver'}}\ncheck(records_match(a, b), 'same contents should match')\nb['stats']['hp'] = 41\ncheck(not records_match(a, b), 'different values should not match')"
+    },
+    {
+      "name": "record_summary counts and totals",
+      "code": "record = {'name': 'Elowen', 'titles': ['Mirror Mage', 'Keeper of Reflections'], 'stats': {'hp': 40, 'mp': 12}, 'badges': {'silver', 'moon'}}\neq(record_summary(record), (2, 52, 2))\neq(record_summary({'name': 'X', 'titles': ['Only'], 'stats': {}, 'badges': set()}), (1, 0, 0))"
+    },
+    {
+      "name": "best_title picks the first alphabetically",
+      "code": "eq(best_title({'name': 'X', 'titles': ['Zeta', 'Alpha', 'Mid'], 'stats': {}, 'badges': set()}), 'Alpha')"
+    },
+    {
+      "name": "best_title with one title",
+      "code": "eq(best_title({'name': 'X', 'titles': ['Only'], 'stats': {}, 'badges': set()}), 'Only')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def mirror_copy(record):\n    return record\n\n\ndef records_match(a, b):\n    return a == b\n\n\ndef record_summary(record):\n    return len(record['titles']), sum(record['stats'].values()), len(record['badges'])\n\n\ndef best_title(record):\n    return sorted(record['titles'])[0]\n",
+      "reason": "returns the original record - the mirror shares everything with it"
+    },
+    {
+      "code": "def mirror_copy(record):\n    return dict(record)\n\n\ndef records_match(a, b):\n    return a == b\n\n\ndef record_summary(record):\n    return len(record['titles']), sum(record['stats'].values()), len(record['badges'])\n\n\ndef best_title(record):\n    return sorted(record['titles'])[0]\n",
+      "reason": "makes a shallow copy - the list, dict and set inside are still shared"
+    },
+    {
+      "code": "def mirror_copy(record):\n    return {\n        'name': record['name'],\n        'titles': record['titles'][:],\n        'stats': dict(record['stats']),\n        'badges': set(record['badges']),\n    }\n\n\ndef records_match(a, b):\n    return a is b\n\n\ndef record_summary(record):\n    return len(record['titles']), sum(record['stats'].values()), len(record['badges'])\n\n\ndef best_title(record):\n    return sorted(record['titles'])[0]\n",
+      "reason": "compares identity with 'is', so equal copies are reported as different"
+    },
+    {
+      "code": "def mirror_copy(record):\n    return {\n        'name': record['name'],\n        'titles': record['titles'][:],\n        'stats': dict(record['stats']),\n        'badges': set(record['badges']),\n    }\n\n\ndef records_match(a, b):\n    return a == b\n\n\ndef record_summary(record):\n    return [len(record['titles']), sum(record['stats'].values()), len(record['badges'])]\n\n\ndef best_title(record):\n    return sorted(record['titles'])[0]\n",
+      "reason": "returns a list from record_summary - the brief asks for a tuple"
+    }
+  ],
+  "reward_item": "debug-lens"
+}

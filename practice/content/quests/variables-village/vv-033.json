@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "vv-033",
+  "region": "variables-village",
+  "order": 33,
+  "kind": "quest",
+  "title": "Formatting the Ledger",
+  "concepts": [
+    "f-strings"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village ledger is older than the village, or so the bookkeeper claims. Its pages are a long table of names and numbers, and its columns wander like a creek after rain. \"A ledger is not just what you write,\" she says, tapping the margin, \"it is where you write it. A price that starts in the wrong column is a lie with good handwriting.\"\n\nShe hands you a quill and a scrap of paper covered in little marks: `<`, `>`, `.2f`. \"Format specs,\" she explains. \"The colon after a value is a doorway. What you put behind it decides how wide the field is, which side the padding grows on, and how many decimals survive.\"",
+  "brief": "Use f-strings to format the ledger. Write two functions:\n\n- `money(amount)` - returns the amount with a dollar sign and exactly two decimals: `money(7.5)` is `\"$7.50\"`, `money(0)` is `\"$0.00\"` and `money(3)` is `\"$3.00\"`.\n- `ledger_row(name, count, price)` - returns one row of the ledger, three columns glued together with no separators:\n  - `name` left-aligned in a field 10 characters wide\n  - `count` right-aligned in a field 4 characters wide\n  - `price` right-aligned in a field 8 characters wide, with exactly two decimals\n\n`ledger_row(\"Candles\", 12, 1.5)` is `\"Candles     12    1.50\"`.\n\nInside the braces of an f-string, a colon starts the format spec: `f\"{value:<10}\"` pads on the right, `f\"{value:>10}\"` pads on the left, and `f\"{value:.2f}\"` keeps two decimals. Field widths are minimums: a longer value is never cut.",
+  "starter_code": "def money(amount):\n    # TODO: a dollar sign and exactly two decimals.\n    return str(amount)\n\n\ndef ledger_row(name, count, price):\n    # TODO: name left in 10, count right in 4, price right in 8 with two decimals.\n    return name + str(count) + str(price)\n",
+  "hints": [
+    "The dollar sign is just text in front of the value. The two decimals come from the format spec, not from round(): round(7.5) would lose the trailing zero.",
+    "A format spec goes after a colon inside the braces: `<` pushes left, `>` pushes right, a number sets the width, and `.2f` means two decimal places. So `f\"{'ab':>5}\"` is `'   ab'`.",
+    "Three specs side by side, no spaces between the fields unless you add them yourself. The name uses `<10`, the count `>4` and the price `>8.2f`, each value in its own pair of braces. The `<` and `>` say which side the padding grows on."
+  ],
+  "solution": "def money(amount):\n    return f\"${amount:.2f}\"\n\n\ndef ledger_row(name, count, price):\n    return f\"{name:<10}{count:>4}{price:>8.2f}\"\n",
+  "tests": [
+    {
+      "name": "money keeps two decimals",
+      "code": "eq(money(7.5), '$7.50', 'a price always shows cents')"
+    },
+    {
+      "name": "money pads a whole number",
+      "code": "eq(money(0), '$0.00', 'zero is still 0.00')"
+    },
+    {
+      "name": "money rounds to cents",
+      "code": "eq(money(12.3456), '$12.35', 'the .2f spec rounds to two decimals')"
+    },
+    {
+      "name": "a row lines up",
+      "code": "eq(ledger_row('Candles', 12, 1.5), 'Candles     12    1.50')"
+    },
+    {
+      "name": "short names are padded",
+      "code": "eq(ledger_row('Lamp', 3, 10), 'Lamp         3   10.00')"
+    },
+    {
+      "name": "long names are not cut",
+      "code": "eq(ledger_row('VeryLongName', 1, 0.5), 'VeryLongName   1    0.50', 'a field width is a minimum, not a maximum')",
+      "hidden": true
+    },
+    {
+      "name": "a row is at least 22 characters",
+      "code": "eq(len(ledger_row('A', 1, 1)), 22, '10 + 4 + 8 columns')",
+      "hidden": true
+    },
+    {
+      "name": "negative prices align too",
+      "code": "eq(ledger_row('Debt', 2, -3.5), 'Debt         2   -3.50')",
+      "hidden": true
+    },
+    {
+      "name": "money accepts an int",
+      "code": "eq(money(3), '$3.00', 'an int formats just like a float here')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def money(amount):\n    return f\"${amount}\"\n\n\ndef ledger_row(name, count, price):\n    return f\"{name:<10}{count:>4}{price:>8.2f}\"\n",
+      "reason": "no format spec, so 7.5 prints as $7.5 instead of $7.50"
+    },
+    {
+      "code": "def money(amount):\n    return f\"${amount:.2f}\"\n\n\ndef ledger_row(name, count, price):\n    return f\"{name:<10}{count:>4}{price:>8}\"\n",
+      "reason": "the price has no .2f, so 1.5 is printed as 1.5 and the column loses its cents"
+    },
+    {
+      "code": "def money(amount):\n    return f\"${amount:.2f}\"\n\n\ndef ledger_row(name, count, price):\n    return f\"{name:>10}{count:<4}{price:>8.2f}\"\n",
+      "reason": "swaps the alignment: the name should hug the left edge and the count the right"
+    },
+    {
+      "code": "def money(amount):\n    return f\"${round(amount)}\"\n\n\ndef ledger_row(name, count, price):\n    return f\"{name:<10}{count:>4}{price:>8.2f}\"\n",
+      "reason": "rounds to a whole number and drops the cents entirely"
+    }
+  ]
+}

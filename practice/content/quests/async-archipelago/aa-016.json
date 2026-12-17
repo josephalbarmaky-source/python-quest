@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "aa-016",
+  "region": "async-archipelago",
+  "order": 16,
+  "kind": "quest",
+  "title": "The Ledger of the Isle",
+  "concepts": ["files", "hash maps"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Every islander keeps a score on the great ledger: a name, a comma, a number. Some names appear a dozen times - a fisherman who wins and loses all season - and the ledger does not care about the order, only the final standing. The tide has also been known to leave a blank line or a little extra space around the entries, because the sea is not a careful scribe.\n\n\"Read the ledger, add each score to its name's running total, and give me the standings,\" the keeper says. \"A name that appears twice is one name with the sum of both. A blank line is not a name. And trim the fields - ' Ada ' and 'Ada' are the same islander, and she will be furious if you say otherwise.\"",
+  "brief": "Write `tally_scores(filename)`:\n\n- each line is `name,score`,\n- strip the line and both fields; skip blank lines,\n- cast the score with `int`,\n- add the score to that name's running total in a dict (names repeat!),\n- return the dict.\n\n```\n# ledger.txt\nAda,10\nBo,5\nAda,-2\n\n{'Ada': 8, 'Bo': 5}\n```",
+  "starter_code": "def tally_scores(filename):\n    totals = {}\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            # TODO: strip, skip blanks, split, cast, accumulate\n            pass\n    return totals\n",
+  "hints": [
+    "`line.strip()` removes the newline. A line that is empty after that is not an entry.",
+    "`name, score = entry.split(',')` unpacks the two fields; strip each one.",
+    "`totals[name] = totals.get(name, 0) + int(score)` accumulates instead of overwriting."
+  ],
+  "solution": "def tally_scores(filename):\n    totals = {}\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            entry = line.strip()\n            if not entry:\n                continue\n            name, score = entry.split(\",\")\n            name = name.strip()\n            totals[name] = totals.get(name, 0) + int(score)\n    return totals\n",
+  "tests": [
+    {
+      "name": "two names",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('Ada,10\\nBo,5\\n')\neq(tally_scores('ledger.txt'), {'Ada': 10, 'Bo': 5})\nimport os\nos.remove('ledger.txt')"
+    },
+    {
+      "name": "repeated names are summed",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('Ada,10\\nBo,5\\nAda,-2\\n')\neq(tally_scores('ledger.txt'), {'Ada': 8, 'Bo': 5})\nimport os\nos.remove('ledger.txt')"
+    },
+    {
+      "name": "blank lines are skipped",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('Ada,1\\n\\nBo,2\\n')\neq(tally_scores('ledger.txt'), {'Ada': 1, 'Bo': 2})\nimport os\nos.remove('ledger.txt')",
+      "hidden": true
+    },
+    {
+      "name": "padded fields are trimmed",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('  Ada , 5 \\n Ada , 3 \\n')\neq(tally_scores('ledger.txt'), {'Ada': 8})\nimport os\nos.remove('ledger.txt')",
+      "hidden": true
+    },
+    {
+      "name": "all scores can be negative",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('Ada,-4\\nBo,-6\\n')\neq(tally_scores('ledger.txt'), {'Ada': -4, 'Bo': -6})\nimport os\nos.remove('ledger.txt')",
+      "hidden": true
+    },
+    {
+      "name": "an empty ledger",
+      "code": "with open('ledger.txt', 'w') as handle:\n    handle.write('')\neq(tally_scores('ledger.txt'), {})\nimport os\nos.remove('ledger.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def tally_scores(filename):\n    totals = {}\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            entry = line.strip()\n            name, score = entry.split(\",\")\n            name = name.strip()\n            totals[name] = totals.get(name, 0) + int(score)\n    return totals\n",
+      "reason": "does not skip the blank line, so split(',') fails on it"
+    },
+    {
+      "code": "def tally_scores(filename):\n    totals = {}\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            entry = line.strip()\n            if not entry:\n                continue\n            name, score = entry.split(\",\")\n            totals[name] = int(score)\n    return totals\n",
+      "reason": "overwrites the total instead of accumulating, so a repeated name keeps only its last score"
+    },
+    {
+      "code": "def tally_scores(filename):\n    totals = {}\n    with open(filename, \"r\") as handle:\n        for line in handle:\n            entry = line.strip()\n            if not entry:\n                continue\n            name, score = entry.split(\",\")\n            totals[name] = totals.get(name, 0) + int(score)\n    return totals\n",
+      "reason": "never strips the name field, so ' Ada ' and 'Ada' become different islanders"
+    }
+  ]
+}

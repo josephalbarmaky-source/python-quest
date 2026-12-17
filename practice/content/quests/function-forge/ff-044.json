@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ff-044",
+  "region": "function-forge",
+  "order": 44,
+  "kind": "quest",
+  "title": "Filtering the Harvest",
+  "concepts": ["higher-order functions", "lambdas"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "Harvest day in the Forge gardens: baskets of numbers and words come in, and most of it is chaff. The smiths do not sort the chaff out by hand – they hold up a rule and let `filter` do the walking.\n\nA filter spell is a question. Keep everything that answers yes.",
+  "brief": "`filter(fn, values)` keeps only the items for which `fn` returns `True`. It also returns a lazy iterator, so wrap it in `list(...)` when you want a list.\n\nWrite:\n\n- `evens(nums)` – the even numbers, in order, using `filter` with a `lambda`.\n- `long_words(words, min_len)` – the words whose length is at least `min_len`. A word of exactly `min_len` counts.\n- `positives(nums)` – the numbers strictly greater than zero.\n\nEvery function returns a list; an empty input gives `[]`.",
+  "starter_code": "def evens(nums):\n    # TODO: filter with a lambda that keeps even numbers.\n    pass\n\n\ndef long_words(words, min_len):\n    # TODO: filter words whose length is at least min_len.\n    pass\n\n\ndef positives(nums):\n    # TODO: filter numbers greater than zero.\n    pass\n",
+  "hints": [
+    "`filter` wants a function that answers a yes/no question about one item: `lambda n: n % 2 == 0`. It keeps the items where the answer is true.",
+    "`filter` is lazy like `map`: `list(filter(...))` is how you get the kept items back as a list.",
+    "The length rule is `len(word) >= min_len` – `>=`, not `>`, so the boundary word stays. Positives are `n > 0`, which excludes zero."
+  ],
+  "solution": "def evens(nums):\n    return list(filter(lambda n: n % 2 == 0, nums))\n\n\ndef long_words(words, min_len):\n    return list(filter(lambda word: len(word) >= min_len, words))\n\n\ndef positives(nums):\n    return list(filter(lambda n: n > 0, nums))\n",
+  "tests": [
+    {"name": "keeps the evens", "code": "eq(evens([1, 2, 3, 4, 6]), [2, 4, 6])"},
+    {"name": "evens keep order and duplicates", "code": "eq(evens([4, 1, 4, 3, 2]), [4, 4, 2])"},
+    {"name": "the boundary word counts", "code": "eq(long_words(['an', 'the', 'forge'], 3), ['the', 'forge'])"},
+    {"name": "only positive numbers", "code": "eq(positives([-1, 0, 2, 3]), [2, 3])"},
+    {"name": "nothing survives the harvest", "code": "eq(evens([1, 3]), [])\neq(long_words([], 2), [])\neq(positives([]), [])"},
+    {"name": "negative evens are even too", "code": "eq(evens([-4, -3, 0, 7]), [-4, 0])", "hidden": true},
+    {"name": "the harvest is not changed", "code": "nums = [1, 2, 3]\neq(evens(nums), [2])\neq(nums, [1, 2, 3])", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def evens(nums):\n    return list(filter(lambda n: n % 2 == 1, nums))\n\n\ndef long_words(words, min_len):\n    return list(filter(lambda word: len(word) >= min_len, words))\n\n\ndef positives(nums):\n    return list(filter(lambda n: n > 0, nums))\n",
+      "reason": "keeps the odd numbers instead of the even ones"
+    },
+    {
+      "code": "def evens(nums):\n    return list(filter(lambda n: n % 2 == 0, nums))\n\n\ndef long_words(words, min_len):\n    return list(filter(lambda word: len(word) > min_len, words))\n\n\ndef positives(nums):\n    return list(filter(lambda n: n > 0, nums))\n",
+      "reason": "uses > so words of exactly min_len are dropped"
+    },
+    {
+      "code": "def evens(nums):\n    return list(filter(lambda n: n % 2 == 0, nums))\n\n\ndef long_words(words, min_len):\n    return list(filter(lambda word: len(word) >= min_len, words))\n\n\ndef positives(nums):\n    return list(filter(lambda n: n >= 0, nums))\n",
+      "reason": "counts zero as positive"
+    }
+  ]
+}

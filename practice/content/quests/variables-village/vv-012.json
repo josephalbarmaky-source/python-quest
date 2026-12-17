@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "vv-012",
+  "region": "variables-village",
+  "order": 12,
+  "kind": "quest",
+  "title": "The First and the Last",
+  "concepts": ["indexing", "strings"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The gatekeeper's key is a word, and the lock cares about positions: the first letter, the second, the last, the one just before the end. \"Python counts from zero,\" the gate grumbles, oiling its hinges. \"And when you count backwards, you start at -1. Do not ask why. It is older than the village.\"\n\nIt hands you the word `gatekeeper` and a chipped brass ruler. \"Measure by position. The first character sits at 0. The last one you can reach from the front with a long walk, or from the back with one step.\"",
+  "brief": "Given:\n\n```python\nword = \"gatekeeper\"\n```\n\nCreate these variables by indexing `word` with square brackets:\n\n- `first` = the first character (`word[0]`)\n- `second` = the second character\n- `middle` = the fifth character (position `4`)\n- `last` = the last character, using a **negative** index\n- `second_last` = the character before the last, using a **negative** index\n\nEach answer should be a single character, not a slice and not the whole word.",
+  "starter_code": "word = \"gatekeeper\"\n\n# TODO: reach into the word by position. Remember: the first position is 0.\nfirst = \"\"\nsecond = \"\"\nmiddle = \"\"\n\n# TODO: negative indices count from the end: -1 is the last character.\nlast = \"\"\nsecond_last = \"\"\n",
+  "hints": [
+    "Square brackets reach into a string by position: `word[0]` is the first character, `word[1]` the second. One index, one character.",
+    "Positions start at 0, so the fifth character is `word[4]`, not `word[5]`. Negative indices count from the end: `-1` is the last, `-2` the one before it.",
+    "For `gatekeeper`: `word[0]` is `g`, `word[4]` is `k`, `word[-1]` is `r` and `word[-2]` is `e`. Check each one against the word by counting on your fingers."
+  ],
+  "solution": "word = \"gatekeeper\"\n\nfirst = word[0]\nsecond = word[1]\nmiddle = word[4]\nlast = word[-1]\nsecond_last = word[-2]\n",
+  "tests": [
+    {
+      "name": "the first character",
+      "code": "eq(first, 'g', 'word[0] is g')"
+    },
+    {
+      "name": "the second character",
+      "code": "eq(second, 'a', 'word[1] is a')"
+    },
+    {
+      "name": "the fifth character",
+      "code": "eq(middle, 'k', 'word[4] is k')"
+    },
+    {
+      "name": "the last character",
+      "code": "eq(last, 'r', 'word[-1] is r')"
+    },
+    {
+      "name": "the character before the last",
+      "code": "eq(second_last, 'e', 'word[-2] is e')"
+    },
+    {
+      "name": "every answer is one character",
+      "code": "check(isinstance(first, str) and isinstance(second, str) and isinstance(middle, str) and isinstance(last, str) and isinstance(second_last, str) and len(first) == 1 and len(second) == 1 and len(middle) == 1 and len(last) == 1 and len(second_last) == 1, 'indexing gives single characters, not slices')",
+      "hidden": true
+    },
+    {
+      "name": "the last character matches the positive route",
+      "code": "eq(last, word[len(word) - 1], 'word[-1] and word[len(word) - 1] are the same character')",
+      "hidden": true
+    },
+    {
+      "name": "the negative indices agree with the front",
+      "code": "check(second_last == word[8] and last == word[9], 'count from the front to check your negative indices')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "word = \"gatekeeper\"\n\nfirst = word[1]\nsecond = word[1]\nmiddle = word[4]\nlast = word[-1]\nsecond_last = word[-2]\n",
+      "reason": "counting from 1: the first character sits at index 0, not 1"
+    },
+    {
+      "code": "word = \"gatekeeper\"\n\nfirst = word[0]\nsecond = word[1]\nmiddle = word[4]\nlast = word[len(word)]\nsecond_last = word[-2]\n",
+      "reason": "off by one: the last index is len(word) - 1, so len(word) is out of range"
+    },
+    {
+      "code": "word = \"gatekeeper\"\n\nfirst = word[0]\nsecond = word[1]\nmiddle = word[4]\nlast = word[-1]\nsecond_last = word[-1]\n",
+      "reason": "-1 is the last character; the one before it is -2"
+    }
+  ]
+}

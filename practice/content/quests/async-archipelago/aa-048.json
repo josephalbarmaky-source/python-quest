@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "id": "aa-048",
+  "region": "async-archipelago",
+  "order": 48,
+  "kind": "quest",
+  "title": "Cancel the Rogue Wave",
+  "concepts": ["asyncio", "exceptions", "finally"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "Some waves will not stop on their own, so the keeper has a bell that says 'enough'. When the bell rings, the wave's spell is interrupted at its next pause with a very special error: `CancelledError`. It is not a failure - it is an instruction. A well-written wave says 'cancelled', tidies its foam in a `finally`, and then passes the instruction along so the bell knows the wave really stopped.\n\n\"Swallow it,\" she warns, \"and the bell thinks the wave is still out there. Re-raise it. The task is only marked cancelled if you let it be cancelled.\"",
+  "brief": "Write:\n\n- `async def worker(events)` - append `\"started\"`, then loop forever appending `\"tick\"` and awaiting a 1 ms sleep. On `asyncio.CancelledError`: append `\"cancelled\"` and **re-raise**. In a `finally`: append `\"cleanup\"`.\n- `async def run_and_cancel()` - create the worker as a task, sleep 2 ms, cancel the task, await it while catching `CancelledError`, and return the events list.\n\n```python\nasyncio.run(run_and_cancel())\n# events end with: both ticks, 'cancelled', 'cleanup'\n```",
+  "starter_code": "import asyncio\n\n\nasync def worker(events):\n    events.append(\"started\")\n    try:\n        while True:\n            events.append(\"tick\")\n            await asyncio.sleep(0.001)\n    except asyncio.CancelledError:\n        # TODO: log and re-raise\n        pass\n    finally:\n        # TODO: log the cleanup\n        pass\n\n\nasync def run_and_cancel():\n    events = []\n    task = asyncio.create_task(worker(events))\n    # TODO: sleep, cancel, await (catching CancelledError)\n    return events\n",
+  "hints": [
+    "`task.cancel()` requests cancellation; the task receives CancelledError at its next await.",
+    "In the except branch: append 'cancelled' and then `raise` - bare raise re-raises the same error.",
+    "`finally` runs after the except. When you await the cancelled task, catch CancelledError again in run_and_cancel."
+  ],
+  "solution": "import asyncio\n\n\nasync def worker(events):\n    events.append(\"started\")\n    try:\n        while True:\n            events.append(\"tick\")\n            await asyncio.sleep(0.001)\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_and_cancel():\n    events = []\n    task = asyncio.create_task(worker(events))\n    await asyncio.sleep(0.002)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+  "tests": [
+    {
+      "name": "the worker is cancelled and cleans up",
+      "code": "import asyncio\nevents = asyncio.run(run_and_cancel())\ncheck('started' in events and 'tick' in events, 'the worker started')\ncheck('cancelled' in events, 'log the cancellation')\neq(events[-1], 'cleanup', 'the finally runs last')"
+    },
+    {
+      "name": "the task is really marked cancelled",
+      "code": "import asyncio\nasync def scenario():\n    events = []\n    task = asyncio.create_task(worker(events))\n    await asyncio.sleep(0.002)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return task.cancelled(), events\ncancelled, events = asyncio.run(scenario())\ncheck(cancelled, 're-raise CancelledError so the task is marked cancelled')",
+      "hidden": true
+    },
+    {
+      "name": "cancelled is logged before cleanup",
+      "code": "import asyncio\nevents = asyncio.run(run_and_cancel())\ncheck(events.index('cancelled') < events.index('cleanup'), 'except runs before finally')",
+      "hidden": true
+    },
+    {
+      "name": "the worker starts before it is stopped",
+      "code": "import asyncio\nevents = asyncio.run(run_and_cancel())\neq(events[0], 'started')",
+      "hidden": true
+    },
+    {
+      "name": "run_and_cancel returns a list",
+      "code": "import asyncio\ncheck(isinstance(asyncio.run(run_and_cancel()), list))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def worker(events):\n    events.append(\"started\")\n    try:\n        while True:\n            events.append(\"tick\")\n            await asyncio.sleep(0.001)\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_and_cancel():\n    events = []\n    task = asyncio.create_task(worker(events))\n    await asyncio.sleep(0.002)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "swallows CancelledError, so the task is not marked cancelled and the bell thinks the wave is still out"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(events):\n    events.append(\"started\")\n    try:\n        while True:\n            events.append(\"tick\")\n            await asyncio.sleep(0.001)\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n\n\nasync def run_and_cancel():\n    events = []\n    task = asyncio.create_task(worker(events))\n    await asyncio.sleep(0.002)\n    task.cancel()\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "no finally, so the cleanup entry never appears"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def worker(events):\n    events.append(\"started\")\n    try:\n        while True:\n            events.append(\"tick\")\n            await asyncio.sleep(0.001)\n    except asyncio.CancelledError:\n        events.append(\"cancelled\")\n        raise\n    finally:\n        events.append(\"cleanup\")\n\n\nasync def run_and_cancel():\n    events = []\n    task = asyncio.create_task(worker(events))\n    await asyncio.sleep(0.002)\n    try:\n        await task\n    except asyncio.CancelledError:\n        pass\n    return events\n",
+      "reason": "never cancels the task, so the endless worker never returns"
+    }
+  ]
+}

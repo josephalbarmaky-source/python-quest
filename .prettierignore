@@ -6,3 +6,10 @@ coverage/
 *.min.js
 README.md
 docs/**
+PROJECT-HANDOFF/references/generated-designs/*.md
+
+Recovery/
+.trailcraft/
+practice/
+tools/memory/
+AGENTS.md

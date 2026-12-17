@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-049",
+  "region": "variables-village",
+  "order": 49,
+  "kind": "quest",
+  "title": "The Mirror Trap",
+  "concepts": ["lists", "assignment"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "At the end of the village hall hangs a row of mirrors, and they are not entirely honest. Assign one list to another name and the mirrors show two doorways into the same room: change the list through either name and both reflections change. The hall keeper calls this the mirror trap.\n\nA true copy is a different room with the same furniture. Slice the whole list - `items[:]` - and you get one. Today the keeper needs a mirror that copies and a mirror that adds something new without touching the original.",
+  "brief": "Write two functions that avoid the mirror trap.\n\n- `mirror(items)` returns an independent copy of the list. Changing the copy must never change `items`.\n- `with_extra(items, value)` returns a copy of `items` with `value` appended. The original list must stay exactly as it was.\n\n```python\nnumbers = [1, 2]\nextra = with_extra(numbers, 3)   # extra is [1, 2, 3]\n# numbers is still [1, 2]\n```\n\nDo not print anything.",
+  "starter_code": "def mirror(items):\n    # TODO: return a copy, not the same list.\n    return items\n\n\ndef with_extra(items, value):\n    # TODO: append to a copy so the original is untouched.\n    items.append(value)\n    return items\n",
+  "hints": [
+    "`copy = items` makes a second name for one list, not a second list. The trap is that both names change together.",
+    "A full slice copies a list: `items[:]`. The copy holds the same values but is a separate object.",
+    "In `with_extra`, take the slice first, then append to the slice: the original never sees the new value."
+  ],
+  "solution": "def mirror(items):\n    return items[:]\n\n\ndef with_extra(items, value):\n    copy = items[:]\n    copy.append(value)\n    return copy\n",
+  "tests": [
+    {
+      "name": "mirror keeps the contents",
+      "code": "eq(mirror([1, 2]), [1, 2])"
+    },
+    {
+      "name": "mirror is independent",
+      "code": "items = [1, 2]\ncopy = mirror(items)\ncopy.append(3)\neq(items, [1, 2])"
+    },
+    {
+      "name": "mirror of an empty list",
+      "code": "eq(mirror([]), [])"
+    },
+    {
+      "name": "mirror returns a list",
+      "code": "check(isinstance(mirror([1]), list), 'mirror should return a list')"
+    },
+    {
+      "name": "changing the mirror does not reach back",
+      "code": "items = [1, 2]\ncopy = mirror(items)\ncopy[0] = 99\neq(items, [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "with_extra adds the value",
+      "code": "eq(with_extra(['a'], 'b'), ['a', 'b'])"
+    },
+    {
+      "name": "with_extra leaves the original alone",
+      "code": "items = ['a']\nwith_extra(items, 'b')\neq(items, ['a'])"
+    },
+    {
+      "name": "with_extra on an empty list",
+      "code": "eq(with_extra([], 1), [1])",
+      "hidden": true
+    },
+    {
+      "name": "with_extra result is independent",
+      "code": "items = [1]\nresult = with_extra(items, 2)\nresult.append(3)\neq(items, [1])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def mirror(items):\n    return items\n\n\ndef with_extra(items, value):\n    copy = items[:]\n    copy.append(value)\n    return copy\n",
+      "reason": "returns the same list, so the mirror is only another name for the original"
+    },
+    {
+      "code": "def mirror(items):\n    return items[:]\n\n\ndef with_extra(items, value):\n    items.append(value)\n    return items\n",
+      "reason": "appends to the original list instead of a copy"
+    },
+    {
+      "code": "def mirror(items):\n    return items[1:]\n\n\ndef with_extra(items, value):\n    copy = items[:]\n    copy.append(value)\n    return copy\n",
+      "reason": "slices from index 1, silently dropping the first item instead of copying everything"
+    }
+  ]
+}

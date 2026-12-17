@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-019",
+  "region": "function-forge",
+  "order": 19,
+  "kind": "quest",
+  "title": "The Unpacking Ceremony",
+  "concepts": ["arguments", "parameters"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The ceremony is simple and terrifying: you are handed a sealed spell, a list of values, and a dictionary of names. You must not open them. You must pass them on exactly as they are – every positional in order, every keyword by name – and return whatever comes back.\n\n\"This is forwarding,\" the smith says. \"The star and double star work on both sides: collect on the way in, unpack on the way out. A courier who rearranges the parcel is not a courier.\"",
+  "brief": "Write `invoke(fn, args, kwargs)` that calls `fn(*args, **kwargs)` and returns the result.\n\n- `args` is a list or tuple of positional values.\n- `kwargs` is a dict of keyword values.\n- Forward everything unchanged; do not reorder or rename.\n\n```\ninvoke(len, [[1, 2, 3]], {}) -> 3\ninvoke(max, [3, 9, 4], {})   -> 9\n```",
+  "starter_code": "def invoke(fn, args, kwargs):\n    # TODO: call fn with everything unpacked and return what it gives back.\n    return None\n",
+  "hints": [
+    "You are a courier, not a cook: the parcel goes in one side and out the other untouched. `args` belongs in the positional slots, `kwargs` in the named ones.",
+    "`fn(*args)` spreads the list; `fn(**kwargs)` spreads the dict. You need both at once: `fn(*args, **kwargs)`.",
+    "Return the call itself: `return fn(*args, **kwargs)`. If `fn` returns None, your function should return None too – don't decorate it."
+  ],
+  "solution": "def invoke(fn, args, kwargs):\n    return fn(*args, **kwargs)\n",
+  "tests": [
+    {
+      "name": "positional forwarding",
+      "code": "def add(a, b):\n    return a + b\neq(invoke(add, [2, 3], {}), 5)"
+    },
+    {
+      "name": "keyword forwarding",
+      "code": "def greet(name, greeting='hello'):\n    return f'{greeting}, {name}'\neq(invoke(greet, ['Ada'], {'greeting': 'hi'}), 'hi, Ada')"
+    },
+    {
+      "name": "no arguments at all",
+      "code": "def nothing():\n    return 42\neq(invoke(nothing, [], {}), 42)"
+    },
+    {
+      "name": "mixed shapes",
+      "code": "def label(a, b, c):\n    return f'{a}-{b}-{c}'\neq(invoke(label, ['x'], {'b': 'y', 'c': 'z'}), 'x-y-z')",
+      "hidden": true
+    },
+    {
+      "name": "the callee's own stars",
+      "code": "def collect(*items, **meta):\n    return (items, meta)\neq(invoke(collect, [1, 2], {'x': 3}), ((1, 2), {'x': 3}))",
+      "hidden": true
+    },
+    {
+      "name": "defaults are overridable",
+      "code": "def whisper(word, times=2):\n    return word * times\neq(invoke(whisper, ['ha'], {'times': 3}), 'hahaha')",
+      "hidden": true
+    },
+    {
+      "name": "None is a result too",
+      "code": "def silent():\n    return None\ncheck(invoke(silent, [], {}) is None, 'invoke should return whatever fn returns, even None')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def invoke(fn, args, kwargs):\n    return fn(args, kwargs)\n",
+      "reason": "hands fn the list and the dict as two positional arguments instead of unpacking them"
+    },
+    {
+      "code": "def invoke(fn, args, kwargs):\n    return fn(*args)\n",
+      "reason": "forwards positionals but drops every keyword"
+    },
+    {
+      "code": "def invoke(fn, args, kwargs):\n    return fn(**kwargs)\n",
+      "reason": "forwards keywords but drops every positional"
+    }
+  ]
+}

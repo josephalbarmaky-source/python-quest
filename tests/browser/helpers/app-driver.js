@@ -11,8 +11,10 @@ export class AppDriver {
     this.consoleError = page.locator("#console-region .console-error");
     this.editor = page.locator(".cm-content");
     this.runtimeStatus = page.locator(".runtime-status");
-    this.startButton = page.getByRole("button", { name: "Start level 1" });
-    this.runButton = page.getByRole("button", { name: "Run", exact: true });
+    this.startButton = page.getByRole("button", { name: /Start learning/ });
+    this.runButton = page.getByRole("button", {
+      name: /^Run( example| code)?$/,
+    });
   }
 
   async open({ seedState = null, clearStorage = true } = {}) {
@@ -36,7 +38,7 @@ export class AppDriver {
 
     await this.page.goto("/");
     if (seedState !== null) {
-      await expect(this.page.locator(".app-layout")).toBeVisible();
+      await expect(this.page.locator(".app-body")).toBeVisible();
       return;
     }
     await expect(this.startButton).toBeVisible();
@@ -47,22 +49,37 @@ export class AppDriver {
     const inputDialog = this.page.getByRole("dialog", {
       name: "Your program is waiting for input",
     });
-    if ((await inputDialog.count()) === 1) {
+    const feedbackCard = this.feedbackHost
+      .locator(".feedback-card, .celebration-card")
+      .first();
+    const outcome = await Promise.race([
+      inputDialog
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => "input"),
+      feedbackCard
+        .waitFor({ state: "visible", timeout: 5000 })
+        .then(() => "feedback"),
+    ]).catch(() => null);
+    if (outcome === "input") {
       const answers =
         inputAnswers ??
-        (await this.page.evaluate(async () => {
-          const heading = document.querySelector("#main-content h2");
-          const levelId = Number(
-            heading?.textContent?.match(/Level (\d+):/)?.[1],
-          );
-          const { getLevel, getValidation } =
-            await import("/src/curriculum/index.js");
-          const level = getLevel(levelId);
-          const validation = getValidation(level.challenge.validationId);
-          return validation.cases.find(
-            (testCase) => testCase.visibility === "visible",
-          ).inputs;
-        }));
+        (await this.page.evaluate(
+          async ({ key }) => {
+            const { levels, getValidation } =
+              await import("/src/curriculum/index.js");
+            const raw = JSON.parse(window.localStorage.getItem(key) ?? "null");
+            const level =
+              levels.find((entry) => entry.key === raw?.currentLessonKey) ??
+              levels[0];
+            const validation = getValidation(level.challenge.validationId);
+            const visible =
+              validation.cases.find(
+                (testCase) => testCase.visibility === "visible",
+              ) ?? validation.cases[0];
+            return visible.inputs ?? [];
+          },
+          { key: this.storageKey },
+        ));
       const fields = await inputDialog.getByRole("textbox").all();
       expect(fields).toHaveLength(answers.length);
       for (const [index, field] of fields.entries()) {
@@ -124,21 +141,27 @@ export class AppDriver {
       await this.seedProgress(state);
     }
     await this.page.reload();
-    await expect(this.page.locator(".app-layout")).toBeVisible();
+    await expect(this.page.locator(".app-body")).toBeVisible();
   }
 
   async goToLevel(levelId) {
-    const heading = this.page.getByRole("heading", {
-      name: new RegExp(`Level ${levelId}:`),
-    });
-    const already = await heading.isVisible().catch(() => false);
-    if (already) {
-      return;
-    }
-    const node = this.page.locator(`[data-level-id='${levelId}']`);
-    await expect(node).toBeEnabled();
-    await node.click();
-    await expect(heading).toBeVisible();
+    await this.page.evaluate(
+      async ({ id }) => {
+        const { levels } = await import("/src/curriculum/index.js");
+        const level = levels.find((entry) => entry.id === id);
+        const path = level.key.split("/").map(encodeURIComponent).join("/");
+        window.location.hash = `#/learn/${path}/task`;
+      },
+      { id: levelId },
+    );
+    await expect(this.page.locator(".cm-editor")).toBeVisible();
+  }
+
+  async goToStage(stage) {
+    await this.page.locator(`button[data-stage='${stage}']`).click();
+    await expect(
+      this.page.locator(`button[data-stage='${stage}']`),
+    ).toHaveClass(/active/);
   }
 
   async setEditorCode(code) {
@@ -159,7 +182,11 @@ export class AppDriver {
 
   async completeOnboarding() {
     await this.startButton.click();
-    await expect(this.page.locator("#onboarding")).toBeHidden();
-    await expect(this.page.locator(".app-layout")).toBeVisible();
+    await expect(this.page.getByLabel("Welcome to Trailcraft")).toBeHidden();
+    await expect(this.page.locator(".app-body")).toBeVisible();
+    const resume = this.page.getByRole("button", {
+      name: /Continue learning/,
+    });
+    if (await resume.isVisible().catch(() => false)) await resume.click();
   }
 }

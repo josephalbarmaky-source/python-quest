@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "oc-039",
+  "region": "oop-castle",
+  "order": 39,
+  "kind": "quest",
+  "title": "The Castle Treasury",
+  "concepts": ["encapsulation", "properties"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The treasury is a room of locked boxes, each with a name and an amount, and a clerk who is the only one allowed to touch them. Recently the clerk has been napping, and the boxes have been touching themselves: a box of gold grew by a negative amount and somehow shrank by growing, and another box was asked for more coins than it had and simply became a hole.\n\n\"The boxes are private now,\" the treasurer says, handing you the key ring. \"You are the clerk. Take a request: if it is nonsense, say no and change nothing. If it is honest, do it. And the room should still be able to tell me the total and the names without letting anyone reach into a box.\"",
+  "brief": "Finish the `Treasury` class:\n\n- `store(self, vault, amount)` - refuse `amount <= 0` (return `False`, change nothing); otherwise add it and return `True`.\n- `take(self, vault, amount)` - refuse `amount <= 0` or more than the vault holds (return `False`, change nothing); otherwise subtract it and return `True`.\n- `total` property - the sum of every vault's amount (read-only).\n- `names` property - the vault names as a **sorted** list (read-only).\n\n```python\ntreasury = Treasury()\ntreasury.store('gold', 10)   # True\ntreasury.take('gold', 20)    # False\ntreasury.total              # 10\ntreasury.names              # ['gold']\n```",
+  "starter_code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        # TODO: refuse nonsense, otherwise add\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        # TODO: refuse nonsense or overdrafts\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        # TODO: sum the vaults\n        return self._vaults\n\n    @property\n    def names(self):\n        # TODO: sorted names\n        return list(self._vaults)\n",
+  "hints": [
+    "The refusals are the same shape in both methods: check the request, return False before touching `_vaults`.",
+    "For `take`, the amount must be positive *and* no more than `self._vaults.get(vault, 0)` - an unknown vault holds zero.",
+    "`total` is `sum(self._vaults.values())`; `names` is `sorted(self._vaults)`."
+  ],
+  "solution": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n",
+  "tests": [
+    {
+      "name": "storing adds to the total",
+      "code": "treasury = Treasury()\neq(treasury.store('gold', 10), True)\neq(treasury.total, 10)"
+    },
+    {
+      "name": "nonsense deposits are refused",
+      "code": "treasury = Treasury()\ncheck(treasury.store('gold', 0) is False and treasury.store('gold', -5) is False)\neq(treasury.total, 0)"
+    },
+    {
+      "name": "overdrafts are refused",
+      "code": "treasury = Treasury()\ntreasury.store('gold', 10)\ncheck(treasury.take('gold', 20) is False)\neq(treasury.total, 10)"
+    },
+    {
+      "name": "names are sorted",
+      "code": "treasury = Treasury()\ntreasury.store('silver', 1)\ntreasury.store('gold', 1)\neq(treasury.names, ['gold', 'silver'])",
+      "hidden": true
+    },
+    {
+      "name": "the properties are read-only",
+      "code": "treasury = Treasury()\nraises(AttributeError, setattr, treasury, 'total', 1)\nraises(AttributeError, setattr, treasury, 'names', [])",
+      "hidden": true
+    },
+    {
+      "name": "an honest withdrawal",
+      "code": "treasury = Treasury()\ntreasury.store('gold', 10)\neq(treasury.take('gold', 4), True)\neq(treasury.total, 6)",
+      "hidden": true
+    },
+    {
+      "name": "taking from an unknown vault is refused",
+      "code": "treasury = Treasury()\ncheck(treasury.take('ghost', 1) is False)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n",
+      "reason": "store accepts negative and zero amounts, so the treasury can lose money by depositing"
+    },
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        self._vaults[vault] = self._vaults.get(vault, 0) - amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n",
+      "reason": "take has no guard: a withdrawal can go negative or below zero"
+    },
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return self._vaults\n\n    @property\n    def names(self):\n        return list(self._vaults.keys())[::-1]\n",
+      "reason": "total returns the dict instead of the sum, and names is reversed, not sorted"
+    }
+  ]
+}

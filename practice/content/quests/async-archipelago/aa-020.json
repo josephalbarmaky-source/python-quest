@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "aa-020",
+  "region": "async-archipelago",
+  "order": 20,
+  "kind": "boss",
+  "title": "The Keeper of the Drowned Archive",
+  "concepts": ["files", "exceptions", "hash maps", "context managers"],
+  "difficulty": 5,
+  "xp": 160,
+  "lore": "The Drowned Archive is a library under six feet of very patient water. Its keeper is a tall figure in a coat of seaweed who has catalogued every logbook the sea ever swallowed. \"Most of them are fine,\" she says. \"Some are missing. One, I am sorry to say, is nonsense - and I want to hear about it.\"\n\nShe sets three tasks on the wet desk. \"Merge the logs into one ledger, last entry wins, because the later log knows more than the earlier one. If a log has sunk, note its name and move on - do not stop the whole archive for one drowned book. But if a line is malformed, stop everything and tell me which file and which line. A lie in a log is worse than a missing log.\"\n\nThen write the ledger out twice: rows for people, a summary for the archive itself. \"And close every file you open,\" she adds, \"the water is already doing enough.\"",
+  "brief": "Write `merge_logs(filenames, out_csv, out_json)`:\n\n- Read every file with a `with` block. Each non-blank line is `key=value`; strip the key and the value and merge into one dict. **Last value wins** across files and lines. Split on the **first** `=`, so values may contain `=`.\n- If a file does not exist, record its name in `missing` and skip it (`except FileNotFoundError`).\n- If a line has no `=`, raise `ArchiveError` with a message naming the file and the line number.\n- Write `out_csv` with `csv.writer`: a header row `[\"key\", \"value\"]` and then one row per key, sorted by key.\n- Write `out_json` with `json.dump`: `{\"files\": <number of files successfully read>, \"missing\": <missing names, in the order given>, \"keys\": <sorted merged keys>}`.\n- Return the merged dict.\n\n```python\n# one.txt: a=1, b=2   two.txt: b=3\nmerge_logs(['one.txt', 'two.txt'], 'out.csv', 'out.json')\n# {'a': '1', 'b': '3'}\n```\n\n`ArchiveError` is already defined in the starter.",
+  "starter_code": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        # TODO: with open(...), parse key=value lines, merge (last wins),\n        #       count files, and record missing files.\n        pass\n    # TODO: write the sorted rows to out_csv (header + rows)\n    # TODO: write the summary to out_json\n    return merged\n",
+  "hints": [
+    "One loop over filenames, one open per file, and the only except clause is FileNotFoundError.",
+    "Inside the with: enumerate(handle, start=1) gives line numbers for error messages; skip blank lines; a line without '=' is the error case.",
+    "`key, value = stripped.split('=', 1)` keeps any later '=' in the value. The CSV is sorted(merged) with a header; the JSON counts files_read and lists missing and sorted keys."
+  ],
+  "solution": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        try:\n            with open(filename, \"r\") as handle:\n                files_read += 1\n                for number, line in enumerate(handle, start=1):\n                    stripped = line.strip()\n                    if not stripped:\n                        continue\n                    if \"=\" not in stripped:\n                        raise ArchiveError(f\"{filename}:{number}: malformed line {stripped!r}\")\n                    key, value = stripped.split(\"=\", 1)\n                    merged[key.strip()] = value.strip()\n        except FileNotFoundError:\n            missing.append(filename)\n    with open(out_csv, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow([\"key\", \"value\"])\n        for key in sorted(merged):\n            writer.writerow([key, merged[key]])\n    with open(out_json, \"w\") as handle:\n        json.dump({\"files\": files_read, \"missing\": missing, \"keys\": sorted(merged)}, handle)\n    return merged\n",
+  "tests": [
+    {
+      "name": "a normal merge",
+      "code": "import csv, json, os\nwith open('one.txt', 'w') as handle:\n    handle.write('a=1\\nb=2\\n')\nwith open('two.txt', 'w') as handle:\n    handle.write('b=3\\nc=4\\n')\nmerged = merge_logs(['one.txt', 'two.txt'], 'out.csv', 'out.json')\neq(merged, {'a': '1', 'b': '3', 'c': '4'})\nwith open('out.csv', newline='') as handle:\n    eq(list(csv.reader(handle)), [['key', 'value'], ['a', '1'], ['b', '3'], ['c', '4']])\nwith open('out.json') as handle:\n    eq(json.load(handle), {'files': 2, 'missing': [], 'keys': ['a', 'b', 'c']})\nfor name in ('one.txt', 'two.txt', 'out.csv', 'out.json'):\n    os.remove(name)"
+    },
+    {
+      "name": "a missing file is recorded and skipped",
+      "code": "import json, os\nmerged = merge_logs(['nope.txt'], 'out.csv', 'out.json')\neq(merged, {})\nwith open('out.json') as handle:\n    eq(json.load(handle), {'files': 0, 'missing': ['nope.txt'], 'keys': []})\nos.remove('out.csv')\nos.remove('out.json')"
+    },
+    {
+      "name": "a malformed line stops everything",
+      "code": "import os\nwith open('bad.txt', 'w') as handle:\n    handle.write('a=1\\nthis is not a pair\\n')\nerror = raises(ArchiveError, merge_logs, ['bad.txt'], 'out.csv', 'out.json')\ncheck('bad.txt' in str(error), 'the error should name the file')\ncheck('2' in str(error), 'the error should name the line')\nos.remove('bad.txt')"
+    },
+    {
+      "name": "an empty file still counts",
+      "code": "import json, os\nwith open('empty.txt', 'w') as handle:\n    handle.write('')\nmerged = merge_logs(['empty.txt'], 'out.csv', 'out.json')\neq(merged, {})\nwith open('out.json') as handle:\n    eq(json.load(handle)['files'], 1)\nfor name in ('empty.txt', 'out.csv', 'out.json'):\n    os.remove(name)"
+    },
+    {
+      "name": "values may contain an equals sign",
+      "code": "import os\nwith open('eq.txt', 'w') as handle:\n    handle.write('url=http://x?a=b\\n')\neq(merge_logs(['eq.txt'], 'out.csv', 'out.json'), {'url': 'http://x?a=b'})\nfor name in ('eq.txt', 'out.csv', 'out.json'):\n    os.remove(name)",
+      "hidden": true
+    },
+    {
+      "name": "keys and values are stripped",
+      "code": "import os\nwith open('pad.txt', 'w') as handle:\n    handle.write('  a  =  1  \\n')\neq(merge_logs(['pad.txt'], 'out.csv', 'out.json'), {'a': '1'})\nfor name in ('pad.txt', 'out.csv', 'out.json'):\n    os.remove(name)",
+      "hidden": true
+    },
+    {
+      "name": "missing names keep their given order",
+      "code": "import os\nmerge_logs(['z.txt', 'a.txt'], 'out.csv', 'out.json')\nimport json\nwith open('out.json') as handle:\n    eq(json.load(handle)['missing'], ['z.txt', 'a.txt'])\nos.remove('out.csv')\nos.remove('out.json')",
+      "hidden": true
+    },
+    {
+      "name": "blank lines are skipped",
+      "code": "import os\nwith open('blank.txt', 'w') as handle:\n    handle.write('a=1\\n\\n\\nb=2\\n')\neq(merge_logs(['blank.txt'], 'out.csv', 'out.json'), {'a': '1', 'b': '2'})\nfor name in ('blank.txt', 'out.csv', 'out.json'):\n    os.remove(name)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        with open(filename, \"r\") as handle:\n            files_read += 1\n            for number, line in enumerate(handle, start=1):\n                stripped = line.strip()\n                if not stripped:\n                    continue\n                if \"=\" not in stripped:\n                    raise ArchiveError(f\"{filename}:{number}: malformed line {stripped!r}\")\n                key, value = stripped.split(\"=\", 1)\n                merged[key.strip()] = value.strip()\n    with open(out_csv, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow([\"key\", \"value\"])\n        for key in sorted(merged):\n            writer.writerow([key, merged[key]])\n    with open(out_json, \"w\") as handle:\n        json.dump({\"files\": files_read, \"missing\": missing, \"keys\": sorted(merged)}, handle)\n    return merged\n",
+      "reason": "no FileNotFoundError handling: one drowned logbook stops the whole archive"
+    },
+    {
+      "code": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        try:\n            with open(filename, \"r\") as handle:\n                files_read += 1\n                for number, line in enumerate(handle, start=1):\n                    stripped = line.strip()\n                    if not stripped:\n                        continue\n                    if \"=\" not in stripped:\n                        raise ArchiveError(f\"{filename}:{number}: malformed line {stripped!r}\")\n                    key, value = stripped.split(\"=\", 1)\n                    merged[key.strip()] = value.strip()\n        except Exception:\n            missing.append(filename)\n    with open(out_csv, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow([\"key\", \"value\"])\n        for key in sorted(merged):\n            writer.writerow([key, merged[key]])\n    with open(out_json, \"w\") as handle:\n        json.dump({\"files\": files_read, \"missing\": missing, \"keys\": sorted(merged)}, handle)\n    return merged\n",
+      "reason": "catches everything, so a malformed line is silently filed as a missing file"
+    },
+    {
+      "code": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        try:\n            with open(filename, \"r\") as handle:\n                files_read += 1\n                for number, line in enumerate(handle, start=1):\n                    stripped = line.strip()\n                    if not stripped:\n                        continue\n                    key, value = stripped.split(\"=\")\n                    merged[key.strip()] = value.strip()\n        except FileNotFoundError:\n            missing.append(filename)\n    with open(out_csv, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow([\"key\", \"value\"])\n        for key in sorted(merged):\n            writer.writerow([key, merged[key]])\n    with open(out_json, \"w\") as handle:\n        json.dump({\"files\": files_read, \"missing\": missing, \"keys\": sorted(merged)}, handle)\n    return merged\n",
+      "reason": "splits on every '=' (and never raises ArchiveError): a value with '=' breaks, and a malformed line fails with ValueError instead of the named error"
+    },
+    {
+      "code": "import csv\nimport json\n\n\nclass ArchiveError(Exception):\n    pass\n\n\ndef merge_logs(filenames, out_csv, out_json):\n    merged = {}\n    missing = []\n    files_read = 0\n    for filename in filenames:\n        try:\n            with open(filename, \"r\") as handle:\n                files_read += 1\n                for number, line in enumerate(handle, start=1):\n                    stripped = line.strip()\n                    if not stripped:\n                        continue\n                    if \"=\" not in stripped:\n                        raise ArchiveError(f\"{filename}:{number}: malformed line {stripped!r}\")\n                    key, value = stripped.split(\"=\", 1)\n                    if key.strip() not in merged:\n                        merged[key.strip()] = value.strip()\n        except FileNotFoundError:\n            missing.append(filename)\n    with open(out_csv, \"w\", newline=\"\") as handle:\n        writer = csv.writer(handle)\n        writer.writerow([\"key\", \"value\"])\n        for key in sorted(merged):\n            writer.writerow([key, merged[key]])\n    with open(out_json, \"w\") as handle:\n        json.dump({\"files\": files_read, \"missing\": missing, \"keys\": sorted(merged)}, handle)\n    return merged\n",
+      "reason": "keeps the first value instead of the last one"
+    }
+  ],
+  "reward_item": "file-totem"
+}

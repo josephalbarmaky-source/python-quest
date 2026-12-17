@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "aa-060",
+  "region": "async-archipelago",
+  "order": 60,
+  "kind": "boss",
+  "title": "The Drowned Admiral",
+  "concepts": [
+    "asyncio",
+    "queues",
+    "exceptions",
+    "await"
+  ],
+  "difficulty": 5,
+  "xp": 180,
+  "lore": "The Drowned Admiral commands from a shipwreck at the bottom of the bay, and his crew are the crew of every ship he ever lost. He does not shout. He writes orders on the queue and lets the sea deliver them. Some ships come back. Some meet the kraken. The Admiral records both in the same steady hand.\n\n\"A fleet is a machine with a clock,\" he says, bubbling. \"Workers take orders. The monitor waits for the harbour to be empty - but only until the budget runs out, and then it calls everyone home. And when you call a crew home, you *await* them. A cancelled sailor who is never awaited is a ghost in the machine.\"\n\nHe hands you a list of ships and a budget. \"Command them.\"",
+  "brief": "Write:\n\n- `class KrakenError(Exception)`,\n- `async def command_fleet(ships, workers=3, budget=1)`:\n  - a job queue and a report `{\"arrived\": [], \"lost\": [], \"timeout\": False}`,\n  - workers loop on `queue.get()`: a `None` sentinel ends the worker (`task_done`); otherwise sleep 1 ms, raise `KrakenError` when `\"kraken\"` is in the ship's name, append safe ships to `arrived`, catch the KrakenError and append to `lost`, and always `task_done`,\n  - start the workers, put every ship on the queue, then `await asyncio.wait_for(queue.join(), budget)`,\n  - on timeout set `timeout` to True,\n  - in `finally`: cancel every worker and `await asyncio.gather(*tasks, return_exceptions=True)`,\n  - return the report.\n\n```python\nasyncio.run(command_fleet(['wave', 'kraken-1', 'gull']))\n# {'arrived': ['wave', 'gull'], 'lost': ['kraken-1'], 'timeout': False}\n```",
+  "starter_code": "import asyncio\n\n\nclass KrakenError(Exception):\n    pass\n\n\nasync def command_fleet(ships, workers=3, budget=1):\n    queue = asyncio.Queue()\n    report = {\"arrived\": [], \"lost\": [], \"timeout\": False}\n\n    async def worker():\n        while True:\n            ship = await queue.get()\n            # TODO: sentinel, sail, kraken, report, task_done\n            queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for ship in ships:\n        await queue.put(ship)\n    # TODO: join under budget, record timeout, clean up in finally\n    return report\n",
+  "hints": [
+    "The worker is the whole game: get, sentinel, sleep, kraken branch, report, task_done in finally.",
+    "The monitor is `wait_for(queue.join(), budget)`: join returns when every item has been task_done'd.",
+    "In finally: cancel each task first, then gather them with return_exceptions=True - cancellation is a request that must be awaited.",
+    "Use `if 'kraken' in ship:` - a ship called 'kraken-1' is still a kraken."
+  ],
+  "solution": "import asyncio\n\n\nclass KrakenError(Exception):\n    pass\n\n\nasync def command_fleet(ships, workers=3, budget=1):\n    queue = asyncio.Queue()\n    report = {\"arrived\": [], \"lost\": [], \"timeout\": False}\n\n    async def worker():\n        while True:\n            ship = await queue.get()\n            if ship is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if \"kraken\" in ship:\n                    raise KrakenError(ship)\n                report[\"arrived\"].append(ship)\n            except KrakenError:\n                report[\"lost\"].append(ship)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for ship in ships:\n        await queue.put(ship)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+  "tests": [
+    {
+      "name": "a safe fleet",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['wave', 'gull', 'tide']))\neq(sorted(report['arrived']), ['gull', 'tide', 'wave'])\neq(report['lost'], [])\neq(report['timeout'], False)"
+    },
+    {
+      "name": "one kraken",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['wave', 'kraken-1', 'gull']))\neq(report['lost'], ['kraken-1'])\neq(sorted(report['arrived']), ['gull', 'wave'])"
+    },
+    {
+      "name": "the budget can run out",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['a', 'b', 'c', 'd'], budget=0))\neq(report['timeout'], True)"
+    },
+    {
+      "name": "an empty fleet",
+      "code": "import asyncio\neq(asyncio.run(command_fleet([])), {'arrived': [], 'lost': [], 'timeout': False})",
+      "hidden": true
+    },
+    {
+      "name": "no ghosts after a timeout",
+      "code": "import asyncio\nasync def main():\n    await command_fleet(['a', 'b', 'c'], budget=0)\n    current = asyncio.current_task()\n    return [task for task in asyncio.all_tasks() if task is not current]\neq(asyncio.run(main()), [], 'cancel and await every worker')",
+      "hidden": true
+    },
+    {
+      "name": "a kraken does not stop the rest",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['kraken-a', 'safe-b']))\neq(sorted(report['arrived']), ['safe-b'])",
+      "hidden": true
+    },
+    {
+      "name": "the report has the promised shape",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['a']))\neq(sorted(report), ['arrived', 'lost', 'timeout'])"
+    },
+    {
+      "name": "a timed-out report is still shaped",
+      "code": "import asyncio\nreport = asyncio.run(command_fleet(['a', 'b'], budget=0))\ncheck(isinstance(report['arrived'], list) and isinstance(report['lost'], list))\ncheck(report['timeout'] is True)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nclass KrakenError(Exception):\n    pass\n\n\nasync def command_fleet(ships, workers=3, budget=1):\n    queue = asyncio.Queue()\n    report = {\"arrived\": [], \"lost\": [], \"timeout\": False}\n\n    async def worker():\n        while True:\n            ship = await queue.get()\n            if ship is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if \"kraken\" in ship:\n                    raise KrakenError(ship)\n                report[\"arrived\"].append(ship)\n            except KrakenError:\n                report[\"lost\"].append(ship)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for ship in ships:\n        await queue.put(ship)\n    await asyncio.wait_for(queue.join(), budget)\n    for task in tasks:\n        task.cancel()\n    await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+      "reason": "a tight budget raises TimeoutError out of the Admiral instead of being reported"
+    },
+    {
+      "code": "import asyncio\n\n\nclass KrakenError(Exception):\n    pass\n\n\nasync def command_fleet(ships, workers=3, budget=1):\n    queue = asyncio.Queue()\n    report = {\"arrived\": [], \"lost\": [], \"timeout\": False}\n\n    async def worker():\n        while True:\n            ship = await queue.get()\n            if ship is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if ship == \"kraken\":\n                    raise KrakenError(ship)\n                report[\"arrived\"].append(ship)\n            except KrakenError:\n                report[\"lost\"].append(ship)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for ship in ships:\n        await queue.put(ship)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+      "reason": "compares the ship name to exactly 'kraken', so 'kraken-1' slips through"
+    },
+    {
+      "code": "import asyncio\n\n\nclass KrakenError(Exception):\n    pass\n\n\nasync def command_fleet(ships, workers=3, budget=1):\n    queue = asyncio.Queue()\n    report = {\"arrived\": [], \"lost\": [], \"timeout\": False}\n\n    async def worker():\n        while True:\n            ship = await queue.get()\n            if ship is None:\n                queue.task_done()\n                break\n            await asyncio.sleep(0.001)\n            if \"kraken\" in ship:\n                raise KrakenError(ship)\n            report[\"arrived\"].append(ship)\n            queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for ship in ships:\n        await queue.put(ship)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+      "reason": "the worker never catches KrakenError, so the kraken task dies and the ship is never recorded as lost"
+    }
+  ],
+  "reward_item": "await-anchor"
+}

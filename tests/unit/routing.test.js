@@ -1,142 +1,138 @@
 import { describe, expect, test } from "vitest";
-
-import { createInitialState } from "../../src/state/reducer.js";
+import { createInitialState, reduce } from "../../src/state/reducer.js";
 import {
-  canonicalLevelId,
   createHashRouter,
   parseLevelHash,
   serializeLevelHash,
 } from "../../src/app/routing.js";
-
+import { getLevel } from "../../src/curriculum/index.js";
 function fakeWindow(initialHash = "") {
   const listeners = new Map();
   return {
     location: { hash: initialHash },
-    addEventListener: (type, listener) => listeners.set(type, listener),
-    removeEventListener: (type) => listeners.delete(type),
-    emit: (type) => listeners.get(type)?.(),
+    addEventListener: (t, l) => listeners.set(t, l),
+    removeEventListener: (t) => listeners.delete(t),
+    emit: (t) => listeners.get(t)?.(),
     reload: () => {
-      throw new Error("routing must not reload");
+      throw new Error("must not reload");
     },
   };
 }
-
-function stateWithUnlock(highestUnlockedLevelId) {
-  return { ...createInitialState(), highestUnlockedLevelId };
+function harness(hash, extra = {}) {
+  const window = fakeWindow(hash);
+  let state = { ...createInitialState(), ...extra };
+  const router = createHashRouter({
+    window,
+    getState: () => state,
+    dispatch: (action) => (state = reduce(state, action)),
+  });
+  return { window, router, state: () => state };
 }
-
-describe("Task 15 hash routing", () => {
-  test("parses and serializes canonical level hashes", () => {
+describe("stable course routes and legacy navigation", () => {
+  test("parses only valid legacy hash syntax and serializes stable identities", () => {
     expect(parseLevelHash("#level=12")).toBe(12);
     expect(parseLevelHash("#level=12&extra=yes")).toBeNull();
     expect(parseLevelHash("#other=12")).toBeNull();
-    expect(serializeLevelHash(12)).toBe("#level=12");
+    expect(serializeLevelHash(1, "practice")).toBe(
+      `#/learn/${getLevel(1).key}/practice`,
+    );
   });
-
-  test("normalizes malformed, out-of-range, and locked routes to the highest unlocked level", () => {
-    expect(canonicalLevelId("#wat", 12)).toBe(12);
-    expect(canonicalLevelId("#level=0", 12)).toBe(12);
-    expect(canonicalLevelId("#level=51", 12)).toBe(12);
-    expect(canonicalLevelId("#level=12", 4)).toBe(4);
+  test("restores a valid saved page on malformed hashes without reloading", () => {
+    const h = harness("#wat", { currentPage: "notes" });
+    h.router.start();
+    expect(h.window.location.hash).toBe("#/notes");
+    h.router.destroy();
   });
-
-  test("selects the hash level through dispatch on start", () => {
-    const window = fakeWindow("#level=12");
-    const actions = [];
-    const router = createHashRouter({
-      window,
-      getState: () => stateWithUnlock(12),
-      dispatch: (action) => actions.push(action),
-    });
-
-    router.start();
-
-    expect(actions).toEqual([{ type: "SELECT_LEVEL", levelId: 12 }]);
-    router.destroy();
-  });
-
-  test("canonicalizes a locked route without reloading", () => {
-    const window = fakeWindow("#level=12");
-    const actions = [];
-    const router = createHashRouter({
-      window,
-      getState: () => stateWithUnlock(4),
-      dispatch: (action) => actions.push(action),
-    });
-
-    router.start();
-
-    expect(window.location.hash).toBe("#level=4");
-    expect(actions).toEqual([{ type: "SELECT_LEVEL", levelId: 4 }]);
-  });
-
-  test("handles Back and Forward hash changes as selection requests", () => {
-    const window = fakeWindow("#level=2");
-    const actions = [];
-    const router = createHashRouter({
-      window,
-      getState: () => stateWithUnlock(3),
-      dispatch: (action) => actions.push(action),
-    });
-
-    router.start();
-    window.location.hash = "#level=3";
-    window.emit("hashchange");
-    window.location.hash = "#level=2";
-    window.emit("hashchange");
-
-    expect(actions).toEqual([
-      { type: "SELECT_LEVEL", levelId: 2 },
-      { type: "SELECT_LEVEL", levelId: 3 },
-      { type: "SELECT_LEVEL", levelId: 2 },
-    ]);
-    router.destroy();
-  });
-
-  test("restores the current hash when a running controller rejects selection", () => {
-    const window = fakeWindow("#level=2");
-    let state = {
-      ...stateWithUnlock(3),
+  test.each(["", "#", "#/"])(
+    "opens Home for the ordinary visit hash %j while retaining lesson progress",
+    (hash) => {
+      const h = harness(hash, {
+        currentPage: "notes",
+        currentLevelId: 2,
+        currentStage: "practice",
+        completed: { 1: { passingCode: "done" } },
+      });
+      h.router.start();
+      expect(h.state()).toMatchObject({
+        currentPage: "home",
+        currentLevelId: 2,
+        currentStage: "practice",
+      });
+      expect(h.window.location.hash).toBe("#/home");
+      h.router.destroy();
+    },
+  );
+  test("opens an explicit Home route without replacing the saved lesson", () => {
+    const h = harness("#/home", {
+      currentPage: "learn",
       currentLevelId: 2,
-      runtime: { status: "running", progress: null, result: null },
-    };
-    const router = createHashRouter({
-      window,
-      getState: () => state,
-      dispatch: (action) => {
-        if (
-          state.runtime.status !== "running" ||
-          action.levelId === state.currentLevelId
-        ) {
-          state = { ...state, currentLevelId: action.levelId };
-        }
-        return state;
-      },
+      currentStage: "task",
+      completed: { 1: { passingCode: "done" } },
     });
-    router.start();
-
-    window.location.hash = "#level=3";
-    window.emit("hashchange");
-
-    expect(state.currentLevelId).toBe(2);
-    expect(window.location.hash).toBe("#level=2");
-    router.destroy();
+    h.router.start();
+    expect(h.state()).toMatchObject({
+      currentPage: "home",
+      currentLevelId: 2,
+      currentStage: "task",
+    });
+    h.router.destroy();
   });
-
-  test("updates hashes without reload and never mutates supplied state", () => {
-    const window = fakeWindow("#level=1");
+  test("selects a stable hash through the reducer", () => {
+    const h = harness(serializeLevelHash(1, "task"));
+    h.router.start();
+    expect(h.state()).toMatchObject({
+      currentLevelId: 1,
+      currentStage: "task",
+      currentPage: "learn",
+    });
+    h.router.destroy();
+  });
+  test("does not unlock a route with unsatisfied prerequisites", () => {
+    const h = harness(serializeLevelHash(3));
+    h.router.start();
+    expect(h.state().currentLevelId).toBe(1);
+    expect(h.window.location.hash).toBe(serializeLevelHash(1));
+    h.router.destroy();
+  });
+  test("handles back and forward page changes", () => {
+    const h = harness("#/notes");
+    h.router.start();
+    h.window.location.hash = "#/portfolio";
+    h.window.emit("hashchange");
+    expect(h.state().currentPage).toBe("portfolio");
+    h.window.location.hash = "#/notes";
+    h.window.emit("hashchange");
+    expect(h.state().currentPage).toBe("notes");
+    h.router.destroy();
+  });
+  test("restores current lesson and stage if an active run rejects selection", () => {
+    const h = harness(serializeLevelHash(1, "task"), {
+      currentStage: "task",
+      completed: { 1: { passingCode: "done" } },
+      runtime: { status: "running", result: null, progress: null },
+    });
+    h.router.start();
+    h.window.location.hash = serializeLevelHash(2, "practice");
+    h.window.emit("hashchange");
+    expect(h.state()).toMatchObject({
+      currentLevelId: 1,
+      currentStage: "task",
+    });
+    expect(h.window.location.hash).toBe(serializeLevelHash(1, "task"));
+    h.router.destroy();
+  });
+  test("dispatch owns changes without mutating supplied immutable state", () => {
+    const window = fakeWindow();
+    const state = Object.freeze(createInitialState());
     const actions = [];
-    const state = Object.freeze(stateWithUnlock(3));
     const router = createHashRouter({
       window,
       getState: () => state,
-      dispatch: (action) => actions.push(action),
+      dispatch: (a) => actions.push(a),
     });
-
-    router.navigate(3);
-
-    expect(window.location.hash).toBe("#level=3");
-    expect(actions).toEqual([{ type: "SELECT_LEVEL", levelId: 3 }]);
-    expect(state.currentLevelId).toBe(1);
+    router.navigate({ page: "notes" });
+    expect(state.currentPage).toBe("home");
+    expect(actions).toEqual([{ type: "SELECT_PAGE", page: "notes" }]);
+    router.destroy();
   });
 });

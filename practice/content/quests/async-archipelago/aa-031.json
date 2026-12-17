@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "aa-031",
+  "region": "async-archipelago",
+  "order": 31,
+  "kind": "quest",
+  "title": "The Gate Revisited",
+  "concepts": ["context managers", "files"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "Two doors, one keeper. The archive needs a copy of a book: open the source, open the destination, and walk the pages between them. If the second door fails to open, the first must still close - that is what the `with` spell is for, and you can hold two of them in one line.\n\n\"Copy line by line,\" the keeper says, \"and count what you copied. Do not import a whole caravan of helpers for a job two doors can do.\"",
+  "brief": "Write `copy_file(src, dst)`:\n\n- open both files in one `with` statement: the source for reading, the destination for writing (mode `\"w\"`),\n- copy line by line and count the lines,\n- return the line count.\n\n```python\ncopy_file('book.txt', 'copy.txt')   # number of lines copied\n```\n\nThe destination ends up exactly like the source - even if it had old content before.",
+  "starter_code": "def copy_file(src, dst):\n    count = 0\n    # TODO: with open(src) as reader, open(dst, \"w\") as writer:\n    #           copy each line and count it\n    return count\n",
+  "hints": [
+    "One `with` can manage several files: `with open(src) as reader, open(dst, 'w') as writer:`.",
+    "Loop `for line in reader:` and `writer.write(line)` - the line already has its newline.",
+    "Increment `count` per line and return it after the with block."
+  ],
+  "solution": "def copy_file(src, dst):\n    count = 0\n    with open(src, \"r\") as reader, open(dst, \"w\") as writer:\n        for line in reader:\n            writer.write(line)\n            count += 1\n    return count\n",
+  "tests": [
+    {
+      "name": "the copy matches the source",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('one\\ntwo\\nthree\\n')\nlines = copy_file('book.txt', 'copy.txt')\nwith open('copy.txt') as handle:\n    eq(handle.read(), 'one\\ntwo\\nthree\\n')\neq(lines, 3)\nimport os\nos.remove('book.txt')\nos.remove('copy.txt')"
+    },
+    {
+      "name": "the source is untouched",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('keep me\\n')\ncopy_file('book.txt', 'copy.txt')\nwith open('book.txt') as handle:\n    eq(handle.read(), 'keep me\\n')\nimport os\nos.remove('book.txt')\nos.remove('copy.txt')"
+    },
+    {
+      "name": "old destination content is replaced",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('new\\n')\nwith open('copy.txt', 'w') as handle:\n    handle.write('very old content\\n')\ncopy_file('book.txt', 'copy.txt')\nwith open('copy.txt') as handle:\n    eq(handle.read(), 'new\\n')\nimport os\nos.remove('book.txt')\nos.remove('copy.txt')"
+    },
+    {
+      "name": "an empty source copies zero lines",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('')\neq(copy_file('book.txt', 'copy.txt'), 0)\nwith open('copy.txt') as handle:\n    eq(handle.read(), '')\nimport os\nos.remove('book.txt')\nos.remove('copy.txt')",
+      "hidden": true
+    },
+    {
+      "name": "a file without a trailing newline survives",
+      "code": "with open('book.txt', 'w') as handle:\n    handle.write('no newline at the end')\ncopy_file('book.txt', 'copy.txt')\nwith open('copy.txt') as handle:\n    eq(handle.read(), 'no newline at the end')\nimport os\nos.remove('book.txt')\nos.remove('copy.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def copy_file(src, dst):\n    with open(src, \"r\") as reader, open(dst, \"w\") as writer:\n        for line in reader:\n            writer.write(line)\n",
+      "reason": "returns None instead of the line count"
+    },
+    {
+      "code": "def copy_file(src, dst):\n    count = 0\n    with open(src, \"r\") as reader, open(dst, \"a\") as writer:\n        for line in reader:\n            writer.write(line)\n            count += 1\n    return count\n",
+      "reason": "append mode keeps the destination's old content instead of replacing it"
+    },
+    {
+      "code": "def copy_file(src, dst):\n    count = 0\n    with open(src, \"r\") as reader, open(dst, \"w\") as writer:\n        for line in reader:\n            writer.write(line + \"\\n\")\n            count += 1\n    return count\n",
+      "reason": "adds a newline to every line, doubling them (and changing the last line)"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-034",
+  "region": "loop-forest",
+  "order": 34,
+  "kind": "quest",
+  "title": "Find the First",
+  "concepts": ["for", "break", "searching"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The trackers of Loop Forest read a trail like a sentence, but they only ever care about the first time a word appears. Where did the stag cross? The earliest print. Which bridge did the fox take? The first one. Reading the whole log after you already have your answer is how trackers miss supper.\n\n\"A search is a walk that knows when to stop,\" says the tracker, tapping a long row of prints. \"Go one at a time. The moment you find what you want, stand up and leave. If you reach the end with nothing, that is an answer too - a very honest minus one.\"",
+  "brief": "Write `first_sighting(sightings, target)`:\n\n- `sightings` is a list of strings (the trail log, in order).\n- Return the **index** (starting at 0) of the first `target` in the list.\n- Return `-1` when `target` never appears, including for an empty list.\n- Matching is exact and case-sensitive.\n- Stop looking as soon as you find it - use `break` or an early `return`.\n\n```python\nfirst_sighting([\"owl\", \"stag\", \"owl\"], \"stag\") -> 1\nfirst_sighting([\"owl\"], \"bear\") -> -1\n```",
+  "starter_code": "def first_sighting(sightings, target):\n    \"\"\"Return the index of the first target, or -1 if it never appears.\n\n    first_sighting([\"owl\", \"stag\", \"owl\"], \"stag\") -> 1\n    \"\"\"\n    # TODO: walk the log with enumerate (index + animal).\n    # TODO: return the index as soon as animal == target.\n    # TODO: if nothing matched, return -1.\n    return -1\n",
+  "hints": [
+    "You need three pieces: where you are, what you are looking for, and how to leave the loop the moment they match.",
+    "`for index, animal in enumerate(sightings):` gives both position and value in one walk. `if animal == target:` then you have found it - `return index` leaves the function immediately.",
+    "If you prefer `break`: keep `found = -1` before the loop, set `found = index` and break inside the match, return `found` after. Both paths stop the walk early; neither keeps searching for a later duplicate."
+  ],
+  "solution": "def first_sighting(sightings, target):\n    for index, animal in enumerate(sightings):\n        if animal == target:\n            return index\n    return -1\n",
+  "tests": [
+    {
+      "name": "the first of many is returned",
+      "code": "eq(first_sighting(['owl', 'stag', 'owl'], 'owl'), 0)"
+    },
+    {
+      "name": "a middle sighting",
+      "code": "eq(first_sighting(['owl', 'stag', 'fox'], 'stag'), 1)"
+    },
+    {
+      "name": "never seen",
+      "code": "eq(first_sighting(['owl'], 'bear'), -1)"
+    },
+    {
+      "name": "an empty log",
+      "code": "eq(first_sighting([], 'owl'), -1)"
+    },
+    {
+      "name": "the last element still counts",
+      "code": "eq(first_sighting(['a', 'b', 'c'], 'c'), 2)"
+    },
+    {
+      "name": "duplicates return the earliest index",
+      "code": "eq(first_sighting(['fox', 'stag', 'stag'], 'stag'), 1)",
+      "hidden": true
+    },
+    {
+      "name": "matching is case-sensitive",
+      "code": "eq(first_sighting(['Owl'], 'owl'), -1)",
+      "hidden": true
+    },
+    {
+      "name": "the log is not changed",
+      "code": "log = ['owl', 'stag']\nfirst_sighting(log, 'stag')\neq(log, ['owl', 'stag'])",
+      "hidden": true
+    },
+    {
+      "name": "the answer is an int",
+      "code": "check(isinstance(first_sighting(['a'], 'a'), int))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def first_sighting(sightings, target):\n    found = -1\n    for index, animal in enumerate(sightings):\n        if animal == target:\n            found = index\n    return found\n",
+      "reason": "keeps searching after a match, so it reports the last sighting instead of the first"
+    },
+    {
+      "code": "def first_sighting(sightings, target):\n    for index, animal in enumerate(sightings):\n        if animal == target:\n            return index + 1\n    return -1\n",
+      "reason": "off-by-one: it returns a position counted from 1 instead of 0"
+    },
+    {
+      "code": "def first_sighting(sightings, target):\n    for animal in sightings:\n        if animal == target:\n            return animal\n    return -1\n",
+      "reason": "returns the animal itself instead of its index"
+    }
+  ]
+}

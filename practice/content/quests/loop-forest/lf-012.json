@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "lf-012",
+  "region": "loop-forest",
+  "order": 12,
+  "kind": "quest",
+  "title": "Counting Steps",
+  "concepts": ["for", "range"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The firefly glade has one rule and it is written on a stone at the entrance: the forest counts from zero. Nobody remembers who decided this. The fireflies certainly didn't. But every lantern in the glade is labelled from the ground up - light 0, light 1, light 2 - and the keeper who lights them must follow the stone or the whole glade sulks.\n\nTonight the keeper is a badger with a long memory and no patience. It hands you a wick and a count. \"Light that many,\" it says. \"Numbered the forest way. If you light one too many, the extra lantern floats off and we never see it again.\"\n\nYou look at the row of lanterns, all waiting, and reach for `range`.",
+  "brief": "Write a function `firefly_lights(n)`:\n\n- Return a list of `n` labels, numbered from zero: `\"light 0\"`, `\"light 1\"`, ..., `\"light n-1\"`.\n- `n` is an int and may be zero or negative - in both cases return an empty list.\n\n```python\nfirefly_lights(3) -> [\"light 0\", \"light 1\", \"light 2\"]\n```\n\nUse `for i in range(n):` to visit each number.",
+  "starter_code": "def firefly_lights(n):\n    \"\"\"Return n lantern labels, numbered from zero.\n\n    firefly_lights(3) -> [\"light 0\", \"light 1\", \"light 2\"]\n    \"\"\"\n    lights = []\n    # TODO: loop n times with range(n).\n    # TODO: append f\"light {i}\" for each i.\n    return lights\n",
+  "hints": [
+    "`range(n)` produces n numbers - but which ones? Count them on your fingers if you must: the forest starts at zero.",
+    "`for i in range(n):` gives you 0, 1, ..., n-1. That `i` is exactly the number the lantern wants in its label.",
+    "Inside the loop, append an f-string that puts `i` after the word light: `lights.append(f\"light {i}\")`. Return the list after the loop. For n = 0 the loop simply does not run."
+  ],
+  "solution": "def firefly_lights(n):\n    lights = []\n    for i in range(n):\n        lights.append(f\"light {i}\")\n    return lights\n",
+  "tests": [
+    {
+      "name": "three lanterns are lit",
+      "code": "eq(firefly_lights(3), ['light 0', 'light 1', 'light 2'])"
+    },
+    {
+      "name": "one lantern is lit",
+      "code": "eq(firefly_lights(1), ['light 0'])"
+    },
+    {
+      "name": "no count, no lanterns",
+      "code": "eq(firefly_lights(0), [])"
+    },
+    {
+      "name": "the last label is n - 1, not n",
+      "code": "lights = firefly_lights(10)\neq(len(lights), 10)\neq(lights[-1], 'light 9')",
+      "hidden": true
+    },
+    {
+      "name": "a negative count lights nothing",
+      "code": "eq(firefly_lights(-3), [])",
+      "hidden": true
+    },
+    {
+      "name": "the labels are strings in a list",
+      "code": "lights = firefly_lights(2)\ncheck(isinstance(lights, list))\ncheck(isinstance(lights[0], str))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def firefly_lights(n):\n    lights = []\n    for i in range(1, n + 1):\n        lights.append(f\"light {i}\")\n    return lights\n",
+      "reason": "starts counting at 1, but the forest counts from zero"
+    },
+    {
+      "code": "def firefly_lights(n):\n    lights = []\n    for i in range(n + 1):\n        lights.append(f\"light {i}\")\n    return lights\n",
+      "reason": "off-by-one: range(n) already stops before n, so n + 1 lights one lantern too many"
+    },
+    {
+      "code": "def firefly_lights(n):\n    lights = \"\"\n    for i in range(n):\n        lights = lights + f\"light {i} \"\n    return lights\n",
+      "reason": "builds one long string instead of a list of labels"
+    }
+  ]
+}

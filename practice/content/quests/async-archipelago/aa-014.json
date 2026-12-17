@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-014",
+  "region": "async-archipelago",
+  "order": 14,
+  "kind": "quest",
+  "title": "The Missing Page",
+  "concepts": ["files", "try/except"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The island library has a catalogue, and the catalogue has entries for books that are not there anymore - sunk, borrowed, eaten. The librarian is not upset about the missing books. She is upset about the young readers who open the catalogue, hit a missing page, and burst into tears.\n\n\"A missing page is not a catastrophe,\" she says. \"It is a known kind of nothing. Catch exactly that nothing - FileNotFoundError - and hand back a placeholder. But do not catch everything: if the page is on fire, I want the fire to reach me, not to be filed under 'empty'.\"",
+  "brief": "Write `read_or_default(filename, default=\"(empty)\")`:\n\n- if the file exists, return its text (even if the text is empty),\n- if it does not exist, return `default`,\n- any other error (for example, trying to read a directory) must propagate.\n\n```python\nread_or_default('missing.txt')            # '(empty)'\nread_or_default('missing.txt', 'n/a')     # 'n/a'\n```",
+  "starter_code": "def read_or_default(filename, default=\"(empty)\"):\n    try:\n        handle = open(filename, \"r\")\n        text = handle.read()\n        handle.close()\n        return text\n    # TODO: catch only the missing file\n    except Exception:\n        return default\n",
+  "hints": [
+    "The narrowest useful except clause is `except FileNotFoundError:`.",
+    "Catching `Exception` hides real problems - the brief explicitly wants other errors to propagate.",
+    "An existing but empty file should return '' - only a missing file gets the default."
+  ],
+  "solution": "def read_or_default(filename, default=\"(empty)\"):\n    try:\n        handle = open(filename, \"r\")\n        text = handle.read()\n        handle.close()\n        return text\n    except FileNotFoundError:\n        return default\n",
+  "tests": [
+    {
+      "name": "an existing file is read",
+      "code": "with open('page.txt', 'w') as handle:\n    handle.write('the page')\neq(read_or_default('page.txt'), 'the page')\nimport os\nos.remove('page.txt')"
+    },
+    {
+      "name": "a missing file gets the default",
+      "code": "eq(read_or_default('does-not-exist.txt'), '(empty)')"
+    },
+    {
+      "name": "the default can be chosen",
+      "code": "eq(read_or_default('does-not-exist.txt', 'n/a'), 'n/a')"
+    },
+    {
+      "name": "an empty file is not missing",
+      "code": "with open('page.txt', 'w') as handle:\n    handle.write('')\neq(read_or_default('page.txt', 'fallback'), '')\nimport os\nos.remove('page.txt')",
+      "hidden": true
+    },
+    {
+      "name": "other errors propagate",
+      "code": "raises(IsADirectoryError, read_or_default, '.')",
+      "hidden": true
+    },
+    {
+      "name": "other errors propagate even with a default",
+      "code": "raises(IsADirectoryError, read_or_default, '.', 'ignored')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def read_or_default(filename, default=\"(empty)\"):\n    try:\n        handle = open(filename, \"r\")\n        text = handle.read()\n        handle.close()\n        return text\n    except Exception:\n        return default\n",
+      "reason": "catches everything, so real errors (like reading a directory) are silently filed as empty"
+    },
+    {
+      "code": "def read_or_default(filename, default=\"(empty)\"):\n    try:\n        handle = open(filename, \"r\")\n        text = handle.read()\n        handle.close()\n        return text or default\n    except FileNotFoundError:\n        return default\n",
+      "reason": "treats an existing empty file as missing"
+    },
+    {
+      "code": "def read_or_default(filename, default=\"(empty)\"):\n    handle = open(filename, \"r\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+      "reason": "does not catch anything: a missing file crashes"
+    }
+  ]
+}

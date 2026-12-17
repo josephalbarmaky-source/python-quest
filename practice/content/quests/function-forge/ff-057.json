@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "id": "ff-057",
+  "region": "function-forge",
+  "order": 57,
+  "kind": "quest",
+  "title": "Design the Forge",
+  "concepts": ["functions", "return"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "An apprentice drops a scroll on your bench. It is one long spell that does four jobs at once: tidies a name, counts its worth, writes a line, and loops over a pile of rows. \"It works,\" the apprentice says, \"but when it breaks I cannot tell which part broke.\"\n\nThe master smith does not look up. \"Split it. One spell, one job. Small spells can be tested alone, read alone, and fixed alone. Big spells can only be feared.\"",
+  "brief": "Here is the messy spell:\n\n```python\ndef process(rows):\n    out = []\n    for name, base in rows:\n        n = name.strip().title()\n        s = base + len(n)\n        out.append(f\"{n}: {s}\")\n    return out\n```\n\nSplit it into three small helpers and rebuild `process` from them:\n\n- `normalise(name)` - strip and title-case the name.\n- `score(name, base)` - the base plus the length of the **normalised** name.\n- `render(name, base)` - one line: `\"<normalised>: <score>\"`.\n- `process(rows)` - returns a list of rendered lines, one per `(name, base)` row, without changing `rows`.\n\nEach helper takes exactly what it needs and returns its result - no printing.",
+  "starter_code": "def process(rows):\n    out = []\n    for name, base in rows:\n        n = name.strip().title()\n        s = base + len(n)\n        out.append(f\"{n}: {s}\")\n    return out\n\n\n# TODO: write normalise, score and render, then rebuild process from them.\n",
+  "hints": [
+    "Start with the smallest piece: what does `name.strip().title()` deserve to be called? Give it a parameter and a return.",
+    "`score` needs the normalised length, not the raw one. It can call `normalise` itself - helpers are allowed to use helpers.",
+    "`render` should be nothing more than an f-string built from the other two helpers. Then `process` becomes a loop of `render(name, base)`."
+  ],
+  "solution": "def normalise(name):\n    return name.strip().title()\n\n\ndef score(name, base):\n    return base + len(normalise(name))\n\n\ndef render(name, base):\n    return f\"{normalise(name)}: {score(name, base)}\"\n\n\ndef process(rows):\n    out = []\n    for name, base in rows:\n        out.append(render(name, base))\n    return out\n",
+  "tests": [
+    {
+      "name": "normalise tidies a name",
+      "code": "eq(normalise('  ada lovelace '), 'Ada Lovelace')"
+    },
+    {
+      "name": "score counts the tidy name",
+      "code": "eq(score('ada', 10), 13)"
+    },
+    {
+      "name": "render builds one line",
+      "code": "eq(render('ada', 10), 'Ada: 13')"
+    },
+    {
+      "name": "process handles several rows",
+      "code": "eq(process([(' ada ', 10), ('BO', 2)]), ['Ada: 13', 'Bo: 4'])"
+    },
+    {
+      "name": "process does not mutate its rows",
+      "code": "rows = [('a', 1)]\nprocess(rows)\neq(rows, [('a', 1)], 'build a new output list')",
+      "hidden": true
+    },
+    {
+      "name": "score normalises before measuring",
+      "code": "eq(score('  ab  ', 0), 2, 'the spaces do not count')",
+      "hidden": true
+    },
+    {
+      "name": "render agrees with its helpers",
+      "code": "for name, base in [(' x ', 5), ('Y', 0), ('  z z ', 2)]:\n    eq(render(name, base), f'{normalise(name)}: {score(name, base)}')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def normalise(name):\n    return name.strip().capitalize()\n\n\ndef score(name, base):\n    return base + len(normalise(name))\n\n\ndef render(name, base):\n    return f\"{normalise(name)}: {score(name, base)}\"\n\n\ndef process(rows):\n    out = []\n    for name, base in rows:\n        out.append(render(name, base))\n    return out\n",
+      "reason": "capitalize lowercases the rest: 'ada lovelace' becomes 'Ada lovelace', not 'Ada Lovelace'"
+    },
+    {
+      "code": "def normalise(name):\n    return name.strip().title()\n\n\ndef score(name, base):\n    return base + len(name)\n\n\ndef render(name, base):\n    return f\"{normalise(name)}: {score(name, base)}\"\n\n\ndef process(rows):\n    out = []\n    for name, base in rows:\n        out.append(render(name, base))\n    return out\n",
+      "reason": "score measures the raw name, so surrounding spaces inflate the score"
+    },
+    {
+      "code": "def normalise(name):\n    return name.strip().title()\n\n\ndef score(name, base):\n    return base + len(normalise(name))\n\n\ndef render(name, base):\n    print(f\"{normalise(name)}: {score(name, base)}\")\n\n\ndef process(rows):\n    out = []\n    for name, base in rows:\n        out.append(render(name, base))\n    return out\n",
+      "reason": "render prints instead of returning, so process collects Nones"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-059",
+  "region": "async-archipelago",
+  "order": 59,
+  "kind": "quest",
+  "title": "The Grand Fleet",
+  "concepts": ["asyncio", "queues", "exceptions"],
+  "difficulty": 5,
+  "xp": 65,
+  "lore": "The port is the biggest machine on the islands: a queue of jobs, a crew of workers, a report with two columns, and a budget measured in heartbeats. Good jobs go in one column; bad jobs are caught and go in the other; and when the budget runs out the port does not explode - it writes down that it ran out, cancels its crew, and returns what it has.\n\n\"A port that leaks workers is a port that sinks slowly,\" the keeper says. \"In the `finally`, cancel every worker and *await* them. Cancellation is a request, not a completion.\"",
+  "brief": "Write `async def run_port(jobs, workers=2, budget=0.1)`:\n\n- a job queue and a report `{\"ok\": [], \"failed\": []}`;\n- workers loop on `queue.get()`: a `None` sentinel ends the worker (with `task_done`); otherwise sleep 1 ms, raise `ValueError` for the job `\"bad\"`, append good jobs to `ok`, catch the ValueError and append to `failed`, and always call `task_done`;\n- start `workers` worker tasks, put every job, then `await asyncio.wait_for(queue.join(), budget)`;\n- on `asyncio.TimeoutError`, set `report[\"timeout\"] = True`;\n- in a `finally`, cancel every worker and `await asyncio.gather(*tasks, return_exceptions=True)` (no leaked tasks);\n- return the report.\n\n```python\nasyncio.run(run_port(['a', 'bad', 'c']))\n# {'ok': ['a', 'c'], 'failed': ['bad']}\n```",
+  "starter_code": "import asyncio\n\n\nasync def run_port(jobs, workers=2, budget=0.1):\n    queue = asyncio.Queue()\n    report = {\"ok\": [], \"failed\": []}\n\n    async def worker():\n        while True:\n            job = await queue.get()\n            # TODO: sentinel, sleep, bad jobs, task_done\n            queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for job in jobs:\n        await queue.put(job)\n    # TODO: wait_for join with the budget, record the timeout, clean up in finally\n    return report\n",
+  "hints": [
+    "A worker that finishes a job must call `queue.task_done()`, or `queue.join()` never returns.",
+    "Bad jobs: raise and catch inside the worker so the crew survives and the report records the failure.",
+    "`wait_for(queue.join(), budget)` raises TimeoutError on a tight budget. In `finally`, `task.cancel()` each worker, then gather them with `return_exceptions=True`."
+  ],
+  "solution": "import asyncio\n\n\nasync def run_port(jobs, workers=2, budget=0.1):\n    queue = asyncio.Queue()\n    report = {\"ok\": [], \"failed\": []}\n\n    async def worker():\n        while True:\n            job = await queue.get()\n            if job is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if job == \"bad\":\n                    raise ValueError(\"bad job\")\n                report[\"ok\"].append(job)\n            except ValueError:\n                report[\"failed\"].append(job)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for job in jobs:\n        await queue.put(job)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+  "tests": [
+    {
+      "name": "a normal day",
+      "code": "import asyncio\nreport = asyncio.run(run_port(['a', 'b', 'c']))\neq(sorted(report['ok']), ['a', 'b', 'c'])\neq(report['failed'], [])\ncheck('timeout' not in report, 'no timeout on a normal day')"
+    },
+    {
+      "name": "one bad job",
+      "code": "import asyncio\nreport = asyncio.run(run_port(['a', 'bad', 'c']))\neq(sorted(report['ok']), ['a', 'c'])\neq(report['failed'], ['bad'])"
+    },
+    {
+      "name": "a tiny budget",
+      "code": "import asyncio\nreport = asyncio.run(run_port(['a', 'b', 'c', 'd', 'e'], budget=0))\neq(report['timeout'], True)"
+    },
+    {
+      "name": "an empty port",
+      "code": "import asyncio\neq(asyncio.run(run_port([])), {'ok': [], 'failed': []})",
+      "hidden": true
+    },
+    {
+      "name": "a timed-out report keeps its shape",
+      "code": "import asyncio\nreport = asyncio.run(run_port(['a', 'b'], budget=0))\neq(sorted(report), ['failed', 'ok', 'timeout'])\ncheck(isinstance(report['ok'], list) and isinstance(report['failed'], list))",
+      "hidden": true
+    },
+    {
+      "name": "no worker leaks after a timeout",
+      "code": "import asyncio\nasync def main():\n    await run_port(['a', 'b', 'c'], budget=0)\n    current = asyncio.current_task()\n    return [task for task in asyncio.all_tasks() if task is not current]\neq(asyncio.run(main()), [], 'cancel and await every worker')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def run_port(jobs, workers=2, budget=0.1):\n    queue = asyncio.Queue()\n    report = {\"ok\": [], \"failed\": []}\n\n    async def worker():\n        while True:\n            job = await queue.get()\n            if job is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if job == \"bad\":\n                    raise ValueError(\"bad job\")\n                report[\"ok\"].append(job)\n            except ValueError:\n                report[\"failed\"].append(job)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for job in jobs:\n        await queue.put(job)\n    await asyncio.wait_for(queue.join(), budget)\n    for task in tasks:\n        task.cancel()\n    await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+      "reason": "no timeout handling: a tiny budget raises TimeoutError out of the port"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def run_port(jobs, workers=2, budget=0.1):\n    queue = asyncio.Queue()\n    report = {\"ok\": [], \"failed\": []}\n\n    async def worker():\n        while True:\n            job = await queue.get()\n            if job is None:\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if job == \"bad\":\n                    raise ValueError(\"bad job\")\n                report[\"ok\"].append(job)\n            except ValueError:\n                report[\"failed\"].append(job)\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for job in jobs:\n        await queue.put(job)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n        await asyncio.gather(*tasks, return_exceptions=True)\n    return report\n",
+      "reason": "never calls task_done, so queue.join() waits forever"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def run_port(jobs, workers=2, budget=0.1):\n    queue = asyncio.Queue()\n    report = {\"ok\": [], \"failed\": []}\n\n    async def worker():\n        while True:\n            job = await queue.get()\n            if job is None:\n                queue.task_done()\n                break\n            try:\n                await asyncio.sleep(0.001)\n                if job == \"bad\":\n                    raise ValueError(\"bad job\")\n                report[\"ok\"].append(job)\n            except ValueError:\n                report[\"failed\"].append(job)\n            finally:\n                queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    for job in jobs:\n        await queue.put(job)\n    try:\n        await asyncio.wait_for(queue.join(), budget)\n    except asyncio.TimeoutError:\n        report[\"timeout\"] = True\n    finally:\n        for task in tasks:\n            task.cancel()\n    return report\n",
+      "reason": "cancels the workers but does not await them, so tasks can leak past the port"
+    }
+  ]
+}

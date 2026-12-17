@@ -1,139 +1,188 @@
 # Trailcraft
 
-Trailcraft is a private, local learning platform for complete beginners. Its
-Foundation Release teaches Python through exactly 100 browser-based missions,
-from a first `print()` call to a local data-automation project. Lessons,
-editable code, output, hints, lifetime Trail Tokens, badges, Notes, Mastery,
-Portfolio, and the next mission stay together around the existing three-column
-Learn workspace.
+**Open [the working guide](docs/CURRENT.md) first.** This is the current 160-mission Python Quest course. Double-click **Start Trailcraft.command** to learn or **Ask Trailcraft.command** to search this project. For optional practice, choose **Open practice RPG** on Home. It uses separate saves.
 
-Levels 1–89 preserve the original Python Quest course. Levels 90–100 form the
-Applied Data & Automation bridge. The selected interface is a practical
-near-black developer-tool theme with restrained red accents and no glow.
+[How the code works](docs/ARCHITECTURE.md) · [Which version is current?](docs/LINEAGE.md) · [Decisions](docs/DECISIONS.md) · [Memory](tools/memory/README.md) · [History](docs/HISTORY.md)
 
-## Requirements
+## Python Quest
 
-- Node.js 22.22.2 or newer
-- npm (included with Node.js)
+Trailcraft is a local Python learning platform for complete beginners. The
+current course has **160 missions across 19 units**, paced for roughly 1–2 hours
+of learning per week. The first 18 missions follow the computing labs: variables
+and input, expressions, and numeric calculations. Later units gradually add
+logic, loops, collections, functions, files, modules, classes, automation, and a
+cumulative practical project.
 
-Install the exact locked dependencies:
+The whole course is about **60 hours of estimated work** (3,590 minutes: 20
+minutes per lesson, 35 per checkpoint or project stage). At 1–2 hours a week
+that is roughly 7–15 months; at 5 hours a week, about 3 months.
+
+Home provides a resume point, real activity calendar, and a dedicated learning
+streak. Trail Map presents all 160 missions across four illustrated chapters and
+a searchable curriculum. Mastery brings unit progress, badges, and projects together.
+
+Each mission has **Learn**, **Practice**, and **Your task**. Learn has a read-only,
+runnable worked example. Fresh Practice and task drafts start with short comments;
+the learner writes the executable code. Existing saved drafts, including empty
+ones, remain intact. Final-project tasks retain the learner's own passing helpers.
+Only a passing independent task completes a mission or awards Trail Tokens.
+Practice drafts, task drafts, hints, and run counts are separate. The shared
+editor stays mounted while navigating all eight pages. Themes, large text,
+keyboard focus, and reduced motion remain available.
+
+Streaks count local calendar days with a successful verified Practice or task.
+Repeated successes on the same day count as one active day. Learn examples and
+failed runs do not count. Older saves retain their completions without invented
+historical dates; recorded activity starts with the next qualifying success.
+
+## First run from GitHub
+
+Use Node.js 22.22.2 or later, npm and Python 3.11 or later. Run these from the repository root.
+
+```sh
+npm ci
+npm start
+```
+
+The launcher serves the course at <http://127.0.0.1:14173> and the optional practice game at <http://127.0.0.1:8765>. Stop both with Control+C. For a new clone, the project memory index is built locally on first use. [Memory setup](tools/memory/README.md) covers optional local models. Learner saves, historical design material, recovery bundles and the search database stay on the machine where they were created.
+
+## Course-only development
+
+- Node.js 22.22.2 or newer and npm
+- Python 3 on `PATH` for the CPython verification preflight
+- A current browser with WebAssembly and module Workers
+
+The learning app itself runs Python inside the browser; it does not need a host
+Python installation. Install the locked dependencies, then start the app:
 
 ```bash
 npm ci
-```
-
-The initial install needs access to the npm registry. Playwright's browser
-binaries are also needed to run the browser test matrix; install them once with:
-
-```bash
-npx playwright install chromium firefox webkit
-```
-
-## Run locally
-
-Start the development server:
-
-```bash
 npm run dev
 ```
 
-Then open <http://127.0.0.1:4173>.
-
-To run the production build locally:
+Open <http://127.0.0.1:14173>. This is the new working address. For saves on the previous port, follow [progress recovery](docs/CURRENT.md#protect-progress).
+For a local production preview, stop the development server and run:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-The preview uses the same address. Keep the server process running while using
-the app.
+The local server must remain running. After installing dependencies and building,
+production preview serves Pyodide, its Python standard library, fonts, and app
+assets locally without internet access. The production service worker caches the app shell and previously fetched assets. Start the launcher to load the current build. Opening
+`index.html` directly with a `file://` URL is unsupported because the Worker,
+WebAssembly runtime, and security headers require local HTTP.
 
-After dependencies are installed and `npm run build` has completed, the
-production preview does not need internet access. Pyodide, its Python standard
-library, fonts, and all application assets are served from the local `dist/`
-build. There is no service worker, so the loopback HTTP server must remain
-running.
+## Saved work, migration, and recovery
 
-Opening `index.html` directly with a `file://` URL is unsupported. Trailcraft
-must be served over local HTTP so its module Worker, WebAssembly runtime, and
-required security headers work correctly.
+The browser profile and origin own the save under
+`teaching-myself:python-quest:v1` in `localStorage`. Persistence schema 4 is
+independent of curriculum version 3. Saved lessons and project lineage use stable
+keys, so changing display numbers does not attach work to another lesson.
 
-## Saved progress and resets
+To move progress between origins, open Settings → **Import saved work** in a fresh profile before starting a lesson. Choose a JSON export from the 160-mission course. The app checks the file and asks you to confirm the completion count. The import refuses to replace existing progress. Keep your original file. [Recovery details](docs/CURRENT.md#protect-progress).
 
-Progress is stored in the current browser profile for
-`http://127.0.0.1:4173` under this `localStorage` key:
+Before migrating an older save, the app preserves and verifies its exact original
+string under a separate `:legacy-original` backup key. Different originals get
+separate suffixed backup keys. Eight reviewed equivalent completions transfer
+without extra rewards. Other old notes, drafts, passing solutions, and project
+snapshots remain in the Previous Course archive. Legacy tokens and badges retain
+their provenance. New prerequisite gaps remain incomplete even when a later
+imported mission is accessible. See [the migration table](docs/overhaul/migration-table.md)
+for the full mapping and recovery procedure.
 
-```text
-teaching-myself:python-quest:v1
-```
+When storage fails, the session can continue in memory. Saving refuses to replace
+an original whose backup failed. **Export saved work** in Settings includes the
+latest in-memory drafts even when saving fails; export before leaving the page.
+A failed initial storage read requires recovering/reloading that saved work before
+new changes can overwrite it. Clearing browser site data also deletes its backups.
 
-The record includes onboarding, unlocked and completed levels, drafts, attempts,
-revealed hints, project snapshots, lifetime Trail Tokens, badges, and display settings. Using a
-different browser profile or origin creates separate progress. Clearing site
-data removes it. If browser storage is unavailable, the active in-memory session
-continues and the app shows that progress cannot be saved.
+**Reset starter** replaces only the current stage's draft after confirmation.
+Resetting current-course work clears new-course progress, drafts, and activity
+history/streaks while keeping
+imported completion credits, previous-course history, and legacy tokens/badges.
+This preserves provenance and prevents duplicate rewards for imported work.
 
-`Reset starter` restores only the current editor draft to that mission's
-starter, after confirmation. It preserves completed work, attempts, revealed
-hints, unlocked levels, Trail Tokens, and badges.
-
-`Settings` > `Reset all progress` removes the legacy local progress record after
-confirmation. It returns the app to onboarding and clears its drafts,
-snapshots, hints, attempts, completions, Trail Tokens, badges, and settings without
-clearing unrelated browser data.
-
-## Local learner threat model
-
-Learner Python runs on this device in a dedicated browser Worker. Source-policy
-checks, import and filesystem restrictions, resource quotas, timeouts, and
-Worker termination protect the beginner workflow and keep the interface
-responsive. Learner files stay inside an in-memory virtual mission workspace;
-they do not provide native access to host files.
-
-These controls are defense in depth for a trusted, local learner. They are not
-an adversarial security sandbox. Do not expose Trailcraft as a public or
-multi-tenant code-execution service, process hostile code with it, or place
-secrets in the learner runtime.
-
-## Browser support
-
-Trailcraft targets the latest two stable desktop releases of Chrome, Edge,
-Firefox, and Safari, plus the latest stable iOS Safari and Chrome Android for
-the mobile layout. It requires WebAssembly, ES modules and module Workers,
-Promises, `structuredClone`, and `localStorage`.
-
-`SharedArrayBuffer` improves stopping and timeouts but is not required; hard
-Worker termination remains available. Internet Explorer and embedded legacy
-webviews are unsupported.
-
-## Verification
-
-Format changes before reviewing the diff:
+## Static and CPython verification
 
 ```bash
-npm run format
+npm run verify:static
+# Equivalent alias:
+npm run verify
 ```
 
-The complete acceptance gate is:
+This gate runs lint, formatting checks, unit tests, packaging tests, the production
+build, asset budgets, and a production-artifact check for development QA and
+fixture payloads. It **does not run Playwright or establish browser acceptance**.
+Unit tests include the CPython curriculum preflight. To run that focused preflight
+and the current curriculum contract tests separately:
 
 ```bash
-npm ci
-npm run lint
-npm run format:check
-npm run test:unit
-npm run build
-npm run check:budgets
 npm run test:curriculum
-npm run test:offline
-npm run test:browser
-git diff --check
 ```
 
-The automated browser matrix covers desktop Chromium, Firefox, and WebKit, plus
-Pixel 5 mobile-Chromium and iPhone 13 mobile-WebKit profiles. The exhaustive
-curriculum and performance specifications run in desktop Chromium; the
-remaining compatible end-to-end specifications run across all five projects.
-These engine/device profiles do not replace manual acceptance in current stable
-Chrome, Firefox, and Safari, physical iOS Safari, or Android Chromium on a
-device or emulator where available.
+CPython checks teaching examples, practice solutions, reference solutions,
+alternatives, and targeted mistakes against the Python grader. They catch content
+and policy errors quickly; the real Pyodide Worker must also be checked in a
+browser. The app-shell JavaScript limit remains 220 KiB gzip and CSS remains
+80 KiB uncompressed. All emitted artwork together is limited to 512 KiB.
+
+The older `test:browser`, `test:browser:chromium`, and `test:offline` package scripts
+are retained as legacy Playwright entry points. They are not invoked by the
+current verification gate or the browser-control acceptance workflow.
+
+## Browser-control QA and walkthroughs
+
+Start a stable development server with hot replacement disabled during a long
+Worker audit:
+
+```bash
+TRAILCRAFT_QA_STABLE=1 npm run dev
+```
+
+Open <http://127.0.0.1:14173/?qa=1> through browser control. Run the complete
+curriculum audit for missions 1–160, then run the runtime safety checks. The audit
+executes six artifact types per mission plus 19 Study Shelf examples through the
+real isolated Python Worker: 979 jobs in total, with a downloadable JSON report. A stopped audit reports incomplete
+coverage. These development fixtures and the QA interface are excluded from the
+production build.
+
+Use isolated walkthrough progress to exercise the actual learning interface
+without changing normal `localStorage` progress:
+
+- [Fresh onboarding](http://127.0.0.1:14173/?walkthrough=fresh)
+- [Activity and seven-day streak](http://127.0.0.1:14173/?walkthrough=activity)
+- [Numeric input](http://127.0.0.1:14173/?walkthrough=numeric)
+- [Decisions](http://127.0.0.1:14173/?walkthrough=decisions)
+- [Loops](http://127.0.0.1:14173/?walkthrough=loops)
+- [Project continuation](http://127.0.0.1:14173/?walkthrough=project)
+- [Partial legacy migration](http://127.0.0.1:14173/?walkthrough=legacy-partial)
+- [Completed legacy migration](http://127.0.0.1:14173/?walkthrough=legacy-complete)
+- [Completion gaps](http://127.0.0.1:14173/?walkthrough=completion-gap)
+
+Walkthrough records are explicitly synthetic and use separate `sessionStorage`
+namespaces. Verify stage drafts, hints, failed runs and corrections, completion,
+page navigation, export, resets, archive records, and project continuation. Check
+desktop, laptop, tablet, and phone layouts, keyboard use, large text, zoom, and
+reduced motion. Offline acceptance requires a production preview with internet
+disabled while the loopback server stays available.
+
+Record the actual browser engine, viewport, performed actions, and result.
+Chromium viewport checks do not prove Safari or physical-device compatibility.
+A green static command, configured browser target, or saved report is not evidence
+that an interactive browser walkthrough was performed.
+
+## Runtime boundaries
+
+Learner code executes in a dedicated browser Worker with source-policy checks,
+restricted imports and virtual files, quotas, timeouts, and Worker termination.
+Mission files are held in memory and do not expose host files.
+`SharedArrayBuffer` improves stopping when available; hard Worker termination
+provides recovery when it is unavailable.
+
+These protections support a trusted local learner; they are not an adversarial
+multi-tenant code-execution sandbox. Keep secrets and hostile code out of this
+runtime. Supported browser targets need WebAssembly, ES modules/module Workers,
+Promises, `structuredClone`, and browser storage. Actual compatibility claims
+must follow recorded browser checks.

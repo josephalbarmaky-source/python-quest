@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-026",
+  "region": "loop-forest",
+  "order": 26,
+  "kind": "quest",
+  "title": "Digits of a Number",
+  "concepts": [
+    "while",
+    "arithmetic"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The number-moth in the hollow stump eats digits. It starts at the rightmost one and works leftward, chewing one off at a time, and it keeps the sum in a little satchel. \"A number is just a stack of digits,\" it says, \"and the stack gets shorter if you divide by ten and throw away the remainder.\" It is very smug for a moth.",
+  "brief": "Write `digit_sum(n)` that adds up the decimal digits of a whole number:\n\n- use the number's absolute value, so `digit_sum(-123)` is `6`\n- `0` has digit sum `0`\n- peel the last digit with `% 10`, add it to a running total, then drop it with `// 10`\n- keep going while there are digits left\n\n```\ndigit_sum(1234) -> 10\ndigit_sum(-507) -> 12\n```",
+  "starter_code": "def digit_sum(n):\n    \"\"\"Add up the decimal digits of a whole number.\n\n    digit_sum(1234) -> 10\n    \"\"\"\n    total = 0\n    while n > 0:\n        # TODO: add the last digit (n % 10) to total instead of counting it.\n        total = total + 1\n        n = n // 10\n    return total\n",
+  "hints": [
+    "The last digit of a number is `n % 10`; the rest of the number is `n // 10`.",
+    "Keep a `total` and shrink `n` each round - the loop ends when `n` becomes 0.",
+    "Peel the last digit with `%`, add it to the total, then shrink the number with `//`. Deal with the sign once at the start so the loop always sees a positive number."
+  ],
+  "solution": "def digit_sum(n):\n    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n = n // 10\n    return total\n",
+  "tests": [
+    {
+      "name": "adds the digits of 1234",
+      "code": "eq(digit_sum(1234), 10)"
+    },
+    {
+      "name": "a single digit is itself",
+      "code": "eq(digit_sum(7), 7)"
+    },
+    {
+      "name": "zero has no digits to add",
+      "code": "eq(digit_sum(0), 0)"
+    },
+    {
+      "name": "repeated digits",
+      "code": "eq(digit_sum(111), 3)"
+    },
+    {
+      "name": "negative numbers use their absolute value",
+      "code": "eq(digit_sum(-507), 12)",
+      "hidden": true
+    },
+    {
+      "name": "trailing zeros add nothing",
+      "code": "eq(digit_sum(1000), 1)",
+      "hidden": true
+    },
+    {
+      "name": "a big number",
+      "code": "eq(digit_sum(9876543210), 45)",
+      "hidden": true
+    },
+    {
+      "name": "returns a whole number",
+      "code": "check(isinstance(digit_sum(9), int), 'the satchel holds an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def digit_sum(n):\n    total = 0\n    while n > 0:\n        total += n % 10\n        n = n // 10\n    return total\n",
+      "reason": "never takes the absolute value, so a negative number sums to 0"
+    },
+    {
+      "code": "def digit_sum(n):\n    n = abs(n)\n    count = 0\n    while n > 0:\n        count += 1\n        n = n // 10\n    return count\n",
+      "reason": "counts the digits instead of adding them"
+    },
+    {
+      "code": "def digit_sum(n):\n    n = abs(n)\n    total = 0\n    while n >= 10:\n        total += n % 10\n        n = n // 10\n    return total\n",
+      "reason": "the loop stops before the leading digit, so it is never added"
+    }
+  ]
+}

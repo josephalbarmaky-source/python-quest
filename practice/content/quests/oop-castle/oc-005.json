@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "oc-005",
+  "region": "oop-castle",
+  "order": 5,
+  "kind": "quest",
+  "title": "Two Doors, Two Keys",
+  "concepts": [
+    "attributes",
+    "classes"
+  ],
+  "difficulty": 2,
+  "xp": 35,
+  "lore": "Two doors face each other across the corridor, identical down to the last hinge. \"Watch,\" says the locksmith. She hangs a torch on the east door, and the west door stays exactly as dark as before. \"That is the whole secret. Each object carries its own state. They were poured from the same mould and they are not the same door.\"\n\nShe hands you the keys. \"Light one. Leave the other. Then tell me both counts.\"",
+  "brief": "Define `Room` with `__init__(self, name, torches=0)` storing both attributes.\n\nThen write `two_doors()` that:\n\n1. builds `east = Room(\"East Door\", 2)` and `west = Room(\"West Door\", 2)`,\n2. hangs one extra torch on the east door with `east.torches += 1`,\n3. returns `(east.torches, west.torches)`.\n\nThe west door must not gain a torch: two objects from one class keep separate state.",
+  "starter_code": "class Room:\n    def __init__(self, name, torches=0):\n        # TODO: store the name and the torches on self.\n        self.name = name\n\n\ndef two_doors():\n    # TODO: build two rooms, add one torch to the east door, return both counts.\n    return (0, 0)\n",
+  "hints": [
+    "Two objects from one class are two separate things. Hanging a torch on one should leave the other in the dark.",
+    "`east.torches += 1` is shorthand for `east.torches = east.torches + 1`: it reads the attribute, adds one, and writes it back to that same object.",
+    "In `two_doors`, build both rooms first, then light only the east one, then `return east.torches, west.torches`. Do not reuse one room for both names."
+  ],
+  "solution": "class Room:\n    def __init__(self, name, torches=0):\n        self.name = name\n        self.torches = torches\n\n\ndef two_doors():\n    east = Room(\"East Door\", 2)\n    west = Room(\"West Door\", 2)\n    east.torches += 1\n    return east.torches, west.torches\n",
+  "tests": [
+    {
+      "name": "the east door gains a torch",
+      "code": "eq(two_doors()[0], 3)"
+    },
+    {
+      "name": "the west door keeps its two",
+      "code": "eq(two_doors()[1], 2)"
+    },
+    {
+      "name": "both counts together",
+      "code": "eq(two_doors(), (3, 2))"
+    },
+    {
+      "name": "instances do not share torches",
+      "code": "a = Room('A', 1)\nb = Room('B', 1)\na.torches += 5\neq((a.torches, b.torches), (6, 1), 'objects built from one class keep separate attributes')",
+      "hidden": true
+    },
+    {
+      "name": "torches default to zero",
+      "code": "eq(Room('Cellar').torches, 0)",
+      "hidden": true
+    },
+    {
+      "name": "names stay with their door",
+      "code": "east = Room('East', 1)\nwest = Room('West', 2)\neq((east.name, west.name), ('East', 'West'))",
+      "hidden": true
+    },
+    {
+      "name": "two_doors returns a pair",
+      "code": "result = two_doors()\ncheck(isinstance(result, tuple) and len(result) == 2, 'return a pair of torch counts')"
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0):\n        self.name = name\n        self.torches = torches\n\n\ndef two_doors():\n    room = Room(\"Door\", 2)\n    room.torches += 1\n    return room.torches, room.torches\n",
+      "reason": "returns the same room's count twice instead of keeping two doors apart"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0):\n        self.name = name\n        self.torches = 0\n\n\ndef two_doors():\n    east = Room(\"East Door\", 2)\n    west = Room(\"West Door\", 2)\n    east.torches += 1\n    return east.torches, west.torches\n",
+      "reason": "throws the torches argument away, so both doors start empty"
+    },
+    {
+      "code": "class Room:\n    def __init__(self, name, torches=0):\n        self.name = name\n\n\ndef two_doors():\n    east = Room(\"East Door\", 2)\n    west = Room(\"West Door\", 2)\n    east.torches += 1\n    return east.torches, west.torches\n",
+      "reason": "never stores torches, so += has nothing to add to"
+    }
+  ]
+}

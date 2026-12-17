@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ab-004",
+  "region": "algorithms-abyss",
+  "order": 4,
+  "kind": "quest",
+  "title": "Ranking the Shapes",
+  "concepts": ["complexity"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "Six sigils hang in the counter's workshop, each carved with a different shape of growth: a dot, a spiral that barely creeps, a straight line, a line with a comb, a square, and a flame that doubles itself. \"Alphabetical order is for libraries,\" she says. \"I want them in the order they eat my stairs: the hungriest last.\"\n\nShe taps the dot. \"This one costs the same no matter how tall the staircase. Everything else is a different appetite.\"",
+  "brief": "The recognised growth labels, from gentlest to hungriest, are:\n\n```\nO(1)  <  O(log n)  <  O(n)  <  O(n log n)  <  O(n²)  <  O(2ⁿ)\n```\n\nWrite `order_shapes(labels)`:\n\n- return a **new list** with the labels ordered from gentlest to hungriest,\n- keep duplicates (two `O(n)` entries stay two entries),\n- unknown labels go after every known one, keeping their original relative order.\n\n```python\norder_shapes(['O(n)', 'O(1)'])        -> ['O(1)', 'O(n)']\norder_shapes(['O(n)', 'strange'])     -> ['O(n)', 'strange']\n```",
+  "starter_code": "RANK = {\n    \"O(1)\": 0,\n    \"O(log n)\": 1,\n    \"O(n)\": 2,\n    \"O(n log n)\": 3,\n    \"O(n²)\": 4,\n    \"O(2ⁿ)\": 5,\n}\n\n\ndef order_shapes(labels):\n    # TODO: sort by RANK, keeping unknown labels last and stable.\n    return list(labels)\n",
+  "hints": [
+    "`sorted` accepts a `key` function: it sorts by whatever that function returns instead of by the item itself.",
+    "A dictionary lookup makes a fine key: `RANK[label]` gives the label's position. But an unknown label is not in the dict...",
+    "Use `RANK.get(label, 99)` as the key so unknown labels sort after all known ones. `sorted` is stable, so equal keys keep their original order - that is exactly the rule for duplicates and unknowns."
+  ],
+  "solution": "RANK = {\n    \"O(1)\": 0,\n    \"O(log n)\": 1,\n    \"O(n)\": 2,\n    \"O(n log n)\": 3,\n    \"O(n²)\": 4,\n    \"O(2ⁿ)\": 5,\n}\n\n\ndef order_shapes(labels):\n    return sorted(labels, key=lambda label: RANK.get(label, len(RANK)))\n",
+  "tests": [
+    {
+      "name": "constant before linear",
+      "code": "eq(order_shapes(['O(n)', 'O(1)']), ['O(1)', 'O(n)'])"
+    },
+    {
+      "name": "all six in order",
+      "code": "eq(order_shapes(['O(2ⁿ)', 'O(n²)', 'O(1)', 'O(n log n)', 'O(log n)', 'O(n)']), ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'])"
+    },
+    {
+      "name": "an empty list stays empty",
+      "code": "eq(order_shapes([]), [])"
+    },
+    {
+      "name": "duplicates are kept",
+      "code": "eq(order_shapes(['O(n)', 'O(n)', 'O(1)']), ['O(1)', 'O(n)', 'O(n)'])",
+      "hidden": true
+    },
+    {
+      "name": "unknown labels go last, in their own order",
+      "code": "eq(order_shapes(['O(n)', 'weird', 'O(1)', 'other']), ['O(1)', 'O(n)', 'weird', 'other'])",
+      "hidden": true
+    },
+    {
+      "name": "a new list is returned",
+      "code": "original = ['O(n)', 'O(1)']\nresult = order_shapes(original)\neq(original, ['O(n)', 'O(1)'], 'do not sort the input in place')\ncheck(result is not original, 'return a new list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "RANK = {\"O(1)\": 0, \"O(log n)\": 1, \"O(n)\": 2, \"O(n log n)\": 3, \"O(n²)\": 4, \"O(2ⁿ)\": 5}\n\n\ndef order_shapes(labels):\n    return sorted(labels)\n",
+      "reason": "sorts alphabetically, which puts O(2ⁿ) near the front instead of last"
+    },
+    {
+      "code": "RANK = {\"O(1)\": 0, \"O(log n)\": 1, \"O(n)\": 2, \"O(n log n)\": 3, \"O(n²)\": 4, \"O(2ⁿ)\": 5}\n\n\ndef order_shapes(labels):\n    return sorted(labels, key=lambda label: RANK.get(label, 0), reverse=True)\n",
+      "reason": "reversed: the hungriest shape comes first, and unknown labels sneak to the front"
+    },
+    {
+      "code": "RANK = {\"O(1)\": 0, \"O(log n)\": 1, \"O(n)\": 2, \"O(n log n)\": 3, \"O(n²)\": 4, \"O(2ⁿ)\": 5}\n\n\ndef order_shapes(labels):\n    return sorted([label for label in labels if label in RANK], key=lambda label: RANK[label])\n",
+      "reason": "drops unknown labels instead of keeping them at the end"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "ff-041",
+  "region": "function-forge",
+  "order": 41,
+  "kind": "quest",
+  "title": "The Nameless Blade",
+  "concepts": ["lambdas"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "The Nameless Blade rack keeps the Forge's strangest weapons: perfect edges with no name stamped on the hilt. A smith pulls one out and it hums, eager and anonymous. \"Every spell here was written in a single breath,\" she says. \"No `def`, no name – just an expression that becomes a function the moment you look at it.\"\n\nShe sets three hilts on the anvil. \"Give them names and they will cut. Leave them nameless and they are only sharp ideas.\"",
+  "brief": "The nameless blades are lambda expressions. Assign one to each of these names:\n\n- `add_one` – takes `x` and returns `x + 1`\n- `square` – takes `n` and returns `n * n`\n- `classify` – takes `n` and returns `\"even\"` when `n` is even, otherwise `\"odd\"`\n\nA lambda is just a function expression: `lambda x: x + 1` means the same thing as a one-line function returning `x + 1`. The part before the colon is the parameter list; the part after is a single expression that is returned automatically – no `return` keyword.\n\nWrite all three as lambdas assigned to their names.",
+  "starter_code": "# The Nameless Blade: write each spell as a lambda expression.\n\nadd_one = None  # TODO: a lambda that adds one to x\nsquare = None  # TODO: a lambda that squares n\nclassify = None  # TODO: a lambda returning \"even\" or \"odd\"\n",
+  "hints": [
+    "A lambda is an expression, not a statement. `lambda x: x + 1` evaluates to a function; assigning it to `add_one` gives that function a name you can call later.",
+    "Inside a lambda there is no `return`: the expression after the colon is the return value. `lambda n: n * n` is the whole squaring spell.",
+    "For `classify`, a conditional expression fits in one line: `\"even\" if n % 2 == 0 else \"odd\"`. Then assign it: `classify = lambda n: ...`."
+  ],
+  "solution": "add_one = lambda x: x + 1\nsquare = lambda n: n * n\nclassify = lambda n: \"even\" if n % 2 == 0 else \"odd\"\n",
+  "tests": [
+    {"name": "adds one", "code": "eq(add_one(2), 3)\neq(add_one(0), 1)"},
+    {"name": "squares", "code": "eq(square(3), 9)\neq(square(5), 25)"},
+    {"name": "calls evens even", "code": "eq(classify(4), 'even')\neq(classify(0), 'even')"},
+    {"name": "calls odds odd", "code": "eq(classify(5), 'odd')\neq(classify(-3), 'odd')"},
+    {"name": "the blades are callable", "code": "check(callable(add_one), 'add_one should be a function')\ncheck(callable(square), 'square should be a function')\ncheck(callable(classify), 'classify should be a function')"},
+    {"name": "negatives and fractions", "code": "eq(add_one(-5), -4)\neq(add_one(0.5), 1.5)\neq(square(-4), 16)\neq(classify(-2), 'even')", "hidden": true},
+    {"name": "zero and big values", "code": "eq(square(0), 0)\neq(square(12), 144)\neq(add_one(41), 42)\neq(classify(0), 'even')", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "add_one = lambda x: print(x + 1)\nsquare = lambda n: n * n\nclassify = lambda n: \"even\" if n % 2 == 0 else \"odd\"\n",
+      "reason": "prints instead of returning, so add_one(2) is None"
+    },
+    {
+      "code": "add_one = lambda x: x + 1\nsquare = lambda n: n * 2\nclassify = lambda n: \"even\" if n % 2 == 0 else \"odd\"\n",
+      "reason": "doubles instead of squaring"
+    },
+    {
+      "code": "add_one = lambda x: x + 1\nsquare = lambda n: n * n\nclassify = lambda n: \"odd\" if n % 2 == 0 else \"even\"\n",
+      "reason": "the branches are swapped, so even numbers get called odd"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "vv-048",
+  "region": "variables-village",
+  "order": 48,
+  "kind": "quest",
+  "title": "Putting Things in Order",
+  "concepts": ["lists", "sorting"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The library of Variables Village has a shelf problem: the scrolls are piled in whatever order they were returned, and the librarian has stopped pretending that is fine. \"Sorted\", she explains, \"does not mean the same thing as sort. One makes a tidy new pile. The other rummages through the pile you already have.\"\n\nShe needs both today. One shelf should be reordered into a fresh list, lowest to highest, without disturbing the original pile. The other should be turned over in place, highest first, so the most valuable scrolls sit on top.",
+  "brief": "Write two functions for the librarian.\n\n- `ranked(scores)` returns a **new** list with the values sorted from lowest to highest. The input list must not change.\n- `ranked_in_place(scores)` sorts the given list itself from highest to lowest and returns it.\n\n```python\nnumbers = [3, 1, 2]\nranked(numbers)        # [1, 2, 3], numbers is still [3, 1, 2]\nranked_in_place(numbers)  # [3, 2, 1], numbers is now [3, 2, 1]\n```\n\nDo not print anything.",
+  "starter_code": "def ranked(scores):\n    # TODO: sort a copy, lowest first, and leave scores alone.\n    scores.sort()\n    return scores\n\n\ndef ranked_in_place(scores):\n    # TODO: sort the list itself, highest first, and return it.\n    return sorted(scores, reverse=True)\n",
+  "hints": [
+    "Two tools look similar: `sorted(scores)` builds a new list, while `scores.sort()` rearranges the list you already have.",
+    "`sorted(scores)` can take `reverse=True` too, but the in-place job must use `scores.sort(reverse=True)` so the original object changes.",
+    "For `ranked`, return `sorted(scores)`. For `ranked_in_place`, call `scores.sort(reverse=True)` first, then `return scores`."
+  ],
+  "solution": "def ranked(scores):\n    return sorted(scores)\n\n\ndef ranked_in_place(scores):\n    scores.sort(reverse=True)\n    return scores\n",
+  "tests": [
+    {
+      "name": "ranked sorts lowest first",
+      "code": "eq(ranked([3, 1, 2]), [1, 2, 3])"
+    },
+    {
+      "name": "ranked leaves the input alone",
+      "code": "scores = [3, 1, 2]\nranked(scores)\neq(scores, [3, 1, 2])"
+    },
+    {
+      "name": "ranked handles duplicates",
+      "code": "eq(ranked([2, 2, 1]), [1, 2, 2])",
+      "hidden": true
+    },
+    {
+      "name": "ranked of an empty list",
+      "code": "eq(ranked([]), [])",
+      "hidden": true
+    },
+    {
+      "name": "ranked sorts words alphabetically",
+      "code": "eq(ranked(['pear', 'apple']), ['apple', 'pear'])"
+    },
+    {
+      "name": "ranked_in_place sorts highest first",
+      "code": "scores = [3, 1, 2]\neq(ranked_in_place(scores), [3, 2, 1])"
+    },
+    {
+      "name": "ranked_in_place changes the original list",
+      "code": "scores = [3, 1, 2]\nranked_in_place(scores)\neq(scores, [3, 2, 1])"
+    },
+    {
+      "name": "ranked_in_place returns the same list",
+      "code": "scores = [1, 2]\ncheck(ranked_in_place(scores) is scores, 'return the list you sorted, not a copy')",
+      "hidden": true
+    },
+    {
+      "name": "ranked_in_place of an empty list",
+      "code": "eq(ranked_in_place([]), [])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def ranked(scores):\n    scores.sort()\n    return scores\n\n\ndef ranked_in_place(scores):\n    scores.sort(reverse=True)\n    return scores\n",
+      "reason": "sorts the caller's list in ranked - the brief says the input must not change"
+    },
+    {
+      "code": "def ranked(scores):\n    return sorted(scores, reverse=True)\n\n\ndef ranked_in_place(scores):\n    scores.sort(reverse=True)\n    return scores\n",
+      "reason": "sorts ranked highest first instead of lowest first"
+    },
+    {
+      "code": "def ranked(scores):\n    return sorted(scores)\n\n\ndef ranked_in_place(scores):\n    return sorted(scores, reverse=True)\n",
+      "reason": "returns a sorted copy from ranked_in_place, so the original list is never reordered"
+    }
+  ]
+}

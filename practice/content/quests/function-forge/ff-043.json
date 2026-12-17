@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "id": "ff-043",
+  "region": "function-forge",
+  "order": 43,
+  "kind": "quest",
+  "title": "Mapping the Herd",
+  "concepts": ["higher-order functions", "lambdas", "lists"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Forge keeps a herd of iron oxen, and every morning someone has to polish them. Polishing is the same spell applied to every ox, so the smiths use `map`: one function, one herd, one pass.\n\nThe only catch: `map` hands back a lazy iterator, not a list. The oxen do not line up until you ask them to.",
+  "brief": "`map(fn, values)` applies one function to every item of a herd and returns a lazy iterator. The Forge wants real lists, so wrap each result in `list(...)`.\n\nWrite:\n\n- `shout_all(words)` – a list where every word is uppercased, built with `map(str.upper, words)`.\n- `square_all(nums)` – a list of each number squared, built with `map` and a `lambda`.\n- `lengths(words)` – a list of each word's length, built with `map(len, words)`.\n\nEvery function returns a list; an empty input gives an empty list.",
+  "starter_code": "def shout_all(words):\n    # TODO: map str.upper over the words and turn the result into a list.\n    pass\n\n\ndef square_all(nums):\n    # TODO: map a lambda that squares each number.\n    pass\n\n\ndef lengths(words):\n    # TODO: map len over the words.\n    pass\n",
+  "hints": [
+    "`map` is lazy: `map(str.upper, words)` is an iterator that shouts one word at a time. `list(...)` pulls the whole herd out at once.",
+    "`map` takes a function and one iterable: `map(str.upper, [\"a\", \"b\"])`. The function must take exactly one argument.",
+    "Squares need a lambda: `map(lambda n: n * n, nums)`. Lengths already have a function: `map(len, words)`."
+  ],
+  "solution": "def shout_all(words):\n    return list(map(str.upper, words))\n\n\ndef square_all(nums):\n    return list(map(lambda n: n * n, nums))\n\n\ndef lengths(words):\n    return list(map(len, words))\n",
+  "tests": [
+    {"name": "shouts every word", "code": "eq(shout_all(['forge', 'anvil']), ['FORGE', 'ANVIL'])"},
+    {"name": "squares every number", "code": "eq(square_all([2, 3, 4]), [4, 9, 16])"},
+    {"name": "measures every word", "code": "eq(lengths(['forge', 'an', 'x']), [5, 2, 1])"},
+    {"name": "the results are lists", "code": "check(isinstance(shout_all(['a']), list), 'shout_all should return a list')\ncheck(isinstance(square_all([1]), list), 'square_all should return a list')\ncheck(isinstance(lengths(['a']), list), 'lengths should return a list')"},
+    {"name": "empty herds", "code": "eq(shout_all([]), [])\neq(square_all([]), [])\neq(lengths([]), [])"},
+    {"name": "squares lose the sign", "code": "eq(square_all([-2, 0, 5]), [4, 0, 25])", "hidden": true},
+    {"name": "the herd is not changed", "code": "words = ['MiXeD', 'Case']\neq(shout_all(words), ['MIXED', 'CASE'])\neq(words, ['MiXeD', 'Case'])", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def shout_all(words):\n    return map(str.upper, words)\n\n\ndef square_all(nums):\n    return map(lambda n: n * n, nums)\n\n\ndef lengths(words):\n    return map(len, words)\n",
+      "reason": "returns lazy map iterators instead of lists"
+    },
+    {
+      "code": "def shout_all(words):\n    return list(map(str.upper, words))\n\n\ndef square_all(nums):\n    return list(map(lambda n: n + n, nums))\n\n\ndef lengths(words):\n    return list(map(len, words))\n",
+      "reason": "adds each number to itself instead of squaring it"
+    },
+    {
+      "code": "def shout_all(words):\n    return list(map(str.upper, words))\n\n\ndef square_all(nums):\n    return list(map(lambda n: n * n, nums))\n\n\ndef lengths(words):\n    return [len(words)]\n",
+      "reason": "measures the herd once instead of measuring each word"
+    },
+    {
+      "code": "def shout_all(words):\n    return list(map(str.capitalize, words))\n\n\ndef square_all(nums):\n    return list(map(lambda n: n * n, nums))\n\n\ndef lengths(words):\n    return list(map(len, words))\n",
+      "reason": "capitalises each word instead of uppercasing it"
+    }
+  ]
+}

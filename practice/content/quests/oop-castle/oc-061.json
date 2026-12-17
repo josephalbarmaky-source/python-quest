@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "oc-061",
+  "region": "oop-castle",
+  "order": 61,
+  "kind": "quest",
+  "title": "Adding Relics",
+  "concepts": ["operator overloading"],
+  "difficulty": 4,
+  "xp": 60,
+  "lore": "The castle treasury has a pile of gold and a very old abacus, and the treasurer wants to write `gold_a + gold_b` without explaining to anyone what a `Gold` is. \"The plus sign is not magic,\" she says. \"It asks the left object for `__add__`. If your object can add, `+` works. If it cannot, the castle falls back to explaining that you cannot add two vaults, which is the sort of thing that wastes a whole afternoon.\"\n\nShe flips a coin. \"One rule. Adding two piles must not *change* either pile. It makes a third pile. I do not want my left vault to grow because someone did arithmetic near it.\"",
+  "brief": "The `Gold` class stores an amount. Add `__add__(self, other)`:\n\n- it returns a **new** `Gold` whose amount is the sum,\n- it does **not** change `self` or `other`.\n\n```python\n(Gold(3) + Gold(4)).amount   # 7\na = Gold(3)\nb = Gold(4)\na + b\na.amount                    # still 3\n```",
+  "starter_code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __add__(self, other):\n        # TODO: return a NEW Gold, do not mutate\n        self.amount += other.amount\n        return self\n",
+  "hints": [
+    "`a + b` calls `a.__add__(b)`. The return value is what `+` evaluates to.",
+    "Build the answer: `Gold(self.amount + other.amount)` - a fresh object.",
+    "Do not write to `self.amount`: the piles are not supposed to change when added."
+  ],
+  "solution": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __add__(self, other):\n        return Gold(self.amount + other.amount)\n",
+  "tests": [
+    {
+      "name": "two piles add",
+      "code": "eq((Gold(3) + Gold(4)).amount, 7)"
+    },
+    {
+      "name": "neither pile changes",
+      "code": "a = Gold(3)\nb = Gold(4)\na + b\neq((a.amount, b.amount), (3, 4))"
+    },
+    {
+      "name": "the result is a new pile",
+      "code": "a = Gold(3)\nb = Gold(4)\nc = a + b\ncheck(c is not a and c is not b, 'the sum is a new Gold')"
+    },
+    {
+      "name": "adding zero",
+      "code": "eq((Gold(0) + Gold(5)).amount, 5)",
+      "hidden": true
+    },
+    {
+      "name": "the sum is a Gold",
+      "code": "check(isinstance(Gold(1) + Gold(2), Gold), 'return a Gold instance')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __add__(self, other):\n        self.amount += other.amount\n        return self\n",
+      "reason": "mutates the left pile and returns it, so adding changes the original"
+    },
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __add__(self, other):\n        return self.amount + other.amount\n",
+      "reason": "returns a plain number, not a Gold - (a + b).amount fails"
+    },
+    {
+      "code": "class Gold:\n    def __init__(self, amount):\n        self.amount = amount\n\n    def __add__(self, other):\n        return str(self.amount + other.amount)\n",
+      "reason": "returns a string instead of a Gold"
+    }
+  ]
+}

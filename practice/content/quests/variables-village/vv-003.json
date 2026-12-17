@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "vv-003",
+  "region": "variables-village",
+  "order": 3,
+  "kind": "quest",
+  "title": "The Quoted Scroll",
+  "concepts": [
+    "strings",
+    "concatenation"
+  ],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The village scribe, a brisk woman named Marrow, keeps the Quoted Scroll in two halves: one under her teacup, one pinned to the wall by a very old scone. Both halves are strings, and neither means much alone. \"Glue them,\" she says, handing you a pot of punctuation. \"With a space. The space is the whole point.\"\n\nIn Variables Village, joining strings is called concatenation, and the glue is the humble plus sign. Mind the gaps: Python will happily mash two words into one unreadable word if you let it.",
+  "brief": "Two string variables are already waiting for you:\n\n```python\nleft = \"The moon\"\nright = \"is a coin\"\n```\n\nJoin them into a single string stored in `scroll`, with exactly one space between the two fragments, so it reads:\n\n```\nThe moon is a coin\n```\n\nUse the `+` operator. Do not print anything.",
+  "starter_code": "left = \"The moon\"\nright = \"is a coin\"\n\n# TODO: join the two fragments into one scroll, with a single space between them.\nscroll = \"\"\n",
+  "hints": [
+    "You have two strings and a plus sign. `left + right` puts the last letter of `left` right next to the first letter of `right` — no gap appears by itself.",
+    "`+` on strings glues them end to end. To keep a space between them, glue a space in too: `a + \" \" + b`.",
+    "Build the scroll in one expression: `left`, then a string containing one space, then `right`. Check that the result has no double space and no trailing space."
+  ],
+  "solution": "left = \"The moon\"\nright = \"is a coin\"\n\nscroll = left + \" \" + right\n",
+  "tests": [
+    {
+      "name": "the scroll is joined",
+      "code": "eq(scroll, 'The moon is a coin', 'scroll should read exactly: The moon is a coin')"
+    },
+    {
+      "name": "the fragments keep their order",
+      "code": "check(scroll.startswith('The moon') and scroll.endswith('is a coin'), 'left should come first, then right')"
+    },
+    {
+      "name": "the length includes the spaces",
+      "code": "eq(len(scroll), 18, 'the joined scroll should be 18 characters long')"
+    },
+    {
+      "name": "exactly one space between the halves",
+      "code": "eq(scroll.count(' '), 4, 'there should be single spaces only: no doubles, no missing gap')",
+      "hidden": true
+    },
+    {
+      "name": "the scroll is a string",
+      "code": "check(isinstance(scroll, str), 'scroll should be a string')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest only builds a string, it should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "left = \"The moon\"\nright = \"is a coin\"\n\nscroll = left + right\n",
+      "reason": "no space: the two fragments are mashed together"
+    },
+    {
+      "code": "left = \"The moon\"\nright = \"is a coin\"\n\nscroll = left + \" \" + right + \" \"\n",
+      "reason": "trailing space after the second fragment"
+    },
+    {
+      "code": "left = \"The moon\"\nright = \"is a coin\"\n\nscroll = \"left\" + \" \" + \"right\"\n",
+      "reason": "quotes around the variable names make the literal words, not the values they hold"
+    }
+  ]
+}

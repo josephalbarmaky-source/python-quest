@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-042",
+  "region": "loop-forest",
+  "order": 42,
+  "kind": "quest",
+  "title": "Group the Herbs",
+  "concepts": ["hash maps", "for", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The herb carts come up the forest path in bundles: a name and a shelf, a name and a shelf. By noon the shelves are a mess and the cook is shouting, so the ranger hands you the sorting shed and a chalkboard. Every shelf needs its own column, and the herbs on it should stand in the order they arrived.\n\n\"You cannot hang a herb on a shelf that is not there yet,\" she says. \"So the first one builds the shelf. After that, everyone just climbs on. And mind you - two bundles of mint are two bundles of mint, not one.\"",
+  "brief": "Write `group_herbs(bundles)`:\n\n- `bundles` is a list of `(name, shelf)` tuples.\n- Return a dict mapping each `shelf` to the list of `name`s that arrived for it, **in arrival order**.\n- Return `{}` for an empty list.\n- Do not change `bundles`.\n\n```python\ngroup_herbs([(\"mint\", \"kitchen\"), (\"fern\", \"garden\"), (\"sage\", \"kitchen\")])\n-> {\"kitchen\": [\"mint\", \"sage\"], \"garden\": [\"fern\"]}\n```",
+  "starter_code": "def group_herbs(bundles):\n    \"\"\"Group herb names by shelf, keeping arrival order.\n\n    group_herbs([(\"mint\", \"kitchen\"), (\"fern\", \"garden\"), (\"sage\", \"kitchen\")])\n        -> {\"kitchen\": [\"mint\", \"sage\"], \"garden\": [\"fern\"]}\n    \"\"\"\n    shelves = {}\n    for name, shelf in bundles:\n        # TODO: get the list for this shelf, creating it on first arrival,\n        # then add the name to it.\n        pass\n    return shelves\n",
+  "hints": [
+    "A shelf holds many herbs, so each dict value is a list, not a number. The tricky part is the very first herb on a shelf: there is no list to append to yet.",
+    "`shelves.setdefault(shelf, [])` returns the existing list for that shelf, or creates `[]`, stores it, and returns it. Either way you get a list you can append to.",
+    "Without setdefault: `if shelf not in shelves: shelves[shelf] = []` and then `shelves[shelf].append(name)`. Both statements run for every bundle, in arrival order."
+  ],
+  "solution": "def group_herbs(bundles):\n    shelves = {}\n    for name, shelf in bundles:\n        if shelf not in shelves:\n            shelves[shelf] = []\n        shelves[shelf].append(name)\n    return shelves\n",
+  "tests": [
+    {
+      "name": "herbs are grouped by shelf",
+      "code": "eq(group_herbs([('mint', 'kitchen'), ('fern', 'garden'), ('sage', 'kitchen')]), {'kitchen': ['mint', 'sage'], 'garden': ['fern']})"
+    },
+    {
+      "name": "no bundles, no shelves",
+      "code": "eq(group_herbs([]), {})"
+    },
+    {
+      "name": "a shelf keeps arrival order",
+      "code": "eq(group_herbs([('b', 'x'), ('a', 'x')]), {'x': ['b', 'a']})"
+    },
+    {
+      "name": "each herb on its own shelf",
+      "code": "eq(group_herbs([('a', 'x'), ('b', 'y')]), {'x': ['a'], 'y': ['b']})"
+    },
+    {
+      "name": "many shelves interleave",
+      "code": "eq(group_herbs([('a', 'x'), ('b', 'y'), ('c', 'x'), ('d', 'z')]), {'x': ['a', 'c'], 'y': ['b'], 'z': ['d']})"
+    },
+    {
+      "name": "a repeated name is kept twice",
+      "code": "eq(group_herbs([('mint', 'x'), ('mint', 'x')]), {'x': ['mint', 'mint']})",
+      "hidden": true
+    },
+    {
+      "name": "the bundles are unchanged",
+      "code": "bundles = [('mint', 'kitchen')]\ngroup_herbs(bundles)\neq(bundles, [('mint', 'kitchen')])",
+      "hidden": true
+    },
+    {
+      "name": "every shelf holds a list",
+      "code": "result = group_herbs([('a', 'x')])\ncheck(isinstance(result, dict), 'return a dict')\ncheck(isinstance(result['x'], list), 'each shelf holds a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def group_herbs(bundles):\n    shelves = {}\n    for name, shelf in bundles:\n        shelves[shelf] = [name]\n    return shelves\n",
+      "reason": "replaces the shelf's list each time, so only the last herb on each shelf survives"
+    },
+    {
+      "code": "def group_herbs(bundles):\n    shelves = {}\n    for name, shelf in bundles:\n        shelves[shelf].append(name)\n    return shelves\n",
+      "reason": "appends to a shelf that was never created - the first bundle raises KeyError"
+    },
+    {
+      "code": "def group_herbs(bundles):\n    shelves = {}\n    for name, shelf in bundles:\n        shelves.setdefault(name, []).append(shelf)\n    return shelves\n",
+      "reason": "groups by herb name instead of shelf - the keys and the list contents are swapped"
+    },
+    {
+      "code": "def group_herbs(bundles):\n    shelves = {}\n    for name, shelf in bundles:\n        shelves[shelf] = shelves.get(shelf, 0) + 1\n    return shelves\n",
+      "reason": "counts the herbs per shelf instead of collecting their names"
+    }
+  ]
+}

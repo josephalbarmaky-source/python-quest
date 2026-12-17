@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "lf-048",
+  "region": "loop-forest",
+  "order": 48,
+  "kind": "quest",
+  "title": "The Longest Word",
+  "concepts": ["for", "strings"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The elder of the word-grove speaks in sentences that arrive one word at a time, and she has one question for every visitor: of all the words I said, which was the longest? She does not want the length. She wants the word itself. And if two words tie, she wants the one she said first - she is old, and order is the only memory she trusts.\n\n\"Do not collect them all and sort them,\" she warns. \"That is a young creature's answer. Hold one candidate. When a word arrives, measure it against the candidate. If it is longer, it takes the crown. If it is merely as long, it keeps its seat. At the end, the one still wearing the crown is your answer.\"",
+  "brief": "Write `longest_word(words)`:\n\n- `words` is a list of strings.\n- Return the longest word.\n- On a tie, return the word that appears **first**.\n- Return `None` for an empty list.\n- Do not change `words`.\n\n```python\nlongest_word([\"oak\", \"willow\", \"fern\"]) -> \"willow\"\n```",
+  "starter_code": "def longest_word(words):\n    \"\"\"Return the longest word; a tie keeps the first; empty gives None.\n\n    longest_word([\"oak\", \"willow\", \"fern\"]) -> \"willow\"\n    \"\"\"\n    best = None\n    for word in words:\n        # TODO: if this word is longer than the best so far,\n        # it takes the crown. What about the very first word?\n        pass\n    return best\n",
+  "hints": [
+    "You are not collecting words - you are holding one candidate and replacing it only when something strictly better arrives.",
+    "`len(word)` measures a word. Compare each word's length with `len(best)` - but the first round has no best yet, so guard that case instead of comparing with None.",
+    "The update is `if best is None or len(word) > len(best): best = word`. Strict `>` is the whole tie rule: an equally long word never steals the crown."
+  ],
+  "solution": "def longest_word(words):\n    best = None\n    for word in words:\n        if best is None or len(word) > len(best):\n            best = word\n    return best\n",
+  "tests": [
+    {
+      "name": "the longest word wins",
+      "code": "eq(longest_word(['oak', 'willow', 'fern']), 'willow')"
+    },
+    {
+      "name": "no words, no answer",
+      "code": "eq(longest_word([]), None)"
+    },
+    {
+      "name": "one word",
+      "code": "eq(longest_word(['oak']), 'oak')"
+    },
+    {
+      "name": "a tie keeps the first",
+      "code": "eq(longest_word(['moss', 'fern', 'oaks']), 'moss')",
+      "hidden": true
+    },
+    {
+      "name": "a later, longer word can win",
+      "code": "eq(longest_word(['a', 'bb', 'ccc']), 'ccc')",
+      "hidden": true
+    },
+    {
+      "name": "the best is not always the neighbour",
+      "code": "eq(longest_word(['willow', 'a', 'bb']), 'willow')",
+      "hidden": true
+    },
+    {
+      "name": "the words are unchanged",
+      "code": "words = ['oak', 'willow']\nlongest_word(words)\neq(words, ['oak', 'willow'])",
+      "hidden": true
+    },
+    {
+      "name": "the answer is a string",
+      "code": "check(isinstance(longest_word(['ab']), str), 'return the word, not its length')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def longest_word(words):\n    best = words[0]\n    for word in words:\n        if len(word) > len(best):\n            best = word\n    return best\n",
+      "reason": "starts from words[0] - an empty list raises IndexError instead of returning None"
+    },
+    {
+      "code": "def longest_word(words):\n    best = None\n    for word in words:\n        if best is None or len(word) >= len(best):\n            best = word\n    return best\n",
+      "reason": "uses >=, so a later word steals the crown on a tie"
+    },
+    {
+      "code": "def longest_word(words):\n    if not words:\n        return None\n    best = words[0]\n    for index in range(1, len(words)):\n        if len(words[index]) > len(words[index - 1]):\n            best = words[index]\n    return best\n",
+      "reason": "compares each word with its neighbour instead of the best so far - a long word early on gets forgotten"
+    },
+    {
+      "code": "def longest_word(words):\n    best = None\n    for word in words:\n        if best is None or len(word) > len(best):\n            best = word\n    return len(best)\n",
+      "reason": "returns the length of the winner instead of the word itself (and crashes on an empty list)"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "oc-050",
+  "region": "oop-castle",
+  "order": 50,
+  "kind": "boss",
+  "title": "The Disinherited Duke",
+  "concepts": ["inheritance", "super", "polymorphism", "mro"],
+  "difficulty": 4,
+  "xp": 200,
+  "lore": "The Disinherited Duke has been telling everyone at court that he is a Guard, a Cook and a Steward all at once. He has the sash of a Guard, the ladle of a Cook and the ledger of a Steward, and he has the confidence of someone who has never been asked to prove it. Today the castle is asking.\n\n\"Lineage is not a costume,\" the steward says. \"`isinstance` does not check your sash. It walks the family tree. And the Duke's tree is very short: Duke, Staff, object. Assemble the payroll for the real staff, and audit the Duke while you are at it. Politely. He is still family.\"",
+  "brief": "Build the castle staff:\n\n**`Staff(name, wage)`**\n- `daily_report()` returns `\"<name> does staff things.\"`,\n- `pay()` returns the wage.\n\n**`Guard`, `Cook`, `Steward`** override `daily_report()`:\n- Guard: `\"<name> guards the gate.\"`\n- Cook: `\"<name> cooks the feast.\"`\n- Steward: `\"<name> keeps the books.\"`\n\nEach also overrides `pay()` using `super().pay()` plus a bonus: Guard +5, Cook +2, Steward +10.\n\n**Helpers**\n- `reports(staff)` - list of every member's `daily_report()`.\n- `payroll(staff)` - sum of every member's `pay()`.\n- `audit(obj)` - `{\"guard\": isinstance(obj, Guard), \"cook\": isinstance(obj, Cook), \"steward\": isinstance(obj, Steward), \"lineage\": [class names from type(obj).__mro__]}`.\n\n`Duke(name, wage)` inherits `Staff` and claims all three roles - the audit is the polite way to check.\n\n```python\npayroll([Guard('A', 10), Cook('B', 8), Steward('C', 12)])  # 10+5 + 8+2 + 12+10 = 47\naudit(Duke('Duke', 100))[\"lineage\"]  # ['Duke', 'Staff', 'object']\n```",
+  "starter_code": "class Staff:\n    def __init__(self, name, wage):\n        self.name = name\n        self.wage = wage\n\n    def daily_report(self):\n        return f\"{self.name} does staff things.\"\n\n    def pay(self):\n        return self.wage\n\n\nclass Guard(Staff):\n    def daily_report(self):\n        # TODO\n        return \"\"\n\n\nclass Cook(Staff):\n    def daily_report(self):\n        # TODO\n        return \"\"\n\n\nclass Steward(Staff):\n    def daily_report(self):\n        # TODO\n        return \"\"\n\n\nclass Duke(Staff):\n    def claim(self):\n        return \"I am a Guard, a Cook and a Steward!\"\n\n\ndef reports(staff):\n    # TODO\n    return []\n\n\ndef payroll(staff):\n    # TODO\n    return 0\n\n\ndef audit(obj):\n    # TODO\n    return {}\n",
+  "hints": [
+    "Each subclass changes one sentence. Keep the f-string shape and swap the verb.",
+    "In each `pay`, call `super().pay()` first and add the bonus - that is inheritance doing its job.",
+    "`audit` is four expressions: three isinstance checks and one list comprehension over `type(obj).__mro__`."
+  ],
+  "solution": "class Staff:\n    def __init__(self, name, wage):\n        self.name = name\n        self.wage = wage\n\n    def daily_report(self):\n        return f\"{self.name} does staff things.\"\n\n    def pay(self):\n        return self.wage\n\n\nclass Guard(Staff):\n    def daily_report(self):\n        return f\"{self.name} guards the gate.\"\n\n    def pay(self):\n        return super().pay() + 5\n\n\nclass Cook(Staff):\n    def daily_report(self):\n        return f\"{self.name} cooks the feast.\"\n\n    def pay(self):\n        return super().pay() + 2\n\n\nclass Steward(Staff):\n    def daily_report(self):\n        return f\"{self.name} keeps the books.\"\n\n    def pay(self):\n        return super().pay() + 10\n\n\nclass Duke(Staff):\n    def claim(self):\n        return \"I am a Guard, a Cook and a Steward!\"\n\n\ndef reports(staff):\n    return [member.daily_report() for member in staff]\n\n\ndef payroll(staff):\n    return sum(member.pay() for member in staff)\n\n\ndef audit(obj):\n    return {\n        \"guard\": isinstance(obj, Guard),\n        \"cook\": isinstance(obj, Cook),\n        \"steward\": isinstance(obj, Steward),\n        \"lineage\": [klass.__name__ for klass in type(obj).__mro__],\n    }\n",
+  "tests": [
+    {
+      "name": "every report is in order",
+      "code": "staff = [Guard('A', 10), Cook('B', 8), Steward('C', 12)]\neq(reports(staff), ['A guards the gate.', 'B cooks the feast.', 'C keeps the books.'])"
+    },
+    {
+      "name": "the payroll adds the bonuses",
+      "code": "eq(payroll([Guard('A', 10), Cook('B', 8), Steward('C', 12)]), 47)"
+    },
+    {
+      "name": "the duke's lineage is short",
+      "code": "duke = Duke('Duke', 100)\neq(audit(duke), {'guard': False, 'cook': False, 'steward': False, 'lineage': ['Duke', 'Staff', 'object']})"
+    },
+    {
+      "name": "a guard is staff",
+      "code": "check(isinstance(Guard('A', 1), Staff))"
+    },
+    {
+      "name": "the audit of a real guard",
+      "code": "report = audit(Guard('A', 1))\neq((report['guard'], report['cook'], report['steward']), (True, False, False))\neq(report['lineage'], ['Guard', 'Staff', 'object'])",
+      "hidden": true
+    },
+    {
+      "name": "the duke still gets paid as staff",
+      "code": "eq(Duke('Duke', 100).pay(), 100, 'the Duke inherits Staff.pay - no bonus')",
+      "hidden": true
+    },
+    {
+      "name": "a new staff member joins polymorphically",
+      "code": "class Jester(Staff):\n    def daily_report(self):\n        return f'{self.name} juggles.'\n    def pay(self):\n        return super().pay() + 1\nstaff = [Guard('A', 10), Jester('J', 4)]\neq(reports(staff), ['A guards the gate.', 'J juggles.'])\neq(payroll(staff), 20)",
+      "hidden": true
+    },
+    {
+      "name": "an empty staff is cheap",
+      "code": "eq((reports([]), payroll([])), ([], 0))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Staff:\n    def __init__(self, name, wage):\n        self.name = name\n        self.wage = wage\n\n    def daily_report(self):\n        return f\"{self.name} does staff things.\"\n\n    def pay(self):\n        return self.wage\n\n\nclass Guard(Staff):\n    def daily_report(self):\n        return f\"{self.name} guards the gate.\"\n\n    def pay(self):\n        return self.wage + 3\n\n\nclass Cook(Staff):\n    def daily_report(self):\n        return f\"{self.name} cooks the feast.\"\n\n    def pay(self):\n        return self.wage + 2\n\n\nclass Steward(Staff):\n    def daily_report(self):\n        return f\"{self.name} keeps the books.\"\n\n    def pay(self):\n        return self.wage + 10\n\n\nclass Duke(Staff):\n    def claim(self):\n        return \"I am a Guard, a Cook and a Steward!\"\n\n\ndef reports(staff):\n    return [member.daily_report() for member in staff]\n\n\ndef payroll(staff):\n    return sum(member.pay() for member in staff)\n\n\ndef audit(obj):\n    return {\n        \"guard\": isinstance(obj, Guard),\n        \"cook\": isinstance(obj, Cook),\n        \"steward\": isinstance(obj, Steward),\n        \"lineage\": [klass.__name__ for klass in type(obj).__mro__],\n    }\n",
+      "reason": "hardcodes the wage arithmetic instead of extending super().pay(), and the guard bonus is wrong (3 instead of 5)"
+    },
+    {
+      "code": "class Staff:\n    def __init__(self, name, wage):\n        self.name = name\n        self.wage = wage\n\n    def daily_report(self):\n        return f\"{self.name} does staff things.\"\n\n    def pay(self):\n        return self.wage\n\n\nclass Guard(Staff):\n    def daily_report(self):\n        return f\"{self.name} guards the gate.\"\n\n    def pay(self):\n        return super().pay() + 5\n\n\nclass Cook(Staff):\n    def daily_report(self):\n        return f\"{self.name} cooks the feast.\"\n\n    def pay(self):\n        return super().pay() + 2\n\n\nclass Steward(Staff):\n    def daily_report(self):\n        return f\"{self.name} keeps the books.\"\n\n    def pay(self):\n        return super().pay() + 10\n\n\nclass Duke(Staff):\n    def claim(self):\n        return \"I am a Guard, a Cook and a Steward!\"\n\n\ndef reports(staff):\n    return [member.daily_report() for member in staff]\n\n\ndef payroll(staff):\n    total = 0\n    for member in staff:\n        if isinstance(member, Guard):\n            total += member.pay()\n        elif isinstance(member, Cook):\n            total += member.pay()\n    return total\n\n\ndef audit(obj):\n    return {\n        \"guard\": isinstance(obj, Guard),\n        \"cook\": isinstance(obj, Cook),\n        \"steward\": isinstance(obj, Steward),\n        \"lineage\": [klass.__name__ for klass in type(obj).__mro__],\n    }\n",
+      "reason": "payroll branches on the class instead of calling pay(), so stewards (and any new staff) are unpaid"
+    },
+    {
+      "code": "class Staff:\n    def __init__(self, name, wage):\n        self.name = name\n        self.wage = wage\n\n    def daily_report(self):\n        return f\"{self.name} does staff things.\"\n\n    def pay(self):\n        return self.wage\n\n\nclass Guard(Staff):\n    def daily_report(self):\n        return f\"{self.name} guards the gate.\"\n\n    def pay(self):\n        return super().pay() + 5\n\n\nclass Cook(Staff):\n    def daily_report(self):\n        return f\"{self.name} cooks the feast.\"\n\n    def pay(self):\n        return super().pay() + 2\n\n\nclass Steward(Staff):\n    def daily_report(self):\n        return f\"{self.name} keeps the books.\"\n\n    def pay(self):\n        return super().pay() + 10\n\n\nclass Duke(Staff):\n    def claim(self):\n        return \"I am a Guard, a Cook and a Steward!\"\n\n\ndef reports(staff):\n    return [member.daily_report() for member in staff]\n\n\ndef payroll(staff):\n    return sum(member.pay() for member in staff)\n\n\ndef audit(obj):\n    return {\n        \"guard\": type(obj) is Guard,\n        \"cook\": type(obj) is Cook,\n        \"steward\": type(obj) is Steward,\n        \"lineage\": [klass.__name__ for klass in object.__mro__],\n    }\n",
+      "reason": "the audit uses exact types (so subclasses vanish) and reports the lineage of object instead of the object's own class"
+    }
+  ],
+  "reward_item": "inheritance-key"
+}

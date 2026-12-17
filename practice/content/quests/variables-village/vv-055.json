@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "vv-055",
+  "region": "variables-village",
+  "order": 55,
+  "kind": "quest",
+  "title": "The Empty Chest",
+  "concepts": [
+    "booleans"
+  ],
+  "difficulty": 2,
+  "xp": 20,
+  "lore": "The chest room under the village hall holds every chest ever donated, and most of them are empty. The keeper hands you a clipboard. \"People think empty means *nothing at all*,\" she says, tapping a chest that contains exactly one zero. \"In Python that chest counts as empty - zero is falsy. But a chest holding `[0]` is not empty: it holds a list with something in it. You have to ask the right question.\"\n\nIn Python the right question is usually just `bool(value)`: falsy things - `None`, `0`, `\"\"`, empty containers - answer no. Everything else answers yes. Your job is to ask it kindly, and to remember that a missing chest and an empty chest should both weigh nothing.",
+  "brief": "Write three functions for the chest room:\n\n- `is_empty(value)` returns `True` when `value` is falsy (`None`, `\"\"`, `[]`, `{}`, `()`, `set()`, `0`, `False`) and `False` otherwise. A chest holding `[0]` is *not* empty.\n- `name_or_default(name)` returns `name` when it is truthy, and the string `\"Adventurer\"` when it is `None` or blank.\n- `total_gold(chest)` returns the sum of the values in a chest dictionary. A missing chest (`None`) has no gold, so treat it like `{}`.\n\nNo `if` statements needed - `not`, `or` and a dictionary are enough.",
+  "starter_code": "def is_empty(value):\n    # TODO: an empty chest is anything falsy.\n    return False\n\n\ndef name_or_default(name):\n    # TODO: fall back to \"Adventurer\" when name is missing or blank.\n    return name\n\n\ndef total_gold(chest):\n    # TODO: a missing chest (None) has no coins -- treat it like {}.\n    return 0\n",
+  "hints": [
+    "The keeper's point: emptiness is about truthiness, not about being `None`. Every value in Python answers one yes/no question - `bool(value)` - and empty things answer no.",
+    "`not value` flips truthiness into a boolean: `not None` is True, `not []` is True, `not [0]` is False. For defaults, `name or \"Adventurer\"` returns the first truthy operand. For the chest, `chest or {}` swaps a missing chest for an empty one, and `.values()` feeds `sum()`.",
+    "Fill in the three bodies with single expressions: `return not value`, `return name or \"Adventurer\"`, and `return sum((chest or {}).values())`. Then check the edge cases: `0`, `\"\"`, `None`, and a chest that holds a zero."
+  ],
+  "solution": "def is_empty(value):\n    return not value\n\n\ndef name_or_default(name):\n    return name or \"Adventurer\"\n\n\ndef total_gold(chest):\n    return sum((chest or {}).values())\n",
+  "tests": [
+    {
+      "name": "None is empty",
+      "code": "check(is_empty(None) is True, 'is_empty(None) should be True')"
+    },
+    {
+      "name": "an empty list is empty",
+      "code": "check(is_empty([]) is True, 'is_empty([]) should be True')"
+    },
+    {
+      "name": "a chest holding a zero is not empty",
+      "code": "check(is_empty([0]) is False, 'a list with a zero in it is not empty')"
+    },
+    {
+      "name": "missing names get a default",
+      "code": "eq(name_or_default(None), 'Adventurer')"
+    },
+    {
+      "name": "real names stay",
+      "code": "eq(name_or_default('Ada'), 'Ada')"
+    },
+    {
+      "name": "gold adds up",
+      "code": "eq(total_gold({'coin': 3, 'gem': 2}), 5)"
+    },
+    {
+      "name": "falsy values of every shape",
+      "code": "check(is_empty(0) is True and is_empty('') is True and is_empty({}) is True, '0, the empty string and the empty dict are all empty')",
+      "hidden": true
+    },
+    {
+      "name": "a blank name falls back too",
+      "code": "eq(name_or_default(''), 'Adventurer')",
+      "hidden": true
+    },
+    {
+      "name": "a missing chest has no gold",
+      "code": "eq(total_gold(None), 0, 'None should count as an empty chest')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def is_empty(value):\n    return value is None\n\n\ndef name_or_default(name):\n    return name or \"Adventurer\"\n\n\ndef total_gold(chest):\n    return sum((chest or {}).values())\n",
+      "reason": "checks only for None, so an empty list or empty dict is called full"
+    },
+    {
+      "code": "def is_empty(value):\n    return len(value) == 0\n\n\ndef name_or_default(name):\n    return name or \"Adventurer\"\n\n\ndef total_gold(chest):\n    return sum((chest or {}).values())\n",
+      "reason": "len() blows up on None and on numbers: truthiness handles those"
+    },
+    {
+      "code": "def is_empty(value):\n    return not value\n\n\ndef name_or_default(name):\n    return name\n\n\ndef total_gold(chest):\n    return sum((chest or {}).values())\n",
+      "reason": "returns None or a blank string instead of the default name"
+    }
+  ]
+}

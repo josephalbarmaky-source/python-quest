@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-019",
+  "region": "async-archipelago",
+  "order": 19,
+  "kind": "quest",
+  "title": "The JSON Conch",
+  "concepts": ["files", "hash maps"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The fifth island has a conch that remembers. Whisper a shape into it - a number, a name, a list of both, a truth, a nothing - and it stores the shape, not the sound. Next season you can hold it to your ear and the exact same shape comes back: the same numbers, the same kinds, the same nested little rooms.\n\nThe keeper calls the format JSON and is very smug about it. \"Text that remembers structure. You will meet it everywhere: save files, settings, messages between islands. Two spells: one to pour the shape in, one to pour it out. Do not invent your own format - the point is that other tools can read it too.\"",
+  "brief": "Write two functions with the `json` module:\n\n- `save_state(filename, state)` - open for writing and `json.dump` the state.\n- `load_state(filename)` - open for reading and return `json.load` of the file.\n\nThe state may be any JSON value: nested dicts, lists, strings, ints, floats, booleans and `None`.\n\n```python\nsave_state('state.json', {'hp': 3, 'items': ['rope'], 'alive': True})\nload_state('state.json')   # the same dict back\n```",
+  "starter_code": "import json\n\n\ndef save_state(filename, state):\n    handle = open(filename, \"w\")\n    # TODO: dump the state\n    handle.close()\n\n\ndef load_state(filename):\n    handle = open(filename, \"r\")\n    # TODO: load and return\n    handle.close()\n    return None\n",
+  "hints": [
+    "`json.dump(state, handle)` writes the shape; `json.load(handle)` reads it back.",
+    "Do not convert to a string yourself - json.dump already produces text, and json.load expects text.",
+    "Types survive: 3 stays an int, 3.5 stays a float, True stays a bool, None stays None."
+  ],
+  "solution": "import json\n\n\ndef save_state(filename, state):\n    handle = open(filename, \"w\")\n    json.dump(state, handle)\n    handle.close()\n\n\ndef load_state(filename):\n    handle = open(filename, \"r\")\n    state = json.load(handle)\n    handle.close()\n    return state\n",
+  "tests": [
+    {
+      "name": "a nested state round-trips",
+      "code": "state = {'hero': {'name': 'Ada', 'hp': 3}, 'items': ['rope', 'gem'], 'alive': True}\nsave_state('state.json', state)\neq(load_state('state.json'), state)\nimport os\nos.remove('state.json')"
+    },
+    {
+      "name": "the file is real JSON text",
+      "code": "state = {'a': [1, 2], 'b': None}\nsave_state('state.json', state)\nwith open('state.json') as handle:\n    eq(json.loads(handle.read()), state)\nimport os\nos.remove('state.json')"
+    },
+    {
+      "name": "numbers keep their types",
+      "code": "save_state('state.json', {'whole': 3, 'part': 3.5})\nloaded = load_state('state.json')\ncheck(isinstance(loaded['whole'], int), '3 stays an int')\ncheck(isinstance(loaded['part'], float), '3.5 stays a float')\nimport os\nos.remove('state.json')",
+      "hidden": true
+    },
+    {
+      "name": "a top-level list works",
+      "code": "save_state('state.json', [1, 'two', None])\neq(load_state('state.json'), [1, 'two', None])\nimport os\nos.remove('state.json')",
+      "hidden": true
+    },
+    {
+      "name": "saving again replaces the old state",
+      "code": "save_state('state.json', {'n': 1})\nsave_state('state.json', {'n': 2})\neq(load_state('state.json'), {'n': 2})\nimport os\nos.remove('state.json')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def save_state(filename, state):\n    handle = open(filename, \"w\")\n    handle.write(str(state))\n    handle.close()\n\n\ndef load_state(filename):\n    handle = open(filename, \"r\")\n    state = handle.read()\n    handle.close()\n    return state\n",
+      "reason": "writes Python's repr instead of JSON and reads it back as raw text"
+    },
+    {
+      "code": "import json\n\n\ndef save_state(filename, state):\n    handle = open(filename, \"w\")\n    json.dump(state, handle)\n    handle.close()\n\n\ndef load_state(filename):\n    handle = open(filename, \"r\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+      "reason": "load_state returns the file text instead of parsing it back into objects"
+    },
+    {
+      "code": "import json\n\n\ndef save_state(filename, state):\n    handle = open(filename, \"a\")\n    json.dump(state, handle)\n    handle.close()\n\n\ndef load_state(filename):\n    handle = open(filename, \"r\")\n    state = json.load(handle)\n    handle.close()\n    return state\n",
+      "reason": "append mode concatenates two JSON documents, so the second save makes the file unreadable"
+    }
+  ]
+}

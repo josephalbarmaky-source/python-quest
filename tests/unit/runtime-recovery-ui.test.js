@@ -6,7 +6,7 @@ import { createController } from "../../src/app/controller.js";
 import { createInitialState } from "../../src/state/reducer.js";
 import { createAppShell } from "../../src/ui/app-shell.js";
 
-function createRuntimeController() {
+function createRuntimeController(stage = "learn") {
   document.body.innerHTML = '<div id="app"></div>';
   const elements = createAppShell(document.querySelector("#app"));
   const controller = createController({
@@ -14,6 +14,7 @@ function createRuntimeController() {
     initialState: {
       ...createInitialState(),
       onboardingComplete: true,
+      currentStage: stage,
     },
     storage: null,
   });
@@ -21,40 +22,43 @@ function createRuntimeController() {
   return { controller, elements };
 }
 
-test("keeps the exact interrupted-run copy and every run action disabled through reload", () => {
-  const { controller, elements } = createRuntimeController();
+test.each(["learn", "practice", "task"])(
+  "keeps interrupted-run copy and run actions disabled through reload in %s",
+  (stage) => {
+    const { controller, elements } = createRuntimeController(stage);
 
-  controller.handleRuntimeState({ status: "running" });
-  controller.handleRuntimeState({ status: "stopping" });
-  controller.handleRuntimeState({ status: "restarting" });
-  expect(elements.runtimeStatus.textContent).toBe(
-    "That run was stopped. Rebuilding the Python workspace...",
-  );
+    controller.handleRuntimeState({ status: "running" });
+    controller.handleRuntimeState({ status: "stopping" });
+    controller.handleRuntimeState({ status: "restarting" });
+    expect(elements.runtimeStatus.textContent).toBe(
+      "That run was stopped. Rebuilding the Python workspace...",
+    );
 
-  controller.handleRuntimeState({ status: "loading" });
-  expect(elements.runtimeStatus.textContent).toBe(
-    "That run was stopped. Rebuilding the Python workspace...",
-  );
-  expect(elements.runButton.disabled).toBe(true);
+    controller.handleRuntimeState({ status: "loading" });
+    expect(elements.runtimeStatus.textContent).toBe(
+      "That run was stopped. Rebuilding the Python workspace...",
+    );
+    expect(elements.runButton.disabled).toBe(true);
 
-  controller.dispatch({
-    type: "RUNTIME_STATUS_CHANGED",
-    status: "loading",
-    result: {
-      status: "unavailable",
-      message: "Python execution was stopped",
-      visible: {},
-    },
-  });
-  const runAgain = [...elements.feedbackHost.querySelectorAll("button")].find(
-    (button) => button.textContent === "Run again",
-  );
-  expect(runAgain?.disabled).toBe(true);
+    controller.dispatch({
+      type: "RUNTIME_STATUS_CHANGED",
+      status: "loading",
+      result: {
+        status: "unavailable",
+        message: "Python execution was stopped",
+        visible: {},
+      },
+    });
+    const runAgain = [...elements.feedbackHost.querySelectorAll("button")].find(
+      (button) => button.textContent === "Run again",
+    );
+    expect(runAgain?.disabled).toBe(true);
 
-  controller.handleRuntimeState({ status: "ready" });
-  expect(elements.runtimeStatus.textContent).toBe("Python ready");
-  controller.destroy();
-});
+    controller.handleRuntimeState({ status: "ready" });
+    expect(elements.runtimeStatus.textContent).toBe("Python ready");
+    controller.destroy();
+  },
+);
 
 test("shows a bounded technical diagnostic disclosure while the runtime is degraded", () => {
   const { controller, elements } = createRuntimeController();

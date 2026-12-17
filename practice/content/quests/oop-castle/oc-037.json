@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "oc-037",
+  "region": "oop-castle",
+  "order": 37,
+  "kind": "quest",
+  "title": "The Glass Vault",
+  "concepts": ["properties"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The vault has a glass window now, which the keeper regrets. Visitors press their faces to it and ask to see the items, and because the keeper is polite, she hands them the list. They browse. They rearrange. One of them took a ruby home in her pocket and the vault never noticed, because the list she handed over was the vault.\n\n\"A window shows the contents,\" the castle engineer says. \"It does not hand over the shelf. Give them a copy: they can look, they can even scribble on the copy, and your shelf stays yours. If they want to add something, they can use the door.\"",
+  "brief": "The `Vault` keeps `self._items`. Right now the `items` property returns the real list, so a visitor can mutate the vault by mutating what they got.\n\nChange it so that:\n\n- `vault.items` returns a **copy** of the list (a new list each access),\n- mutating that copy does not affect the vault,\n- `vault.add(item)` still adds to the real list.\n\n```python\nvault = Vault()\nvault.add('ruby')\ngot = vault.items\ngot.append('fake')\nvault.items   # ['ruby']\n```",
+  "starter_code": "class Vault:\n    def __init__(self):\n        self._items = []\n\n    def add(self, item):\n        self._items.append(item)\n\n    @property\n    def items(self):\n        # BUG: hands out the real list\n        return self._items\n",
+  "hints": [
+    "A slice of the whole list is a shallow copy: `self._items[:]`.",
+    "Return the copy, not the original - and return a fresh one on every access.",
+    "`add` keeps using the real list; only the window is copied."
+  ],
+  "solution": "class Vault:\n    def __init__(self):\n        self._items = []\n\n    def add(self, item):\n        self._items.append(item)\n\n    @property\n    def items(self):\n        return self._items[:]\n",
+  "tests": [
+    {
+      "name": "the window shows the contents",
+      "code": "vault = Vault()\nvault.add('ruby')\neq(vault.items, ['ruby'])"
+    },
+    {
+      "name": "scribbling on the window changes nothing",
+      "code": "vault = Vault()\nvault.add('ruby')\ngot = vault.items\ngot.append('fake')\neq(vault.items, ['ruby'])"
+    },
+    {
+      "name": "the door still works",
+      "code": "vault = Vault()\nvault.add('opal')\neq(vault.items, ['opal'])"
+    },
+    {
+      "name": "every look is a fresh copy",
+      "code": "vault = Vault()\ncheck(vault.items is not vault.items, 'return a new list each time')",
+      "hidden": true
+    },
+    {
+      "name": "clearing the copy keeps the vault",
+      "code": "vault = Vault()\nvault.add('ruby')\nvault.add('opal')\nvault.items.clear()\neq(vault.items, ['ruby', 'opal'])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Vault:\n    def __init__(self):\n        self._items = []\n\n    def add(self, item):\n        self._items.append(item)\n\n    @property\n    def items(self):\n        return self._items\n",
+      "reason": "returns the real list, so the window is the shelf"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self):\n        self._items = []\n\n    def add(self, item):\n        self._items.append(item)\n\n    @property\n    def items(self):\n        return tuple(self._items)\n",
+      "reason": "returns a tuple instead of a list copy - the brief asks for a list"
+    },
+    {
+      "code": "class Vault:\n    def __init__(self):\n        self._items = []\n\n    def add(self, item):\n        self._items = self._items + [item]\n\n    @property\n    def items(self):\n        return self._items\n",
+      "reason": "the copy is missing; add rebinding the list does not fix the leak on items"
+    }
+  ]
+}

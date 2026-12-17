@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-029",
+  "region": "async-archipelago",
+  "order": 29,
+  "kind": "quest",
+  "title": "Strain and Stop",
+  "concepts": ["generators", "lambdas"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The keeper pours a stream of numbers through a strainer with two settings. The first setting keeps everything while the numbers are good, and stops at the first bad one - not filters, stops. The second setting throws things away until it finds a marker, then keeps everything after it.\n\n\"`takewhile` and `dropwhile`,\" she says, tapping the strainer. \"They take a question, not a value: a little lambda that answers true or false per item. `takewhile` takes while the answer is true. `dropwhile` drops while the answer is true, then keeps the rest. Notice that the marker itself is still in the rest - slice it off if you do not want it.\"",
+  "brief": "With `from itertools import dropwhile, takewhile`, write:\n\n- `prefix_until_negative(nums)` - the leading run of non-negative numbers, stopping at the first negative (use `takewhile` and a lambda).\n- `after_marker(nums, marker)` - everything **after** the first occurrence of `marker` (use `dropwhile` and a lambda, then drop the marker itself).\n\n```python\nprefix_until_negative([1, 0, -3, 4])   # [1, 0]\nafter_marker([0, 1, 2, 3], 2)          # [3]\nafter_marker([1, 2], 9)                # [] - no marker\n```",
+  "starter_code": "from itertools import dropwhile, takewhile\n\n\ndef prefix_until_negative(nums):\n    # TODO: take while non-negative\n    return []\n\n\ndef after_marker(nums, marker):\n    # TODO: drop until the marker, then remove it\n    return []\n",
+  "hints": [
+    "A lambda is a tiny function you pass around: `lambda n: n >= 0` is the question 'is this non-negative?'",
+    "`takewhile(question, stream)` stops at the first False - it does not filter and continue.",
+    "`list(dropwhile(lambda n: n != marker, nums))` starts with the marker (or is empty). Slice `[1:]` to drop it."
+  ],
+  "solution": "from itertools import dropwhile, takewhile\n\n\ndef prefix_until_negative(nums):\n    return list(takewhile(lambda n: n >= 0, nums))\n\n\ndef after_marker(nums, marker):\n    return list(dropwhile(lambda n: n != marker, nums))[1:]\n",
+  "tests": [
+    {
+      "name": "the non-negative prefix",
+      "code": "eq(prefix_until_negative([1, 0, -3, 4]), [1, 0])"
+    },
+    {
+      "name": "an empty stream",
+      "code": "eq(prefix_until_negative([]), [])"
+    },
+    {
+      "name": "everything after the marker",
+      "code": "eq(after_marker([0, 1, 2, 3], 2), [3])"
+    },
+    {
+      "name": "a marker at the front",
+      "code": "eq(after_marker([9, 1, 2], 9), [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "a missing marker",
+      "code": "eq(after_marker([1, 2], 9), [])",
+      "hidden": true
+    },
+    {
+      "name": "an all-good prefix runs to the end",
+      "code": "eq(prefix_until_negative([1, 2, 3]), [1, 2, 3])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from itertools import dropwhile, takewhile\n\n\ndef prefix_until_negative(nums):\n    return list(takewhile(lambda n: n > 0, nums))\n\n\ndef after_marker(nums, marker):\n    return list(dropwhile(lambda n: n != marker, nums))[1:]\n",
+      "reason": "zero is non-negative but `n > 0` stops at it"
+    },
+    {
+      "code": "from itertools import dropwhile, takewhile\n\n\ndef prefix_until_negative(nums):\n    return list(takewhile(lambda n: n >= 0, nums))\n\n\ndef after_marker(nums, marker):\n    return list(dropwhile(lambda n: n != marker, nums))\n",
+      "reason": "keeps the marker itself as the first item"
+    },
+    {
+      "code": "from itertools import dropwhile, takewhile\n\n\ndef prefix_until_negative(nums):\n    return list(takewhile(lambda n: n >= 0, nums))\n\n\ndef after_marker(nums, marker):\n    return list(takewhile(lambda n: n != marker, nums))\n",
+      "reason": "takewhile keeps everything BEFORE the marker instead of after it"
+    }
+  ]
+}

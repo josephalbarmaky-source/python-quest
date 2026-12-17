@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "vv-037",
+  "region": "variables-village",
+  "order": 37,
+  "kind": "quest",
+  "title": "Padding the Count",
+  "concepts": ["string methods"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The market stalls of Variables Village hang their signs in a crooked row, and the scribe has had enough. \"A sign should be centred,\" she declares, \"a ticket should have exactly five digits with zeros in front, and a menu should be a dotted line with a price at the end. It is not decoration. It is civilisation.\"\n\nShe hands you a pot of paint and a stack of blank boards. `zfill` puts the zeros in front, `ljust`, `rjust` and `center` push text to one side or the middle, and each of them can take a fill character when you want dots or stars instead of spaces. \"Mind the widths,\" she warns. \"A width is a wish, not a cage. Long text walks right out of it.\"",
+  "brief": "Write three functions:\n\n- `ticket(number)` - the number as a 5-character string with leading zeros: `ticket(42)` is `\"00042\"`. Longer numbers keep every digit: `ticket(123456)` is `\"123456\"`.\n- `sign(text, width)` - `text` centred in a field of `width`, filled with `*`: `sign(\"ALE\", 9)` is `\"***ALE***\"`. If `width` is smaller than the text, the text comes back unchanged.\n- `menu_line(item, price)` - `item` padded on the right with dots to at least 20 characters, then `price` right-aligned in 7 characters with exactly two decimals: `menu_line(\"Ale\", 4.5)` is `\"Ale.................   4.50\"`.\n\nThe methods are `str(number).zfill(5)`, `text.ljust(20, \".\")`, `text.rjust(7)`, `text.center(width, \"*\")`.",
+  "starter_code": "def ticket(number):\n    # TODO: five characters with zeros in front.\n    return str(number)\n\n\ndef sign(text, width):\n    # TODO: centre the text, fill with stars.\n    return text.ljust(width, \"*\")\n\n\ndef menu_line(item, price):\n    # TODO: dots up to 20, then the price right in 7 with two decimals.\n    return item + str(price)\n",
+  "hints": [
+    "All four methods take the width as an argument and return a new, padded string: the original is never changed.",
+    "`\"42\".zfill(5)` is `\"00042\"`. `ljust`, `rjust` and `center` accept an optional fill character as their second argument: `\"ALE\".center(9, \"*\")`.",
+    "For the menu line, pad the item first and format the price second - or put both in one f-string. The item wants `ljust`, width 20 and a dot fill; the price wants a right-aligned field of 7 with `.2f`."
+  ],
+  "solution": "def ticket(number):\n    return str(number).zfill(5)\n\n\ndef sign(text, width):\n    return text.center(width, \"*\")\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20, '.')}{price:>7.2f}\"\n",
+  "tests": [
+    {
+      "name": "a ticket has five digits",
+      "code": "eq(ticket(42), '00042')"
+    },
+    {
+      "name": "zero is padded too",
+      "code": "eq(ticket(0), '00000')"
+    },
+    {
+      "name": "a sign is centred",
+      "code": "eq(sign('ALE', 9), '***ALE***')"
+    },
+    {
+      "name": "a menu line pads with dots",
+      "code": "eq(menu_line('Ale', 4.5), 'Ale.................   4.50')"
+    },
+    {
+      "name": "the price keeps two decimals",
+      "code": "eq(menu_line('Stew', 12), 'Stew................  12.00')"
+    },
+    {
+      "name": "long numbers are not cut",
+      "code": "eq(ticket(123456), '123456', 'zfill only adds zeros, it never removes digits')",
+      "hidden": true
+    },
+    {
+      "name": "a narrow sign keeps the text",
+      "code": "eq(sign('HELLO', 3), 'HELLO')",
+      "hidden": true
+    },
+    {
+      "name": "centre handles odd padding",
+      "code": "eq(sign('ab', 5), '**ab*', 'center splits the spare fill around the text')",
+      "hidden": true
+    },
+    {
+      "name": "a long item is not cut",
+      "code": "eq(menu_line('A very long item name', 1), 'A very long item name   1.00')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def ticket(number):\n    return \"000\" + str(number)\n\n\ndef sign(text, width):\n    return text.center(width, \"*\")\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20, '.')}{price:>7.2f}\"\n",
+      "reason": "glues three zeros on instead of padding to a width - 0 becomes 0000, not 00000"
+    },
+    {
+      "code": "def ticket(number):\n    return str(number).zfill(5)\n\n\ndef sign(text, width):\n    return text.ljust(width, \"*\")\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20, '.')}{price:>7.2f}\"\n",
+      "reason": "left-aligns the sign instead of centring it"
+    },
+    {
+      "code": "def ticket(number):\n    return str(number).zfill(5)\n\n\ndef sign(text, width):\n    return text.center(width)\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20, '.')}{price:>7.2f}\"\n",
+      "reason": "centres with spaces and forgets the star fill character"
+    },
+    {
+      "code": "def ticket(number):\n    return str(number).zfill(5)\n\n\ndef sign(text, width):\n    return text.center(width, \"*\")\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20, '.')}{price:>7}\"\n",
+      "reason": "no .2f on the price, so 4.5 prints as 4.5 and the column shifts"
+    },
+    {
+      "code": "def ticket(number):\n    return str(number).zfill(5)\n\n\ndef sign(text, width):\n    return text.center(width, \"*\")\n\n\ndef menu_line(item, price):\n    return f\"{item.ljust(20)}{price:>7.2f}\"\n",
+      "reason": "pads the item with spaces instead of dots"
+    }
+  ]
+}

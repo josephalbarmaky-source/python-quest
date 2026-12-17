@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "id": "ff-065",
+  "region": "function-forge",
+  "order": 65,
+  "kind": "boss",
+  "title": "The Slag Sovereign",
+  "concepts": ["decorators", "closures", "memoization", "hash maps", "higher-order functions"],
+  "difficulty": 5,
+  "xp": 220,
+  "lore": "The Slag Sovereign sits on a throne of cooled metal, and every scar in it is a spell someone gave up on. It does not fight with fire. It fights with a broken engine: a cost spell that forgets, a counter that leaks, a decorator that announces instead of returning, a command table with a hole in it, and a chain that discards its own work.\n\n\"You have learned every piece,\" it rumbles, molten voice patient. \"Now make them run together. Fix my engine and the Forge is yours. Leave one seam open and I will hand you back your own half-finished spells.\"\n\nIt leans forward. \"I am not the last monster because I am the strongest. I am the last because I am all of them at once.\"",
+  "brief": "The Sovereign's spell engine is broken in five places. Fix every part:\n\n1. **`cost(n)`** - the recurrence is `cost(0) = 0`, `cost(1) = 1`, and `cost(n) = cost(n - 1) + cost(n - 2) + 1`. The starter recomputes everything: make it use the module-level `COST_MEMO` dict (check first, compute, store, return). `cost(30)` must finish comfortably inside the time limit.\n2. **`make_counter()`** - returns a `tick()` closure that increments a remembered count and returns it. Two counters must not share their count.\n3. **`logged(fn)`** - a decorator: the wrapper appends `fn.__name__` to the module-level `CASTS` list, returns `fn`'s result, and keeps the name/docstring with `functools.wraps`.\n4. **`SPELLS` and `cast(name, *args)`** - the table must hold `spark`, `shield` and `heal`; `cast` looks the name up (falling back to `unknown`) and calls it with the arguments.\n5. **`chain(value, *names)`** - feed `value` through each named spell in order, returning the final result. With no names, return the value unchanged.\n\n```python\ncost(10)                     # 143\ncast('spark', 3)             # 6\nchain(3, 'spark', 'shield')   # 16\n```",
+  "starter_code": "import functools\n\nCOST_MEMO = {}\nCASTS = []\n\n\ndef cost(n):\n    # BUG: never remembers anything.\n    if n < 2:\n        return n\n    return cost(n - 1) + cost(n - 2) + 1\n\n\ndef make_counter():\n    count = 0\n\n    def tick():\n        # BUG: this makes count local and raises.\n        count = count + 1\n        return count\n\n    return tick\n\n\ndef logged(fn):\n    def wrapper(*args, **kwargs):\n        # BUG: neither records the name nor returns the result.\n        print(fn(*args, **kwargs))\n    return wrapper\n\n\ndef spark(power):\n    return power * 2\n\n\ndef shield(armour):\n    return armour + 10\n\n\ndef heal(health):\n    return min(100, health + 25)\n\n\nSPELLS = {\"spark\": spark, \"shield\": shield}  # BUG: heal is missing\n\n\ndef unknown(*args):\n    return \"unknown spell\"\n\n\ndef cast(name, *args):\n    # BUG: ignores the arguments.\n    return SPELLS.get(name, unknown)()\n\n\ndef chain(value, *names):\n    # BUG: throws the running value away.\n    for name in names:\n        cast(name, value)\n    return value\n\n\n@logged\ndef greet(name):\n    return f\"hello {name}\"\n",
+  "hints": [
+    "Fix one seam at a time and re-read the brief for each: memo (check/store), closure (`nonlocal`), decorator (append + return + wraps), table (all three spells), chain (assign the result back to value).",
+    "In `tick`, `count = count + 1` makes `count` local. Say `nonlocal count` or use a mutable container. In `logged`, `CASTS.append(fn.__name__)` before returning the call's result.",
+    "`cast` is `SPELLS.get(name, unknown)(*args)`. `chain` is `value = cast(name, value)` inside the loop. For `cost`, the memo check comes before the base cases and `COST_MEMO[n] = result` before the return."
+  ],
+  "solution": "import functools\n\nCOST_MEMO = {}\nCASTS = []\n\n\ndef cost(n):\n    if n in COST_MEMO:\n        return COST_MEMO[n]\n    if n < 2:\n        result = n\n    else:\n        result = cost(n - 1) + cost(n - 2) + 1\n    COST_MEMO[n] = result\n    return result\n\n\ndef make_counter():\n    count = 0\n\n    def tick():\n        nonlocal count\n        count += 1\n        return count\n\n    return tick\n\n\ndef logged(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        CASTS.append(fn.__name__)\n        return fn(*args, **kwargs)\n\n    return wrapper\n\n\ndef spark(power):\n    return power * 2\n\n\ndef shield(armour):\n    return armour + 10\n\n\ndef heal(health):\n    return min(100, health + 25)\n\n\nSPELLS = {\"spark\": spark, \"shield\": shield, \"heal\": heal}\n\n\ndef unknown(*args):\n    return \"unknown spell\"\n\n\ndef cast(name, *args):\n    return SPELLS.get(name, unknown)(*args)\n\n\ndef chain(value, *names):\n    for name in names:\n        value = cast(name, value)\n    return value\n\n\n@logged\ndef greet(name):\n    return f\"hello {name}\"\n",
+  "tests": [
+    {
+      "name": "the cost sequence",
+      "code": "eq(cost(10), 143)"
+    },
+    {
+      "name": "the cost memo fills",
+      "code": "COST_MEMO.clear()\ncost(10)\neq(len(COST_MEMO), 11, 'every n from 0 to 10 is stored once')"
+    },
+    {
+      "name": "the big cost is fast",
+      "code": "eq(cost(30), 2178308)"
+    },
+    {
+      "name": "a counter counts",
+      "code": "counter = make_counter()\neq([counter(), counter(), counter()], [1, 2, 3])"
+    },
+    {
+      "name": "counters are independent",
+      "code": "a = make_counter()\nb = make_counter()\na()\na()\neq(b(), 1)",
+      "hidden": true
+    },
+    {
+      "name": "logged records the name",
+      "code": "CASTS.clear()\ngreet('ada')\neq(CASTS, ['greet'])"
+    },
+    {
+      "name": "logged returns the result",
+      "code": "eq(greet('ada'), 'hello ada')"
+    },
+    {
+      "name": "logged keeps the name",
+      "code": "eq(greet.__name__, 'greet')",
+      "hidden": true
+    },
+    {
+      "name": "cast dispatches",
+      "code": "eq(cast('spark', 3), 6)"
+    },
+    {
+      "name": "cast knows every spell",
+      "code": "eq((cast('shield', 5), cast('heal', 90)), (15, 100))"
+    },
+    {
+      "name": "cast is polite about strangers",
+      "code": "eq(cast('nope'), 'unknown spell')",
+      "hidden": true
+    },
+    {
+      "name": "chain applies spells in order",
+      "code": "eq(chain(3, 'spark', 'shield'), 16)"
+    },
+    {
+      "name": "chain order matters",
+      "code": "eq(chain(3, 'shield', 'spark'), 26)",
+      "hidden": true
+    },
+    {
+      "name": "an empty chain is identity",
+      "code": "eq(chain(7), 7)"
+    },
+    {
+      "name": "the cost memo is reused",
+      "code": "COST_MEMO.clear()\ncost(10)\nsize = len(COST_MEMO)\ncost(5)\neq(len(COST_MEMO), size, 'smaller costs are already remembered')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import functools\n\nCOST_MEMO = {}\nCASTS = []\n\n\ndef cost(n):\n    if n < 2:\n        return n\n    return cost(n - 1) + cost(n - 2) + 1\n\n\ndef make_counter():\n    count = 0\n    def tick():\n        nonlocal count\n        count += 1\n        return count\n    return tick\n\n\ndef logged(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        CASTS.append(fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n\n\ndef spark(power):\n    return power * 2\n\n\ndef shield(armour):\n    return armour + 10\n\n\ndef heal(health):\n    return min(100, health + 25)\n\n\nSPELLS = {\"spark\": spark, \"shield\": shield, \"heal\": heal}\n\n\ndef unknown(*args):\n    return \"unknown spell\"\n\n\ndef cast(name, *args):\n    return SPELLS.get(name, unknown)(*args)\n\n\ndef chain(value, *names):\n    for name in names:\n        value = cast(name, value)\n    return value\n\n\n@logged\ndef greet(name):\n    return f\"hello {name}\"\n",
+      "reason": "cost is still unmemoized, so the memo test fails and cost(30) is painfully slow"
+    },
+    {
+      "code": "import functools\n\nCOST_MEMO = {}\nCASTS = []\n\n\ndef cost(n):\n    if n in COST_MEMO:\n        return COST_MEMO[n]\n    if n < 2:\n        result = n\n    else:\n        result = cost(n - 1) + cost(n - 2) + 1\n    COST_MEMO[n] = result\n    return result\n\n\ndef make_counter():\n    count = 0\n    def tick():\n        nonlocal count\n        count += 1\n        return count\n    return tick\n\n\ndef logged(fn):\n    def wrapper(*args, **kwargs):\n        CASTS.append(fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n\n\ndef spark(power):\n    return power * 2\n\n\ndef shield(armour):\n    return armour + 10\n\n\ndef heal(health):\n    return min(100, health + 25)\n\n\nSPELLS = {\"spark\": spark, \"shield\": shield, \"heal\": heal}\n\n\ndef unknown(*args):\n    return \"unknown spell\"\n\n\ndef cast(name, *args):\n    return SPELLS.get(name, unknown)(*args)\n\n\ndef chain(value, *names):\n    for name in names:\n        value = cast(name, value)\n    return value\n\n\n@logged\ndef greet(name):\n    return f\"hello {name}\"\n",
+      "reason": "logged does not use functools.wraps, so greet loses its name"
+    },
+    {
+      "code": "import functools\n\nCOST_MEMO = {}\nCASTS = []\n\n\ndef cost(n):\n    if n in COST_MEMO:\n        return COST_MEMO[n]\n    if n < 2:\n        result = n\n    else:\n        result = cost(n - 1) + cost(n - 2) + 1\n    COST_MEMO[n] = result\n    return result\n\n\ndef make_counter():\n    count = 0\n    def tick():\n        nonlocal count\n        count += 1\n        return count\n    return tick\n\n\ndef logged(fn):\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        CASTS.append(fn.__name__)\n        return fn(*args, **kwargs)\n    return wrapper\n\n\ndef spark(power):\n    return power * 2\n\n\ndef shield(armour):\n    return armour + 10\n\n\ndef heal(health):\n    return min(100, health + 25)\n\n\nSPELLS = {\"spark\": spark, \"shield\": shield, \"heal\": heal}\n\n\ndef unknown(*args):\n    return \"unknown spell\"\n\n\ndef cast(name, *args):\n    return SPELLS.get(name, unknown)(*args)\n\n\ndef chain(value, *names):\n    for name in names:\n        cast(name, value)\n    return value\n\n\n@logged\ndef greet(name):\n    return f\"hello {name}\"\n",
+      "reason": "chain calls each spell but never stores the running value, so it returns the original"
+    }
+  ],
+  "reward_item": "forge-badge"
+}

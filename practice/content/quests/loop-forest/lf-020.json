@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "lf-020",
+  "region": "loop-forest",
+  "order": 20,
+  "kind": "boss",
+  "title": "The Whispering Thicket",
+  "concepts": [
+    "for",
+    "range",
+    "nested loops",
+    "lists"
+  ],
+  "difficulty": 3,
+  "xp": 120,
+  "lore": "The Whispering Thicket does not roar. It has no need to. It speaks in a thousand soft voices at once, from every row and column of the tangled green, and it waits for a traveller to turn and answer the wrong one. The rangers call it a boss the way they call a storm \"weather\": accurate, and not comforting.\n\nBefore you, the thicket arranges its whispers into a grid, row upon row, each voice a number. Some are loud. Some are barely a breath. Some are so quiet they are negative, which the thicket finds hilarious. \"Find my loudest,\" it whispers, \"and count the ones that matter. Then I will be quiet.\"\n\nYou do not need a sword for this. You need two loops that do not lose their place.",
+  "brief": "The Whispering Thicket speaks in a grid: `grid` is a list of rows, each row a list of integer whisper volumes (positive, zero or negative). Rows may be ragged - not every row has the same length.\n\nWrite two functions:\n\n1. `loudest_whisper(grid)` - return a tuple `(loudness, row, col)` for the loudest whisper. If several are equally loud, return the first one in reading order (row by row, left to right). If the grid is empty, or every row is empty, return `None`.\n2. `count_at_least(grid, threshold)` - return how many whispers are at least `threshold` (inclusive: a whisper equal to the threshold counts).\n\n```python\nloudest_whisper([[1, 4], [3, 2]]) -> (4, 0, 1)\ncount_at_least([[1, 2], [3, 4]], 3) -> 2\n```\n\nWalk the grid with nested loops.",
+  "starter_code": "def loudest_whisper(grid):\n    \"\"\"Return (loudness, row, col) of the loudest whisper, or None if nothing is heard.\n\n    loudest_whisper([[1, 4], [3, 2]]) -> (4, 0, 1)\n    \"\"\"\n    # TODO: walk every row and every column with nested loops.\n    return None\n\n\ndef count_at_least(grid, threshold):\n    \"\"\"Count whispers at least as loud as threshold.\n\n    count_at_least([[1, 2], [3, 4]], 3) -> 2\n    \"\"\"\n    # TODO: nested loops and one tally.\n    return 0\n",
+  "hints": [
+    "The thicket is a grid: a list of rows, and each row is a list of whispers. One loop cannot hear all of it - visit every row, and inside every row every column.",
+    "`for row_index in range(len(grid)):` gives you the row number, and `grid[row_index]` is that row. Inside it, `for col_index in range(len(row)):` gives each column, and `row[col_index]` is the whisper.",
+    "For the loudest, keep `best`, `best_row` and `best_col`. Start `best = None` so any number - even a negative one - can take the crown: `if best is None or volume > best:` then update all three. Use `>` (not `>=`) so ties keep the first whisper. Return `(best, best_row, best_col)`, or None if nothing was heard.",
+    "For the count the loops are the same but the memory is one tally: `if volume >= threshold: total = total + 1`. The threshold is inclusive here, unlike the strict `>` of the loudest search."
+  ],
+  "solution": "def loudest_whisper(grid):\n    best = None\n    best_row = -1\n    best_col = -1\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if best is None or volume > best:\n                best = volume\n                best_row = row_index\n                best_col = col_index\n    if best is None:\n        return None\n    return (best, best_row, best_col)\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume >= threshold:\n                total = total + 1\n    return total\n",
+  "tests": [
+    {
+      "name": "the loudest whisper is found",
+      "code": "eq(loudest_whisper([[1, 4], [3, 2]]), (4, 0, 1))"
+    },
+    {
+      "name": "a single whisper",
+      "code": "eq(loudest_whisper([[7]]), (7, 0, 0))"
+    },
+    {
+      "name": "an empty thicket is silent",
+      "code": "eq(loudest_whisper([]), None)"
+    },
+    {
+      "name": "ties go to the first in reading order",
+      "code": "eq(loudest_whisper([[5, 1], [5, 2]]), (5, 0, 0))",
+      "hidden": true
+    },
+    {
+      "name": "negative whispers still have a loudest",
+      "code": "eq(loudest_whisper([[-9, -3], [-5, -7]]), (-3, 0, 1))",
+      "hidden": true
+    },
+    {
+      "name": "a ragged thicket is walked row by row",
+      "code": "eq(loudest_whisper([[1], [2, 9, 4]]), (9, 1, 1))",
+      "hidden": true
+    },
+    {
+      "name": "rows of nothing are silent",
+      "code": "eq(loudest_whisper([[], []]), None)",
+      "hidden": true
+    },
+    {
+      "name": "the answer is a tuple of three",
+      "code": "result = loudest_whisper([[1]])\ncheck(isinstance(result, tuple))\neq(len(result), 3)",
+      "hidden": true
+    },
+    {
+      "name": "count the whispers at the threshold",
+      "code": "eq(count_at_least([[1, 2], [3, 4]], 3), 2)"
+    },
+    {
+      "name": "a whisper exactly at the threshold counts",
+      "code": "eq(count_at_least([[2, 2]], 2), 2)",
+      "hidden": true
+    },
+    {
+      "name": "nothing loud enough",
+      "code": "eq(count_at_least([[1]], 9), 0)"
+    },
+    {
+      "name": "no grid, no whispers",
+      "code": "eq(count_at_least([], 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "ragged rows and negative whispers",
+      "code": "eq(count_at_least([[-5, 0], [3]], -1), 2)",
+      "hidden": true
+    },
+    {
+      "name": "an empty first row does not hide later rows",
+      "code": "eq(loudest_whisper([[], [5]]), (5, 1, 0), 'do not bail out just because grid[0] is empty')",
+      "hidden": true
+    },
+    {
+      "name": "counting skips empty rows",
+      "code": "eq(count_at_least([[], [5]], 0), 1)",
+      "hidden": true
+    },
+    {
+      "name": "an empty row in the middle",
+      "code": "eq(loudest_whisper([[1], [], [2]]), (2, 2, 0))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def loudest_whisper(grid):\n    best = 0\n    best_row = -1\n    best_col = -1\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if volume > best:\n                best = volume\n                best_row = row_index\n                best_col = col_index\n    return (best, best_row, best_col)\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume >= threshold:\n                total = total + 1\n    return total\n",
+      "reason": "initialises the loudest at 0, so an all-negative thicket reports (0, -1, -1) and an empty one is not None"
+    },
+    {
+      "code": "def loudest_whisper(grid):\n    best = None\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if best is None or volume > best:\n                best = volume\n    return best\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume >= threshold:\n                total = total + 1\n    return total\n",
+      "reason": "returns only the volume, losing the row and column of the loudest whisper"
+    },
+    {
+      "code": "def loudest_whisper(grid):\n    if not grid or not grid[0]:\n        return None\n    best = grid[0][0]\n    best_row = 0\n    best_col = 0\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if volume >= best:\n                best = volume\n                best_row = row_index\n                best_col = col_index\n    return (best, best_row, best_col)\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume >= threshold:\n                total = total + 1\n    return total\n",
+      "reason": "uses >= when updating the best, so a later tie steals the crown from the first whisper"
+    },
+    {
+      "code": "def loudest_whisper(grid):\n    best = None\n    best_row = -1\n    best_col = -1\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if best is None or volume > best:\n                best = volume\n                best_row = row_index\n                best_col = col_index\n    if best is None:\n        return None\n    return (best, best_col, best_row)\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume >= threshold:\n                total = total + 1\n    return total\n",
+      "reason": "returns (loudness, col, row) - the coordinates are swapped"
+    },
+    {
+      "code": "def loudest_whisper(grid):\n    best = None\n    best_row = -1\n    best_col = -1\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            volume = row[col_index]\n            if best is None or volume > best:\n                best = volume\n                best_row = row_index\n                best_col = col_index\n    if best is None:\n        return None\n    return (best, best_row, best_col)\n\n\ndef count_at_least(grid, threshold):\n    total = 0\n    for row in grid:\n        for volume in row:\n            if volume > threshold:\n                total = total + 1\n    return total\n",
+      "reason": "counts strictly louder whispers, so one exactly at the threshold is missed"
+    }
+  ],
+  "reward_item": "range-compass"
+}

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "lf-047",
+  "region": "loop-forest",
+  "order": 47,
+  "kind": "quest",
+  "title": "Pairing Keys and Values",
+  "concepts": [
+    "hash maps",
+    "for",
+    "f-strings"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The quartermaster of Loop Forest keeps the stock ledger as a dict: every item is a key, every count is a value. It is a fine ledger for a machine and a terrible one for a noticeboard, because a noticeboard wants lines a traveller can read - item first, count second, one entry per line.\n\n\"Walk the ledger with both eyes open,\" she says, handing you a brush. \"Most people loop over a dict and see only the keys - that is half a ledger. You want the pairs. Keys and values, together, in the order the ledger holds them. Paint each pair as one line and the board will finally tell the truth.\"",
+  "brief": "Write `label_pairs(counts)`:\n\n- `counts` is a dict mapping an item name (string) to a count (int).\n- Return a list of strings, one per entry, formatted exactly as `\"<name>: <count>\"`.\n- Keep the dict's own order.\n- Return `[]` for an empty dict.\n\n```python\nlabel_pairs({\"oak\": 2, \"fern\": 1}) -> [\"oak: 2\", \"fern: 1\"]\n```",
+  "starter_code": "def label_pairs(counts):\n    \"\"\"Turn a stock ledger into readable labels.\n\n    label_pairs({\"oak\": 2, \"fern\": 1}) -> [\"oak: 2\", \"fern: 1\"]\n    \"\"\"\n    labels = []\n    # TODO: walk the dict's key/value pairs together, not just its keys.\n    # TODO: build \"name: count\" for each pair and keep it.\n    return labels\n",
+  "hints": [
+    "A dict is a box of pairs. A plain `for` over it gives you only the keys - useful sometimes, but here you need both halves at once.",
+    "`counts.items()` hands you `(key, value)` pairs, and `for name, amount in counts.items():` unpacks each pair right in the loop header.",
+    "Inside the loop, build the line: `name + \": \" + str(amount)` - or with an f-string, `f\"{name}: {amount}\"`. Append it to `labels` and return the list."
+  ],
+  "solution": "def label_pairs(counts):\n    labels = []\n    for name, amount in counts.items():\n        labels.append(f\"{name}: {amount}\")\n    return labels\n",
+  "tests": [
+    {
+      "name": "each entry becomes a label",
+      "code": "eq(label_pairs({'oak': 2, 'fern': 1}), ['oak: 2', 'fern: 1'])"
+    },
+    {
+      "name": "an empty ledger",
+      "code": "eq(label_pairs({}), [])"
+    },
+    {
+      "name": "one entry",
+      "code": "eq(label_pairs({'mint': 10}), ['mint: 10'])"
+    },
+    {
+      "name": "the ledger order is kept",
+      "code": "eq(label_pairs({'c': 3, 'a': 1, 'b': 2}), ['c: 3', 'a: 1', 'b: 2'])"
+    },
+    {
+      "name": "zero is still an entry",
+      "code": "eq(label_pairs({'ember': 0}), ['ember: 0'])",
+      "hidden": true
+    },
+    {
+      "name": "large counts are not truncated",
+      "code": "eq(label_pairs({'oak': 123}), ['oak: 123'])",
+      "hidden": true
+    },
+    {
+      "name": "the result is a list of strings",
+      "code": "result = label_pairs({'a': 1})\ncheck(isinstance(result, list), 'return a list')\ncheck(isinstance(result[0], str), 'each label is a string')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def label_pairs(counts):\n    labels = []\n    for name in counts:\n        labels.append(name)\n    return labels\n",
+      "reason": "walks only the keys - the counts never make it onto the board"
+    },
+    {
+      "code": "def label_pairs(counts):\n    labels = []\n    for name, amount in counts:\n        labels.append(f\"{name}: {amount}\")\n    return labels\n",
+      "reason": "iterating a dict yields keys, not pairs - the unpacking fails without .items()"
+    },
+    {
+      "code": "def label_pairs(counts):\n    labels = []\n    for name, amount in counts.items():\n        labels.append(f\"{amount}: {name}\")\n    return labels\n",
+      "reason": "puts the count before the name - the format is name first"
+    },
+    {
+      "code": "def label_pairs(counts):\n    labels = []\n    for name, amount in counts.items():\n        labels.append(name + \": \" + amount)\n    return labels\n",
+      "reason": "concatenates the int count onto a string without converting it - TypeError"
+    }
+  ]
+}

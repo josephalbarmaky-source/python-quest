@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-015",
+  "region": "oop-castle",
+  "order": 15,
+  "kind": "quest",
+  "title": "Return, Don't Announce",
+  "concepts": ["methods", "return"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The castle messenger has a beautiful voice and a terrible habit: he announces everything and delivers nothing. Ask him for a letter and he reads it aloud; ask him how long it is and he shouts the number into the hall. The postmaster has had enough.\n\n\"A messenger who only speaks is a rumour,\" she says. \"I need the letter in my hand. Fix him: every method should hand its answer back to whoever asked, and say nothing to the room.\"",
+  "brief": "The `Messenger` class has two methods that print instead of returning. Fix both:\n\n- `announce(self)` returns `\"Message: <message>\"` (no printing).\n- `length(self)` returns the number of characters in the message as an `int` (no printing).\n\n```python\nMessenger('hi').announce()   # 'Message: hi'\nMessenger('four').length()   # 4\n```\n\nNothing should be written to the screen when either method runs.",
+  "starter_code": "class Messenger:\n    def __init__(self, message):\n        self.message = message\n\n    def announce(self):\n        print(f\"Message: {self.message}\")\n\n    def length(self):\n        print(len(self.message))\n",
+  "hints": [
+    "`print(x)` shows x and gives the caller None. `return x` gives the caller x and shows nothing.",
+    "Replace each `print(...)` with `return ...` - the expressions inside are already almost right.",
+    "`length` should return a number, not the text of a number: `len(self.message)` is already an int."
+  ],
+  "solution": "class Messenger:\n    def __init__(self, message):\n        self.message = message\n\n    def announce(self):\n        return f\"Message: {self.message}\"\n\n    def length(self):\n        return len(self.message)\n",
+  "tests": [
+    {
+      "name": "announce returns the line",
+      "code": "eq(Messenger('hi').announce(), 'Message: hi')"
+    },
+    {
+      "name": "length returns the size",
+      "code": "eq(Messenger('four').length(), 4)"
+    },
+    {
+      "name": "announce prints nothing",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    Messenger('hi').announce()\neq(buffer.getvalue(), '', 'return the message, do not print it')"
+    },
+    {
+      "name": "length prints nothing",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    Messenger('hi').length()\neq(buffer.getvalue(), '', 'return the number, do not print it')",
+      "hidden": true
+    },
+    {
+      "name": "length is an int",
+      "code": "check(isinstance(Messenger('abc').length(), int), 'length should return an int')",
+      "hidden": true
+    },
+    {
+      "name": "an empty message is still fine",
+      "code": "eq(Messenger('').announce(), 'Message: ')\neq(Messenger('').length(), 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Messenger:\n    def __init__(self, message):\n        self.message = message\n\n    def announce(self):\n        print(f\"Message: {self.message}\")\n        return f\"Message: {self.message}\"\n\n    def length(self):\n        return len(self.message)\n",
+      "reason": "still prints as well as returning - the room hears it twice"
+    },
+    {
+      "code": "class Messenger:\n    def __init__(self, message):\n        self.message = message\n\n    def announce(self):\n        return self.message\n\n    def length(self):\n        return len(self.message)\n",
+      "reason": "announce drops the 'Message: ' prefix"
+    },
+    {
+      "code": "class Messenger:\n    def __init__(self, message):\n        self.message = message\n\n    def announce(self):\n        return f\"Message: {self.message}\"\n\n    def length(self):\n        return str(len(self.message))\n",
+      "reason": "length returns a string, not an int"
+    }
+  ]
+}

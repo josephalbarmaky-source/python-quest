@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "aa-052",
+  "region": "async-archipelago",
+  "order": 52,
+  "kind": "quest",
+  "title": "The Bounded Channel",
+  "concepts": [
+    "asyncio",
+    "queues"
+  ],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "An unbounded buoy never says no, which is wonderful until the messages pile up to the moon. A bounded buoy has a capacity: when it is full, the next `put` does not fail - it waits. That waiting is not a bug, it is the entire point. The producer is slowed down to the consumer's pace, and the pile cannot grow past the buoy.\n\n\"Prove it to me,\" the keeper says. \"Fill a one-slot buoy, start a second put as a task, give the loop a chance to run, and tell me whether the task is still waiting. Then take one message out and watch it finish. A two-slot buoy, of course, has room for both.\"",
+  "brief": "Write `async def prove_backpressure()`:\n\n- create `asyncio.Queue(maxsize=1)`, put `1`;\n- start a task that puts `2`;\n- `await asyncio.sleep(0)` to let it run;\n- record whether the producer task is still pending (`blocked`);\n- `get()` the first item, await the producer, `get()` the second;\n- return `(blocked, [first, second])`.\n\n```python\nasyncio.run(prove_backpressure())   # (True, [1, 2])\n```\n\nUse `asyncio.sleep(0)` rather than a real delay: this is about the loop, not the clock.",
+  "starter_code": "import asyncio\n\n\nasync def prove_backpressure():\n    queue = asyncio.Queue(maxsize=1)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    blocked = False  # TODO: is the producer still waiting?\n    # TODO: get 1, await the producer, get 2\n    return (blocked, [])\n",
+  "hints": [
+    "A task that has finished has `.done()` True; a task waiting on a full queue has `.done()` False.",
+    "After `await queue.get()` there is room, so the producer completes - `await producer` is the moment it finishes.",
+    "Return a tuple: the boolean first, then the list of the two items in order."
+  ],
+  "solution": "import asyncio\n\n\nasync def prove_backpressure():\n    queue = asyncio.Queue(maxsize=1)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    blocked = not producer.done()\n    first = await queue.get()\n    await producer\n    second = await queue.get()\n    return (blocked, [first, second])\n",
+  "tests": [
+    {
+      "name": "a full buoy blocks the producer",
+      "code": "import asyncio\neq(asyncio.run(prove_backpressure()), (True, [1, 2]))"
+    },
+    {
+      "name": "a two-slot buoy has room",
+      "code": "import asyncio\nasync def main():\n    queue = asyncio.Queue(maxsize=2)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    return producer.done()\ncheck(asyncio.run(main()), 'maxsize 2 does not block the second put')",
+      "hidden": true
+    },
+    {
+      "name": "blocked is a real boolean",
+      "code": "import asyncio\nblocked, items = asyncio.run(prove_backpressure())\ncheck(isinstance(blocked, bool) and isinstance(items, list))",
+      "hidden": true
+    },
+    {
+      "name": "the items keep their order",
+      "code": "import asyncio\neq(asyncio.run(prove_backpressure())[1], [1, 2])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def prove_backpressure():\n    queue = asyncio.Queue(maxsize=2)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    blocked = not producer.done()\n    first = await queue.get()\n    await producer\n    second = await queue.get()\n    return (blocked, [first, second])\n",
+      "reason": "uses a two-slot buoy, so nothing ever blocks"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def prove_backpressure():\n    queue = asyncio.Queue(maxsize=1)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    blocked = producer.done()\n    first = await queue.get()\n    await producer\n    second = await queue.get()\n    return (blocked, [first, second])\n",
+      "reason": "the boolean is inverted: a waiting producer is not done, so blocked is False when it should be True"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def prove_backpressure():\n    queue = asyncio.Queue(maxsize=1)\n    await queue.put(1)\n    producer = asyncio.create_task(queue.put(2))\n    await asyncio.sleep(0)\n    blocked = not producer.done()\n    first = await queue.get()\n    await producer\n    second = await queue.get()\n    return [blocked, [first, second]]\n",
+      "reason": "returns a list instead of the tuple the brief asks for"
+    }
+  ]
+}

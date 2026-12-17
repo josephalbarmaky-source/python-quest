@@ -39,6 +39,7 @@ export function bootstrap({
         window,
         getState: controller.getState,
         dispatch: controller.dispatch,
+        onRouteChanged: controller.refreshRoute,
       })
     : null;
 

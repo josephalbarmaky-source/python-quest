@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-011",
+  "region": "async-archipelago",
+  "order": 11,
+  "kind": "quest",
+  "title": "A Mark in the Sand",
+  "concepts": ["files", "strings"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "The first island of the Archipelago has no castle, only a beach and a tide that erases everything by morning. The islanders keep their marks in the sand anyway, and they have a ritual for it: open the patch of sand, press the words in, and close it again before the tide reads over your shoulder.\n\n\"A file is a patch of sand with a name,\" the elder says. \"You open it, you write, you close. Forget to close and the tide gets half your sentence. Write in the wrong mode and you erase the old marks before you make the new ones.\" She hands you a stick. \"Leave a note. Read it back. Prove the tide did not take it.\"",
+  "brief": "Write two functions using explicit `open` / `write` / `read` / `close`:\n\n- `write_note(filename, text)` - open the file in write mode (`\"w\"`), write the text, and close it.\n- `read_note(filename)` - open the file in read mode (`\"r\"`), read all of it, close it, and return the text.\n\n```python\nwrite_note('note.txt', 'hello')\nread_note('note.txt')   # 'hello'\n```\n\nEvery call must leave no file open behind it.",
+  "starter_code": "def write_note(filename, text):\n    # TODO: open for writing, write, close\n    pass\n\n\ndef read_note(filename):\n    # TODO: open for reading, read, close, return\n    return \"\"\n",
+  "hints": [
+    "`handle = open(filename, 'w')` gives you a file object; `handle.write(text)`; `handle.close()`.",
+    "Read mode is 'r' and the method is `read()` - it returns the whole file as one string.",
+    "Close both handles. In the next band you will meet `with`, which closes them even when things go wrong - for now do it by hand."
+  ],
+  "solution": "def write_note(filename, text):\n    handle = open(filename, \"w\")\n    handle.write(text)\n    handle.close()\n\n\ndef read_note(filename):\n    handle = open(filename, \"r\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+  "tests": [
+    {
+      "name": "write then read",
+      "code": "write_note('note.txt', 'hello')\neq(read_note('note.txt'), 'hello')\nimport os\nos.remove('note.txt')"
+    },
+    {
+      "name": "writing again replaces the old note",
+      "code": "write_note('note.txt', 'first')\nwrite_note('note.txt', 'second')\neq(read_note('note.txt'), 'second')\nimport os\nos.remove('note.txt')"
+    },
+    {
+      "name": "the note really reached the disk",
+      "code": "write_note('note.txt', 'on disk')\nwith open('note.txt') as handle:\n    eq(handle.read(), 'on disk')\nimport os\nos.remove('note.txt')"
+    },
+    {
+      "name": "empty text is a real note",
+      "code": "write_note('note.txt', '')\neq(read_note('note.txt'), '')\nimport os\nos.remove('note.txt')",
+      "hidden": true
+    },
+    {
+      "name": "many lines survive",
+      "code": "write_note('note.txt', 'one\\ntwo\\nthree')\neq(read_note('note.txt').splitlines(), ['one', 'two', 'three'])\nimport os\nos.remove('note.txt')",
+      "hidden": true
+    },
+    {
+      "name": "a note written outside can be read",
+      "code": "with open('note.txt', 'w') as handle:\n    handle.write('from the tide')\neq(read_note('note.txt'), 'from the tide')\nimport os\nos.remove('note.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def write_note(filename, text):\n    handle = open(filename, \"a\")\n    handle.write(text)\n    handle.close()\n\n\ndef read_note(filename):\n    handle = open(filename, \"r\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+      "reason": "append mode keeps the old note, so writing again does not replace it"
+    },
+    {
+      "code": "def write_note(filename, text):\n    handle = open(filename, \"w\")\n    handle.write(text)\n    handle.close()\n\n\ndef read_note(filename):\n    handle = open(filename, \"w\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+      "reason": "read_note opens for writing and erases the note before reading it"
+    },
+    {
+      "code": "def write_note(filename, text):\n    handle = open(filename, \"w\")\n    handle.write(text.upper())\n    handle.close()\n\n\ndef read_note(filename):\n    handle = open(filename, \"r\")\n    text = handle.read()\n    handle.close()\n    return text\n",
+      "reason": "changes the text before writing it"
+    }
+  ]
+}

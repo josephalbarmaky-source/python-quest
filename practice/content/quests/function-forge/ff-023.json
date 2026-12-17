@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-023",
+  "region": "function-forge",
+  "order": 23,
+  "kind": "quest",
+  "title": "The Global Ledger",
+  "concepts": ["scope"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "At the heart of the Forge sits the Ledger: a long table where every finished blade is written down. The page is a list, the count is a number, and both belong to the whole workshop. \"Two kinds of touching,\" says the smith, weighing a pen. \"You can write *on* the page – that changes the list itself. Or you can tear the page out and write a new one – that changes which list the workshop is holding. The second needs permission. The first does not.\"\n\nApprentices keep forgetting which is which. The Ledger does not.",
+  "brief": "The workshop owns two module-level names, already in the starter: `ledger = []` and `counter = 0`.\n\n1. `record(entry)` – appends `entry` to the existing `ledger` list (do not replace the list) and returns its new length. Mutating a list needs no `global`.\n2. `tally()` – increments the module-level `counter` (use `global counter`) and returns the new value.\n3. `snapshot()` – returns the tuple `(counter, len(ledger))`.\n\n```\nrecord('hammer') -> 1     (ledger is now ['hammer'])\ntally()          -> 1\nsnapshot()       -> (1, 1)\n```",
+  "starter_code": "ledger = []\ncounter = 0\n\n\ndef record(entry):\n    # TODO: append to the ledger and return its new length.\n    return 0\n\n\ndef tally():\n    # TODO: increment the module-level counter (global!) and return it.\n    return counter\n\n\ndef snapshot():\n    # TODO: return (counter, len(ledger)).\n    return (0, 0)\n",
+  "hints": [
+    "A list is a box, not a name. `ledger.append(entry)` reaches into the box the global name points at; `ledger = ledger + [entry]` builds a new box and needs `global` to hang it back on the wall.",
+    "`counter = counter + 1` inside `tally` makes `counter` local and crashes. Start the function with `global counter` and the assignment reaches the workshop's copy.",
+    "For `record`: `ledger.append(entry)` then `return len(ledger)`. For `tally`: `global counter`, `counter += 1`, `return counter`. `snapshot` is one tuple."
+  ],
+  "solution": "ledger = []\ncounter = 0\n\n\ndef record(entry):\n    ledger.append(entry)\n    return len(ledger)\n\n\ndef tally():\n    global counter\n    counter += 1\n    return counter\n\n\ndef snapshot():\n    return (counter, len(ledger))\n",
+  "tests": [
+    {
+      "name": "a record is appended",
+      "code": "eq(record('hammer'), 1)\neq(ledger, ['hammer'])"
+    },
+    {
+      "name": "records stack up",
+      "code": "eq(record('a'), 1)\neq(record('b'), 2)\neq(ledger, ['a', 'b'])"
+    },
+    {
+      "name": "tally counts",
+      "code": "eq(tally(), 1)\neq(tally(), 2)"
+    },
+    {
+      "name": "the counter is global",
+      "code": "eq(tally(), 1)\neq(counter, 1)"
+    },
+    {
+      "name": "snapshot sees both",
+      "code": "record('x')\ntally()\neq(snapshot(), (1, 1))"
+    },
+    {
+      "name": "record mutates the same list",
+      "code": "ref = ledger\nrecord('x')\ncheck(ref is ledger, 'record should append to the existing ledger, not replace it')\neq(ref, ['x'])",
+      "hidden": true
+    },
+    {
+      "name": "record returns an int",
+      "code": "check(isinstance(record('y'), int), 'record should return the new length as an int')",
+      "hidden": true
+    },
+    {
+      "name": "snapshot starts empty",
+      "code": "eq(snapshot(), (0, 0))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "ledger = []\ncounter = 0\n\n\ndef record(entry):\n    global ledger\n    ledger = ledger + [entry]\n    return len(ledger)\n\n\ndef tally():\n    global counter\n    counter += 1\n    return counter\n\n\ndef snapshot():\n    return (counter, len(ledger))\n",
+      "reason": "rebinds the global ledger to a new list instead of mutating the existing one – anyone holding the old list sees nothing"
+    },
+    {
+      "code": "ledger = []\ncounter = 0\n\n\ndef record(entry):\n    ledger.append(entry)\n    return len(ledger)\n\n\ndef tally():\n    counter = counter + 1\n    return counter\n\n\ndef snapshot():\n    return (counter, len(ledger))\n",
+      "reason": "assigns to counter without global, so it becomes a local and raises UnboundLocalError"
+    },
+    {
+      "code": "ledger = []\ncounter = 0\n\n\ndef record(entry):\n    ledger.append(entry)\n    return len(ledger)\n\n\ndef tally():\n    return counter\n\n\ndef snapshot():\n    return (counter, len(ledger))\n",
+      "reason": "returns the counter but never increments it"
+    }
+  ]
+}

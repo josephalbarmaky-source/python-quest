@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "vv-010",
+  "region": "variables-village",
+  "order": 10,
+  "kind": "boss",
+  "title": "The Nameless Gate",
+  "concepts": [
+    "strings",
+    "integers",
+    "floats",
+    "booleans",
+    "f-strings",
+    "type conversion"
+  ],
+  "difficulty": 2,
+  "xp": 100,
+  "lore": "At the end of the market road stands the Nameless Gate. It has no name of its own because it collects everyone else's. Travellers feed it a name, a level and a coin-bonus, and it decides whether they may pass into the inner village. Most are turned away by a single wrong shape: a number still wearing quotes, a boolean that is secretly a string, a banner with braces left hanging in it.\n\nThe gate's ledger is full of half-written entries. It slides one toward you across the cobbles, empty where the answers should be, and waits with the patience of something very old and very literal. \"Complete the entry,\" it rumbles. \"Name the hero. Compute the power. Format the sentence. I will check all of it.\"\n\nThis is the gate of everything you have learned in Variables Village. It will not be fooled twice.",
+  "brief": "The gate hands you three scraps:\n\n```python\nname_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n```\n\nComplete its ledger entry:\n\n1. `hero_name` = the name, unchanged.\n2. `hero_level` = the level as an `int`.\n3. `hero_bonus` = the bonus as a `float`.\n4. `hero_power` = `hero_level * 10`, then *reassign* it to add `hero_bonus` (so it becomes `72.5`).\n5. `gate_opens` = whether `hero_power` is greater than `70` (a boolean).\n6. `banner` = an f-string that reads exactly:\n\n```\nada has power 72.5 and may pass: True.\n```\n\n7. print the banner.\n\nEverything must come out of the variables above: no hardcoding the numbers in the banner.",
+  "starter_code": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\n# TODO: name the hero and turn the scraps into real numbers.\nhero_name = \"\"\nhero_level = 0\nhero_bonus = 0.0\n\n# TODO: compute the power: level times ten, then add the bonus.\nhero_power = 0\n\n# TODO: decide whether the power is greater than 70.\ngate_opens = False\n\n# TODO: format the banner with an f-string and print it.\nbanner = \"\"\n",
+  "hints": [
+    "Three scraps, three shapes. The name is already a string, but the level and the bonus are numbers wearing quotes. The gate cares about shapes as much as values.",
+    "`int(\"7\")` is 7 and `float(\"2.5\")` is 2.5. After converting, `hero_level * 10` is 70, and reassigning `hero_power = hero_power + hero_bonus` brings it to 72.5.",
+    "`gate_opens` is a comparison, not a number: ask whether `hero_power > 70`. The answer is the boolean True, and an f-string will print it as `True`.",
+    "For the banner, put the variable names inside braces in an f-string, in this order: the name, the power, the gate answer, then a final period. Then `print(banner)`."
+  ],
+  "solution": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\nhero_name = name_scrap\nhero_level = int(level_scrap)\nhero_bonus = float(bonus_scrap)\nhero_power = hero_level * 10\nhero_power = hero_power + hero_bonus\ngate_opens = hero_power > 70\nbanner = f\"{hero_name} has power {hero_power} and may pass: {gate_opens}.\"\nprint(banner)\n",
+  "tests": [
+    {
+      "name": "the hero keeps their name",
+      "code": "eq(hero_name, 'ada')"
+    },
+    {
+      "name": "the level becomes a number",
+      "code": "eq(hero_level, 7, 'int(\"7\") is 7')"
+    },
+    {
+      "name": "the bonus becomes a decimal",
+      "code": "eq(hero_bonus, 2.5, 'float(\"2.5\") is 2.5')"
+    },
+    {
+      "name": "power is ten per level plus the bonus",
+      "code": "eq(hero_power, 72.5, '7 * 10 is 70, plus 2.5 is 72.5')"
+    },
+    {
+      "name": "the gate opens",
+      "code": "check(gate_opens is True, '72.5 is greater than 70, so gate_opens should be the boolean True')"
+    },
+    {
+      "name": "the banner is printed",
+      "code": "eq(captured.strip(), 'ada has power 72.5 and may pass: True.', 'print the banner and nothing else')"
+    },
+    {
+      "name": "the level is an int, not a string",
+      "code": "check(isinstance(hero_level, int) and not isinstance(hero_level, bool), 'hero_level should be a plain int')",
+      "hidden": true
+    },
+    {
+      "name": "the bonus is a float",
+      "code": "check(isinstance(hero_bonus, float), 'hero_bonus should be a float')",
+      "hidden": true
+    },
+    {
+      "name": "power is a float once the bonus joins",
+      "code": "check(isinstance(hero_power, float), 'an int plus a float is a float')",
+      "hidden": true
+    },
+    {
+      "name": "the gate answer is a real boolean",
+      "code": "check(isinstance(gate_opens, bool), 'gate_opens should be True or False, not 1 or a string')",
+      "hidden": true
+    },
+    {
+      "name": "the banner holds the computed values",
+      "code": "check('ada' in banner and '72.5' in banner and 'True' in banner, 'the banner holds the computed values')",
+      "hidden": true
+    },
+    {
+      "name": "the banner has no braces left",
+      "code": "check('{' not in banner and '}' not in banner, 'the f-string should fill in its braces')",
+      "hidden": true
+    },
+    {
+      "name": "exactly one line is printed",
+      "code": "eq(captured.count('\\n'), 1, 'one line of output, no debug prints')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\nhero_name = name_scrap\nhero_level = level_scrap\nhero_bonus = bonus_scrap\nhero_power = hero_level * 10\nhero_power = hero_power + hero_bonus\ngate_opens = hero_power > 70\nbanner = f\"{hero_name} has power {hero_power} and may pass: {gate_opens}.\"\nprint(banner)\n",
+      "reason": "the scraps are still strings: \"7\" * 10 is a long string, and adding \"2.5\" to it never makes a number"
+    },
+    {
+      "code": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\nhero_name = name_scrap\nhero_level = int(level_scrap)\nhero_bonus = int(bonus_scrap)\nhero_power = hero_level * 10\nhero_power = hero_power + hero_bonus\ngate_opens = hero_power > 70\nbanner = f\"{hero_name} has power {hero_power} and may pass: {gate_opens}.\"\nprint(banner)\n",
+      "reason": "int() cannot digest \"2.5\"; the decimal scrap needs float()"
+    },
+    {
+      "code": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\nhero_name = name_scrap\nhero_level = int(level_scrap)\nhero_bonus = float(bonus_scrap)\nhero_power = hero_level * 10\ngate_opens = hero_power > 70\nbanner = f\"{hero_name} has power {hero_power} and may pass: {gate_opens}.\"\nprint(banner)\n",
+      "reason": "the bonus was never added to the power, so the gate sees 70 and stays shut"
+    },
+    {
+      "code": "name_scrap = \"ada\"\nlevel_scrap = \"7\"\nbonus_scrap = \"2.5\"\n\nhero_name = name_scrap\nhero_level = int(level_scrap)\nhero_bonus = float(bonus_scrap)\nhero_power = hero_level * 10\nhero_power = hero_power + hero_bonus\ngate_opens = hero_power > 70\nbanner = \"{hero_name} has power {hero_power} and may pass: {gate_opens}.\"\nprint(banner)\n",
+      "reason": "without the f prefix the banner prints its braces instead of the values"
+    }
+  ],
+  "reward_item": "variable-orb"
+}

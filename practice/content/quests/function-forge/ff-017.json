@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-017",
+  "region": "function-forge",
+  "order": 17,
+  "kind": "quest",
+  "title": "Mixing Shapes",
+  "concepts": ["arguments", "keyword arguments", "default arguments"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "A shadow crosses the Forge: something with too many heads and not enough manners. \"The Chimera is stirring,\" the smith says. \"Before you face it, learn its favourite shape: a function that can take a fixed part, a default part, a pile of positionals, a keyword-only part, and a bundle of anything else – all in one signature.\"\n\nShe draws the order on the anvil with chalk: `name`, `power=1`, `*extras`, `sharpness=0`, `**options`. \"Left to right. The star is a wall: after it, names are keyword-only.\"",
+  "brief": "Write `spell(name, power=1, *extras, sharpness=0, **options)` returning `\"<name> hits for <total>\"` where\n\n`total = power + sharpness + sum(extras) + len(options)`\n\n- `extras` are extra positional numbers.\n- `sharpness` can only be passed by name (it comes after `*extras`).\n- each named option adds exactly 1 to the total.\n\n```\nspell(\"spark\")                                   -> \"spark hits for 1\"\nspell(\"spark\", 4)                                -> \"spark hits for 4\"\nspell(\"spark\", 4, 2, 3)                           -> \"spark hits for 9\"\nspell(\"spark\", sharpness=5)                       -> \"spark hits for 6\"\nspell(\"spark\", 2, 1, sharpness=3, burn=1, stun=1) -> \"spark hits for 8\"\n```",
+  "starter_code": "def spell(name, power=1, *extras, sharpness=0, **options):\n    # TODO: add power, sharpness, every extra and one per option.\n    total = power\n    return f\"{name} hits for {total}\"\n",
+  "hints": [
+    "Read the signature as five buckets: `name`, `power`, the `extras` tuple, the keyword-only `sharpness`, and the `options` dict. A call drops each value into exactly one bucket.",
+    "`sum(extras)` adds the pile, `len(options)` counts the named twists, and `sharpness` is just a number. The total is one line of addition.",
+    "`spell('spark', 4, 2, 3)` gives `power=4`, `extras=(2, 3)`. `spell('spark', 4, sharpness=5)` still gives `sharpness=5` – it is written after the positionals. If you move `sharpness` in front of `*extras` in the `def`, a positional call will steal it: keep the chalk order."
+  ],
+  "solution": "def spell(name, power=1, *extras, sharpness=0, **options):\n    total = power + sharpness + sum(extras) + len(options)\n    return f\"{name} hits for {total}\"\n",
+  "tests": [
+    {
+      "name": "just a name",
+      "code": "eq(spell('spark'), 'spark hits for 1')"
+    },
+    {
+      "name": "power fills the second slot",
+      "code": "eq(spell('spark', 4), 'spark hits for 4')"
+    },
+    {
+      "name": "extras pile up",
+      "code": "eq(spell('spark', 4, 2, 3), 'spark hits for 9')"
+    },
+    {
+      "name": "sharpness by name",
+      "code": "eq(spell('spark', sharpness=5), 'spark hits for 6')"
+    },
+    {
+      "name": "the whole mix",
+      "code": "eq(spell('spark', 2, 1, sharpness=3, burn=1, stun=1), 'spark hits for 8')"
+    },
+    {
+      "name": "power as a keyword",
+      "code": "eq(spell('spark', power=10), 'spark hits for 10')",
+      "hidden": true
+    },
+    {
+      "name": "one extra, one sharpness, one option",
+      "code": "eq(spell('spark', 1, 2, sharpness=1, x=1), 'spark hits for 5')",
+      "hidden": true
+    },
+    {
+      "name": "zero power is still power",
+      "code": "eq(spell('bolt', 0, sharpness=0, extra=1), 'bolt hits for 1')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def spell(name, power=1, *extras, sharpness=0, **options):\n    total = power + sharpness + sum(extras)\n    return f\"{name} hits for {total}\"\n",
+      "reason": "counts no named options – the **options dict is never used"
+    },
+    {
+      "code": "def spell(name, power=1, *extras, sharpness=0, **options):\n    total = power + sum(extras) + len(options)\n    return f\"{name} hits for {total}\"\n",
+      "reason": "drops sharpness from the total"
+    },
+    {
+      "code": "def spell(name, *extras, power=1, sharpness=0, **options):\n    total = power + sharpness + sum(extras) + len(options)\n    return f\"{name} hits for {total}\"\n",
+      "reason": "power moved behind the star wall, so spell('spark', 4) treats 4 as an extra and keeps power=1"
+    }
+  ]
+}

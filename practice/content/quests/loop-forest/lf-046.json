@@ -1,0 +1,76 @@
+{
+  "schema": 1,
+  "id": "lf-046",
+  "region": "loop-forest",
+  "order": 46,
+  "kind": "quest",
+  "title": "The Sorted Procession",
+  "concepts": ["lists", "sorting", "for"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "Once a season the lantern bearers of Loop Forest line up for the Procession, and the rule is older than the trail signs: shortest first. No exceptions, no \"but I arrived first\". The ranger writes their heights on a slate, and the line rearranges itself until the numbers climb from smallest to largest.\n\nThen comes the part the children love. As each bearer steps past the gate, the gatekeeper calls out the running total of light: one lantern, then one plus the next, then all of them so far. \"Sort first,\" says the ranger, tapping the slate. \"Only then walk. A running total over an unsorted line is just a pile of numbers in a costume.\"",
+  "brief": "Write `procession(numbers)`:\n\n- Sort a **copy** of `numbers` ascending.\n- Walk the sorted list and build a list of running totals: the first entry is the first sorted number, the second is the first plus the second, and so on.\n- Return the running totals as a new list.\n- An empty list gives `[]`.\n- Do not change `numbers`.\n\n```python\nprocession([3, 1, 2]) -> [1, 3, 6]   # sorted [1, 2, 3] -> 1, 1+2, 1+2+3\n```",
+  "starter_code": "def procession(numbers):\n    \"\"\"Sort the lanterns, then accumulate their light.\n\n    procession([3, 1, 2]) -> [1, 3, 6]\n    \"\"\"\n    running = []\n    total = 0\n    ordered = numbers\n    # TODO: put ordered in ascending order WITHOUT changing numbers.\n    # TODO: walk the ordered list, add each value to total,\n    # and keep each new total in running.\n    return running\n",
+  "hints": [
+    "Two passes, in this order: first put the lanterns in order, then walk that order keeping one growing total. Do not try to sort and accumulate in the same step.",
+    "`sorted(numbers)` returns a new sorted list and leaves `numbers` alone. `numbers.sort()` sorts in place and returns None - if you use it, the caller's list is changed, which the brief forbids.",
+    "After `ordered = sorted(numbers)`, the walk is small: `for value in ordered: total += value` and then `running.append(total)`. The append happens after the add, so each entry is the sum so far."
+  ],
+  "solution": "def procession(numbers):\n    running = []\n    total = 0\n    ordered = sorted(numbers)\n    for value in ordered:\n        total += value\n        running.append(total)\n    return running\n",
+  "tests": [
+    {
+      "name": "sorted, then accumulated",
+      "code": "eq(procession([3, 1, 2]), [1, 3, 6])"
+    },
+    {
+      "name": "an empty procession",
+      "code": "eq(procession([]), [])"
+    },
+    {
+      "name": "one lantern",
+      "code": "eq(procession([5]), [5])"
+    },
+    {
+      "name": "already in order",
+      "code": "eq(procession([1, 2, 3]), [1, 3, 6])"
+    },
+    {
+      "name": "negatives are sorted too",
+      "code": "eq(procession([-2, 3, -1]), [-2, -3, 0])",
+      "hidden": true
+    },
+    {
+      "name": "duplicates climb together",
+      "code": "eq(procession([2, 2, 1]), [1, 3, 5])",
+      "hidden": true
+    },
+    {
+      "name": "the caller's list is untouched",
+      "code": "numbers = [3, 1, 2]\nprocession(numbers)\neq(numbers, [3, 1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "the result is a list",
+      "code": "check(isinstance(procession([1]), list), 'return a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def procession(numbers):\n    running = []\n    total = 0\n    for value in numbers:\n        total += value\n        running.append(total)\n    return running\n",
+      "reason": "accumulates in the original order - the line is never sorted first"
+    },
+    {
+      "code": "def procession(numbers):\n    running = []\n    total = 0\n    numbers.sort()\n    for value in numbers:\n        total += value\n        running.append(total)\n    return running\n",
+      "reason": "sorts the caller's list in place, so numbers is changed as a side effect"
+    },
+    {
+      "code": "def procession(numbers):\n    running = []\n    total = 0\n    ordered = sorted(numbers, reverse=True)\n    for value in ordered:\n        total += value\n        running.append(total)\n    return running\n",
+      "reason": "sorts descending - shortest first means ascending"
+    },
+    {
+      "code": "def procession(numbers):\n    return sorted(numbers)\n",
+      "reason": "returns the sorted lanterns instead of the running totals"
+    }
+  ]
+}

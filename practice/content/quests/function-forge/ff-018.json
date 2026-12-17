@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "ff-018",
+  "region": "function-forge",
+  "order": 18,
+  "kind": "quest",
+  "title": "Unpack at the Gate",
+  "concepts": ["arguments"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The Gate of the Forge takes crates and manifests. A crate is a list – everything inside comes out in order. A manifest is a dict – every value comes out under its own name. \"You do not have to open them by hand,\" the smith says. \"A star at the call site unpacks a list into positional arguments; two stars unpack a dict into keyword arguments.\"\n\nThe gatekeeper is a stickler: a crate with three items must feed a function with three slots, and a manifest's keys must match parameter names exactly.",
+  "brief": "The gate function is already written for you:\n\n```\ndef banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n```\n\nWrite two helpers:\n\n1. `banner_from_list(parts)` – `parts` is a list or tuple like `[\"Ada\", \"smith\", \"?\"]`; call `banner` by unpacking it.\n2. `banner_from_dict(fields)` – `fields` is a dict like `{\"title\": \"smith\", \"name\": \"Ada\"}`; call `banner` by unpacking it.\n\n```\nbanner_from_list([\"Ada\"])                              -> \"Ada, adventurer!\"\nbanner_from_dict({\"name\": \"Bo\"})                      -> \"Bo, adventurer!\"\nbanner_from_dict({\"title\": \"ranger\", \"name\": \"Cy\"})  -> \"Cy, ranger!\"\n```",
+  "starter_code": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    # TODO: call banner with *parts.\n    return \"\"\n\n\ndef banner_from_dict(fields):\n    # TODO: call banner with **fields.\n    return \"\"\n",
+  "hints": [
+    "A list is a row of values with no names. Unpacking it with `*` is the same as writing them out with commas: `banner(*[\"Ada\", \"smith\"])` is `banner(\"Ada\", \"smith\")`.",
+    "A dict is a bag of named values. `**` turns it into keyword arguments: `banner(**{\"name\": \"Ada\"})` is `banner(name=\"Ada\")`.",
+    "The bodies are one line each: `return banner(*parts)` and `return banner(**fields)`. No indexing, no loops – let the stars do the opening."
+  ],
+  "solution": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    return banner(*parts)\n\n\ndef banner_from_dict(fields):\n    return banner(**fields)\n",
+  "tests": [
+    {
+      "name": "one item from the crate",
+      "code": "eq(banner_from_list(['Ada']), 'Ada, adventurer!')"
+    },
+    {
+      "name": "three items from the crate",
+      "code": "eq(banner_from_list(['Ada', 'smith', '?']), 'Ada, smith?')"
+    },
+    {
+      "name": "one name from the manifest",
+      "code": "eq(banner_from_dict({'name': 'Bo'}), 'Bo, adventurer!')"
+    },
+    {
+      "name": "manifest keys find their slots",
+      "code": "eq(banner_from_dict({'title': 'ranger', 'name': 'Cy'}), 'Cy, ranger!')"
+    },
+    {
+      "name": "manifest can set the sign",
+      "code": "eq(banner_from_dict({'sign': '.', 'name': 'Di'}), 'Di, adventurer.')",
+      "hidden": true
+    },
+    {
+      "name": "a tuple is a crate too",
+      "code": "eq(banner_from_list(('Eve', 'mage')), 'Eve, mage!')",
+      "hidden": true
+    },
+    {
+      "name": "the full manifest",
+      "code": "eq(banner_from_dict({'name': 'Fay', 'title': 'queen', 'sign': '!!'}), 'Fay, queen!!')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    return banner(parts)\n\n\ndef banner_from_dict(fields):\n    return banner(**fields)\n",
+      "reason": "passes the whole list as one argument – banner gets a list for name and raises TypeError"
+    },
+    {
+      "code": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    return banner(*parts)\n\n\ndef banner_from_dict(fields):\n    return banner(fields)\n",
+      "reason": "passes the dict as a positional name instead of unpacking it"
+    },
+    {
+      "code": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    return banner(parts[0])\n\n\ndef banner_from_dict(fields):\n    return banner(**fields)\n",
+      "reason": "ignores everything after the first item, so a title or sign is lost"
+    },
+    {
+      "code": "def banner(name, title=\"adventurer\", sign=\"!\"):\n    return f\"{name}, {title}{sign}\"\n\n\ndef banner_from_list(parts):\n    return banner(*parts)\n\n\ndef banner_from_dict(fields):\n    return banner(fields['name'], title=fields['title'])\n",
+      "reason": "raises KeyError when the manifest has no title – unpacking would have used the default"
+    }
+  ]
+}

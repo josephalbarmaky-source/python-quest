@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-002",
+  "region": "async-archipelago",
+  "order": 2,
+  "kind": "quest",
+  "title": "Catching the Fall",
+  "concepts": ["try/except", "exceptions"],
+  "difficulty": 3,
+  "xp": 30,
+  "lore": "The harbour office is a narrow room stacked with ledgers to the ceiling. Keeper Ilse rules it from behind a desk that has outlived three harbourmasters. Every ship shouts its numbers across the dock, she explains, and half of them arrive wearing the wrong shape: a weight in quotes, a depth with a decimal point, a name where a count should be.\n\n\"A ledger that dies on the first smudged entry is no ledger at all,\" she says, sliding a tide book toward you. \"Catch the fall, write down a sensible fallback, and keep the page going. But only catch what you expect. If the whole roof falls in, I want to hear about it.\"",
+  "brief": "Write `safe_int(text, fallback=0)`:\n\n- try to convert `text` with `int(text)` and return the result;\n- if that conversion raises `ValueError`, return `fallback` instead.\n\n`int` is more forgiving than it looks: `int(\" 7 \")` is `7`, and `int(\"-12\")` is `-12`. It refuses decimals (`int(\"3.5\")`) and words (`int(\"abc\")`).\n\nOnly catch `ValueError`. Anything else - for example the `TypeError` from `safe_int(None)` - must still escape, because it means the caller passed something truly wrong.",
+  "starter_code": "def safe_int(text, fallback=0):\n    \"\"\"Convert text to an int, or return fallback when it is not a number.\n\n    safe_int(\"42\") -> 42\n    safe_int(\"abc\", -1) -> -1\n    \"\"\"\n    # TODO: wrap the conversion in try/except and return fallback on ValueError.\n    return int(text)\n",
+  "hints": [
+    "`int(text)` is the risky step: it works for some strings and raises for others. Put exactly that step inside the `try`.",
+    "`try: ...` runs the risky code; `except ValueError:` runs only when that specific error is raised. Other exception types pass straight through.",
+    "`try: return int(text)` then `except ValueError: return fallback`. Do not catch `Exception` - the `TypeError` from `None` must escape."
+  ],
+  "solution": "def safe_int(text, fallback=0):\n    \"\"\"Convert text to an int, or return fallback when it is not a number.\n\n    safe_int(\"42\") -> 42\n    safe_int(\"abc\", -1) -> -1\n    \"\"\"\n    try:\n        return int(text)\n    except ValueError:\n        return fallback\n",
+  "tests": [
+    {
+      "name": "plain digits convert",
+      "code": "eq(safe_int('42'), 42)"
+    },
+    {
+      "name": "spaces are trimmed by int",
+      "code": "eq(safe_int(' 7 '), 7)"
+    },
+    {
+      "name": "decimals fall back",
+      "code": "eq(safe_int('3.5'), 0)"
+    },
+    {
+      "name": "words fall back",
+      "code": "eq(safe_int('abc'), 0)"
+    },
+    {
+      "name": "a custom fallback is used",
+      "code": "eq(safe_int('abc', -1), -1)"
+    },
+    {
+      "name": "negative numbers convert",
+      "code": "eq(safe_int('-12'), -12)",
+      "hidden": true
+    },
+    {
+      "name": "the fallback comes back unchanged",
+      "code": "eq(safe_int('nope', 'n/a'), 'n/a')",
+      "hidden": true
+    },
+    {
+      "name": "only ValueError is caught",
+      "code": "raises(TypeError, safe_int, None)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def safe_int(text, fallback=0):\n    try:\n        return int(text)\n    except Exception:\n        return fallback\n",
+      "reason": "catches everything, including the TypeError that should escape"
+    },
+    {
+      "code": "def safe_int(text, fallback=0):\n    if text.isdigit():\n        return int(text)\n    return fallback\n",
+      "reason": "isdigit() is False for \" 7 \" and \"-12\", so good numbers fall back"
+    },
+    {
+      "code": "def safe_int(text, fallback=0):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\n",
+      "reason": "always returns 0, throwing away the caller's fallback"
+    }
+  ]
+}

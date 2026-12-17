@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-006",
+  "region": "async-archipelago",
+  "order": 6,
+  "kind": "quest",
+  "title": "Raise Your Own Flag",
+  "concepts": ["exceptions", "try/except"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "Every stall on the pier pays a toll into a strongbox guarded by a woman with one eye and no patience. She weighs your coin purse, then squints at the queue. \"Two things I won't allow,\" she says. \"A negative toll - that's not a payment, that's a trick. And more coin than the purse holds - I'm a toll collector, not a miracle worker. Both of those are ValueError, with a message, so whoever's next in line knows exactly what went wrong.\"\n\nShe hands you a chalk stub. \"Write me a withdraw that refuses politely, and a try_withdraw that catches the refusal and gives me back the words. I like words. Words I can pin to the board.\"",
+  "brief": "Write `withdraw(balance, amount)`:\n\n- if `amount` is negative, raise `ValueError(\"amount cannot be negative\")` - a negative amount is never a payment, whatever the balance says;\n- if `amount` is greater than `balance`, raise `ValueError(\"insufficient funds\")`;\n- otherwise return the new balance, `balance - amount`. Spending exactly the balance is allowed and leaves `0`.\n\nThen write `try_withdraw(balance, amount)`:\n\n- call `withdraw`;\n- if it raises `ValueError`, return the message as a string with `str(err)`;\n- on success, return the new balance.",
+  "starter_code": "def withdraw(balance, amount):\n    \"\"\"Return the balance after spending amount, or raise ValueError.\n\n    withdraw(100, 30) -> 70\n    withdraw(100, 150) -> raises ValueError(\"insufficient funds\")\n    \"\"\"\n    # TODO: reject negative amounts and overdrafts with ValueError.\n    return balance - amount\n\n\ndef try_withdraw(balance, amount):\n    \"\"\"Return the new balance, or the ValueError message as a string.\"\"\"\n    # TODO: catch the ValueError and hand back its message.\n    return withdraw(balance, amount)\n",
+  "hints": [
+    "`withdraw` has two refusal cases and one success case. Use `raise ValueError(...)` with the exact sentence for each refusal.",
+    "`try_withdraw` should not let the ValueError escape: wrap the call in `try:` and add `except ValueError as err:`.",
+    "In the handler, `str(err)` is the message that was raised. Return it. Everything that is not a ValueError should still escape untouched."
+  ],
+  "solution": "def withdraw(balance, amount):\n    \"\"\"Return the balance after spending amount, or raise ValueError.\n\n    withdraw(100, 30) -> 70\n    withdraw(100, 150) -> raises ValueError(\"insufficient funds\")\n    \"\"\"\n    if amount < 0:\n        raise ValueError(\"amount cannot be negative\")\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n\n\ndef try_withdraw(balance, amount):\n    \"\"\"Return the new balance, or the ValueError message as a string.\"\"\"\n    try:\n        return withdraw(balance, amount)\n    except ValueError as err:\n        return str(err)\n",
+  "tests": [
+    {
+      "name": "a toll is subtracted",
+      "code": "eq(withdraw(100, 30), 70)"
+    },
+    {
+      "name": "the purse can be emptied exactly",
+      "code": "eq(withdraw(100, 100), 0)"
+    },
+    {
+      "name": "an overdraft raises",
+      "code": "err = raises(ValueError, withdraw, 100, 150)\neq(str(err), 'insufficient funds')"
+    },
+    {
+      "name": "a negative toll raises",
+      "code": "err = raises(ValueError, withdraw, 100, -5)\neq(str(err), 'amount cannot be negative')"
+    },
+    {
+      "name": "try_withdraw returns the message",
+      "code": "eq(try_withdraw(100, 150), 'insufficient funds')"
+    },
+    {
+      "name": "try_withdraw returns the balance on success",
+      "code": "eq(try_withdraw(50, 20), 30)",
+      "hidden": true
+    },
+    {
+      "name": "spending nothing is fine",
+      "code": "eq(try_withdraw(0, 0), 0)",
+      "hidden": true
+    },
+    {
+      "name": "the type is exactly ValueError",
+      "code": "err = raises(ValueError, withdraw, 10, 20)\ncheck(type(err) is ValueError, 'raise ValueError itself, not a subclass')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def withdraw(balance, amount):\n    assert amount >= 0\n    assert amount <= balance\n    return balance - amount\n\n\ndef try_withdraw(balance, amount):\n    try:\n        return withdraw(balance, amount)\n    except ValueError as err:\n        return str(err)\n",
+      "reason": "assert raises AssertionError, not ValueError - and it can be switched off entirely"
+    },
+    {
+      "code": "def withdraw(balance, amount):\n    if amount < 0:\n        raise ValueError(\"amount cannot be negative\")\n    return balance - amount\n\n\ndef try_withdraw(balance, amount):\n    try:\n        return withdraw(balance, amount)\n    except ValueError as err:\n        return str(err)\n",
+      "reason": "never checks the balance, so an overdraft quietly returns a negative number"
+    },
+    {
+      "code": "def withdraw(balance, amount):\n    if amount < 0:\n        raise ValueError(\"amount cannot be negative\")\n    if amount > balance:\n        raise ValueError(\"insufficient funds\")\n    return balance - amount\n\n\ndef try_withdraw(balance, amount):\n    try:\n        return withdraw(balance, amount)\n    except ValueError as err:\n        return err\n",
+      "reason": "returns the exception object instead of its message"
+    }
+  ]
+}

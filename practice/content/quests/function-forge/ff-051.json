@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "ff-051",
+  "region": "function-forge",
+  "order": 51,
+  "kind": "quest",
+  "title": "The Wrapper Charm",
+  "concepts": ["decorators", "closures", "higher-order functions"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "A charm-maker in the Forge sells tiny paper sleeves. \"You put a spell inside,\" she says, \"and the sleeve does a little dance before handing the spell its ingredients. The spell never knows. Same spell, fancier entrance.\"\n\nShe slides you an empty sleeve and a pot of ink. \"Write the dance: announce the spell's name, then let it do its work. And give the result back - a sleeve that swallows the answer is a very bad sleeve.\"",
+  "brief": "Write a decorator `announce(fn)`:\n\n- it returns a wrapper function that accepts any arguments (`*args, **kwargs`),\n- the wrapper prints exactly `Calling <fn name>` (use `fn.__name__`) and then calls `fn` with the same arguments,\n- the wrapper returns whatever `fn` returns.\n\nThen decorate the given `add(a, b)` with `@announce` and keep it working.\n\n```python\nadd(2, 3)\n# prints: Calling add\n# returns: 5\n```",
+  "starter_code": "def announce(fn):\n    # TODO: return a wrapper that prints then calls fn.\n    return fn\n\n\n@announce\ndef add(a, b):\n    return a + b\n",
+  "hints": [
+    "A decorator is a function that takes a function and returns a new function. Define `wrapper` inside `announce` and return it.",
+    "The wrapper needs the same calling shape as the original: `def wrapper(*args, **kwargs):`. Call `fn(*args, **kwargs)` with those arguments.",
+    "Print `f\"Calling {fn.__name__}\"` before the call, and `return` the result of the call. `@announce` above `def add` is the same as `add = announce(add)`."
+  ],
+  "solution": "def announce(fn):\n    def wrapper(*args, **kwargs):\n        print(f\"Calling {fn.__name__}\")\n        return fn(*args, **kwargs)\n\n    return wrapper\n\n\n@announce\ndef add(a, b):\n    return a + b\n",
+  "tests": [
+    {
+      "name": "the result still comes back",
+      "code": "eq(add(2, 3), 5)"
+    },
+    {
+      "name": "it announces the name",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    add(2, 3)\neq(buffer.getvalue().strip(), 'Calling add')"
+    },
+    {
+      "name": "it announces before doing the work",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\ndef noisy(x):\n    print('working')\n    return x\nwrapped = announce(noisy)\nwith contextlib.redirect_stdout(buffer):\n    wrapped(7)\neq(buffer.getvalue().strip().splitlines(), ['Calling noisy', 'working'], 'the announcement comes first')"
+    },
+    {
+      "name": "keyword arguments are forwarded",
+      "code": "def greet(name, punctuation='!'):\n    return f'hi {name}{punctuation}'\nwrapped = announce(greet)\neq(wrapped('Ada', punctuation='?'), 'hi Ada?')",
+      "hidden": true
+    },
+    {
+      "name": "any function can be wrapped",
+      "code": "wrapped = announce(lambda *args, **kwargs: (args, kwargs))\neq(wrapped(1, 2, x=3), ((1, 2), {'x': 3}))",
+      "hidden": true
+    },
+    {
+      "name": "the wrapper is callable",
+      "code": "check(callable(announce(add)), 'announce should return a function')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def announce(fn):\n    return fn\n\n\n@announce\ndef add(a, b):\n    return a + b\n",
+      "reason": "returns the original function unchanged, so nothing is announced"
+    },
+    {
+      "code": "def announce(fn):\n    def wrapper(*args, **kwargs):\n        print(f\"Calling {fn.__name__}\")\n        print(fn(*args, **kwargs))\n    return wrapper\n\n\n@announce\ndef add(a, b):\n    return a + b\n",
+      "reason": "prints the result instead of returning it, so add(2, 3) is None"
+    },
+    {
+      "code": "def announce(fn):\n    def wrapper(*args):\n        print(f\"Calling {fn.__name__}\")\n        return fn(*args)\n    return wrapper\n\n\n@announce\ndef add(a, b):\n    return a + b\n",
+      "reason": "forwards only positional arguments; keyword arguments raise TypeError"
+    }
+  ]
+}

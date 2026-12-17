@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "ff-053",
+  "region": "function-forge",
+  "order": 53,
+  "kind": "quest",
+  "title": "The Repeating Spell",
+  "concepts": ["decorators", "closures"],
+  "difficulty": 4,
+  "xp": 40,
+  "lore": "The Forge has one spell that must be cast exactly as many times as the customer asks - no more, no less. The smith holds up a charm with a little dial on it. \"This is a decorator factory,\" she says. \"You wind the dial first, and the charm it hands you repeats the spell that many times. Three turns, three castings. Zero turns... well, zero castings.\"\n\nShe winds it twice and waits. \"And collect the results. A repeat that forgets what happened is only a very tired spell.\"",
+  "brief": "Write a decorator factory `repeat(times)`:\n\n- `repeat(times)` returns a decorator,\n- that decorator wraps a function so calling it runs the function `times` times (with the same arguments each time),\n- and returns a **list** of every result, in order.\n\n```python\n@repeat(3)\ndef roll(n):\n    return n\n\nroll(5)   # [5, 5, 5]\n```\n\n`times = 0` gives an empty list. The original function must be called once per repetition.",
+  "starter_code": "def repeat(times):\n    def decorator(fn):\n        def wrapper(*args, **kwargs):\n            # TODO: call fn `times` times, collect the results.\n            return [fn(*args, **kwargs)]\n        return wrapper\n    return decorator\n\n\n@repeat(3)\ndef roll(n):\n    return n\n",
+  "hints": [
+    "There are three layers: `repeat(times)` takes the number, the decorator takes the function, and the wrapper takes the call arguments.",
+    "Inside the wrapper you already have `times` and `fn` from the enclosing scopes - that is the closure doing its job. Loop `times` times.",
+    "Build a list: `results = []`, append `fn(*args, **kwargs)` each pass, return it. `range(times)` is empty when times is 0."
+  ],
+  "solution": "def repeat(times):\n    def decorator(fn):\n        def wrapper(*args, **kwargs):\n            return [fn(*args, **kwargs) for _ in range(times)]\n\n        return wrapper\n\n    return decorator\n\n\n@repeat(3)\ndef roll(n):\n    return n\n",
+  "tests": [
+    {
+      "name": "three castings",
+      "code": "eq(roll(5), [5, 5, 5])"
+    },
+    {
+      "name": "one casting",
+      "code": "@repeat(1)\ndef once(x):\n    return x * 10\neq(once(7), [70])"
+    },
+    {
+      "name": "zero castings",
+      "code": "eq(repeat(0)(lambda: 1)(), [])",
+      "hidden": true
+    },
+    {
+      "name": "arguments are forwarded every time",
+      "code": "@repeat(2)\ndef tag(word, mark='!'):\n    return word + mark\neq(tag('hi', mark='?'), ['hi?', 'hi?'])",
+      "hidden": true
+    },
+    {
+      "name": "the function really runs each time",
+      "code": "seen = []\n@repeat(3)\ndef grow():\n    seen.append(len(seen))\n    return len(seen)\neq(grow(), [1, 2, 3])",
+      "hidden": true
+    },
+    {
+      "name": "results keep their order",
+      "code": "seen2 = []\n@repeat(3)\ndef tick():\n    seen2.append(1)\n    return len(seen2)\neq(tick(), [1, 2, 3])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def repeat(times):\n    def wrapper(fn):\n        results = []\n        for _ in range(times):\n            results.append(fn())\n        return results\n    return wrapper\n\n\n@repeat(3)\ndef roll(n):\n    return n\n",
+      "reason": "the wrapper ignores the call arguments, so roll(5) raises TypeError"
+    },
+    {
+      "code": "def repeat(times):\n    def decorator(fn):\n        def wrapper(*args, **kwargs):\n            return [fn(*args, **kwargs) for _ in range(times)][-1]\n        return wrapper\n    return decorator\n\n\n@repeat(3)\ndef roll(n):\n    return n\n",
+      "reason": "returns only the last result instead of the list (and crashes when times is 0)"
+    },
+    {
+      "code": "def repeat(times):\n    def decorator(fn):\n        def wrapper(*args, **kwargs):\n            return [fn(*args, **kwargs) for _ in range(3)]\n        return wrapper\n    return decorator\n\n\n@repeat(3)\ndef roll(n):\n    return n\n",
+      "reason": "hardcodes three repetitions and ignores the dial"
+    }
+  ]
+}

@@ -2,8 +2,11 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { getLevel, getValidation } from "../../src/curriculum/index.js";
-import { profileFor as legacyProfileFor } from "../../src/curriculum/concepts.js";
+import {
+  levels as legacyLevels,
+  validations as legacyValidations,
+} from "../../tests/fixtures/legacy/curriculum/v2/index.js";
+import { profileFor as legacyProfileFor } from "../../tests/fixtures/legacy/curriculum/concepts.js";
 import {
   conceptMilestones,
   concepts,
@@ -12,9 +15,13 @@ import {
   permittedThroughLevelFor,
   profileFor,
   resetConceptProfilesForTests,
-} from "../../src/curriculum/v2/concepts.js";
-import { normalizeLevelV2 } from "../../src/curriculum/v2/schema.js";
-import { PYTHON_HARNESS_SOURCE } from "../../src/runtime/harness.py.js";
+} from "../../tests/fixtures/legacy/curriculum/v2/concepts.js";
+import { normalizeLevelV2 } from "../../tests/fixtures/legacy/curriculum/v2/schema.js";
+import PYTHON_HARNESS_SOURCE from "../../src/runtime/harness.py?raw";
+
+const getLevel = (id) => legacyLevels.find((level) => level.id === id);
+const getValidation = (id) =>
+  legacyValidations.find((validation) => validation.id === id);
 
 const EXPECTED_UNLOCKS = [
   [1, ["C_PRINT", "C_STRING_LITERAL"]],
@@ -1341,7 +1348,7 @@ describe("backward-compatible harness feature gates", () => {
         levelId: 89,
         policy: { fileAccess: true },
       },
-      { code: 'print("a", "b")', levelId: 89 },
+      { code: 'int("10", 2)', levelId: 89 },
     ]);
     for (const result of [deniedCall, deniedImport, unsafePath, badCallArity]) {
       expect(result.failureCode).toBe("unsafe_capability");
@@ -1353,7 +1360,7 @@ describe("backward-compatible harness feature gates", () => {
     expect(PYTHON_HARNESS_SOURCE).toContain(
       "_PQ_ATTEMPT_STDOUT_BYTES = 64 * 1024",
     );
-    expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_INPUT_CALLS = 8");
+    expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_INPUT_CALLS = 16");
     expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_FILES = 8");
     expect(PYTHON_HARNESS_SOURCE).toContain("_PQ_MAX_FILE_BYTES = 32 * 1024");
   });

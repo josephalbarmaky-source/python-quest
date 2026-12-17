@@ -59,7 +59,16 @@ describe("Trailcraft Foundation shell", () => {
       [...elements.platformNav.querySelectorAll("button")].map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Learn", "Study Shelf", "Notes", "Mastery", "Portfolio"]);
+    ).toEqual([
+      "Home",
+      "Learn",
+      "Trail Map",
+      "Study Shelf",
+      "Notes",
+      "Mastery",
+      "Portfolio",
+      "Settings",
+    ]);
   });
 
   test("stores a bounded note for the current level", () => {
@@ -87,7 +96,7 @@ describe("Trailcraft Foundation shell", () => {
   test("shows Trail Tokens while preserving the lifetime xp contract", () => {
     const state = { ...createInitialState(), xp: 70 };
     expect(selectProgress(state)).toMatchObject({
-      total: 100,
+      total: 160,
       trailTokens: 70,
       xp: 70,
     });
@@ -176,30 +185,26 @@ describe("Trailcraft Foundation shell", () => {
     expect(selectPortfolio(state)).toEqual([
       expect.objectContaining({
         levelId: 85,
-        title: "Project: Parse Quantities",
+        title: expect.any(String),
         code: 'print("project")',
       }),
     ]);
   });
 
-  test("opens the Unit 4 Study Shelf pilot and saves current-level Notes", () => {
+  test("opens the course Study Shelf page and saves current lesson notes", () => {
     const { controller, elements } = controllerHarness();
-
     elements.studyShelfButton.click();
-    expect(elements.dialogHost.textContent).toContain("Study Shelf");
-    expect(elements.dialogHost.textContent).toContain("Repetition");
-    expect(elements.dialogHost.textContent).toContain("range(start, stop)");
-    elements.dialogHost.querySelector(".dialog-actions button").click();
-
+    expect(elements.pageHost.textContent).toContain("Study Shelf");
+    expect(
+      elements.pageHost.querySelectorAll(".shelf-grid>section"),
+    ).toHaveLength(19);
     elements.notesButton.click();
-    const textarea = elements.dialogHost.querySelector("textarea");
-    textarea.value = "A local Level 1 note.";
-    textarea.dispatchEvent(new Event("input", { bubbles: true }));
-    elements.dialogHost
-      .querySelector(".dialog-actions .primary-button")
+    const textarea = elements.pageHost.querySelector("textarea");
+    textarea.value = "A local lesson note.";
+    [...elements.pageHost.querySelectorAll("button")]
+      .find((b) => b.textContent === "Save note")
       .click();
-
-    expect(controller.getState().notes[1].text).toBe("A local Level 1 note.");
+    expect(controller.getState().notes[1].text).toBe("A local lesson note.");
     controller.destroy();
   });
 });

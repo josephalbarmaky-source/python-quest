@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-064",
+  "region": "oop-castle",
+  "order": 64,
+  "kind": "quest",
+  "title": "Lean Machines",
+  "concepts": ["slots"],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "The castle has ten thousand points - coordinates for every brick in every wall - and the quartermaster has noticed something embarrassing. Every point carries a little dictionary of its attributes, and the dictionary is much bigger than the two numbers inside it. \"We are storing a warehouse to hold two pebbles,\" he says.\n\nA lean engineer chalked a fix on the wall: `__slots__`. \"Declare the attributes you will ever have, and Python stops handing out the warehouse. No `__dict__`, no surprise attributes, just two slots. The catch: if you try to invent a third attribute, the object refuses. That is not a bug. That is the point.\"",
+  "brief": "Give `Point` a fixed shape:\n\n```python\nclass Point:\n    __slots__ = (\"x\", \"y\")\n```\n\n- instances store `x` and `y` and have **no** `__dict__`,\n- assigning any other attribute (e.g. `point.z = 1`) raises `AttributeError`.\n\n```python\npoint = Point(1, 2)\npoint.x            # 1\nhasattr(point, \"__dict__\")   # False\n```\n\nThe `AttributeError` is the honest cost of the memory win: with no dictionary there is nowhere to put a surprise attribute.",
+  "starter_code": "class Point:\n    # TODO: declare the two slots\n\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+  "hints": [
+    "`__slots__` is a class-level tuple of attribute names - it replaces the per-instance dictionary.",
+    "Only the names you list are allowed: list both x and y.",
+    "With slots, `point.z = 1` has nowhere to go and raises AttributeError - that is the expected behaviour."
+  ],
+  "solution": "class Point:\n    __slots__ = (\"x\", \"y\")\n\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+  "tests": [
+    {
+      "name": "the values are stored",
+      "code": "point = Point(1, 2)\neq((point.x, point.y), (1, 2))"
+    },
+    {
+      "name": "no instance dictionary",
+      "code": "check(not hasattr(Point(1, 2), '__dict__'), '__slots__ removes __dict__')"
+    },
+    {
+      "name": "unknown attributes are refused",
+      "code": "point = Point(1, 2)\ntry:\n    point.z = 1\n    refused = False\nexcept AttributeError:\n    refused = True\ncheck(refused, '__slots__ refuses attributes that were not declared')"
+    },
+    {
+      "name": "the slots are exactly x and y",
+      "code": "eq(tuple(Point.__slots__), ('x', 'y'))",
+      "hidden": true
+    },
+    {
+      "name": "two points are independent",
+      "code": "a = Point(1, 2)\nb = Point(3, 4)\na.x = 9\neq(b.x, 3)",
+      "hidden": true
+    },
+    {
+      "name": "the values can still change",
+      "code": "point = Point(1, 2)\npoint.y = 7\neq(point.y, 7)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Point:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+      "reason": "no __slots__: instances still carry a __dict__ and accept any attribute"
+    },
+    {
+      "code": "class Point:\n    __slots__ = (\"x\",)\n\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+      "reason": "y was not declared, so __init__ raises AttributeError"
+    },
+    {
+      "code": "class Point:\n    __slots__ = (\"x\", \"y\", \"__dict__\")\n\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+      "reason": "putting __dict__ back into the slots restores the warehouse - the memory saving is gone"
+    }
+  ]
+}

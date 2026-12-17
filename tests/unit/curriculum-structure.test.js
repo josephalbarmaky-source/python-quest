@@ -8,7 +8,7 @@ import {
   getLevelReward,
   getUnitById,
   getUnitForLevel,
-} from "../../src/curriculum/structure.js";
+} from "../../tests/fixtures/legacy/curriculum/v2/legacy-structure.js";
 
 const EXPECTED_UNITS = [
   {

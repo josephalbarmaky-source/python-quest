@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "ff-060",
+  "region": "function-forge",
+  "order": 60,
+  "kind": "boss",
+  "title": "The Masked Mimic",
+  "concepts": ["decorators", "closures", "memoization", "docstrings"],
+  "difficulty": 4,
+  "xp": 180,
+  "lore": "The Masked Mimic is a chest that learned to wear faces. It has been stealing the identities of the Forge's spells for years: a wrapper that forgets what it wrapped, a cache that never caches, a limit that never limits. The smiths only noticed when three different spells all answered to the name `wrapper`.\n\nIt creaks open in front of you, wearing your own face, and speaks in your own voice: \"You cannot fix what you cannot name.\" It is wrong about that. You have four masks to peel off, and each one is a lesson you already learned - just worn badly.\n\nThe chest's heart is a closure inside a closure inside a closure. Break it and the Forge will have its names back.",
+  "brief": "Four masks, four repairs:\n\n1. `loud(fn)` - the decorator currently **prints** the uppercased result. Fix it to **return** the uppercased result instead (and print nothing at all).\n2. `memoize(fn)` - make it actually remember: results are cached per argument list, `wrapper.calls` counts how many times the real `fn` ran, and `functools.wraps(fn)` preserves the name and docstring.\n3. `limit(max_calls)` - a decorator factory: the decorated function runs at most `max_calls` times; after that the wrapper returns the last result without running `fn` again. `wrapper.calls` counts real runs.\n4. Keep the three decorated example functions working.\n\n```python\ngreet('ada')      # 'HI ADA'   (and nothing printed)\nslow_square(4)    # 16\nslow_square(4)    # 16, but slow_square.calls is still 1\ncounted()         # 'ran' (twice), then the limit returns 'ran' without running again\n```",
+  "starter_code": "import functools\n\n\ndef loud(fn):\n    def wrapper(*args, **kwargs):\n        # BUG: announces instead of returning.\n        print(fn(*args, **kwargs).upper())\n    return wrapper\n\n\ndef memoize(fn):\n    cache = {}\n\n    def wrapper(*args, **kwargs):\n        # BUG: never looks in the cache, never stores anything,\n        # and forgets to count real calls.\n        return fn(*args, **kwargs)\n\n    wrapper.calls = 0\n    return wrapper\n\n\ndef limit(max_calls):\n    def decorator(fn):\n        # BUG: the limit is ignored entirely.\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            return fn(*args, **kwargs)\n\n        wrapper.calls = 0\n        return wrapper\n\n    return decorator\n\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\n\n@memoize\ndef slow_square(n):\n    \"\"\"Square a number, slowly.\"\"\"\n    return n * n\n\n\n@limit(2)\ndef counted():\n    return \"ran\"\n",
+  "hints": [
+    "For `loud`: call the function, uppercase the answer, and `return` it. A wrapper that prints has nothing to hand back.",
+    "For `memoize`: the key must capture the arguments, e.g. `key = (args, tuple(sorted(kwargs.items())))`. Check the cache before working, store after, and increment `wrapper.calls` only when the real function runs.",
+    "For `limit`: the outer function takes the number, the middle takes the function, the inner takes the call. Keep a `last` result; only call `fn` while `wrapper.calls < max_calls`."
+  ],
+  "solution": "import functools\n\n\ndef loud(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n\n\ndef memoize(fn):\n    cache = {}\n\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        key = (args, tuple(sorted(kwargs.items())))\n        if key not in cache:\n            cache[key] = fn(*args, **kwargs)\n            wrapper.calls += 1\n        return cache[key]\n\n    wrapper.calls = 0\n    return wrapper\n\n\ndef limit(max_calls):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if wrapper.calls < max_calls:\n                wrapper.calls += 1\n                wrapper.last = fn(*args, **kwargs)\n            return wrapper.last\n\n        wrapper.calls = 0\n        wrapper.last = None\n        return wrapper\n\n    return decorator\n\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\n\n@memoize\ndef slow_square(n):\n    \"\"\"Square a number, slowly.\"\"\"\n    return n * n\n\n\n@limit(2)\ndef counted():\n    return \"ran\"\n",
+  "tests": [
+    {
+      "name": "loud returns the loud version",
+      "code": "eq(greet('ada'), 'HI ADA')"
+    },
+    {
+      "name": "loud does not print",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    greet('ada')\neq(buffer.getvalue(), '', 'return the shout, do not print it')"
+    },
+    {
+      "name": "loud forwards several arguments",
+      "code": "@loud\ndef pair(a, b):\n    return a + b\neq(pair('ab', 'cd'), 'ABCD')",
+      "hidden": true
+    },
+    {
+      "name": "memoize returns the right answer",
+      "code": "eq(slow_square(4), 16)"
+    },
+    {
+      "name": "memoize only runs once per argument",
+      "code": "slow_square(9)\nbefore = slow_square.calls\nslow_square(9)\neq(slow_square.calls, before, 'the second call should hit the cache')"
+    },
+    {
+      "name": "different arguments are different work",
+      "code": "before = slow_square.calls\nslow_square(7)\neq(slow_square.calls, before + 1)"
+    },
+    {
+      "name": "memoize keeps the name",
+      "code": "eq(slow_square.__name__, 'slow_square')"
+    },
+    {
+      "name": "memoize keeps the docstring",
+      "code": "eq(slow_square.__doc__, 'Square a number, slowly.')",
+      "hidden": true
+    },
+    {
+      "name": "memoize handles keyword arguments",
+      "code": "@memoize\ndef add(a, b=1):\n    return a + b\neq(add(2, b=3), 5)\nadd(2, b=3)\neq(add.calls, 1, 'the same keyword call should be cached')",
+      "hidden": true
+    },
+    {
+      "name": "limit allows exactly max_calls runs",
+      "code": "counted()\ncounted()\neq(counted.calls, 2)"
+    },
+    {
+      "name": "limit returns the last result without running",
+      "code": "counted()\ncounted()\nresult = counted()\neq(result, 'ran')\neq(counted.calls, 2, 'no third run')",
+      "hidden": true
+    },
+    {
+      "name": "a zero limit never runs",
+      "code": "@limit(0)\ndef never():\n    return 'nope'\neq(never(), None)\neq(never.calls, 0)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import functools\n\n\ndef loud(fn):\n    def wrapper(*args, **kwargs):\n        print(fn(*args, **kwargs).upper())\n    return wrapper\n\n\ndef memoize(fn):\n    cache = {}\n    @functools.wraps(fn)\n    def wrapper(*args, **kwargs):\n        key = (args, tuple(sorted(kwargs.items())))\n        if key not in cache:\n            cache[key] = fn(*args, **kwargs)\n            wrapper.calls += 1\n        return cache[key]\n    wrapper.calls = 0\n    return wrapper\n\n\ndef limit(max_calls):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if wrapper.calls < max_calls:\n                wrapper.calls += 1\n                wrapper.last = fn(*args, **kwargs)\n            return wrapper.last\n        wrapper.calls = 0\n        wrapper.last = None\n        return wrapper\n    return decorator\n\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\n\n@memoize\ndef slow_square(n):\n    \"\"\"Square a number, slowly.\"\"\"\n    return n * n\n\n\n@limit(2)\ndef counted():\n    return \"ran\"\n",
+      "reason": "the first mask stays on: loud still prints and returns None"
+    },
+    {
+      "code": "import functools\n\n\ndef loud(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n\n\ndef memoize(fn):\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n\ndef limit(max_calls):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if wrapper.calls < max_calls:\n                wrapper.calls += 1\n                wrapper.last = fn(*args, **kwargs)\n            return wrapper.last\n        wrapper.calls = 0\n        wrapper.last = None\n        return wrapper\n    return decorator\n\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\n\n@memoize\ndef slow_square(n):\n    \"\"\"Square a number, slowly.\"\"\"\n    return n * n\n\n\n@limit(2)\ndef counted():\n    return \"ran\"\n",
+      "reason": "memoize counts calls but never caches: the second call runs the function again"
+    },
+    {
+      "code": "import functools\n\n\ndef loud(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n\n\ndef memoize(fn):\n    cache = {}\n    def wrapper(*args, **kwargs):\n        key = (args, tuple(sorted(kwargs.items())))\n        if key not in cache:\n            cache[key] = fn(*args, **kwargs)\n            wrapper.calls += 1\n        return cache[key]\n    wrapper.calls = 0\n    return wrapper\n\n\ndef limit(max_calls):\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            if wrapper.calls < max_calls:\n                wrapper.calls += 1\n                wrapper.last = fn(*args, **kwargs)\n            return wrapper.last\n        wrapper.calls = 0\n        wrapper.last = None\n        return wrapper\n    return decorator\n\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\n\n@memoize\ndef slow_square(n):\n    \"\"\"Square a number, slowly.\"\"\"\n    return n * n\n\n\n@limit(2)\ndef counted():\n    return \"ran\"\n",
+      "reason": "memoize works but drops functools.wraps, so the spell loses its name and docstring"
+    }
+  ],
+  "reward_item": "closure-crystal"
+}

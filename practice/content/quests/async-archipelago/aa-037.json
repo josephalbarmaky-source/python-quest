@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "aa-037",
+  "region": "async-archipelago",
+  "order": 37,
+  "kind": "quest",
+  "title": "Nested Gates",
+  "concepts": ["context managers", "exceptions"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "Two gates, one inside the other. The outer gate opens first and closes last; the inner gate opens second and closes first - like a set of nested doors, or a set of parentheses. The keeper has seen a young wizard close them in the wrong order and spend a week explaining why the corridor was inside the gate instead of the gate inside the corridor.\n\n\"Write both doors. Log every open and close. And when the visitor inside throws a fit, both doors still close - inner then outer - and the fit continues on its way.\"",
+  "brief": "Write two context-manager classes, `Outer(log)` and `Inner(log)`:\n\n- `__enter__` appends `\"outer enter\"` / `\"inner enter\"` to the log and returns `\"outer\"` / `\"inner\"`.\n- `__exit__` appends `\"outer exit\"` / `\"inner exit\"` and returns `False` (never swallows).\n\nThen `run_nested(log, raise_inside=False)`:\n\n- uses `with Outer(log) as outer, Inner(log) as inner:`,\n- optionally raises `ValueError(\"boom\")` inside the block,\n- returns the tuple `(outer, inner)` when it does not raise.\n\n```python\nlog = []\nrun_nested(log)   # ('outer', 'inner')\nlog               # ['outer enter', 'inner enter', 'inner exit', 'outer exit']\n```",
+  "starter_code": "class Outer:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        # TODO\n        return \"outer\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO\n        return False\n\n\nclass Inner:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        # TODO\n        return \"inner\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        # TODO\n        return False\n\n\ndef run_nested(log, raise_inside=False):\n    # TODO: with Outer(log) as outer, Inner(log) as inner:\n    return None\n",
+  "hints": [
+    "Two managers in one with: exits run in reverse order of entry - inner first, outer last.",
+    "Each __enter__ logs then returns its value; each __exit__ logs and returns False.",
+    "Raise inside the with block and return after it - the return is never reached when raising, which is fine."
+  ],
+  "solution": "class Outer:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"outer enter\")\n        return \"outer\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"outer exit\")\n        return False\n\n\nclass Inner:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"inner enter\")\n        return \"inner\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"inner exit\")\n        return False\n\n\ndef run_nested(log, raise_inside=False):\n    with Outer(log) as outer, Inner(log) as inner:\n        if raise_inside:\n            raise ValueError(\"boom\")\n    return (outer, inner)\n",
+  "tests": [
+    {
+      "name": "the clean path",
+      "code": "log = []\neq(run_nested(log), ('outer', 'inner'))\neq(log, ['outer enter', 'inner enter', 'inner exit', 'outer exit'])"
+    },
+    {
+      "name": "the raising path closes both, inner first",
+      "code": "log = []\nraises(ValueError, run_nested, log, True)\neq(log, ['outer enter', 'inner enter', 'inner exit', 'outer exit'])"
+    },
+    {
+      "name": "the entered values come back",
+      "code": "log = []\nouter, inner = run_nested(log)\neq((outer, inner), ('outer', 'inner'))",
+      "hidden": true
+    },
+    {
+      "name": "the exits do not swallow the error",
+      "code": "log = []\ntry:\n    run_nested(log, True)\n    escaped = False\nexcept ValueError:\n    escaped = True\ncheck(escaped, 'the ValueError must keep travelling')",
+      "hidden": true
+    },
+    {
+      "name": "exit returns False",
+      "code": "eq(Inner([]).__exit__(ValueError, ValueError('x'), None), False)\neq(Outer([]).__exit__(None, None, None), False)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Outer:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"outer enter\")\n        return \"outer\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"outer exit\")\n        return False\n\n\nclass Inner:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"inner enter\")\n        return \"inner\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"inner exit\")\n        return False\n\n\ndef run_nested(log, raise_inside=False):\n    outer = Outer(log)\n    outer.__enter__()\n    inner = Inner(log)\n    inner.__enter__()\n    if raise_inside:\n        raise ValueError(\"boom\")\n    return (\"outer\", \"inner\")\n",
+      "reason": "never calls the exits - the gates stay open"
+    },
+    {
+      "code": "class Outer:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"outer enter\")\n        return \"outer\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"outer exit\")\n        return True\n\n\nclass Inner:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"inner enter\")\n        return \"inner\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"inner exit\")\n        return False\n\n\ndef run_nested(log, raise_inside=False):\n    with Outer(log) as outer, Inner(log) as inner:\n        if raise_inside:\n            raise ValueError(\"boom\")\n    return (outer, inner)\n",
+      "reason": "Outer swallows the exception (returns True)"
+    },
+    {
+      "code": "class Outer:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"outer enter\")\n        return \"outer\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"outer exit\")\n        return False\n\n\nclass Inner:\n    def __init__(self, log):\n        self.log = log\n\n    def __enter__(self):\n        self.log.append(\"inner enter\")\n        return \"inner\"\n\n    def __exit__(self, exc_type, exc_value, traceback):\n        self.log.append(\"inner exit\")\n        return False\n\n\ndef run_nested(log, raise_inside=False):\n    with Inner(log) as inner, Outer(log) as outer:\n        if raise_inside:\n            raise ValueError(\"boom\")\n    return (outer, inner)\n",
+      "reason": "enters Inner first, so the exit order is outer-then-inner - backwards"
+    }
+  ]
+}

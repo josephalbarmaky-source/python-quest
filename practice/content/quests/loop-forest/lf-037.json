@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "lf-037",
+  "region": "loop-forest",
+  "order": 37,
+  "kind": "quest",
+  "title": "Zip the Streams",
+  "concepts": ["for", "zip", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "Two streams run through the eastern glade, and neither knows about the other. One carries names on the current - stag, doe, fawn - and one carries numbers - three, one, four. Alone they are just lists. Side by side, in step, they become a record: this creature, this many.\n\n\"Pairing is a dance, not a queue,\" says the bridge-keeper. \"Take one from each stream at the same time, hold them together, step forward. If one stream is shorter, the dance ends when it ends - you do not wait for the extra water. That is zip. It has no patience and no errors.\"",
+  "brief": "Write `pair_streams(names, counts)`:\n\n- Both arguments are lists.\n- Return a list of tuples: `(name, count)` for each position, pairing the two streams.\n- Stop when the shorter list runs out - extra items on the longer list are ignored.\n- Return `[]` when either list is empty.\n\n```python\npair_streams([\"stag\", \"doe\"], [3, 1]) -> [(\"stag\", 3), (\"doe\", 1)]\npair_streams([\"a\", \"b\", \"c\"], [1, 2]) -> [(\"a\", 1), (\"b\", 2)]\n```\n\nUse `zip` in a `for` loop.",
+  "starter_code": "def pair_streams(names, counts):\n    \"\"\"Pair each name with its count, stopping at the shorter stream.\n\n    pair_streams([\"stag\", \"doe\"], [3, 1]) -> [(\"stag\", 3), (\"doe\", 1)]\n    \"\"\"\n    pairs = []\n    # TODO: walk both streams together with zip.\n    # TODO: append (name, count) for every pair.\n    return pairs\n",
+  "hints": [
+    "You want both streams advancing together, one item from each per step - not all the names and then all the numbers.",
+    "`for name, count in zip(names, counts):` unpacks each pair as it arrives. zip stops on its own at the shorter stream, so unequal lengths are safe.",
+    "Inside the loop, append a tuple: `pairs.append((name, count))` - note the double parentheses, one for the tuple and one for the call. Return `pairs` after."
+  ],
+  "solution": "def pair_streams(names, counts):\n    pairs = []\n    for name, count in zip(names, counts):\n        pairs.append((name, count))\n    return pairs\n",
+  "tests": [
+    {
+      "name": "names pair with counts",
+      "code": "eq(pair_streams(['stag', 'doe'], [3, 1]), [('stag', 3), ('doe', 1)])"
+    },
+    {
+      "name": "empty streams pair to nothing",
+      "code": "eq(pair_streams([], []), [])"
+    },
+    {
+      "name": "one empty stream stops the dance",
+      "code": "eq(pair_streams(['stag'], []), [])"
+    },
+    {
+      "name": "order is kept",
+      "code": "eq(pair_streams(['c', 'a', 'b'], [3, 1, 2]), [('c', 3), ('a', 1), ('b', 2)])"
+    },
+    {
+      "name": "the longer stream is cut off",
+      "code": "eq(pair_streams(['a', 'b', 'c'], [1, 2]), [('a', 1), ('b', 2)])",
+      "hidden": true
+    },
+    {
+      "name": "extra counts are ignored too",
+      "code": "eq(pair_streams(['a'], [1, 2, 3]), [('a', 1)])",
+      "hidden": true
+    },
+    {
+      "name": "the inputs are unchanged",
+      "code": "names = ['a']\ncounts = [1]\npair_streams(names, counts)\neq(names, ['a'])\neq(counts, [1])",
+      "hidden": true
+    },
+    {
+      "name": "the result holds tuples",
+      "code": "pairs = pair_streams(['a'], [1])\ncheck(isinstance(pairs, list))\ncheck(isinstance(pairs[0], tuple))\neq(pairs[0], ('a', 1))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def pair_streams(names, counts):\n    pairs = []\n    for index in range(len(names)):\n        pairs.append((names[index], counts[index]))\n    return pairs\n",
+      "reason": "assumes both streams are the same length - the longer one runs off the end"
+    },
+    {
+      "code": "def pair_streams(names, counts):\n    pairs = []\n    for name, count in zip(names, counts):\n        pairs.append((count, name))\n    return pairs\n",
+      "reason": "builds each tuple backwards as (count, name)"
+    },
+    {
+      "code": "def pair_streams(names, counts):\n    return zip(names, counts)\n",
+      "reason": "returns the lazy zip object instead of a list of pairs"
+    }
+  ]
+}

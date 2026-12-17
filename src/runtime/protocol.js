@@ -1,4 +1,5 @@
 export const MAX_SOURCE_BYTES = 20 * 1024;
+export const MAX_INPUT_VALUES = 16;
 export const STARTUP_TIMEOUT_MS = 30_000;
 export const REGULAR_TIMEOUT_MS = 3_000;
 export const EXTENDED_TIMEOUT_MS = 5_000;
@@ -201,11 +202,11 @@ function assertRunMessage(message) {
   if (Object.prototype.hasOwnProperty.call(message, "previewInputs")) {
     if (
       !Array.isArray(message.previewInputs) ||
-      message.previewInputs.length > 8 ||
+      message.previewInputs.length > MAX_INPUT_VALUES ||
       message.previewInputs.some((value) => typeof value !== "string")
     ) {
       fail(
-        "must be an array of at most eight strings",
+        "must be an array of at most sixteen strings",
         "message.previewInputs",
       );
     }

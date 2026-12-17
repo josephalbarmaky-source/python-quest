@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "vv-043",
+  "region": "variables-village",
+  "order": 43,
+  "kind": "quest",
+  "title": "The Book of Records",
+  "concepts": [
+    "hash maps"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The archive of Variables Village is a tower of shelves, and at its heart sits the Book of Records: one page per villager, and on each page a smaller page of its own. The archivist calls it a dictionary of dictionaries. A name gets you the record, she says, and the record gets you the details.\n\nToday a queue of villagers waits for their lines to be read aloud and their levels raised. Two keys, two turns of the lock: the first opens the door, the second opens the drawer.",
+  "brief": "The Book of Records is a dict of dicts:\n\n```python\nbook = {\n    'ada': {'title': 'Archivist', 'level': 3},\n    'bram': {'title': 'Brewer', 'level': 2},\n}\n```\n\nWrite two functions:\n\n- `record_line(book, name)` returns a one-line summary shaped exactly like `ada: Archivist (level 3)`. Look the record up first, then read its `title` and `level` keys.\n- `promote(book, name)` raises that villager's level by 1 **inside the book** and returns the new level.\n\nDo not print anything.",
+  "starter_code": "def record_line(book, name):\n    # TODO: look up the record first, then read its 'title' and 'level'.\n    record = book[name]\n    return record\n\n\ndef promote(book, name):\n    # TODO: raise the level by one inside the book and return the new level.\n    record = book[name]\n    record = {'level': record['level'] + 1}\n    return record['level']\n",
+  "hints": [
+    "Two lookups make one line: `book[name]` gives you the record dict, and the record dict gives you the title and the level.",
+    "Square brackets chain left to right: `book[name]['level']` is the level. An f-string can drop all three pieces into one sentence.",
+    "For `promote`, fetch the record with `book[name]` first. That record is a dict like any other - change its level field in place, then return the new level. Mutating the record is not the same as rebinding a local variable."
+  ],
+  "solution": "def record_line(book, name):\n    record = book[name]\n    return f'{name}: {record[\"title\"]} (level {record[\"level\"]})'\n\n\ndef promote(book, name):\n    book[name]['level'] = book[name]['level'] + 1\n    return book[name]['level']\n",
+  "tests": [
+    {
+      "name": "reads a record aloud",
+      "code": "eq(record_line({'ada': {'title': 'Archivist', 'level': 3}}, 'ada'), 'ada: Archivist (level 3)')"
+    },
+    {
+      "name": "works for a different villager",
+      "code": "book = {'ada': {'title': 'Archivist', 'level': 3}, 'bram': {'title': 'Brewer', 'level': 2}}\neq(record_line(book, 'bram'), 'bram: Brewer (level 2)')"
+    },
+    {
+      "name": "handles a level of zero",
+      "code": "eq(record_line({'pip': {'title': 'Novice', 'level': 0}}, 'pip'), 'pip: Novice (level 0)')",
+      "hidden": true
+    },
+    {
+      "name": "promote returns the new level",
+      "code": "eq(promote({'ada': {'title': 'Archivist', 'level': 3}}, 'ada'), 4)"
+    },
+    {
+      "name": "promote changes the book itself",
+      "code": "book = {'ada': {'title': 'Archivist', 'level': 3}}\npromote(book, 'ada')\neq(book['ada']['level'], 4)"
+    },
+    {
+      "name": "promote leaves other records alone",
+      "code": "book = {'a': {'title': 'A', 'level': 1}, 'b': {'title': 'B', 'level': 5}}\npromote(book, 'a')\neq(book['b']['level'], 5)",
+      "hidden": true
+    },
+    {
+      "name": "record_line does not change the book",
+      "code": "book = {'ada': {'title': 'Archivist', 'level': 3}}\nrecord_line(book, 'ada')\neq(book, {'ada': {'title': 'Archivist', 'level': 3}})",
+      "hidden": true
+    },
+    {
+      "name": "promoting twice adds two levels",
+      "code": "book = {'x': {'title': 'X', 'level': 1}}\npromote(book, 'x')\neq(promote(book, 'x'), 3)",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "eq(captured, '', 'this quest should not print')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def record_line(book, name):\n    return book[name]\n\n\ndef promote(book, name):\n    book[name]['level'] = book[name]['level'] + 1\n    return book[name]['level']\n",
+      "reason": "returns the whole record dict instead of a formatted line"
+    },
+    {
+      "code": "def record_line(book, name):\n    return f'{name}: {book[\"title\"]} (level {book[\"level\"]})'\n\n\ndef promote(book, name):\n    book[name]['level'] = book[name]['level'] + 1\n    return book[name]['level']\n",
+      "reason": "reads title and level from the outer book instead of the record - those keys live one level deeper"
+    },
+    {
+      "code": "def record_line(book, name):\n    record = book[name]\n    return f'{name}: {record[\"title\"]} (level {record[\"level\"]})'\n\n\ndef promote(book, name):\n    record = dict(book[name])\n    record['level'] = record['level'] + 1\n    return record['level']\n",
+      "reason": "copies the record before changing it, so the book keeps the old level"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "vv-019",
+  "region": "variables-village",
+  "order": 19,
+  "kind": "quest",
+  "title": "The Ledger of Keys",
+  "concepts": ["hash maps"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The village ledger is a wall of labelled drawers. Every drawer has a key, and some drawers are empty until someone puts something in them. The clerk taps a drawer marked \"rope\" and it slides open with a number inside; she taps one marked \"dragon\" and it opens onto nothing at all.\n\n\"That is a dictionary,\" she says. \"Keys in, values out, and `get` forgives a missing key. Most of the time.\"",
+  "brief": "Write `restock(ledger, item, count)`:\n\n- add `count` to the number stored under `item`,\n- if `item` is not in the ledger yet, start from `0`,\n- return the new total,\n- change the dictionary you were given (do not build a new one).\n\n```python\nledger = {\"rope\": 2}\nrestock(ledger, \"rope\", 3)  # 5, and ledger is {\"rope\": 5}\nrestock(ledger, \"lamp\", 4)  # 4, and ledger is {\"rope\": 5, \"lamp\": 4}\n```\n\n`ledger.get(item, 0)` reads a key and falls back to `0` instead of raising `KeyError`. Do not print anything - return the total.",
+  "starter_code": "def restock(ledger, item, count):\n    \"\"\"Add count to the ledger entry for item and return the new total.\n\n    restock({\"rope\": 2}, \"rope\", 3) -> 5\n    restock({}, \"lamp\", 4) -> 4\n    \"\"\"\n    # TODO: read the current value with ledger.get(item, 0), add count, store it back.\n    return 0\n",
+  "hints": [
+    "A dictionary entry is read and written with square brackets: `ledger[key]`. The trick is that reading a missing key raises KeyError - so read with `get` first.",
+    "`ledger.get(item, 0)` returns the stored number, or 0 when the key is absent. Add `count` to that, assign it back to `ledger[item]`, and return it.",
+    "Three lines is enough: read the old value with a default, store old + count under the same key, then return the stored value. Do not write `ledger = {...}` - that would rebind a new local dictionary."
+  ],
+  "solution": "def restock(ledger, item, count):\n    ledger[item] = ledger.get(item, 0) + count\n    return ledger[item]\n",
+  "tests": [
+    {
+      "name": "adds to an existing entry",
+      "code": "ledger = {\"rope\": 2}\neq(restock(ledger, \"rope\", 3), 5)\neq(ledger[\"rope\"], 5)"
+    },
+    {
+      "name": "starts missing entries at zero",
+      "code": "ledger = {}\neq(restock(ledger, \"lamp\", 4), 4)\neq(ledger[\"lamp\"], 4)"
+    },
+    {
+      "name": "leaves other entries alone",
+      "code": "ledger = {\"rope\": 2, \"lamp\": 1}\nrestock(ledger, \"rope\", 1)\neq(ledger, {\"rope\": 3, \"lamp\": 1})"
+    },
+    {
+      "name": "returns the new total",
+      "code": "eq(restock({\"x\": 1}, \"x\", 2), 3)"
+    },
+    {
+      "name": "repeated calls accumulate",
+      "code": "ledger = {}\nrestock(ledger, \"x\", 1)\nrestock(ledger, \"x\", 2)\neq(ledger[\"x\"], 3)",
+      "hidden": true
+    },
+    {
+      "name": "zero keeps the entry",
+      "code": "eq(restock({\"x\": 5}, \"x\", 0), 5)",
+      "hidden": true
+    },
+    {
+      "name": "updates the dictionary in place",
+      "code": "ledger = {\"x\": 1}\nalias = ledger\nrestock(ledger, \"x\", 1)\neq(alias[\"x\"], 2, \"restock should update the dictionary it was given, not create a new one\")",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"restock should return the total, not print it\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def restock(ledger, item, count):\n    ledger[item] += count\n    return ledger[item]\n",
+      "reason": "KeyError when the item is new: seed the value with ledger.get(item, 0) first"
+    },
+    {
+      "code": "def restock(ledger, item, count):\n    ledger[item] = count\n    return count\n",
+      "reason": "this overwrites the old value instead of adding to it"
+    },
+    {
+      "code": "def restock(ledger, item, count):\n    ledger = {item: count}\n    return count\n",
+      "reason": "rebinding ledger creates a new local dictionary; the caller's ledger never changes"
+    }
+  ]
+}

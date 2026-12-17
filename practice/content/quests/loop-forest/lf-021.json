@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "lf-021",
+  "region": "loop-forest",
+  "order": 21,
+  "kind": "quest",
+  "title": "Until the Bell Rings",
+  "concepts": [
+    "while"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The trail out of the Whispering Thicket is strung with lanterns, each one a little name on a post: moss, fern, ember, and somewhere ahead, the bell. When the bell rings, the next stretch of path counts as walked and the rangers stop tallying.\n\nA lantern-keeper hands you a basket. \"Take the names until the bell,\" she says. \"Not the bell itself - the bell is the end, not a lantern. And if some joker has stolen the bell, take them all. The forest is like that.\"",
+  "brief": "Write `gather_until_bell(lanterns)` that returns a new list of the lantern names before the first `\"bell\"`.\n\n- stop at the first `\"bell\"` and do not include it\n- if there is no bell, return every name\n- if the bell is first, return an empty list\n- do not change the original list\n\n```\ngather_until_bell(['moss', 'bell', 'fern']) -> ['moss']\ngather_until_bell(['moss', 'fern'])          -> ['moss', 'fern']\n```\n\nWalk the list with a `while` loop and an index.",
+  "starter_code": "def gather_until_bell(lanterns):\n    \"\"\"Collect lantern names until the bell, not including it.\n\n    gather_until_bell([\"moss\", \"bell\", \"fern\"]) -> [\"moss\"]\n    \"\"\"\n    gathered = []\n    index = 0\n    while index < len(lanterns):\n        lantern = lanterns[index]\n        # TODO: if this lantern is the bell, stop the loop.\n        # TODO: otherwise add it to gathered.\n        index += 1\n    return gathered\n",
+  "hints": [
+    "The bell is a stop sign, not an item: look at each name before deciding whether to keep it.",
+    "A `while` loop over a list needs an index you update yourself: `while index < len(lanterns):` then read `lanterns[index]`.",
+    "Stop before you keep: when the lantern is the bell, the walk is over. Otherwise keep the name and move to the next one. The loop also has to end when the list does."
+  ],
+  "solution": "def gather_until_bell(lanterns):\n    gathered = []\n    index = 0\n    while index < len(lanterns) and lanterns[index] != \"bell\":\n        gathered.append(lanterns[index])\n        index += 1\n    return gathered\n",
+  "tests": [
+    {
+      "name": "collects the lanterns before the bell",
+      "code": "eq(gather_until_bell(['moss', 'bell', 'fern']), ['moss'])"
+    },
+    {
+      "name": "a bell with nothing before it",
+      "code": "eq(gather_until_bell(['bell', 'moss']), [])"
+    },
+    {
+      "name": "no bell means every lantern",
+      "code": "eq(gather_until_bell(['moss', 'fern']), ['moss', 'fern'])"
+    },
+    {
+      "name": "an empty trail",
+      "code": "eq(gather_until_bell([]), [])"
+    },
+    {
+      "name": "stops at the first bell",
+      "code": "eq(gather_until_bell(['a', 'bell', 'b', 'bell', 'c']), ['a'], 'everything after the first bell is left on the trail')",
+      "hidden": true
+    },
+    {
+      "name": "leaves the original list alone",
+      "code": "lanterns = ['moss', 'bell', 'fern']\ngather_until_bell(lanterns)\neq(lanterns, ['moss', 'bell', 'fern'], 'the basket should be new, the trail unchanged')",
+      "hidden": true
+    },
+    {
+      "name": "returns a list",
+      "code": "check(isinstance(gather_until_bell(['x']), list), 'the basket should be a list')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def gather_until_bell(lanterns):\n    gathered = []\n    index = 0\n    while index < len(lanterns):\n        gathered.append(lanterns[index])\n        if lanterns[index] == \"bell\":\n            break\n        index += 1\n    return gathered\n",
+      "reason": "appends the bell before checking it - the bell marks the end, it is not a lantern"
+    },
+    {
+      "code": "def gather_until_bell(lanterns):\n    gathered = []\n    index = 0\n    while lanterns[index] != \"bell\":\n        gathered.append(lanterns[index])\n        index += 1\n    return gathered\n",
+      "reason": "walks off the end when there is no bell - the loop needs the length check too"
+    },
+    {
+      "code": "def gather_until_bell(lanterns):\n    gathered = []\n    while lanterns:\n        lantern = lanterns.pop(0)\n        if lantern == \"bell\":\n            break\n        gathered.append(lantern)\n    return gathered\n",
+      "reason": "eats the trail as it walks - the original list is modified"
+    }
+  ],
+  "reward_item": "while-lantern"
+}

@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "vv-059",
+  "region": "variables-village",
+  "order": 59,
+  "kind": "quest",
+  "title": "The Inventory Summary",
+  "concepts": [
+    "hash maps",
+    "lists",
+    "f-strings"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The quartermaster of Variables Village has one last chore before the festival: the pack ledger. Every adventurer's inventory is a dictionary - item name on the left, gold value on the right - and the quartermaster wants a three-line report that a tired clerk can read at a glance.\n\n\"Numbers go to two decimals,\" she says, \"names go in alphabetical order, and if a pack is empty I still want a report. No blank page. An empty pack is a fact too.\" She hands you the ledger and a very small pencil. Somewhere outside, something large and scaly knocks over a market stall.",
+  "brief": "Write two functions:\n\n- `inventory_report(hero, inventory)` returns exactly three lines, joined by newlines:\n  1. `{hero}'s pack: {total:.2f} gold | item count: {n}` where total is the sum of the values and n is the number of items,\n  2. `cheapest {min:.2f} | dearest {max:.2f} | average {avg:.2f}`,\n  3. `first alphabetically: {name}` - where the name is `nothing` when the pack is empty.\n\n  For an empty inventory the prices are `0.00` and the average is `0.00`. `inventory` maps item name to gold value.\n- `stock_up(inventory, item, amount)` returns a **new** dictionary with `amount` added to the item's current value (or set to `amount` if the item is new). The original dictionary must not change.\n\nNo loops: `sum`, `min`, `max`, `sorted` and `.get` do the walking for you.",
+  "starter_code": "def inventory_report(hero, inventory):\n    # TODO: sort the names, total the values, and format every number with :.2f.\n    # Three lines: pack line, price line, alphabetical line.\n    return f\"{hero}'s pack\"\n\n\ndef stock_up(inventory, item, amount):\n    # TODO: work on a copy, then add amount to whatever is already there.\n    inventory[item] = amount\n    return inventory\n",
+  "hints": [
+    "Two jobs: a report that never crashes (even for an empty pack) and an update that leaves the original alone. Decide what the report needs before you write the f-string: names, total, min, max, average.",
+    "`sorted(inventory)` sorts the keys, `sum(inventory.values())` totals the values, and `min`/`max` take the extremes. Empty collections are falsy, so `inventory.values() or [0]` gives min/max something to chew on, and `(len(inventory) or 1)` avoids dividing by zero. For the copy: `updated = dict(inventory)`.",
+    "Build the three lines as one f-string with `\\n` between them. Line two looks like `f\"cheapest {cheapest:.2f} | dearest {dearest:.2f} | average {average:.2f}\"`. For the first name use `(names or ['nothing'])[0]`. In stock_up, copy first, then `updated[item] = updated.get(item, 0) + amount`."
+  ],
+  "solution": "def inventory_report(hero, inventory):\n    names = sorted(inventory)\n    total = sum(inventory.values())\n    cheapest = min(inventory.values() or [0])\n    dearest = max(inventory.values() or [0])\n    average = total / (len(inventory) or 1)\n    return (\n        f\"{hero}'s pack: {total:.2f} gold | item count: {len(names)}\\n\"\n        f\"cheapest {cheapest:.2f} | dearest {dearest:.2f} | average {average:.2f}\\n\"\n        f\"first alphabetically: {(names or ['nothing'])[0]}\"\n    )\n\n\ndef stock_up(inventory, item, amount):\n    updated = dict(inventory)\n    updated[item] = updated.get(item, 0) + amount\n    return updated\n",
+  "tests": [
+    {
+      "name": "the pack line",
+      "code": "eq(inventory_report('Ada', {'apple': 0.5, 'sword': 9.5}).splitlines()[0], \"Ada's pack: 10.00 gold | item count: 2\")"
+    },
+    {
+      "name": "the price line",
+      "code": "eq(inventory_report('Ada', {'apple': 0.5, 'sword': 9.5}).splitlines()[1], 'cheapest 0.50 | dearest 9.50 | average 5.00')"
+    },
+    {
+      "name": "the alphabetical line",
+      "code": "eq(inventory_report('Ada', {'apple': 0.5, 'sword': 9.5}).splitlines()[2], 'first alphabetically: apple')"
+    },
+    {
+      "name": "stocks an existing item",
+      "code": "eq(stock_up({'rope': 1}, 'rope', 2), {'rope': 3})"
+    },
+    {
+      "name": "stocks a new item",
+      "code": "eq(stock_up({}, 'sword', 5), {'sword': 5})"
+    },
+    {
+      "name": "an empty pack still gets a report",
+      "code": "eq(inventory_report('Ada', {}).splitlines(), [\"Ada's pack: 0.00 gold | item count: 0\", 'cheapest 0.00 | dearest 0.00 | average 0.00', 'first alphabetically: nothing'])",
+      "hidden": true
+    },
+    {
+      "name": "the average is rounded",
+      "code": "contains(inventory_report('Ada', {'a': 1, 'b': 1, 'c': 2}), 'average 1.33')",
+      "hidden": true
+    },
+    {
+      "name": "stock_up does not touch the original",
+      "code": "pack = {'rope': 1}\nstock_up(pack, 'rope', 2)\neq(pack, {'rope': 1}, 'the original inventory must not change')",
+      "hidden": true
+    },
+    {
+      "name": "negative values are ranked too",
+      "code": "eq(inventory_report('Ada', {'debt': -5, 'gem': 10}).splitlines()[1], 'cheapest -5.00 | dearest 10.00 | average 2.50')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def inventory_report(hero, inventory):\n    names = sorted(inventory)\n    total = sum(inventory.values())\n    cheapest = min(inventory.values() or [0])\n    dearest = max(inventory.values() or [0])\n    average = total / (len(inventory) or 1)\n    return (\n        f\"{hero}'s pack: {total} gold | item count: {len(names)}\\n\"\n        f\"cheapest {cheapest:.2f} | dearest {dearest:.2f} | average {average:.2f}\\n\"\n        f\"first alphabetically: {(names or ['nothing'])[0]}\"\n    )\n\n\ndef stock_up(inventory, item, amount):\n    updated = dict(inventory)\n    updated[item] = updated.get(item, 0) + amount\n    return updated\n",
+      "reason": "the total is printed raw: 10.0 instead of 10.00"
+    },
+    {
+      "code": "def inventory_report(hero, inventory):\n    names = sorted(inventory)\n    total = sum(inventory.values())\n    cheapest = min(inventory.values() or [0])\n    dearest = max(inventory.values() or [0])\n    average = total / (len(inventory) or 1)\n    return (\n        f\"{hero}'s pack: {total:.2f} gold | item count: {len(names)}\\n\"\n        f\"cheapest {cheapest:.2f} | dearest {dearest:.2f} | average {average:.2f}\\n\"\n        f\"first alphabetically: {(names or ['nothing'])[0]}\"\n    )\n\n\ndef stock_up(inventory, item, amount):\n    updated = dict(inventory)\n    updated[item] = amount\n    return updated\n",
+      "reason": "overwrites the item count instead of adding to it"
+    },
+    {
+      "code": "def inventory_report(hero, inventory):\n    names = sorted(inventory)\n    total = sum(inventory.values())\n    cheapest = min(inventory.values() or [0])\n    dearest = max(inventory.values() or [0])\n    average = total / (len(inventory) or 1)\n    return (\n        f\"{hero}'s pack: {total:.2f} gold | item count: {len(names)}\\n\"\n        f\"cheapest {cheapest:.2f} | dearest {dearest:.2f} | average {average:.2f}\\n\"\n        f\"first alphabetically: {(names or ['nothing'])[0]}\"\n    )\n\n\ndef stock_up(inventory, item, amount):\n    inventory[item] = inventory.get(item, 0) + amount\n    return inventory\n",
+      "reason": "edits the caller's dictionary in place instead of returning a copy"
+    }
+  ]
+}

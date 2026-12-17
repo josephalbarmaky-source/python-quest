@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-013",
+  "region": "oop-castle",
+  "order": 13,
+  "kind": "quest",
+  "title": "The Tally Counter",
+  "concepts": ["methods"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The castle's tally counter is a brass device with one button and one window. Press the button: the window goes up by one. Hold the little lever: the window snaps back to zero. It has done this for two hundred years and has never once been confused about which number it is showing.\n\nThe steward wants a new one made of code. \"Three presses, a reset, then one more press,\" she says. \"The window should read one. If it reads four, we will have a conversation.\"",
+  "brief": "Write a class `Counter`:\n\n- `__init__(self)` sets the instance attribute `value` to `0`,\n- `tick(self)` adds one to `value` and returns the new value,\n- `reset(self)` sets `value` back to `0`.\n\n```python\ncounter = Counter()\ncounter.tick()   # 1\ncounter.tick()   # 2\ncounter.reset()\ncounter.value    # 0\ncounter.tick()   # 1\n```\n\nEach counter keeps its own number.",
+  "starter_code": "class Counter:\n    def __init__(self):\n        # TODO: start at zero\n        pass\n\n    def tick(self):\n        # TODO: increase and return\n        pass\n\n    def reset(self):\n        # TODO: back to zero\n        pass\n",
+  "hints": [
+    "`value` is an instance attribute, set in `__init__`: `self.value = 0`.",
+    "`tick` is two steps: update `self.value`, then return it. `reset` is one step: assign zero.",
+    "Do not create a new local `value` in `tick` - you must change the attribute on `self` so the next call sees it."
+  ],
+  "solution": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def tick(self):\n        self.value += 1\n        return self.value\n\n    def reset(self):\n        self.value = 0\n",
+  "tests": [
+    {
+      "name": "starts at zero",
+      "code": "eq(Counter().value, 0)"
+    },
+    {
+      "name": "ticks up",
+      "code": "counter = Counter()\neq([counter.tick(), counter.tick(), counter.tick()], [1, 2, 3])"
+    },
+    {
+      "name": "reset starts over",
+      "code": "counter = Counter()\ncounter.tick()\ncounter.tick()\ncounter.reset()\neq(counter.value, 0)\neq(counter.tick(), 1, 'the first tick after a reset is 1')"
+    },
+    {
+      "name": "two counters are independent",
+      "code": "a = Counter()\nb = Counter()\na.tick()\na.tick()\neq(b.value, 0)\neq(b.tick(), 1)",
+      "hidden": true
+    },
+    {
+      "name": "the value is a plain int",
+      "code": "counter = Counter()\ncounter.tick()\ncheck(isinstance(counter.value, int) and not isinstance(counter.value, bool), 'value should be an int')",
+      "hidden": true
+    },
+    {
+      "name": "the class has no shared value",
+      "code": "check('value' not in vars(Counter), 'value lives on the instance')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def tick(self):\n        value = self.value + 1\n        return value\n\n    def reset(self):\n        self.value = 0\n",
+      "reason": "updates a local variable, so self.value never changes and every tick returns 1"
+    },
+    {
+      "code": "class Counter:\n    value = 0\n\n    def __init__(self):\n        pass\n\n    def tick(self):\n        Counter.value += 1\n        return Counter.value\n\n    def reset(self):\n        Counter.value = 0\n",
+      "reason": "one shared class attribute: two counters would count together"
+    },
+    {
+      "code": "class Counter:\n    def __init__(self):\n        self.value = 0\n\n    def tick(self):\n        self.value += 1\n        return self.value\n\n    def reset(self):\n        self.value = 1\n",
+      "reason": "reset sets the counter to one instead of zero"
+    }
+  ]
+}

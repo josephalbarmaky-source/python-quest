@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "ff-061",
+  "region": "function-forge",
+  "order": 61,
+  "kind": "quest",
+  "title": "The Dispatch Table",
+  "concepts": ["hash maps", "higher-order functions"],
+  "difficulty": 3,
+  "xp": 40,
+  "lore": "The Forge's command hall is a long room full of little doors, each labelled with a spell's name. Pull a label and the door opens; pull a label that does not exist and a very polite clerk appears instead. \"No chain of ifs,\" the clerk says. \"A dictionary from name to function. The name is the key, the spell is the value, and calling is just `table[name](...)`.\"\n\nHe hands you three spells and an empty wall of doors. \"Hang them up. And make sure the unknown door is as polite as I am.\"",
+  "brief": "Three functions are given: `add(a, b)`, `shout(text)` and `double(n)`.\n\n1. Build a dictionary `COMMANDS` mapping the names `\"add\"`, `\"shout\"` and `\"double\"` to the **functions themselves** (not their results).\n2. Write `unknown(*args)` returning the string `\"unknown command\"`.\n3. Write `run_command(name, *args)`: look the name up in `COMMANDS` (falling back to `unknown`) and call it with `args`.\n\n```python\nrun_command('add', 2, 3)   # 5\nrun_command('shout', 'hi') # 'HI'\nrun_command('dance')       # 'unknown command'\n```",
+  "starter_code": "def add(a, b):\n    return a + b\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef double(n):\n    return n * 2\n\n\nCOMMANDS = {}  # TODO: name -> function\n\n\ndef unknown(*args):\n    return \"\"\n\n\ndef run_command(name, *args):\n    # TODO: look up the function and call it with args.\n    return None\n",
+  "hints": [
+    "A dictionary can store anything, including functions: `{'add': add}` pairs the string with the function object.",
+    "`COMMANDS.get(name, unknown)` gives you the function to call - the fallback is used when the key is missing.",
+    "Then call it: `command(*args)`. The star unpacks the arguments you received into the call."
+  ],
+  "solution": "def add(a, b):\n    return a + b\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef double(n):\n    return n * 2\n\n\nCOMMANDS = {\"add\": add, \"shout\": shout, \"double\": double}\n\n\ndef unknown(*args):\n    return \"unknown command\"\n\n\ndef run_command(name, *args):\n    command = COMMANDS.get(name, unknown)\n    return command(*args)\n",
+  "tests": [
+    {
+      "name": "add is dispatched",
+      "code": "eq(run_command('add', 2, 3), 5)"
+    },
+    {
+      "name": "shout is dispatched",
+      "code": "eq(run_command('shout', 'hi'), 'HI')"
+    },
+    {
+      "name": "double is dispatched",
+      "code": "eq(run_command('double', 4), 8)"
+    },
+    {
+      "name": "the table stores functions",
+      "code": "check(COMMANDS.get('add') is add, 'map the name to the function object')",
+      "hidden": true
+    },
+    {
+      "name": "an unknown name is polite",
+      "code": "eq(run_command('dance'), 'unknown command')",
+      "hidden": true
+    },
+    {
+      "name": "an unknown name ignores its arguments",
+      "code": "eq(run_command('dance', 1, 2, 3), 'unknown command')",
+      "hidden": true
+    },
+    {
+      "name": "arguments are forwarded",
+      "code": "eq(run_command('add', -2, 5), 3)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def add(a, b):\n    return a + b\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef double(n):\n    return n * 2\n\n\nCOMMANDS = {'add': add, 'shout': shout}\n\n\ndef unknown(*args):\n    return \"unknown command\"\n\n\ndef run_command(name, *args):\n    command = COMMANDS.get(name, unknown)\n    return command(*args)\n",
+      "reason": "the table is missing the double command"
+    },
+    {
+      "code": "def add(a, b):\n    return a + b\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef double(n):\n    return n * 2\n\n\nCOMMANDS = {'add': add, 'shout': shout, 'double': double}\n\n\ndef unknown(*args):\n    return \"unknown command\"\n\n\ndef run_command(name, *args):\n    command = COMMANDS.get(name, unknown)\n    return command()\n",
+      "reason": "calls the command with no arguments, dropping the ones it received"
+    },
+    {
+      "code": "def add(a, b):\n    return a + b\n\n\ndef shout(text):\n    return text.upper()\n\n\ndef double(n):\n    return n * 2\n\n\nCOMMANDS = {'add': 'add', 'shout': 'shout', 'double': 'double'}\n\n\ndef unknown(*args):\n    return \"unknown command\"\n\n\ndef run_command(name, *args):\n    command = COMMANDS.get(name, unknown)\n    return command(*args)\n",
+      "reason": "stores the names as strings instead of the function objects, so calling them fails"
+    }
+  ]
+}

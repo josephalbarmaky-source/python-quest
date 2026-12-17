@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-001",
+  "region": "oop-castle",
+  "order": 1,
+  "kind": "quest",
+  "title": "A Room with No Name",
+  "concepts": ["classes", "attributes"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The drawbridge of OOP Castle lowers onto a courtyard of statues with no plaques. A mason waves you inside. \"Every statue began as a mould,\" she says. \"The mould is not the statue. The mould is the class; the statue is an instance. Today you make one statue and paint its name on afterwards.\"\n\nShe hands you an empty room with bare stone walls. \"Furnish it from the outside if you like. Objects are forgiving that way.\"",
+  "brief": "Define an empty class `Room` (just `pass` for now).\n\nThen write `make_room()` that:\n\n1. creates one `Room` instance,\n2. sets `room.name = \"Sunset Chamber\"` from **outside** the class,\n3. sets `room.torches = 4` from outside,\n4. returns the room.\n\nThe class itself should stay empty - the attributes belong to the instance.",
+  "starter_code": "class Room:\n    # TODO: for now the class is an empty blueprint.\n    pass\n\n\ndef make_room():\n    # TODO: create a Room, furnish it from outside, and return it.\n    pass\n",
+  "hints": [
+    "A class is a blueprint and calling it builds a thing: `Room()` creates one instance.",
+    "Attributes can be attached from outside with a dot: `room.name = ...` works even when the class body is empty.",
+    "Create the instance first, set both attributes on that instance (not on the class), then return it. Two calls to `make_room()` should give two different rooms."
+  ],
+  "solution": "class Room:\n    pass\n\n\ndef make_room():\n    room = Room()\n    room.name = \"Sunset Chamber\"\n    room.torches = 4\n    return room\n",
+  "tests": [
+    {
+      "name": "returns a Room instance",
+      "code": "check(isinstance(make_room(), Room), 'make_room should return a Room')"
+    },
+    {
+      "name": "the room is named",
+      "code": "eq(make_room().name, 'Sunset Chamber')"
+    },
+    {
+      "name": "the room holds four torches",
+      "code": "eq(make_room().torches, 4)"
+    },
+    {
+      "name": "the attributes live on the instance, not the class",
+      "code": "check(not hasattr(Room, 'name') and not hasattr(Room, 'torches'), 'do not set the attributes on the class itself')",
+      "hidden": true
+    },
+    {
+      "name": "every call builds a fresh room",
+      "code": "check(make_room() is not make_room(), 'each call should create a new Room')",
+      "hidden": true
+    },
+    {
+      "name": "torches is a plain int",
+      "code": "room = make_room()\ncheck(isinstance(room.torches, int) and not isinstance(room.torches, bool), 'torches should be an int')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Room:\n    pass\n\n\ndef make_room():\n    return Room\n",
+      "reason": "returns the blueprint (the class) instead of an instance built from it"
+    },
+    {
+      "code": "class Room:\n    pass\n\n\nRoom.name = \"Sunset Chamber\"\nRoom.torches = 4\n\n\ndef make_room():\n    return Room()\n",
+      "reason": "sets the attributes on the class, so every instance shares them"
+    },
+    {
+      "code": "class Room:\n    pass\n\n\ndef make_room():\n    room = Room()\n    room.name = \"Sunset Chamber\"\n    return room\n",
+      "reason": "forgot to furnish the torches"
+    }
+  ]
+}

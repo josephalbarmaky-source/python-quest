@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "id": "vv-040",
+  "region": "variables-village",
+  "order": 40,
+  "kind": "boss",
+  "title": "The Palindrome Serpent",
+  "concepts": [
+    "strings",
+    "string methods",
+    "slicing"
+  ],
+  "difficulty": 2,
+  "xp": 110,
+  "lore": "At the edge of Variables Village, where the mirror pool doubles everything, a feathered serpent coils around a phrase carved into the stone: `A man, a plan, a canal - Panama!` It speaks only in things that read the same both ways, and it has been hissing the same riddle at travellers for a hundred years. Nobody gets past it, because nobody bothers to clean the phrase first.\n\nThe Serpent flicks its tongue. Spaces, it says, are not the phrase. Punctuation is not the phrase. Shouting is not the phrase. Strip a phrase down to its letters and digits, fold it small, and then - only then - ask whether it still matches its own reflection. Best it and it sheds a single feather, light as a float and twice as vain.",
+  "brief": "The Serpent wants proof. Write three functions:\n\n- `clean(text)` - lowercase `text` and remove every space, comma, period, exclamation mark, question mark, apostrophe and hyphen. Keep letters and digits exactly as they are. `clean(\"A man, a plan, a canal - Panama!\")` is `\"amanaplanacanalpanama\"`.\n- `mirror(text)` - the cleaned text, reversed.\n- `is_palindrome(text)` - `True` if the cleaned text reads the same forwards and backwards. The empty string counts as a palindrome.\n\nExamples:\n\n```python\nclean(\"Room 101!\")                       # \"room101\"\nmirror(\"Ada\")                            # \"ada\"\nis_palindrome(\"A man, a plan, a canal - Panama!\")  # True\nis_palindrome(\"Hello, world!\")            # False\n```\n\nNo loops and no `if`: chain the string methods instead. Each `replace` returns a new string, so you can keep calling methods on the result.",
+  "starter_code": "def clean(text):\n    # TODO: lowercase, then remove spaces and punctuation one replace at a time.\n    return text.lower()\n\n\ndef mirror(text):\n    # TODO: clean the text, then reverse it with a slice.\n    return text[::-1]\n\n\ndef is_palindrome(text):\n    # TODO: does the cleaned text match its mirror?\n    return text == mirror(text)\n",
+  "hints": [
+    "Two phrases that look different can be the same phrase once you remove what does not matter: case, spaces, and punctuation. Clean first, compare second.",
+    "Every string method returns a new string, so they chain: `text.lower().replace(\" \", \"\").replace(\",\", \"\")` and so on for each unwanted character. Order does not matter much, but lowercasing first makes the rest easier to reason about.",
+    "Once you have `cleaned`, the mirror is one slice with a step of -1. Then it is a single comparison between the cleaned text and its mirror. An empty string passes both trivially - no special case needed."
+  ],
+  "solution": "def clean(text):\n    return (\n        text.lower()\n        .replace(\" \", \"\")\n        .replace(\",\", \"\")\n        .replace(\".\", \"\")\n        .replace(\"!\", \"\")\n        .replace(\"?\", \"\")\n        .replace(\"'\", \"\")\n        .replace(\"-\", \"\")\n    )\n\n\ndef mirror(text):\n    return clean(text)[::-1]\n\n\ndef is_palindrome(text):\n    cleaned = clean(text)\n    return cleaned == cleaned[::-1]\n",
+  "tests": [
+    {
+      "name": "cleans a phrase",
+      "code": "eq(clean('A man, a plan, a canal - Panama!'), 'amanaplanacanalpanama')"
+    },
+    {
+      "name": "keeps the digits",
+      "code": "eq(clean('Room 101!'), 'room101')"
+    },
+    {
+      "name": "mirrors the cleaned text",
+      "code": "eq(mirror('abc def'), 'fedcba')"
+    },
+    {
+      "name": "the Panama phrase is a palindrome",
+      "code": "eq(is_palindrome('A man, a plan, a canal - Panama!'), True)"
+    },
+    {
+      "name": "hello is not",
+      "code": "eq(is_palindrome('Hello, world!'), False)"
+    },
+    {
+      "name": "the empty string is a palindrome",
+      "code": "eq(is_palindrome(''), True)",
+      "hidden": true
+    },
+    {
+      "name": "a single letter is a palindrome",
+      "code": "eq(is_palindrome('A'), True)",
+      "hidden": true
+    },
+    {
+      "name": "all punctuation cleans to nothing",
+      "code": "eq(clean('...!?'), '')",
+      "hidden": true
+    },
+    {
+      "name": "case is ignored",
+      "code": "eq(is_palindrome('Aa'), True)",
+      "hidden": true
+    },
+    {
+      "name": "apostrophes and question marks are stripped",
+      "code": "eq(is_palindrome(\"No 'x' in Nixon?\"), True)",
+      "hidden": true
+    },
+    {
+      "name": "ab is not a palindrome",
+      "code": "eq(is_palindrome('ab'), False)",
+      "hidden": true
+    },
+    {
+      "name": "abca only looks like one at the ends",
+      "code": "eq(is_palindrome('abca'), False, 'matching ends are not enough')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def clean(text):\n    return text.lower().replace(\" \", \"\")\n\n\ndef mirror(text):\n    return clean(text)[::-1]\n\n\ndef is_palindrome(text):\n    cleaned = clean(text)\n    return cleaned == cleaned[::-1]\n",
+      "reason": "only removes spaces - the comma, hyphen and exclamation mark survive and break the Panama phrase"
+    },
+    {
+      "code": "def clean(text):\n    return (\n        text.lower()\n        .replace(\" \", \"\")\n        .replace(\",\", \"\")\n        .replace(\".\", \"\")\n        .replace(\"!\", \"\")\n        .replace(\"?\", \"\")\n        .replace(\"'\", \"\")\n        .replace(\"-\", \"\")\n    )\n\n\ndef mirror(text):\n    return clean(text)[::-1]\n\n\ndef is_palindrome(text):\n    return text.lower() == text[::-1]\n",
+      "reason": "compares the raw text with the raw reverse - the spaces and punctuation still count"
+    },
+    {
+      "code": "def clean(text):\n    return (\n        text\n        .replace(\" \", \"\")\n        .replace(\",\", \"\")\n        .replace(\".\", \"\")\n        .replace(\"!\", \"\")\n        .replace(\"?\", \"\")\n        .replace(\"'\", \"\")\n        .replace(\"-\", \"\")\n    )\n\n\ndef mirror(text):\n    return clean(text)[::-1]\n\n\ndef is_palindrome(text):\n    cleaned = clean(text)\n    return cleaned == cleaned[::-1]\n",
+      "reason": "never lowercases, so Aa cleans to Aa and fails against its mirror aA"
+    },
+    {
+      "code": "def clean(text):\n    return (\n        text.lower()\n        .replace(\" \", \"\")\n        .replace(\",\", \"\")\n        .replace(\".\", \"\")\n        .replace(\"!\", \"\")\n        .replace(\"?\", \"\")\n        .replace(\"'\", \"\")\n        .replace(\"-\", \"\")\n    )\n\n\ndef mirror(text):\n    return clean(text)[::-1]\n\n\ndef is_palindrome(text):\n    return text[:1] == text[-1:]\n",
+      "reason": "only compares the first and last character - abca slips through"
+    }
+  ],
+  "reward_item": "float-feather"
+}

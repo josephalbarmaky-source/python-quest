@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-035",
+  "region": "oop-castle",
+  "order": 35,
+  "kind": "quest",
+  "title": "A Guarded Property",
+  "concepts": ["properties"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The infirmary has upgraded: the guard who checked health numbers is now a door with two faces. From the outside, `hero.health` looks like a plain number - read it, write it. Behind the door, the guard checks every write: too high becomes one hundred, too low becomes zero, and nothing ever raises. The heroes keep writing 150. The door keeps saying 100.\n\n\"A property with a setter,\" the healer explains, \"is an attribute that argues back. Politely.\"",
+  "brief": "Turn `health` into a property on `Hero`:\n\n- the getter returns `self._health`,\n- the setter (`@health.setter`) clamps the new value into `0..100`, stores it in `self._health`, and never raises.\n\n```python\nhero = Hero()\nhero.health = 150\nhero.health    # 100\nhero.health = -5\nhero.health    # 0\n```",
+  "starter_code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    # TODO: @property health -> self._health\n    # TODO: @health.setter -> clamp and store\n",
+  "hints": [
+    "Two methods share one name: the getter is `@property def health(self)`, the setter is `@health.setter def health(self, value)`.",
+    "Inside the setter, use `self._health` - writing `self.health = ...` would call the setter again forever.",
+    "Clamp with `min(100, max(0, value))`, then store it."
+  ],
+  "solution": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = min(100, max(0, value))\n",
+  "tests": [
+    {
+      "name": "reading health",
+      "code": "eq(Hero(50).health, 50)"
+    },
+    {
+      "name": "too much health is capped",
+      "code": "hero = Hero()\nhero.health = 150\neq(hero.health, 100)"
+    },
+    {
+      "name": "negative health is floored",
+      "code": "hero = Hero()\nhero.health = -5\neq(hero.health, 0)"
+    },
+    {
+      "name": "boundaries are exact",
+      "code": "hero = Hero()\nhero.health = 0\neq(hero.health, 0)\nhero.health = 100\neq(hero.health, 100)",
+      "hidden": true
+    },
+    {
+      "name": "the setter stores the clamped value",
+      "code": "hero = Hero()\nhero.health = 150\neq(hero._health, 100, 'the clamped value should be what is stored')",
+      "hidden": true
+    },
+    {
+      "name": "legal values pass through",
+      "code": "hero = Hero()\nhero.health = 42\neq(hero.health, 42)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    @property\n    def health(self):\n        return self.health\n\n    @health.setter\n    def health(self, value):\n        self._health = min(100, max(0, value))\n",
+      "reason": "the getter returns self.health, which calls the getter again - infinite recursion"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        self._health = min(100, value)\n",
+      "reason": "clamps the top but lets negative health through"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, health=100):\n        self._health = health\n\n    @property\n    def health(self):\n        return self._health\n\n    @health.setter\n    def health(self, value):\n        value = min(100, max(0, value))\n",
+      "reason": "clamps into a local variable and never stores it"
+    }
+  ]
+}

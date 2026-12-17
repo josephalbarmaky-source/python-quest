@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "vv-038",
+  "region": "variables-village",
+  "order": 38,
+  "kind": "quest",
+  "title": "Backwards and Forwards",
+  "concepts": [
+    "slicing"
+  ],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The tailor of Variables Village has a mirror that is slightly haunted. It shows everything backwards, which is useful for sewing and terrible for conversation. \"Slicing is the mirror's grammar,\" she says, holding up a scrap of cloth. \"`text[start:stop:step]`. Leave start and stop empty and you mean the whole thing. Make the step -1 and the whole thing walks backwards.\"\n\nShe pins a word to your chest. \"A palindrome is a word that looks the same in the mirror. Racecar. Ada. Not, alas, village. Find me the ones that survive the glass, and mind the empty word - it survives everything.\"",
+  "brief": "Write four functions:\n\n- `reverse(text)` - the text backwards.\n- `first_last(text)` - the first and last character together: `first_last(\"village\")` is `\"ve\"`. For an empty string return `\"\"` (no error!). For a one-character string the first and last are the same character, so it comes back twice: `first_last(\"a\")` is `\"aa\"`.\n- `every_other(text)` - the characters at indices 0, 2, 4...: `every_other(\"abcdef\")` is `\"ace\"`.\n- `is_palindrome(text)` - `True` if the text reads the same backwards, exactly (case-sensitive).\n\nExamples:\n\n```python\nreverse(\"hero\")        # \"oreh\"\nfirst_last(\"village\")   # \"ve\"\nevery_other(\"abcdef\")   # \"ace\"\nis_palindrome(\"racecar\")  # True\nis_palindrome(\"Racecar\")  # False\n```\n\nSlices never raise for out-of-range indices: `text[:1]` is the first character, or `\"\"` when there is none, and `text[-1:]` is the last one, or `\"\"`.",
+  "starter_code": "def reverse(text):\n    # TODO: the text backwards.\n    return text[1:]\n\n\ndef first_last(text):\n    # TODO: first and last character, and no error on an empty string.\n    return text[0] + text[-1]\n\n\ndef every_other(text):\n    # TODO: characters at indices 0, 2, 4...\n    return text[1::2]\n\n\ndef is_palindrome(text):\n    # TODO: does it read the same backwards?\n    return text == reverse(text[1:])\n",
+  "hints": [
+    "A slice is `text[start:stop:step]`. You are allowed to leave parts out: `text[::2]` means everything, every second character.",
+    "A step of -1 walks from the end to the beginning: `text[::-1]` is the reverse. To stay safe on empty strings use slices for the ends: `text[:1] + text[-1:]` instead of `text[0] + text[-1]`.",
+    "Feed the text through the -1 step slice and compare the result to the original with `==`. No loop needed - the mirror does all the work at once. Compare the exact text: `Racecar` with a capital R is not the same as `racecaR`."
+  ],
+  "solution": "def reverse(text):\n    return text[::-1]\n\n\ndef first_last(text):\n    return text[:1] + text[-1:]\n\n\ndef every_other(text):\n    return text[::2]\n\n\ndef is_palindrome(text):\n    return text == text[::-1]\n",
+  "tests": [
+    {
+      "name": "reverses a word",
+      "code": "eq(reverse('hero'), 'oreh')"
+    },
+    {
+      "name": "first and last",
+      "code": "eq(first_last('village'), 've')"
+    },
+    {
+      "name": "every other letter",
+      "code": "eq(every_other('abcdef'), 'ace')"
+    },
+    {
+      "name": "racecar is a palindrome",
+      "code": "eq(is_palindrome('racecar'), True)"
+    },
+    {
+      "name": "case matters",
+      "code": "eq(is_palindrome('Racecar'), False, 'an exact comparison, not a case-insensitive one')"
+    },
+    {
+      "name": "first and last of one letter",
+      "code": "eq(first_last('a'), 'aa')"
+    },
+    {
+      "name": "the empty string reverses to itself",
+      "code": "eq(reverse(''), '')",
+      "hidden": true
+    },
+    {
+      "name": "first_last survives an empty string",
+      "code": "eq(first_last(''), '', 'slices return an empty string instead of raising')",
+      "hidden": true
+    },
+    {
+      "name": "the empty string is a palindrome",
+      "code": "eq(is_palindrome(''), True)",
+      "hidden": true
+    },
+    {
+      "name": "matching ends are not enough",
+      "code": "eq(is_palindrome('abca'), False, 'abca starts and ends with a but is not a palindrome')\neq(is_palindrome('ab'), False)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def reverse(text):\n    return text[-1:0:-1]\n\n\ndef first_last(text):\n    return text[:1] + text[-1:]\n\n\ndef every_other(text):\n    return text[::2]\n\n\ndef is_palindrome(text):\n    return text == text[::-1]\n",
+      "reason": "the stop index 0 is exclusive, so the first character is dropped from the reverse"
+    },
+    {
+      "code": "def reverse(text):\n    return text[::-1]\n\n\ndef first_last(text):\n    return text[0] + text[-1]\n\n\ndef every_other(text):\n    return text[::2]\n\n\ndef is_palindrome(text):\n    return text == text[::-1]\n",
+      "reason": "indexes directly, so an empty string raises IndexError instead of returning ''"
+    },
+    {
+      "code": "def reverse(text):\n    return text[::-1]\n\n\ndef first_last(text):\n    return text[:1] + text[-1:]\n\n\ndef every_other(text):\n    return text[1::2]\n\n\ndef is_palindrome(text):\n    return text == text[::-1]\n",
+      "reason": "starts at index 1, so every_other returns the odd positions instead of the even ones"
+    },
+    {
+      "code": "def reverse(text):\n    return text[::-1]\n\n\ndef first_last(text):\n    return text[:1] + text[-1:]\n\n\ndef every_other(text):\n    return text[::2]\n\n\ndef is_palindrome(text):\n    return text[:1] == text[-1:]\n",
+      "reason": "only compares the first and last character - abca passes that test but is not a palindrome"
+    }
+  ]
+}

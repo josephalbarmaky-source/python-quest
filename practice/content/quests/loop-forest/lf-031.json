@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "lf-031",
+  "region": "loop-forest",
+  "order": 31,
+  "kind": "quest",
+  "title": "Gathering Wood",
+  "concepts": ["for", "lists"],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The woodcutters of Loop Forest do not count what they have. They count what they have so far. Every branch that lands on the pile is added to a running tally scratched into the tally-bark, and the bark keeps every intermediate number - because a pile that is growing is a story, not just a total.\n\n\"Anyone can add,\" says the old woodcutter, handing you the pen. \"The trick is remembering where you were. Add a branch, write the new total, add the next, write that. By evening the bark reads like a path: every step visible, and the last number equal to everything.\"",
+  "brief": "Write a function `wood_pile(sizes)` that records the pile after every branch:\n\n- `sizes` is a list of numbers (branch sizes, ints or floats).\n- Return a **new list** of running totals: the total after the first branch, after the first two, and so on.\n- Return `[]` for an empty list.\n- Do not change `sizes`.\n\n```python\nwood_pile([3, 1, 4]) -> [3, 4, 8]\nwood_pile([]) -> []\n```\n\nBuild the list with `append` inside a `for` loop.",
+  "starter_code": "def wood_pile(sizes):\n    \"\"\"Record the running total after every branch.\n\n    wood_pile([3, 1, 4]) -> [3, 4, 8]\n    \"\"\"\n    pile = []\n    total = 0\n    for size in sizes:\n        # TODO: add size to total.\n        # TODO: append the new total to pile.\n        pass\n    return pile\n",
+  "hints": [
+    "Two things are moving at once: one total that keeps growing, and a list that remembers every value the total has had.",
+    "Before the loop make `pile = []` and `total = 0`. Inside it: add the branch to `total`, then append `total` to `pile`. The append comes second for a reason.",
+    "Return `pile` after the loop - never inside it, or you will stop at the first branch. The last entry of `pile` should equal the sum of all the sizes."
+  ],
+  "solution": "def wood_pile(sizes):\n    pile = []\n    total = 0\n    for size in sizes:\n        total = total + size\n        pile.append(total)\n    return pile\n",
+  "tests": [
+    {
+      "name": "a single branch is its own total",
+      "code": "eq(wood_pile([3]), [3])"
+    },
+    {
+      "name": "the pile grows branch by branch",
+      "code": "eq(wood_pile([3, 1, 4]), [3, 4, 8])"
+    },
+    {
+      "name": "no branches, no pile",
+      "code": "eq(wood_pile([]), [])"
+    },
+    {
+      "name": "a zero-sized branch still records the total",
+      "code": "eq(wood_pile([0, 2]), [0, 2])"
+    },
+    {
+      "name": "fractional branches add up",
+      "code": "result = wood_pile([1.5, 2.5])\neq(len(result), 2)\napprox(result[0], 1.5)\napprox(result[1], 4.0)"
+    },
+    {
+      "name": "shrinking sizes lower the running total",
+      "code": "eq(wood_pile([10, -4, -4]), [10, 6, 2])",
+      "hidden": true
+    },
+    {
+      "name": "the sizes list is not changed",
+      "code": "sizes = [3, 1, 4]\nwood_pile(sizes)\neq(sizes, [3, 1, 4])",
+      "hidden": true
+    },
+    {
+      "name": "one entry per branch",
+      "code": "result = wood_pile([2, 2, 2, 2])\neq(len(result), 4)\neq(result[-1], 8)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def wood_pile(sizes):\n    pile = []\n    total = 0\n    for size in sizes:\n        total = total + size\n        pile.append(size)\n    return pile\n",
+      "reason": "appends the branch itself instead of the running total"
+    },
+    {
+      "code": "def wood_pile(sizes):\n    pile = []\n    for size in sizes:\n        total = size\n        pile.append(total)\n    return pile\n",
+      "reason": "reassigns total each round instead of adding to it, so every entry is just that branch"
+    },
+    {
+      "code": "def wood_pile(sizes):\n    pile = []\n    total = 0\n    for size in sizes:\n        total = total + size\n        pile.append(total)\n    return total\n",
+      "reason": "returns the final sum instead of the list of running totals"
+    }
+  ]
+}

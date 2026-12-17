@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "id": "vv-021",
+  "region": "variables-village",
+  "order": 21,
+  "kind": "quest",
+  "title": "Leftovers of the Feast",
+  "concepts": ["arithmetic", "modulo"],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "The village feast has ended and the tables are a battlefield of crumbs. Ten pies, three tables, and a reeve who wants to know what is left over after everyone takes a whole share. The cook, meanwhile, is sorting baskets into even and odd piles and muttering about zero.\n\n\"The symbol `%` answers both questions,\" says the reeve. \"It gives you the remainder. Everything else is just deciding what the remainder means.\"",
+  "brief": "Write two functions:\n\n- `leftovers(total, per_plate)` returns what remains after filling as many plates as possible, each with `per_plate` items: use `%`.\n- `is_even(number)` returns `True` when `number` is even, `False` otherwise. Return an actual boolean.\n\n```python\nleftovers(10, 3)  # 1  (three plates of 3, one left over)\nis_even(4)        # True\nis_even(7)        # False\n```\n\nZero is even, and negative numbers follow the same rule. Do not print anything - return the values.",
+  "starter_code": "def leftovers(total, per_plate):\n    \"\"\"Return what is left after filling whole plates.\n\n    leftovers(10, 3) -> 1\n    \"\"\"\n    # TODO: use the remainder operator %.\n    return 0\n\n\ndef is_even(number):\n    \"\"\"Return True when number is even.\n\n    is_even(4) -> True\n    \"\"\"\n    # TODO: divide by 2 and check the remainder.\n    return False\n",
+  "hints": [
+    "For the pies: how many are left after you keep taking whole plates away? That is exactly what a remainder is.",
+    "`10 % 3` is 1 - the remainder of dividing 10 by 3. A number is even when `number % 2` is 0, so compare the remainder with 0.",
+    "Return the comparison, not the remainder: `number % 2 == 0` is already True or False. Watch the zero and negative cases - the rule still holds."
+  ],
+  "solution": "def leftovers(total, per_plate):\n    return total % per_plate\n\n\ndef is_even(number):\n    return number % 2 == 0\n",
+  "tests": [
+    {
+      "name": "ten items, three per plate",
+      "code": "eq(leftovers(10, 3), 1)"
+    },
+    {
+      "name": "an exact split leaves nothing",
+      "code": "eq(leftovers(9, 3), 0)"
+    },
+    {
+      "name": "a plate bigger than the feast",
+      "code": "eq(leftovers(3, 10), 3)"
+    },
+    {
+      "name": "nothing left of nothing",
+      "code": "eq(leftovers(0, 5), 0)",
+      "hidden": true
+    },
+    {
+      "name": "four is even",
+      "code": "check(is_even(4) is True, \"is_even(4) should return True\")"
+    },
+    {
+      "name": "seven is not",
+      "code": "check(is_even(7) is False, \"is_even(7) should return False\")"
+    },
+    {
+      "name": "zero is even",
+      "code": "check(is_even(0) is True, \"0 is even: 0 % 2 is 0\")",
+      "hidden": true
+    },
+    {
+      "name": "negative odd numbers are odd",
+      "code": "check(is_even(-3) is False, \"-3 % 2 is 1 in Python, so -3 is odd\")",
+      "hidden": true
+    },
+    {
+      "name": "returns a boolean, not a number",
+      "code": "check(type(is_even(10)) is bool, \"return True/False, not the remainder itself\")",
+      "hidden": true
+    },
+    {
+      "name": "nothing printed",
+      "code": "eq(captured, \"\", \"these functions return values, they should not print\")",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def leftovers(total, per_plate):\n    return total // per_plate\n\n\ndef is_even(number):\n    return number % 2 == 0\n",
+      "reason": "// gives the number of full plates, not the leftovers"
+    },
+    {
+      "code": "def leftovers(total, per_plate):\n    return total % per_plate\n\n\ndef is_even(number):\n    return number % 2\n",
+      "reason": "returns 0 or 1 (an int) instead of True/False; compare the remainder with 0"
+    },
+    {
+      "code": "def leftovers(total, per_plate):\n    return total % per_plate\n\n\ndef is_even(number):\n    return number % 2 == 1\n",
+      "reason": "this is 'odd', not 'even' - and it is wrong for zero and negative numbers"
+    }
+  ]
+}

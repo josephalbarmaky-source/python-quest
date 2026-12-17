@@ -1,7 +1,10 @@
 import { describe, expect, test } from "vitest";
 
 import { getLevel } from "../../src/curriculum/index.js";
-import { SCHEMA_VERSION } from "../../src/persistence/defaults.js";
+import {
+  SCHEMA_VERSION,
+  TOTAL_LEVELS,
+} from "../../src/persistence/defaults.js";
 import {
   ACTIONS,
   createInitialState,
@@ -21,7 +24,7 @@ import {
 const TIME = "2026-07-28T10:00:00.000Z";
 
 function passCurrent(state, code = `# pass ${state.currentLevelId}\n`) {
-  return reduce(state, {
+  return reduce(reduce(state, { type: ACTIONS.SELECT_STAGE, stage: "task" }), {
     type: ACTIONS.LEVEL_PASSED,
     levelId: state.currentLevelId,
     result: { verified: true, passingCode: code, passedAt: TIME },
@@ -30,16 +33,16 @@ function passCurrent(state, code = `# pass ${state.currentLevelId}\n`) {
 
 function passThrough(state, levelId) {
   let next = state;
-  while (next.currentLevelId <= levelId) {
+  for (let id = state.currentLevelId; id <= levelId; id += 1) {
+    next = reduce(next, { type: ACTIONS.SELECT_LEVEL, levelId: id });
+    expect(next.currentLevelId).toBe(id);
     next = passCurrent(next);
-    if (next.currentLevelId <= levelId) {
-      next = reduce(next, {
-        type: ACTIONS.SELECT_LEVEL,
-        levelId: next.highestUnlockedLevelId,
-      });
-    }
+    expect(next.completed[id]).toBeDefined();
   }
-  return next;
+  return reduce(next, {
+    type: ACTIONS.SELECT_LEVEL,
+    levelId: Math.min(TOTAL_LEVELS, levelId + 1),
+  });
 }
 
 describe("Task 14 reducer", () => {
@@ -48,6 +51,16 @@ describe("Task 14 reducer", () => {
 
     expect(state).toEqual({
       schemaVersion: SCHEMA_VERSION,
+      curriculumVersion: 3,
+      currentPage: "home",
+      currentStage: "learn",
+      practiceDrafts: {},
+      practiceAttempts: {},
+      learningRuns: {},
+      practiceHints: {},
+      legacyRewards: { xp: 0, badges: [], sourceCurriculumVersion: null },
+      archive: null,
+      migration: null,
       onboardingComplete: false,
       currentLevelId: 1,
       highestUnlockedLevelId: 1,
@@ -57,6 +70,19 @@ describe("Task 14 reducer", () => {
       revealedHints: {},
       projectSnapshots: {},
       notes: {},
+      activity: {
+        version: 1,
+        recent: [],
+        days: [],
+        earlier: {
+          activeDays: 0,
+          bestStreak: 0,
+          lastDay: null,
+          trailingStreak: 0,
+          lastAt: null,
+          offsetMinutes: null,
+        },
+      },
       xp: 0,
       badges: [],
       settings: { motion: "system", fontScale: "normal", theme: "dark" },
@@ -81,12 +107,14 @@ describe("Task 14 reducer", () => {
     const acceptedCode = "é".repeat(10 * 1024);
     const accepted = reduce(state, {
       type: ACTIONS.DRAFT_CHANGED,
+      stage: "task",
       levelId: 1,
       code: acceptedCode,
       updatedAt: TIME,
     });
     const rejected = reduce(accepted, {
       type: ACTIONS.DRAFT_CHANGED,
+      stage: "task",
       levelId: 1,
       code: `${acceptedCode}é`,
       updatedAt: TIME,
@@ -131,23 +159,23 @@ describe("Task 14 reducer", () => {
   });
 
   test("awards first-pass XP and badges once, including checkpoints", () => {
-    const beforeCheckpoint = passThrough(createInitialState(), 5);
+    const beforeCheckpoint = passThrough(createInitialState(), 4);
     const checkpoint = passCurrent(beforeCheckpoint);
     const replay = passCurrent(checkpoint, "# revised checkpoint\n");
 
-    expect(checkpoint.xp).toBe(80);
-    expect(checkpoint.badges).toEqual(["First Signal"]);
-    expect(replay.xp).toBe(80);
-    expect(replay.badges).toEqual(["First Signal"]);
-    expect(replay.completed[6].passingCode).toBe("# revised checkpoint\n");
+    expect(checkpoint.xp).toBe(70);
+    expect(checkpoint.badges).toEqual(["First Calculations"]);
+    expect(replay.xp).toBe(70);
+    expect(replay.badges).toEqual(["First Calculations"]);
+    expect(replay.completed[5].passingCode).toBe("# revised checkpoint\n");
   });
 
   test("does not unlock a nonexistent level after the final pass", () => {
-    const state = passThrough(createInitialState(), 99);
+    const state = passThrough(createInitialState(), TOTAL_LEVELS - 1);
     const final = passCurrent(state, "# final\n");
 
-    expect(final.currentLevelId).toBe(100);
-    expect(final.highestUnlockedLevelId).toBe(100);
+    expect(final.currentLevelId).toBe(TOTAL_LEVELS);
+    expect(final.highestUnlockedLevelId).toBe(TOTAL_LEVELS);
     expect(selectNavigation(final).next).toBeNull();
   });
 
@@ -155,6 +183,7 @@ describe("Task 14 reducer", () => {
     const state = createInitialState();
     const next = reduce(state, {
       type: ACTIONS.HINT_REVEALED,
+      stage: "task",
       levelId: 1,
       hintIndex: 1,
     });
@@ -197,14 +226,14 @@ describe("Task 14 reducer", () => {
   });
 
   test("stores an atomic first project completion snapshot at revision one", () => {
-    const state = passThrough(createInitialState(), 84);
+    const state = passThrough(createInitialState(), 152);
     const passed = passCurrent(
       state,
       "def parse_quantity(text):\n    return 1\n",
     );
 
-    expect(passed.completed[85]).toMatchObject({ projectRevision: 1 });
-    expect(passed.projectSnapshots[85]).toEqual({
+    expect(passed.completed[153]).toMatchObject({ projectRevision: 1 });
+    expect(passed.projectSnapshots[153]).toEqual({
       code: "def parse_quantity(text):\n    return 1\n",
       revision: 1,
       savedAt: TIME,
@@ -213,64 +242,71 @@ describe("Task 14 reducer", () => {
 
   test("increments a project revision without overwriting a downstream draft", () => {
     const firstPass = passCurrent(
-      passThrough(createInitialState(), 84),
+      passThrough(createInitialState(), 152),
       "first\n",
     );
     const level47 = reduce(firstPass, {
       type: ACTIONS.SELECT_LEVEL,
-      levelId: 86,
+      levelId: 154,
     });
     const drafted = reduce(level47, {
       type: ACTIONS.DRAFT_CHANGED,
-      levelId: 86,
+      stage: "task",
+      levelId: 154,
       code: "learner work\n",
       updatedAt: TIME,
     });
     const replaying = reduce(drafted, {
       type: ACTIONS.SELECT_LEVEL,
-      levelId: 85,
+      levelId: 153,
     });
     const repassed = passCurrent(replaying, "second\n");
 
-    expect(repassed.completed[85].projectRevision).toBe(2);
-    expect(repassed.projectSnapshots[85].code).toBe("second\n");
-    expect(repassed.drafts[86].code).toBe("learner work\n");
-    expect(repassed.drafts[86].baseSnapshot).toEqual({
-      levelId: 85,
+    expect(repassed.completed[153].projectRevision).toBe(2);
+    expect(repassed.projectSnapshots[153].code).toBe("second\n");
+    expect(repassed.drafts[154].code).toBe("learner work\n");
+    expect(repassed.drafts[154].baseSnapshot).toEqual({
+      levelId: 153,
       revision: 1,
     });
   });
 
   test("detects a newer upstream project snapshot and replaces only after confirmation", () => {
     const firstPass = passCurrent(
-      passThrough(createInitialState(), 84),
+      passThrough(createInitialState(), 152),
       "first\n",
     );
     const level47 = reduce(firstPass, {
       type: ACTIONS.SELECT_LEVEL,
-      levelId: 86,
+      levelId: 154,
     });
     const drafted = reduce(level47, {
       type: ACTIONS.DRAFT_CHANGED,
-      levelId: 86,
+      stage: "task",
+      levelId: 154,
       code: "learner work\n",
       updatedAt: TIME,
     });
     const repassed = passCurrent(
-      reduce(drafted, { type: ACTIONS.SELECT_LEVEL, levelId: 85 }),
+      reduce(drafted, { type: ACTIONS.SELECT_LEVEL, levelId: 153 }),
       "second\n",
     );
-    const current = reduce(repassed, {
-      type: ACTIONS.SELECT_LEVEL,
-      levelId: 86,
-    });
+    const current = reduce(
+      reduce(repassed, {
+        type: ACTIONS.SELECT_LEVEL,
+        levelId: 154,
+      }),
+      { type: ACTIONS.SELECT_STAGE, stage: "task" },
+    );
     const cancelled = reduce(current, {
       type: ACTIONS.PROJECT_USE_LATEST,
+      stage: "task",
       confirmed: false,
       updatedAt: TIME,
     });
     const replaced = reduce(current, {
       type: ACTIONS.PROJECT_USE_LATEST,
+      stage: "task",
       confirmed: true,
       updatedAt: TIME,
     });
@@ -280,10 +316,10 @@ describe("Task 14 reducer", () => {
       canUseLatest: true,
     });
     expect(cancelled).toBe(current);
-    expect(replaced.drafts[86]).toEqual({
-      code: `second\n${getLevel(86).challenge.starter.append}`,
+    expect(replaced.drafts[154]).toEqual({
+      code: `second\n${getLevel(154).challenge.starter.append}`,
       updatedAt: TIME,
-      baseSnapshot: { levelId: 85, revision: 2 },
+      baseSnapshot: { levelId: 153, revision: 2 },
     });
   });
 });
@@ -314,7 +350,7 @@ describe("level-transition runtime presentation", () => {
       attempts: { 1: 2, 2: 4 },
       revealedHints: { 1: 1, 2: 2 },
       projectSnapshots: {
-        85: {
+        153: {
           code: "def parse_quantity(text):\n    return 1\n",
           revision: 1,
           savedAt: TIME,
@@ -389,11 +425,12 @@ describe("level-transition runtime presentation", () => {
       },
     };
     const state = {
-      ...createInitialState(),
-      currentLevelId: 86,
-      highestUnlockedLevelId: 86,
+      ...passThrough(createInitialState(), 153),
+      currentLevelId: 154,
+      highestUnlockedLevelId: 154,
+      drafts: {},
       projectSnapshots: {
-        85: {
+        153: {
           code: "def parse_quantity(text):\n    return 1\n",
           revision: 3,
           savedAt: TIME,
@@ -404,14 +441,14 @@ describe("level-transition runtime presentation", () => {
 
     const next = reduce(state, {
       type: ACTIONS.SELECT_LEVEL,
-      levelId: 86,
+      levelId: 154,
       updatedAt: TIME,
     });
 
-    expect(next.drafts[86]).toEqual({
-      code: `${state.projectSnapshots[85].code}${getLevel(86).challenge.starter.append}`,
+    expect(next.drafts[154]).toEqual({
+      code: `${state.projectSnapshots[153].code}${getLevel(154).challenge.starter.append}`,
       updatedAt: TIME,
-      baseSnapshot: { levelId: 85, revision: 3 },
+      baseSnapshot: { levelId: 153, revision: 3 },
     });
     expect(next.runtime).toBe(runtime);
     expect(next.runtime.result).toBe(runtime.result);
@@ -420,6 +457,7 @@ describe("level-transition runtime presentation", () => {
   test("rejects missing, invalid, and stale correlated run events", () => {
     const state = {
       ...createInitialState(),
+      currentStage: "task",
       currentLevelId: 2,
       highestUnlockedLevelId: 2,
       runtime: { status: "running", progress: null, result: null },
@@ -461,6 +499,7 @@ describe("Task 14 selectors", () => {
   test("derives level, navigation, progress, starter, and root presentation without mutation", () => {
     const drafted = reduce(createInitialState(), {
       type: ACTIONS.DRAFT_CHANGED,
+      stage: "task",
       levelId: 1,
       code: "print('hello')\n",
       updatedAt: TIME,
@@ -479,7 +518,7 @@ describe("Task 14 selectors", () => {
     });
     expect(selectProgress(current)).toEqual({
       completed: 1,
-      total: 100,
+      total: TOTAL_LEVELS,
       percent: 1,
       xp: 10,
       trailTokens: 10,

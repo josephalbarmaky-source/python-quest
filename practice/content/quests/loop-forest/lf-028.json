@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "id": "lf-028",
+  "region": "loop-forest",
+  "order": 28,
+  "kind": "quest",
+  "title": "The Prime Clearing",
+  "concepts": [
+    "for",
+    "while"
+  ],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "A clearing in the grove is paved with numbered stones, and only the prime ones are safe to step on. A prime stone has no seating plan: nothing divides it except one and itself. The ranger who tends the clearing checks each candidate by trying to split it, and stops trying the moment something divides evenly. \"No point checking the rest of the guests,\" she says, \"once the party is ruined.\"\n\nYou step carefully from stone to stone, checking each number before you trust it with your weight.",
+  "brief": "Write `is_prime(n)` that returns `True` only when `n` is a prime number:\n\n- numbers below 2 are not prime\n- try divisors starting at 2\n- as soon as a divisor divides `n` evenly, stop and return `False` (early exit)\n- you only need to try divisors up to the square root: loop `while divisor * divisor <= n`\n\n```\nis_prime(2)  -> True\nis_prime(9)  -> False\nis_prime(97) -> True\n```",
+  "starter_code": "def is_prime(n):\n    \"\"\"Return True when n is prime.\n\n    is_prime(9)  -> False\n    is_prime(97) -> True\n    \"\"\"\n    divisor = 2\n    while divisor * divisor <= n:\n        # TODO: if n is divisible by divisor, it is not prime.\n        divisor += 1\n    return True\n",
+  "hints": [
+    "A number is prime if nothing between 2 and its square root divides it. The moment one does, you have your answer.",
+    "`n % divisor == 0` means divisor is a factor. You can `return False` right there - no need to keep checking.",
+    "Guard the small cases first (`n < 2`), then `while divisor * divisor <= n:` and only return True after the loop finishes."
+  ],
+  "solution": "def is_prime(n):\n    if n < 2:\n        return False\n    divisor = 2\n    while divisor * divisor <= n:\n        if n % divisor == 0:\n            return False\n        divisor += 1\n    return True\n",
+  "tests": [
+    {
+      "name": "two is prime",
+      "code": "eq(is_prime(2), True)"
+    },
+    {
+      "name": "nine is not",
+      "code": "eq(is_prime(9), False)"
+    },
+    {
+      "name": "ninety-seven is prime",
+      "code": "eq(is_prime(97), True)"
+    },
+    {
+      "name": "one is not prime",
+      "code": "eq(is_prime(1), False)"
+    },
+    {
+      "name": "zero and negatives are not prime",
+      "code": "eq(is_prime(0), False)\neq(is_prime(-7), False)",
+      "hidden": true
+    },
+    {
+      "name": "a larger composite",
+      "code": "eq(is_prime(91), False, '91 is 7 * 13')",
+      "hidden": true
+    },
+    {
+      "name": "a square of a prime",
+      "code": "eq(is_prime(49), False)",
+      "hidden": true
+    },
+    {
+      "name": "a big prime",
+      "code": "eq(is_prime(7919), True)",
+      "hidden": true
+    },
+    {
+      "name": "returns a bool",
+      "code": "check(isinstance(is_prime(5), bool), 'return True or False, not a number')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def is_prime(n):\n    divisor = 2\n    while divisor * divisor <= n:\n        if n % divisor == 0:\n            return False\n        divisor += 1\n    return True\n",
+      "reason": "no guard for n < 2, so 1, 0 and negatives are declared prime"
+    },
+    {
+      "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for divisor in range(2, n):\n        if n % divisor != 0:\n            return True\n    return False\n",
+      "reason": "returns True on the first non-divisor instead of waiting for the whole loop"
+    },
+    {
+      "code": "def is_prime(n):\n    if n < 2:\n        return False\n    for divisor in range(2, int(n ** 0.5)):\n        if n % divisor == 0:\n            return False\n    return True\n",
+      "reason": "stops just before the square root, so a prime squared like 9 or 49 slips through as prime"
+    },
+    {
+      "code": "def is_prime(n):\n    if n < 2:\n        return False\n    divisor = 2\n    while divisor * divisor <= n:\n        if n % divisor == 0:\n            return True\n        divisor += 1\n    return False\n",
+      "reason": "the divisibility branches are inverted - a factor proves it is not prime"
+    }
+  ]
+}

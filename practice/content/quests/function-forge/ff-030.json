@@ -1,0 +1,101 @@
+{
+  "schema": 1,
+  "id": "ff-030",
+  "region": "function-forge",
+  "order": 30,
+  "kind": "boss",
+  "title": "The Scope Serpent",
+  "concepts": ["scope", "closures", "default arguments"],
+  "difficulty": 4,
+  "xp": 150,
+  "lore": "The Hall of Names has no floor, only shelves: thousands of labels stacked into the dark, each one pointing at a value. Something lives down here that knows every label by heart. The Scope Serpent is all coils and mirrors – a shadow coil that hides the workshop's own name, a memory coil that forgets what it just counted, and a trap coil that hands you the same empty bag twice.\n\n\"It does not bite,\" the smith says, peering over the railing. \"It knots. Four spells, tied in its coils. Untie them and it has nothing left to hold.\" The Serpent uncoils through the shelves, hissing in three scopes at once. You crack your knuckles and reach for the first knot.",
+  "brief": "The Scope Serpent has knotted four spells. Repair the first three, then build the last one.\n\n1. `rename(new_name)` – the workshop's module-level `workshop_name = \"Forge\"` must become `new_name`, and the function returns it. (The starter assigns without `global`, so the workshop never hears about it.)\n2. `make_clicker()` – returns `click()`, which adds 1 to a closure count and returns it. (The starter's `count = count + 1` raises `UnboundLocalError`.)\n3. `stash(item, bag=[])` – appends `item` to `bag` and returns it, with no shared default bag between calls.\n4. `make_counter(start=0)` – returns `counter(step=1)`, which adds `step` to a remembered count that begins at `start`, and returns the new total.\n\n```\nrename(\"Anvil\")      -> \"Anvil\"   (workshop_name is now \"Anvil\")\nc = make_clicker(); c(); c()       -> 1, then 2\nstash(\"a\"); stash(\"b\")             -> [\"a\"], then [\"b\"]\ncount = make_counter(10); count()  -> 11\ncount(5)                          -> 16\n```",
+  "starter_code": "# The Scope Serpent has knotted four spells. Repair the first three,\n# then build the last one.\n\nworkshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    # BUG: this makes a local; the workshop never hears about it.\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        # BUG: count is read before it is assigned in this scope.\n        count = count + 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=[]):\n    # BUG: the bag is made once, not once per call.\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    # TODO: return counter(step=1) that adds step to a remembered count.\n    def counter(step=1):\n        return start\n    return counter\n",
+  "hints": [
+    "Each coil is a different scope lesson. The shadow coil needs `global`; the memory coil needs `nonlocal`; the trap coil needs a `None` sentinel; the last spell needs all three ideas at once.",
+    "`rename`: say `global workshop_name` before assigning. `make_clicker`: say `nonlocal count` before `count += 1`.",
+    "`stash`: `bag=None`, then `if bag is None: bag = []`, then append. For `make_counter(start=0)`: keep `count = start` in the outer function, and let the inner `counter(step=1)` do `nonlocal count; count += step; return count`."
+  ],
+  "solution": "workshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    global workshop_name\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    count = start\n\n    def counter(step=1):\n        nonlocal count\n        count += step\n        return count\n\n    return counter\n",
+  "tests": [
+    {
+      "name": "rename returns the new name",
+      "code": "eq(rename('Anvil'), 'Anvil')"
+    },
+    {
+      "name": "rename updates the workshop",
+      "code": "rename('Anvil')\neq(workshop_name, 'Anvil', 'the module-level workshop_name should be updated')"
+    },
+    {
+      "name": "rename back to Forge",
+      "code": "rename('Anvil')\neq(rename('Forge'), 'Forge')\neq(workshop_name, 'Forge')"
+    },
+    {
+      "name": "the clicker counts",
+      "code": "c = make_clicker()\neq(c(), 1)\neq(c(), 2)"
+    },
+    {
+      "name": "two clickers are independent",
+      "code": "a = make_clicker()\nb = make_clicker()\na()\na()\neq(b(), 1)\neq(a(), 3)"
+    },
+    {
+      "name": "the clicker does not use a global",
+      "code": "count = 0\nc = make_clicker()\neq(c(), 1)\neq(count, 0, 'the click count must live in the closure')",
+      "hidden": true
+    },
+    {
+      "name": "stash without a bag is fresh",
+      "code": "eq(stash('a'), ['a'])"
+    },
+    {
+      "name": "stash calls are independent",
+      "code": "eq(stash('a'), ['a'])\neq(stash('b'), ['b'])"
+    },
+    {
+      "name": "a passed bag is filled",
+      "code": "bag = []\nresult = stash('x', bag)\neq(bag, ['x'])\ncheck(result is bag, 'the passed bag should be the one returned')"
+    },
+    {
+      "name": "an empty bag is honoured",
+      "code": "bag = []\nstash('y', bag)\neq(bag, ['y'], 'an empty list is a real bag, not a missing one')",
+      "hidden": true
+    },
+    {
+      "name": "the counter starts at zero",
+      "code": "counter = make_counter()\neq(counter(), 1)\neq(counter(), 2)"
+    },
+    {
+      "name": "the counter starts where told",
+      "code": "counter = make_counter(10)\neq(counter(), 11)\neq(counter(), 12)"
+    },
+    {
+      "name": "steps work",
+      "code": "counter = make_counter(5)\neq(counter(2), 7)\neq(counter(-3), 4)",
+      "hidden": true
+    },
+    {
+      "name": "two counters are independent",
+      "code": "a = make_counter()\nb = make_counter(100)\neq(a(), 1)\neq(b(), 101)\neq(a(), 2)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "workshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    count = start\n\n    def counter(step=1):\n        nonlocal count\n        count += step\n        return count\n\n    return counter\n",
+      "reason": "rename still assigns a local without global, so workshop_name never changes"
+    },
+    {
+      "code": "workshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    global workshop_name\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        count = count + 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    count = start\n\n    def counter(step=1):\n        nonlocal count\n        count += step\n        return count\n\n    return counter\n",
+      "reason": "click still assigns without nonlocal, so it raises UnboundLocalError"
+    },
+    {
+      "code": "workshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    global workshop_name\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=[]):\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    count = start\n\n    def counter(step=1):\n        nonlocal count\n        count += step\n        return count\n\n    return counter\n",
+      "reason": "stash keeps the mutable default, so calls without a bag share one list"
+    },
+    {
+      "code": "workshop_name = \"Forge\"\n\n\ndef rename(new_name):\n    global workshop_name\n    workshop_name = new_name\n    return workshop_name\n\n\ndef make_clicker():\n    count = 0\n\n    def click():\n        nonlocal count\n        count += 1\n        return count\n\n    return click\n\n\ndef stash(item, bag=None):\n    if bag is None:\n        bag = []\n    bag.append(item)\n    return bag\n\n\ndef make_counter(start=0):\n    def counter(step=1):\n        count = start\n        count += step\n        return count\n\n    return counter\n",
+      "reason": "the counter resets to start on every call instead of remembering the count"
+    }
+  ],
+  "reward_item": "scope-spectacles"
+}

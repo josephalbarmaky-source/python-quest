@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "vv-013",
+  "region": "variables-village",
+  "order": 13,
+  "kind": "quest",
+  "title": "A Slice of the Scroll",
+  "concepts": [
+    "slicing"
+  ],
+  "difficulty": 2,
+  "xp": 25,
+  "lore": "The archivist of Variables Village keeps a scroll so long it is measured in cartwheels, not inches. \"You never need the whole thing,\" she says. \"You need the piece between two brass markers - and sometimes every other letter, or the whole thing read backwards.\"\n\nShe clips a pair of markers onto the parchment. In Python that pair of markers is a slice, and a slice never wears out the scroll: it hands you a fresh piece, every time.",
+  "brief": "The scroll is a string. Write `carve(scroll, start, stop, step=1)` that returns the piece of `scroll` from `start` up to (but not including) `stop`, taking every `step`-th character.\n\n```python\ncarve(\"variables\", 0, 4)    # \"vari\"\ncarve(\"variables\", -4, -1)  # \"ble\"\n```\n\nRules of the road:\n\n- `stop` is exclusive.\n- Negative positions count from the end.\n- Positions past the ends are clamped, never an error.\n- `step` may be negative (walk backwards), but `step=0` must raise `ValueError` - Python does that on its own.\n\nA negative `step` with `start < stop` simply has nowhere to walk: return an empty string instead of raising.",
+  "starter_code": "def carve(scroll, start, stop, step=1):\n    \"\"\"Return the part of scroll from start to stop, taking every step-th letter.\n\n    carve(\"variables\", 0, 4) -> \"vari\"\n    \"\"\"\n    # TODO: return a slice of scroll using start, stop and step.\n    return scroll\n",
+  "hints": [
+    "A slice lives in square brackets and takes up to three parts separated by colons. You already know how to index with one number; a slice is the same idea with a range.",
+    "`stop` is exclusive: `\"variables\"[0:4]` is `\"vari\"`. Negative positions count from the end, and positions outside the string are clamped instead of raising an error.",
+    "Work one case by hand: `carve(\"variables\", 0, 9, 2)` should be `\"vrals\"`. If you are off by one letter, check whether your stop is included; if the backwards case comes back empty, check the sign of your step."
+  ],
+  "solution": "def carve(scroll, start, stop, step=1):\n    \"\"\"Return the part of scroll from start to stop, taking every step-th letter.\n\n    carve(\"variables\", 0, 4) -> \"vari\"\n    \"\"\"\n    return scroll[start:stop:step]\n",
+  "tests": [
+    {
+      "name": "keeps the middle",
+      "code": "eq(carve(\"variables\", 0, 4), \"vari\")"
+    },
+    {
+      "name": "negative markers count from the end",
+      "code": "eq(carve(\"variables\", -4, -1), \"ble\")"
+    },
+    {
+      "name": "every other letter",
+      "code": "eq(carve(\"variables\", 0, 9, 2), \"vrals\")"
+    },
+    {
+      "name": "walks backwards",
+      "code": "eq(carve(\"stressed\", 7, 0, -2), \"dset\")"
+    },
+    {
+      "name": "out-of-range markers are clamped",
+      "code": "eq(carve(\"abc\", -10, 10), \"abc\")"
+    },
+    {
+      "name": "start past stop gives nothing",
+      "code": "eq(carve(\"abc\", 2, 1), \"\")"
+    },
+    {
+      "name": "empty scroll stays empty",
+      "code": "eq(carve(\"\", 0, 3), \"\")",
+      "hidden": true
+    },
+    {
+      "name": "step zero is refused",
+      "code": "raises(ValueError, carve, \"abc\", 0, 2, 0)",
+      "hidden": true
+    },
+    {
+      "name": "default step is one",
+      "code": "eq(carve(\"abcdef\", 1, 5), \"bcde\")",
+      "hidden": true
+    },
+    {
+      "name": "a backwards step with no room returns empty",
+      "code": "eq(carve('abcdef', 1, 4, -1), '', 'walking backwards from 1 never reaches 4')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def carve(scroll, start, stop, step=1):\n    return scroll[start]\n",
+      "reason": "indexing returns a single character; a slice with colons returns a whole piece"
+    },
+    {
+      "code": "def carve(scroll, start, stop, step=1):\n    return scroll[start:stop]\n",
+      "reason": "the step is ignored, so every-other-letter and backwards cases fail"
+    },
+    {
+      "code": "def carve(scroll, start, stop, step=1):\n    return scroll[stop:start:step]\n",
+      "reason": "start and stop are swapped"
+    }
+  ]
+}

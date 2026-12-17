@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "id": "ff-013",
+  "region": "function-forge",
+  "order": 13,
+  "kind": "quest",
+  "title": "The Default Anvil",
+  "concepts": ["default arguments"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "An old anvil hums in the corner of the Forge. Its face remembers the last heat it was struck at – unless you tell it otherwise. \"Defaults are memory,\" the smith says. \"A parameter with a default can be left out, and the function still knows what to do. But never confuse 'left out' with 'falsy': a heat of 0 is a heat.\"\n\nShe sets a cold blade on it. The anvil waits, patiently, for instructions.",
+  "brief": "Write `temper(blade, heat=500)` that returns:\n\n`\"<blade> tempered at <heat> degrees\"`\n\n- Omit `heat` → the default `500` is used.\n- Pass `heat` positionally or by name → that value is used.\n- `0` is a real heat – it must survive.\n\n```\ntemper(\"iron\")           -> \"iron tempered at 500 degrees\"\ntemper(\"iron\", 700)      -> \"iron tempered at 700 degrees\"\ntemper(\"steel\", heat=0)  -> \"steel tempered at 0 degrees\"\n```",
+  "starter_code": "def temper(blade, heat=500):\n    # TODO: return the sentence using both blade and heat.\n    return blade\n",
+  "hints": [
+    "The default lives in the `def` line: `heat=500` means the caller may skip it. Your job is to use whatever value actually arrived.",
+    "An f-string is enough: `f\"{blade} tempered at {heat} degrees\"`. Don't write `if not heat` – 0 is falsy but perfectly valid.",
+    "If you catch yourself resetting `heat` to 500 when it looks empty, check `heat is None` instead – or better, don't check at all. The default already handles the omitted case."
+  ],
+  "solution": "def temper(blade, heat=500):\n    return f\"{blade} tempered at {heat} degrees\"\n",
+  "tests": [
+    {
+      "name": "the default heat",
+      "code": "eq(temper('iron'), 'iron tempered at 500 degrees')"
+    },
+    {
+      "name": "a passed heat",
+      "code": "eq(temper('iron', 700), 'iron tempered at 700 degrees')"
+    },
+    {
+      "name": "heat by name",
+      "code": "eq(temper('steel', heat=650), 'steel tempered at 650 degrees')"
+    },
+    {
+      "name": "blade by name",
+      "code": "eq(temper(blade='gold'), 'gold tempered at 500 degrees')"
+    },
+    {
+      "name": "zero is a real heat",
+      "code": "eq(temper('ice', 0), 'ice tempered at 0 degrees')",
+      "hidden": true
+    },
+    {
+      "name": "negative heat survives",
+      "code": "eq(temper('ice', heat=-40), 'ice tempered at -40 degrees')",
+      "hidden": true
+    },
+    {
+      "name": "returns a string",
+      "code": "check(isinstance(temper('iron'), str), 'temper should return a string')",
+      "hidden": true
+    },
+    {
+      "name": "explicit default equals omitted",
+      "code": "eq(temper('iron', heat=500), temper('iron'))",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def temper(blade, heat=500):\n    if not heat:\n        heat = 500\n    return f\"{blade} tempered at {heat} degrees\"\n",
+      "reason": "treats 0 as 'no heat' and silently replaces it with the default"
+    },
+    {
+      "code": "def temper(blade, heat):\n    return f\"{blade} tempered at {heat} degrees\"\n",
+      "reason": "forgot the default, so temper('iron') raises TypeError"
+    },
+    {
+      "code": "def temper(blade, heat=500):\n    return f\"{blade} tempered at 500 degrees\"\n",
+      "reason": "always reports the default and ignores the heat that was passed"
+    }
+  ],
+  "reward_item": "default-anvil"
+}

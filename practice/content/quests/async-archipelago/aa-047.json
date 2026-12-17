@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "aa-047",
+  "region": "async-archipelago",
+  "order": 47,
+  "kind": "quest",
+  "title": "Catching the Wave's Error",
+  "concepts": [
+    "asyncio",
+    "exceptions"
+  ],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "Errors in the archipelago travel the same way the water does: up through every await until someone catches them. A `TideError` is the sea being dramatic - catch it and write a calm note. A `ValueError` is the sea being wrong - let it reach the keeper.\n\nShe hands you two spells and a net. \"And remember: a task's error does not vanish because you did not look at it. It waits at the await. Look at the await.\"",
+  "brief": "Write:\n\n- `class TideError(Exception)`,\n- `async def fetch(mode)` - returns `1` for `\"ok\"`, raises `TideError(\"storm\")` for `\"tide\"`, and raises `ValueError(\"kraken\")` for anything else,\n- `async def safe_fetch(mode)` - returns `fetch`'s result, or the strings `\"tide: storm\"` for a TideError and `\"value: kraken\"` for a ValueError. Other exceptions propagate.\n\n```python\nasyncio.run(safe_fetch('ok'))     # 1\nasyncio.run(safe_fetch('tide'))   # 'tide: storm'\nasyncio.run(safe_fetch('bad'))    # 'value: kraken'\n```",
+  "starter_code": "import asyncio\n\n\nclass TideError(Exception):\n    pass\n\n\nasync def fetch(mode):\n    # TODO: 1 / TideError('storm') / ValueError('kraken')\n    return 0\n\n\nasync def safe_fetch(mode):\n    # TODO: catch the two named errors, in order\n    return None\n",
+  "hints": [
+    "`fetch` is three branches: ok returns 1, tide raises TideError('storm'), everything else raises ValueError('kraken').",
+    "In `safe_fetch`, `await fetch(mode)` inside a try, with two except clauses.",
+    "Catch TideError first, then ValueError - and never a bare `except:`."
+  ],
+  "solution": "import asyncio\n\n\nclass TideError(Exception):\n    pass\n\n\nasync def fetch(mode):\n    if mode == \"ok\":\n        return 1\n    if mode == \"tide\":\n        raise TideError(\"storm\")\n    raise ValueError(\"kraken\")\n\n\nasync def safe_fetch(mode):\n    try:\n        return await fetch(mode)\n    except TideError:\n        return \"tide: storm\"\n    except ValueError:\n        return \"value: kraken\"\n",
+  "tests": [
+    {
+      "name": "a calm sea",
+      "code": "import asyncio\neq(asyncio.run(safe_fetch('ok')), 1)"
+    },
+    {
+      "name": "a dramatic sea",
+      "code": "import asyncio\neq(asyncio.run(safe_fetch('tide')), 'tide: storm')"
+    },
+    {
+      "name": "a wrong sea",
+      "code": "import asyncio\neq(asyncio.run(safe_fetch('bad')), 'value: kraken')"
+    },
+    {
+      "name": "fetch raises the tide error",
+      "code": "import asyncio\nraises(TideError, asyncio.run, fetch('tide'))",
+      "hidden": true
+    },
+    {
+      "name": "a task surfaces its error at the await",
+      "code": "import asyncio\nasync def main():\n    task = asyncio.create_task(fetch('tide'))\n    try:\n        await task\n    except TideError:\n        return 'caught'\neq(asyncio.run(main()), 'caught')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nclass TideError(Exception):\n    pass\n\n\nasync def fetch(mode):\n    if mode == \"ok\":\n        return 1\n    if mode == \"tide\":\n        raise TideError(\"storm\")\n    raise ValueError(\"kraken\")\n\n\nasync def safe_fetch(mode):\n    try:\n        return await fetch(mode)\n    except ValueError:\n        return \"value: kraken\"\n",
+      "reason": "only catches ValueError, so the TideError escapes"
+    },
+    {
+      "code": "import asyncio\n\n\nclass TideError(Exception):\n    pass\n\n\nasync def fetch(mode):\n    if mode == \"ok\":\n        return 1\n    if mode == \"tide\":\n        raise TideError(\"storm\")\n    raise ValueError(\"kraken\")\n\n\nasync def safe_fetch(mode):\n    try:\n        return await fetch(mode)\n    except Exception:\n        return \"something went wrong\"\n",
+      "reason": "catches everything with one vague message instead of the two named errors"
+    },
+    {
+      "code": "import asyncio\n\n\nclass TideError(Exception):\n    pass\n\n\nasync def fetch(mode):\n    if mode == \"ok\":\n        return 1\n    if mode == \"tide\":\n        raise TideError(\"storm\")\n    raise ValueError(\"kraken\")\n\n\nasync def safe_fetch(mode):\n    try:\n        return await fetch(mode)\n    except (TideError, ValueError) as error:\n        return error\n",
+      "reason": "returns the exception object instead of the formatted strings"
+    }
+  ]
+}

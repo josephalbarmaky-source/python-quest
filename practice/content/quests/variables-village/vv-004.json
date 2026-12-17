@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "vv-004",
+  "region": "variables-village",
+  "order": 4,
+  "kind": "quest",
+  "title": "Whole Numbers, Half Truths",
+  "concepts": [
+    "integers",
+    "floats",
+    "arithmetic"
+  ],
+  "difficulty": 1,
+  "xp": 15,
+  "lore": "The counting-house has two kinds of coins: whole ones that clink, and half ones that hum. The ledger-keeper is an old tortoise named Tally, and she insists every sum end in the right shape. \"A number is not just a size,\" she says, tapping the page. \"It is a kind. Seven is whole. Seven and a half is not.\"\n\nShe slides a basket, a purse and a loaf across the desk. \"Do the arithmetic. Then I will check not only what you got, but what kind of thing you got it in.\"",
+  "brief": "A few numbers are already on the desk:\n\n```python\nbasket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n```\n\nFill in the totals using `+`, `-` and `*`:\n\n- `apples` = the apples in the basket plus the extra apples\n- `coins_left` = the purse minus the snack cost\n- `gem_total` = the gems times the price of each gem\n\nThen, for the tricky half:\n\n- `half_loaf` = the loaves divided by `half`, using true division (`/`)\n- `mixed` = the gems plus `1.5`\n\nDo not turn any number into a string. Tally checks the shapes as well as the sums.",
+  "starter_code": "basket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n\n# TODO: use the numbers above with +, - and * to fill in the totals.\napples = 0\ncoins_left = 0\ngem_total = 0\n\n# TODO: use true division for the half loaf, and mix a whole number with 1.5.\nhalf_loaf = 0\nmixed = 0\n",
+  "hints": [
+    "Each total is one operator between two of the numbers on the desk: apples is basket and extra_apples combined, coins_left is purse with the snack taken away, gem_total is gems counted over and over by gem_price_each.",
+    "`+` adds, `-` subtracts, `*` multiplies. For the loaf, `/` is true division: `7 / 2` gives `3.5`, a float, not a whole number.",
+    "An int plus a float is always a float: `2 + 1.5` is `3.5`. That is why `mixed` ends up a float even though gems is a whole number."
+  ],
+  "solution": "basket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n\napples = basket + extra_apples\ncoins_left = purse - snack_cost\ngem_total = gems * gem_price_each\nhalf_loaf = loaves / half\nmixed = gems + 1.5\n",
+  "tests": [
+    {
+      "name": "the apples add up",
+      "code": "eq(apples, 7, 'basket + extra_apples should be 7')"
+    },
+    {
+      "name": "the coins left over",
+      "code": "eq(coins_left, 4, 'purse - snack_cost should be 4')"
+    },
+    {
+      "name": "the gem total",
+      "code": "eq(gem_total, 10, 'gems * gem_price_each should be 10')"
+    },
+    {
+      "name": "half a loaf is three and a half",
+      "code": "eq(half_loaf, 3.5, '7 / 2 is 3.5 with true division')"
+    },
+    {
+      "name": "mixing whole and half",
+      "code": "eq(mixed, 3.5, 'gems + 1.5 should be 3.5')"
+    },
+    {
+      "name": "the half loaf is a float",
+      "code": "check(isinstance(half_loaf, float), 'true division / produces a float, even when the numbers are whole')",
+      "hidden": true
+    },
+    {
+      "name": "whole-number totals stay ints",
+      "code": "check(isinstance(apples, int) and isinstance(coins_left, int) and isinstance(gem_total, int), 'adding, subtracting and multiplying ints keeps them ints')",
+      "hidden": true
+    },
+    {
+      "name": "mixing gives a float",
+      "code": "check(isinstance(mixed, float), 'an int plus a float is a float')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "basket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n\napples = basket + extra_apples\ncoins_left = purse - snack_cost\ngem_total = gems * gem_price_each\nhalf_loaf = loaves // half\nmixed = gems + 1.5\n",
+      "reason": "floor division // throws the half away instead of keeping it"
+    },
+    {
+      "code": "basket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n\napples = \"3\" + \"4\"\ncoins_left = purse - snack_cost\ngem_total = gems * gem_price_each\nhalf_loaf = loaves / half\nmixed = gems + 1.5\n",
+      "reason": "adding strings concatenates them into \"34\" instead of adding the numbers"
+    },
+    {
+      "code": "basket = 3\nextra_apples = 4\npurse = 10\nsnack_cost = 6\ngems = 2\ngem_price_each = 5\nloaves = 7\nhalf = 2\n\napples = basket + extra_apples\ncoins_left = purse - snack_cost\ngem_total = gems * gem_price_each\nhalf_loaf = loaves / half\nmixed = gems + 1\n",
+      "reason": "1 is a whole number, not 1.5: the .5 was dropped"
+    }
+  ]
+}

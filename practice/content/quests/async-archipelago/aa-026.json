@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "id": "aa-026",
+  "region": "async-archipelago",
+  "order": 26,
+  "kind": "quest",
+  "title": "Pipes in the Shallows",
+  "concepts": [
+    "generators",
+    "higher-order functions"
+  ],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The shallows are full of pipes - old driftwood tubes the tide runs through. The keeper arranges them end to end: one pipe keeps only the even water, the next squares what comes out, the last takes a sip. Water enters at one end and nothing moves until the last pipe asks for it.\n\n\"That is the beauty of lazy pipes,\" she says. \"The sieve does not sieve the whole sea to fill your cup. Each stage pulls from the one before, one drop at a time. Compose them and the ocean becomes a cup.\"",
+  "brief": "Write three lazy stages and compose them:\n\n- `evens(nums)` - yields only the even numbers.\n- `squares(nums)` - yields each number squared.\n- `first_n(nums, n)` - yields at most `n` items.\n- `pipeline(nums, n)` - runs `nums` through `evens`, then `squares`, then `first_n`, and returns the results as a **list**.\n\n```python\npipeline(range(10), 3)   # [0, 4, 16]\n```\n\nEach stage is a generator; `pipeline` materialises only the final short list.",
+  "starter_code": "def evens(nums):\n    for number in nums:\n        # TODO: yield only even numbers\n        pass\n\n\ndef squares(nums):\n    for number in nums:\n        # TODO: yield the square\n        pass\n\n\ndef first_n(nums, n):\n    # TODO: yield at most n items\n    pass\n\n\ndef pipeline(nums, n):\n    # TODO: compose the stages and return a list\n    return []\n",
+  "hints": [
+    "Each stage is a small generator: loop over the input, decide, yield.",
+    "`evens`: `if number % 2 == 0: yield number`. `squares`: `yield number * number`.",
+    "`first_n` keeps a count and stops when it reaches n. `pipeline` is `list(first_n(squares(evens(nums)), n))` - nested calls read from the inside out."
+  ],
+  "solution": "def evens(nums):\n    for number in nums:\n        if number % 2 == 0:\n            yield number\n\n\ndef squares(nums):\n    for number in nums:\n        yield number * number\n\n\ndef first_n(nums, n):\n    count = 0\n    for number in nums:\n        if count >= n:\n            break\n        yield number\n        count += 1\n\n\ndef pipeline(nums, n):\n    return list(first_n(squares(evens(nums)), n))\n",
+  "tests": [
+    {
+      "name": "the composed pipeline",
+      "code": "eq(pipeline(range(10), 3), [0, 4, 16])"
+    },
+    {
+      "name": "nothing in, nothing out",
+      "code": "eq(pipeline([], 3), [])"
+    },
+    {
+      "name": "no even numbers, no output",
+      "code": "eq(pipeline([1, 3, 5], 3), [])"
+    },
+    {
+      "name": "asking for more than there is",
+      "code": "eq(pipeline(range(4), 10), [0, 4])",
+      "hidden": true
+    },
+    {
+      "name": "negative evens still square",
+      "code": "eq(pipeline([-2, -1, 0], 2), [4, 0])",
+      "hidden": true
+    },
+    {
+      "name": "each stage works alone",
+      "code": "eq(list(evens([1, 2, 3, 4])), [2, 4])\neq(list(squares([2, 3])), [4, 9])\neq(list(first_n(iter([1, 2, 3]), 2)), [1, 2])",
+      "hidden": true
+    },
+    {
+      "name": "the pipeline stops pulling when it has enough",
+      "code": "def source():\n    yield 2\n    yield 4\n    raise AssertionError('processed too far')\neq(pipeline(source(), 1), [4])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def evens(nums):\n    for number in nums:\n        if number % 2 == 0:\n            yield number\n\n\ndef squares(nums):\n    for number in nums:\n        yield number * number\n\n\ndef first_n(nums, n):\n    count = 0\n    for number in nums:\n        if count >= n:\n            break\n        yield number\n        count += 1\n\n\ndef pipeline(nums, n):\n    return first_n(squares(evens(nums)), n)\n",
+      "reason": "returns the lazy generator instead of the list the brief asks for"
+    },
+    {
+      "code": "def evens(nums):\n    for number in nums:\n        if number % 2 == 1:\n            yield number\n\n\ndef squares(nums):\n    for number in nums:\n        yield number * number\n\n\ndef first_n(nums, n):\n    count = 0\n    for number in nums:\n        if count >= n:\n            break\n        yield number\n        count += 1\n\n\ndef pipeline(nums, n):\n    return list(first_n(squares(evens(nums)), n))\n",
+      "reason": "the first stage keeps odd numbers instead of even ones"
+    },
+    {
+      "code": "def evens(nums):\n    for number in nums:\n        if number % 2 == 0:\n            yield number\n\n\ndef squares(nums):\n    for number in nums:\n        yield number * number\n\n\ndef first_n(nums, n):\n    for number in nums:\n        yield number\n\n\ndef pipeline(nums, n):\n    return list(first_n(squares(evens(nums)), n))[:n]\n",
+      "reason": "first_n ignores its limit and the pipeline truncates afterwards - the whole stream is processed"
+    }
+  ]
+}

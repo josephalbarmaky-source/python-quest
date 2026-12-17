@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "aa-044",
+  "region": "async-archipelago",
+  "order": 44,
+  "kind": "quest",
+  "title": "Gather the Fleet",
+  "concepts": ["asyncio", "await", "exceptions"],
+  "difficulty": 5,
+  "xp": 55,
+  "lore": "A fleet of little boats sets out at once, and the harbour master wants them all back. `gather` is the harbour: it waits for every boat and lines the results up in the order the boats were registered - not the order they returned, because the sea is not tidy and the harbour is.\n\nBut one boat can sink. \"The default harbour raises the sinking as soon as it happens,\" the master says. \"The polite harbour - `return_exceptions=True` - puts the wreck at its place in line and lets the others come home. I want both: one spell that shouts, one that files the wreckage.\"",
+  "brief": "Write two async functions taking a list of coroutine objects:\n\n- `gather_all(coros)` - return `await asyncio.gather(*coros)`: any exception propagates.\n- `gather_safe(coros)` - same but with `return_exceptions=True`: a failed coroutine's exception object appears at its index, and the others keep their results.\n\n```python\nasyncio.run(gather_all([value(1), value(2)]))   # [1, 2]\nresults = asyncio.run(gather_safe([value(1), boom(), value(3)]))\n# results[0] == 1, results[2] == 3, isinstance(results[1], ValueError)\n```",
+  "starter_code": "import asyncio\n\n\nasync def gather_all(coros):\n    # TODO\n    return []\n\n\nasync def gather_safe(coros):\n    # TODO: return_exceptions=True\n    return []\n",
+  "hints": [
+    "`asyncio.gather` takes the coroutines as separate arguments - star the list.",
+    "`await asyncio.gather(*coros)` returns the list of results, in input order.",
+    "Add `return_exceptions=True` for the safe version: failures come back as exception objects instead of being raised."
+  ],
+  "solution": "import asyncio\n\n\nasync def gather_all(coros):\n    return await asyncio.gather(*coros)\n\n\nasync def gather_safe(coros):\n    return await asyncio.gather(*coros, return_exceptions=True)\n",
+  "tests": [
+    {
+      "name": "the happy fleet",
+      "code": "import asyncio\nasync def value(x):\n    return x\neq(asyncio.run(gather_all([value(1), value(2)])), [1, 2])"
+    },
+    {
+      "name": "the shouting harbour",
+      "code": "import asyncio\nasync def boom():\n    raise ValueError('kraken')\nraises(ValueError, asyncio.run, gather_all([boom()]))"
+    },
+    {
+      "name": "the polite harbour files the wreck",
+      "code": "import asyncio\nasync def value(x):\n    return x\nasync def boom():\n    raise ValueError('kraken')\nresults = asyncio.run(gather_safe([value(1), boom(), value(3)]))\neq(results[0], 1)\neq(results[2], 3)\ncheck(isinstance(results[1], ValueError), 'the exception object sits at its index')"
+    },
+    {
+      "name": "an empty fleet",
+      "code": "import asyncio\neq(asyncio.run(gather_all([])), [])\neq(asyncio.run(gather_safe([])), [])",
+      "hidden": true
+    },
+    {
+      "name": "the order is the input order",
+      "code": "import asyncio\nasync def delayed(x):\n    await asyncio.sleep(0.002 if x == 1 else 0.001)\n    return x\neq(asyncio.run(gather_all([delayed(1), delayed(2)])), [1, 2])",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def gather_all(coros):\n    return asyncio.gather(*coros)\n\n\nasync def gather_safe(coros):\n    return await asyncio.gather(*coros, return_exceptions=True)\n",
+      "reason": "returns the gather future without awaiting it"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def gather_all(coros):\n    return await asyncio.gather(*coros)\n\n\nasync def gather_safe(coros):\n    return await asyncio.gather(*coros)\n",
+      "reason": "the safe harbour forgets return_exceptions, so it still raises"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def gather_all(coros):\n    return await asyncio.gather(*coros, return_exceptions=True)\n\n\nasync def gather_safe(coros):\n    return await asyncio.gather(*coros, return_exceptions=True)\n",
+      "reason": "the shouting harbour also swallows exceptions, so nothing propagates"
+    }
+  ]
+}

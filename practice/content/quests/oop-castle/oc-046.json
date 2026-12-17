@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "oc-046",
+  "region": "oop-castle",
+  "order": 46,
+  "kind": "quest",
+  "title": "Same Command, Many Servants",
+  "concepts": ["polymorphism"],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The castle courtyard has a dog, a cat, and a clockwork robot, and the steward has one instruction for all three: speak. The dog has no idea it is a Dog. The robot has no idea it is not. Each one simply knows how to answer the command, in its own way.\n\n\"This is the quiet miracle of objects,\" the steward says. \"I do not ask what you are. I ask what you can do. If you can speak, you are welcome in the chorus. If you cannot, no family tree will save you.\" She hands you a list of servants and a very simple job: ask each one, collect the answers.",
+  "brief": "Three servant classes are given, each with a `speak()` method. Write `chorus(servants)`:\n\n- call `.speak()` on every servant, in order,\n- return the list of answers,\n- do not check types with `isinstance` - any object with a `speak()` method is welcome (duck typing).\n\n```python\nchorus([Dog(), Cat(), Robot()])   # ['woof', 'meow', 'beep']\nchorus([])                       # []\n```",
+  "starter_code": "class Dog:\n    def speak(self):\n        return 'woof'\n\n\nclass Cat:\n    def speak(self):\n        return 'meow'\n\n\nclass Robot:\n    def speak(self):\n        return 'beep'\n\n\ndef chorus(servants):\n    # TODO: ask every servant to speak and collect the answers\n    return []\n",
+  "hints": [
+    "A loop over the servants, one `speak()` call each, appended to a list.",
+    "You never need to know the class: `servant.speak()` works for anything that has the method.",
+    "Start with an empty list and return it after the loop - an empty input then returns an empty list for free."
+  ],
+  "solution": "class Dog:\n    def speak(self):\n        return 'woof'\n\n\nclass Cat:\n    def speak(self):\n        return 'meow'\n\n\nclass Robot:\n    def speak(self):\n        return 'beep'\n\n\ndef chorus(servants):\n    sounds = []\n    for servant in servants:\n        sounds.append(servant.speak())\n    return sounds\n",
+  "tests": [
+    {
+      "name": "three servants, three sounds",
+      "code": "eq(chorus([Dog(), Cat(), Robot()]), ['woof', 'meow', 'beep'])"
+    },
+    {
+      "name": "an empty chorus",
+      "code": "eq(chorus([]), [])"
+    },
+    {
+      "name": "the order is kept",
+      "code": "eq(chorus([Robot(), Dog()]), ['beep', 'woof'])"
+    },
+    {
+      "name": "any object with speak is welcome",
+      "code": "class Ghost:\n    def speak(self):\n        return 'boo'\neq(chorus([Ghost(), Dog()]), ['boo', 'woof'])",
+      "hidden": true
+    },
+    {
+      "name": "the input list is not changed",
+      "code": "servants = [Dog(), Cat()]\nchorus(servants)\neq(len(servants), 2, 'do not consume the list')",
+      "hidden": true
+    },
+    {
+      "name": "nothing is printed",
+      "code": "import contextlib, io\nbuffer = io.StringIO()\nwith contextlib.redirect_stdout(buffer):\n    chorus([Dog()])\neq(buffer.getvalue(), '', 'collect the sounds, do not print them')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Dog:\n    def speak(self):\n        return 'woof'\n\n\nclass Cat:\n    def speak(self):\n        return 'meow'\n\n\nclass Robot:\n    def speak(self):\n        return 'beep'\n\n\ndef chorus(servants):\n    sounds = []\n    for servant in servants:\n        if isinstance(servant, Dog):\n            sounds.append('woof')\n        elif isinstance(servant, Cat):\n            sounds.append('meow')\n        else:\n            sounds.append('...')\n    return sounds\n",
+      "reason": "branches on the class instead of the method: the robot is not recognised and the ghost never could be"
+    },
+    {
+      "code": "class Dog:\n    def speak(self):\n        return 'woof'\n\n\nclass Cat:\n    def speak(self):\n        return 'meow'\n\n\nclass Robot:\n    def speak(self):\n        return 'beep'\n\n\ndef chorus(servants):\n    sounds = []\n    for servant in servants:\n        sounds.append(servant.speak)\n    return sounds\n",
+      "reason": "collects the methods themselves instead of calling them"
+    },
+    {
+      "code": "class Dog:\n    def speak(self):\n        return 'woof'\n\n\nclass Cat:\n    def speak(self):\n        return 'meow'\n\n\nclass Robot:\n    def speak(self):\n        return 'beep'\n\n\ndef chorus(servants):\n    for servant in servants:\n        servant.speak()\n    return ' '.join([Dog().speak(), Cat().speak()])\n",
+      "reason": "throws the real answers away and hardcodes two of them"
+    }
+  ]
+}

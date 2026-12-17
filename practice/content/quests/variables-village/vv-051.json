@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "vv-051",
+  "region": "variables-village",
+  "order": 51,
+  "kind": "quest",
+  "title": "The Broken Ledger",
+  "concepts": ["debugging"],
+  "difficulty": 2,
+  "xp": 30,
+  "lore": "The harvest fair has come to Variables Village, and the scribe's ledger is having a very bad day. Stall after stall reports the wrong totals: a basket of three apples at five coins comes out as eight, a ten-percent discount makes a price climb, and the change counter hands back the price instead of the change. The scribe wrote the script in a hurry, and three small lies slipped in.\n\nShe slides it across the desk. \"It is mostly right,\" she says, and looks like she means it. \"That is what makes it dangerous. Find the three bugs before the fair closes.\"",
+  "brief": "Three functions, three bugs - exactly one per function. Each docstring says what the function *promises*; the tests check whether it keeps that promise.\n\nRun the tests, read the failing names, and repair the small lie in each function. Keep the function names, the parameters and the docstrings exactly as they are - only the buggy expressions and returns need to change.\n\n```python\ndef line_total(price, quantity):\n    \"\"\"Return the cost of `quantity` items at `price` coins each.\"\"\"\n```",
+  "starter_code": "# The scribe's ledger has three small bugs - one in each function.\n# TODO: run the tests, find each broken promise, and fix it.\ndef line_total(price, quantity):\n    \"\"\"Return the cost of `quantity` items at `price` coins each.\"\"\"\n    return price + quantity\n\n\ndef apply_discount(total, percent):\n    \"\"\"Return `total` after `percent` is taken off.\"\"\"\n    discount = total * percent / 100\n    return total + discount\n\n\ndef change(cost, paid):\n    \"\"\"Return the coins owed back when `paid` covers `cost`.\"\"\"\n    owed = paid - cost\n    return cost\n",
+  "hints": [
+    "Three functions, three bugs, one each. Run the tests and match every failure to the function whose promise it breaks.",
+    "Read the docstrings out loud. \"The cost of `quantity` items at `price` each\" is repeated addition, which is multiplication. \"After `percent` is taken off\" means the discount leaves the total, it does not join it. And `change` already computes `owed` - so why return something else?",
+    "Line by line: `line_total` needs the operator that repeats a price. `apply_discount` needs the sign that shrinks a total. `change` needs to return the name that holds the difference."
+  ],
+  "solution": "def line_total(price, quantity):\n    \"\"\"Return the cost of `quantity` items at `price` coins each.\"\"\"\n    return price * quantity\n\n\ndef apply_discount(total, percent):\n    \"\"\"Return `total` after `percent` is taken off.\"\"\"\n    discount = total * percent / 100\n    return total - discount\n\n\ndef change(cost, paid):\n    \"\"\"Return the coins owed back when `paid` covers `cost`.\"\"\"\n    owed = paid - cost\n    return owed\n",
+  "tests": [
+    {
+      "name": "line_total multiplies the price by the quantity",
+      "code": "eq(line_total(5, 3), 15, 'three items at five coins cost fifteen')"
+    },
+    {
+      "name": "line_total with a single item",
+      "code": "eq(line_total(7, 1), 7)"
+    },
+    {
+      "name": "line_total handles a zero price",
+      "code": "eq(line_total(0, 4), 0)",
+      "hidden": true
+    },
+    {
+      "name": "apply_discount takes the percentage off",
+      "code": "eq(apply_discount(100, 10), 90.0)"
+    },
+    {
+      "name": "a quarter off eighty is sixty",
+      "code": "eq(apply_discount(80, 25), 60.0)"
+    },
+    {
+      "name": "a zero discount changes nothing",
+      "code": "eq(apply_discount(50, 0), 50.0)"
+    },
+    {
+      "name": "apply_discount can take everything",
+      "code": "eq(apply_discount(20, 100), 0.0)",
+      "hidden": true
+    },
+    {
+      "name": "change returns what is owed back",
+      "code": "eq(change(7, 10), 3)"
+    },
+    {
+      "name": "change when paid exactly",
+      "code": "eq(change(10, 10), 0)"
+    },
+    {
+      "name": "change with no cost",
+      "code": "eq(change(0, 5), 5)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def line_total(price, quantity):\n    return price * quantity\n\n\ndef apply_discount(total, percent):\n    discount = total * percent / 100\n    return total + discount\n\n\ndef change(cost, paid):\n    owed = paid - cost\n    return owed\n",
+      "reason": "two bugs fixed, but the discount is still added to the total instead of subtracted"
+    },
+    {
+      "code": "def line_total(price, quantity):\n    return price + quantity\n\n\ndef apply_discount(total, percent):\n    discount = total * percent / 100\n    return total - discount\n\n\ndef change(cost, paid):\n    owed = paid - cost\n    return owed\n",
+      "reason": "still adds the price and the quantity instead of multiplying them"
+    },
+    {
+      "code": "def line_total(price, quantity):\n    return price * quantity\n\n\ndef apply_discount(total, percent):\n    return total - percent\n\n\ndef change(cost, paid):\n    owed = paid - cost\n    return owed\n",
+      "reason": "subtracts the percentage as a flat number of coins instead of a share of the total"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "aa-057",
+  "region": "async-archipelago",
+  "order": 57,
+  "kind": "quest",
+  "title": "Shield the Precious Wave",
+  "concepts": [
+    "asyncio",
+    "exceptions"
+  ],
+  "difficulty": 5,
+  "xp": 60,
+  "lore": "A pearl diver is sent down for treasure with a strict rule: come back in a millisecond, or the boat pulls the rope. Most dives are ordinary - the rope yanks, the dive is cancelled, the diver is lost. But some treasure is too precious to lose, so the diver is wrapped in a shield: the boat still gives up waiting, but the dive keeps going underneath, and the pearl can be collected afterwards.\n\n\"`asyncio.shield` does not stop the timeout,\" the keeper says. \"It stops the *cancellation*. The wait gives up; the work survives. Show me both: the shielded pearl comes home, the bare one is lost.\"",
+  "brief": "Write:\n\n- `async def treasure()` - sleep 2 ms, return `\"gold\"`.\n- `async def grabbed_then_cancelled(shielded)` - create a treasure task, wait for it with a 1 ms timeout around `asyncio.shield(task)` when `shielded`, or the bare task otherwise; catch the timeout; then return `\"gold\"` if the task survived (await it) or `\"lost\"` if it was cancelled.\n\n```python\nasyncio.run(grabbed_then_cancelled(True))    # 'gold'\nasyncio.run(grabbed_then_cancelled(False))   # 'lost'\n```",
+  "starter_code": "import asyncio\n\n\nasync def treasure():\n    # TODO: sleep, then return gold\n    return \"gold\"\n\n\nasync def grabbed_then_cancelled(shielded):\n    task = asyncio.create_task(treasure())\n    try:\n        # TODO: wait_for shield(task) or task with a 1 ms timeout\n        pass\n    except asyncio.TimeoutError:\n        pass\n    # TODO: return the pearl if shielded, lost otherwise\n    return \"lost\"\n",
+  "hints": [
+    "`asyncio.shield(task)` returns an awaitable that protects the task from the caller's cancellation.",
+    "`await asyncio.wait_for(awaitable, 0.001)` raises TimeoutError when time is up - on the shield, the inner task keeps running.",
+    "After the timeout, `await task` gives you the pearl for the shielded case; for the bare case the task was cancelled, so just return 'lost'.",
+    "Do not await a cancelled task without catching CancelledError."
+  ],
+  "solution": "import asyncio\n\n\nasync def treasure():\n    await asyncio.sleep(0.002)\n    return \"gold\"\n\n\nasync def grabbed_then_cancelled(shielded):\n    task = asyncio.create_task(treasure())\n    try:\n        if shielded:\n            await asyncio.wait_for(asyncio.shield(task), 0.001)\n        else:\n            await asyncio.wait_for(task, 0.001)\n    except asyncio.TimeoutError:\n        pass\n    if shielded:\n        return await task\n    return \"lost\"\n",
+  "tests": [
+    {
+      "name": "the shielded pearl comes home",
+      "code": "import asyncio\neq(asyncio.run(grabbed_then_cancelled(True)), 'gold')"
+    },
+    {
+      "name": "the bare dive is lost",
+      "code": "import asyncio\neq(asyncio.run(grabbed_then_cancelled(False)), 'lost')"
+    },
+    {
+      "name": "the unshielded task is really cancelled",
+      "code": "import asyncio\nasync def scenario():\n    task = asyncio.create_task(treasure())\n    try:\n        await asyncio.wait_for(task, 0.001)\n    except asyncio.TimeoutError:\n        pass\n    return task.cancelled()\ncheck(asyncio.run(scenario()), 'wait_for cancels the bare task')",
+      "hidden": true
+    },
+    {
+      "name": "both answers are strings",
+      "code": "import asyncio\ncheck(isinstance(asyncio.run(grabbed_then_cancelled(True)), str))\ncheck(isinstance(asyncio.run(grabbed_then_cancelled(False)), str))",
+      "hidden": true
+    },
+    {
+      "name": "the shield keeps the task alive",
+      "code": "import asyncio\nasync def scenario():\n    task = asyncio.create_task(treasure())\n    try:\n        await asyncio.wait_for(asyncio.shield(task), 0.001)\n    except asyncio.TimeoutError:\n        pass\n    return task.cancelled(), await task\ncheck(asyncio.run(scenario()) == (False, 'gold'), 'the shield lets the work finish')",
+      "hidden": true
+    },
+    {
+      "name": "the real pearl is collected",
+      "code": "import asyncio\noriginal = treasure\nasync def fake():\n    await asyncio.sleep(0.002)\n    return 'silver'\ntreasure = fake\nresult = asyncio.run(grabbed_then_cancelled(True))\ntreasure = original\neq(result, 'silver', 'return the real result instead of a hardcoded one')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "import asyncio\n\n\nasync def treasure():\n    await asyncio.sleep(0.002)\n    return \"gold\"\n\n\nasync def grabbed_then_cancelled(shielded):\n    task = asyncio.create_task(treasure())\n    try:\n        await asyncio.wait_for(asyncio.shield(task), 0.001)\n    except asyncio.TimeoutError:\n        pass\n    return await task\n",
+      "reason": "always shields - even the bare dive survives, so the unshielded answer is gold instead of lost"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def treasure():\n    await asyncio.sleep(0.002)\n    return \"gold\"\n\n\nasync def grabbed_then_cancelled(shielded):\n    task = asyncio.create_task(treasure())\n    try:\n        if shielded:\n            await asyncio.wait_for(asyncio.shield(task), 0.001)\n        else:\n            await asyncio.wait_for(task, 0.001)\n    except asyncio.TimeoutError:\n        pass\n    if shielded:\n        return task.result()\n    return \"lost\"\n",
+      "reason": "reads the result of a task that is still running (InvalidStateError) instead of awaiting it"
+    },
+    {
+      "code": "import asyncio\n\n\nasync def treasure():\n    await asyncio.sleep(0.002)\n    return \"gold\"\n\n\nasync def grabbed_then_cancelled(shielded):\n    task = asyncio.create_task(treasure())\n    try:\n        if shielded:\n            await asyncio.wait_for(asyncio.shield(task), 0.001)\n        else:\n            await asyncio.wait_for(task, 0.001)\n    except Exception:\n        pass\n    if shielded:\n        return \"gold\"\n    return \"lost\"\n",
+      "reason": "returns the hardcoded 'gold' for the shielded path without collecting the real result, and catches every exception"
+    }
+  ]
+}

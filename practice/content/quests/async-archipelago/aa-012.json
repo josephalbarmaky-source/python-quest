@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-012",
+  "region": "async-archipelago",
+  "order": 12,
+  "kind": "quest",
+  "title": "The Long Tally",
+  "concepts": ["files", "for"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The second island keeps its debts on a long strip of kelp: one number per line, and sometimes a line with nothing on it at all, because the scribe got distracted. The elder wants the total. Not the lines, not the first number - the total, with the blank lines politely ignored.\n\n\"A file is a sequence of lines,\" she says. \"You already know how to walk a sequence. A blank line is not a zero; it is not a number at all. Skip it. And an empty strip of kelp is a debt of nothing - say zero, not an error.\"\n\nShe hands you the kelp and a very patient abacus.",
+  "brief": "Write `sum_numbers(filename)`:\n\n- read the file line by line,\n- each non-blank line is one integer (strip it first),\n- skip blank or whitespace-only lines,\n- return the total, or `0` for an empty file.\n\n```\n# tally.txt\n10\n\n-4\n7\n\nsum_numbers('tally.txt')   # 13\n```",
+  "starter_code": "def sum_numbers(filename):\n    total = 0\n    handle = open(filename, \"r\")\n    # TODO: walk the lines, skip blanks, add the integers\n    handle.close()\n    return total\n",
+  "hints": [
+    "`for line in handle:` gives you one line at a time, newline included.",
+    "`line.strip()` removes the newline and surrounding spaces. An empty result after stripping means: skip.",
+    "`int(stripped)` converts the text to a number. Add it to `total`; do not concatenate strings."
+  ],
+  "solution": "def sum_numbers(filename):\n    total = 0\n    handle = open(filename, \"r\")\n    for line in handle:\n        stripped = line.strip()\n        if stripped:\n            total += int(stripped)\n    handle.close()\n    return total\n",
+  "tests": [
+    {
+      "name": "a simple tally",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('1\\n2\\n3\\n')\neq(sum_numbers('tally.txt'), 6)\nimport os\nos.remove('tally.txt')"
+    },
+    {
+      "name": "blank lines are skipped",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('1\\n\\n2\\n')\neq(sum_numbers('tally.txt'), 3)\nimport os\nos.remove('tally.txt')"
+    },
+    {
+      "name": "an empty file is zero",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('')\neq(sum_numbers('tally.txt'), 0)\nimport os\nos.remove('tally.txt')"
+    },
+    {
+      "name": "negative numbers count",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('5\\n-8\\n2\\n')\neq(sum_numbers('tally.txt'), -1)\nimport os\nos.remove('tally.txt')",
+      "hidden": true
+    },
+    {
+      "name": "a trailing newline changes nothing",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('10\\n20\\n')\nwithout = sum_numbers('tally.txt')\nwith open('tally.txt', 'w') as handle:\n    handle.write('10\\n20')\neq(sum_numbers('tally.txt'), without)\nimport os\nos.remove('tally.txt')",
+      "hidden": true
+    },
+    {
+      "name": "whitespace-only lines and big numbers",
+      "code": "with open('tally.txt', 'w') as handle:\n    handle.write('   \\n100\\n\\t\\n250\\n')\neq(sum_numbers('tally.txt'), 350)\nimport os\nos.remove('tally.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def sum_numbers(filename):\n    total = 0\n    handle = open(filename, \"r\")\n    for line in handle:\n        total += int(line)\n    handle.close()\n    return total\n",
+      "reason": "does not skip blank lines, so int('') raises ValueError"
+    },
+    {
+      "code": "def sum_numbers(filename):\n    total = 0\n    handle = open(filename, \"r\")\n    for line in handle:\n        total += line\n    handle.close()\n    return total\n",
+      "reason": "adds the text of the lines instead of their numbers (and starts from an int)"
+    },
+    {
+      "code": "def sum_numbers(filename):\n    handle = open(filename, \"r\")\n    first = handle.readline()\n    handle.close()\n    return int(first)\n",
+      "reason": "returns only the first line"
+    }
+  ]
+}

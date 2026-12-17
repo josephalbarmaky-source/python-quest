@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "lf-029",
+  "region": "loop-forest",
+  "order": 29,
+  "kind": "quest",
+  "title": "Loop-in-Loop Tricks",
+  "concepts": ["nested loops", "break"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The rangers teach one trick that saves more time than any spell: when you find what you were looking for in an inner loop, you must stop the outer one too. Otherwise you keep searching a forest you have already left, and come home with the last match instead of the first. The grove is full of people who learned this the hard way.",
+  "brief": "Write `find_in_grid(grid, target)` that searches a list of rows for a target value and returns the position of the **first** match as a tuple `(row, col)`, or `None` if it is not there.\n\n- rows may be ragged (different lengths)\n- search in reading order: row 0 left to right, then row 1, and so on\n- stop completely at the first match - `break` only leaves the inner loop, so you also need a way to leave the outer one (a flag, or `return`)\n\n```\nfind_in_grid([[1, 2], [3, 4]], 3) -> (1, 0)\nfind_in_grid([[1], [2]], 9)        -> None\n```",
+  "starter_code": "def find_in_grid(grid, target):\n    \"\"\"Return (row, col) of the first target in the grid, or None.\n\n    find_in_grid([[1, 2], [3, 4]], 3) -> (1, 0)\n    \"\"\"\n    found = None\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            if row[col_index] == target:\n                # TODO: remember the position and leave both loops.\n                pass\n    return found\n",
+  "hints": [
+    "You want the first match in reading order - once you have it, no later row matters.",
+    "`break` only ends the inner loop. Use a `found` flag checked by the outer loop, or simply `return` the position from inside both loops.",
+    "When `row[col_index] == target`: set `found = (row_index, col_index)` then `break`; after the inner loop, `if found is not None: break` too. Or skip the flag and return."
+  ],
+  "solution": "def find_in_grid(grid, target):\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            if row[col_index] == target:\n                return (row_index, col_index)\n    return None\n",
+  "tests": [
+    {
+      "name": "finds a value in the first row",
+      "code": "eq(find_in_grid([[1, 2], [3, 4]], 2), (0, 1))"
+    },
+    {
+      "name": "finds a value in the second row",
+      "code": "eq(find_in_grid([[1, 2], [3, 4]], 3), (1, 0))"
+    },
+    {
+      "name": "a missing target is None",
+      "code": "eq(find_in_grid([[1], [2]], 9), None)"
+    },
+    {
+      "name": "an empty grid is None",
+      "code": "eq(find_in_grid([], 1), None)"
+    },
+    {
+      "name": "the first match wins",
+      "code": "eq(find_in_grid([[5, 5], [5]], 5), (0, 0), 'do not come home with the last match')",
+      "hidden": true
+    },
+    {
+      "name": "ragged rows are searched fully",
+      "code": "eq(find_in_grid([[1], [2, 3, 4]], 4), (1, 2))",
+      "hidden": true
+    },
+    {
+      "name": "empty rows are skipped",
+      "code": "eq(find_in_grid([[], [7]], 7), (1, 0))",
+      "hidden": true
+    },
+    {
+      "name": "returns a tuple",
+      "code": "check(isinstance(find_in_grid([[1]], 1), tuple), 'a position is a (row, col) tuple')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def find_in_grid(grid, target):\n    found = None\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            if row[col_index] == target:\n                found = (row_index, col_index)\n                break\n    return found\n",
+      "reason": "break leaves only the inner loop, so the outer loop keeps going and the last match overwrites the first"
+    },
+    {
+      "code": "def find_in_grid(grid, target):\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            if row[col_index] == target:\n                return (col_index, row_index)\n    return None\n",
+      "reason": "returns (col, row) instead of (row, col)"
+    },
+    {
+      "code": "def find_in_grid(grid, target):\n    found = None\n    for row_index in range(len(grid)):\n        row = grid[row_index]\n        for col_index in range(len(row)):\n            if row[col_index] == target:\n                found = (row_index, col_index)\n    return found if found is not None else (-1, -1)\n",
+      "reason": "returns (-1, -1) for a missing target instead of None"
+    }
+  ]
+}

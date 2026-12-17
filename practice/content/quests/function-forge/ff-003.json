@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "id": "ff-003",
+  "region": "function-forge",
+  "order": 3,
+  "kind": "quest",
+  "title": "Two Hands, Two Values",
+  "concepts": [
+    "parameters"
+  ],
+  "difficulty": 1,
+  "xp": 20,
+  "lore": "Two apprentices arrive at your anvil at once: a tall one carrying a name, a small one carrying a number. The Forge has one spell for both, `make_label(name, level)`, and the order of the slots is the whole trick.\n\n\"Hand them over in the wrong order,\" the smith warns, \"and you will engrave a number where the hero's name should be. The spell will not complain. It will just be wrong.\"",
+  "brief": "Write `make_label(name, level)` that returns a label string in exactly this shape:\n\n```\nmake_label(\"Ada\", 3)  -> \"Ada (Lv. 3)\"\n```\n\n- `name` comes first, `level` second.\n- There is one space before the opening bracket and one space after `Lv.`.\n- Use an f-string. It must work when `name` is a string and `level` is an int.",
+  "starter_code": "def make_label(name, level):\n    # TODO: build the label with an f-string: the name, then the level in brackets.\n    return \"\"\n",
+  "hints": [
+    "Two slots, two jobs: the first slot is the hero's name, the second is their level. Your label must use each in its place.",
+    "An f-string fills braces from variables: `f\"{name} is here\"` becomes `Ada is here`. You can put ordinary text around the braces.",
+    "The exact shape is the name, a space, `(Lv. `, the level, and `)`. Braces go around the two variables only."
+  ],
+  "solution": "def make_label(name, level):\n    return f\"{name} (Lv. {level})\"\n",
+  "tests": [
+    {
+      "name": "labels a hero",
+      "code": "eq(make_label('Ada', 3), 'Ada (Lv. 3)')"
+    },
+    {
+      "name": "two-digit levels",
+      "code": "eq(make_label('Bo', 10), 'Bo (Lv. 10)')"
+    },
+    {
+      "name": "empty name still labels",
+      "code": "eq(make_label('', 0), ' (Lv. 0)')",
+      "hidden": true
+    },
+    {
+      "name": "returns a string",
+      "code": "check(isinstance(make_label('Zed', 1), str), 'make_label should return a string')",
+      "hidden": true
+    },
+    {
+      "name": "big level numbers",
+      "code": "eq(make_label('Zed', 100), 'Zed (Lv. 100)')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def make_label(name, level):\n    return f\"{level} (Lv. {name})\"\n",
+      "reason": "the parameters are used in the wrong slots"
+    },
+    {
+      "code": "def make_label(name, level):\n    return name + \" (Lv. \" + level + \")\"\n",
+      "reason": "string concatenation cannot join an int – this raises TypeError"
+    },
+    {
+      "code": "def make_label(name, level):\n    return f\"{name}(Lv. {level})\"\n",
+      "reason": "missing the space before the opening bracket"
+    },
+    {
+      "code": "def make_label(name, level):\n    return name\n",
+      "reason": "drops the level entirely"
+    }
+  ]
+}

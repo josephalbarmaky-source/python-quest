@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "id": "ff-046",
+  "region": "function-forge",
+  "order": 46,
+  "kind": "quest",
+  "title": "Sort by Many Keys",
+  "concepts": ["sorting", "lambdas", "tuples"],
+  "difficulty": 4,
+  "xp": 45,
+  "lore": "One measuring stick is rarely enough. A herd of duelists must be ranked by wins, then by fewest losses, then by name – and a key that returns a tuple hands Python all three at once.\n\nTuple comparison is patient: it compares the first element, and only if that ties does it look at the second.",
+  "brief": "A key function can return a tuple. Python compares tuples element by element, so `(len(word), word.lower())` sorts by length first and alphabetically within each length.\n\nPlayers are dicts like `{\"name\": \"Ana\", \"score\": 7}`.\n\nWrite:\n\n- `rank(players)` – sort by score, highest first; when scores tie, by name alphabetically.\n- `by_length_then_alpha(words)` – shortest first, and case-insensitively alphabetical inside the same length.\n- `top_names(players, n)` – the first `n` names in `rank` order, as a list. `n` may be `0` or larger than the herd.\n\nReturn new lists; do not change the input.",
+  "starter_code": "def rank(players):\n    # TODO: key returns a tuple: (-score, name).\n    pass\n\n\ndef by_length_then_alpha(words):\n    # TODO: key returns (len(word), lowercase word).\n    pass\n\n\ndef top_names(players, n):\n    # TODO: reuse rank() and slice the first n names.\n    pass\n",
+  "hints": [
+    "For highest score first, negate it: `-player['score']` sorts big scores early without `reverse=True`. A tuple `(-score, name)` then breaks ties by name.",
+    "Tuple order is the order you list them: `(len(w), w.lower())` means length decides first, and the lowercase word only matters when lengths match.",
+    "`top_names` can call your own `rank`: `[p['name'] for p in rank(players)[:n]]`. Slicing past the end is safe and `[:0]` is empty."
+  ],
+  "solution": "def rank(players):\n    return sorted(players, key=lambda p: (-p['score'], p['name']))\n\n\ndef by_length_then_alpha(words):\n    return sorted(words, key=lambda w: (len(w), w.lower()))\n\n\ndef top_names(players, n):\n    return [p['name'] for p in rank(players)[:n]]\n",
+  "tests": [
+    {"name": "highest score first", "code": "players = [{'name': 'Ana', 'score': 3}, {'name': 'Bo', 'score': 5}]\neq(rank(players), [{'name': 'Bo', 'score': 5}, {'name': 'Ana', 'score': 3}])"},
+    {"name": "ties break by name", "code": "eq(rank([{'name': 'Cy', 'score': 5}, {'name': 'Al', 'score': 5}]), [{'name': 'Al', 'score': 5}, {'name': 'Cy', 'score': 5}])"},
+    {"name": "length first, then alphabet", "code": "eq(by_length_then_alpha(['bb', 'A', 'aa', 'c']), ['A', 'c', 'aa', 'bb'])"},
+    {"name": "top names", "code": "players = [{'name': 'Ana', 'score': 3}, {'name': 'Bo', 'score': 5}, {'name': 'Cy', 'score': 1}]\neq(top_names(players, 2), ['Bo', 'Ana'])"},
+    {"name": "empty and zero", "code": "eq(rank([]), [])\neq(top_names([{'name': 'Ana', 'score': 3}], 0), [])"},
+    {"name": "n larger than the herd", "code": "players = [{'name': 'Ana', 'score': 3}, {'name': 'Bo', 'score': 5}]\neq(top_names(players, 10), ['Bo', 'Ana'])", "hidden": true},
+    {"name": "the herd is not reordered in place", "code": "players = [{'name': 'Ana', 'score': 3}, {'name': 'Bo', 'score': 5}]\nrank(players)\neq([p['name'] for p in players], ['Ana', 'Bo'])", "hidden": true},
+    {"name": "case-insensitive inside a length", "code": "eq(by_length_then_alpha(['Ba', 'ab', 'AA']), ['AA', 'ab', 'Ba'])", "hidden": true}
+  ],
+  "wrong_answers": [
+    {
+      "code": "def rank(players):\n    return sorted(players, key=lambda p: -p['score'])\n\n\ndef by_length_then_alpha(words):\n    return sorted(words, key=lambda w: (len(w), w.lower()))\n\n\ndef top_names(players, n):\n    return [p['name'] for p in rank(players)[:n]]\n",
+      "reason": "ties keep their input order instead of sorting by name"
+    },
+    {
+      "code": "def rank(players):\n    return sorted(players, key=lambda p: (-p['score'], p['name']))\n\n\ndef by_length_then_alpha(words):\n    return sorted(words, key=lambda w: (len(w), w))\n\n\ndef top_names(players, n):\n    return [p['name'] for p in rank(players)[:n]]\n",
+      "reason": "compares the raw word so capitals sort before lowercase"
+    },
+    {
+      "code": "def rank(players):\n    return sorted(players, key=lambda p: (-p['score'], p['name']))\n\n\ndef by_length_then_alpha(words):\n    return sorted(words, key=lambda w: (len(w), w.lower()))\n\n\ndef top_names(players, n):\n    return rank(players)[:n]\n",
+      "reason": "returns the player dicts instead of their names"
+    }
+  ]
+}

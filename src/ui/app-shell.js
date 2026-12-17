@@ -1,355 +1,282 @@
-function element(document, tagName, properties = {}, children = []) {
-  const node = document.createElement(tagName);
-  Object.assign(node, properties);
-  for (const child of children) {
-    node.append(child);
-  }
-  return node;
-}
-
-function region(document, id, label, heading) {
-  const host = element(document, "section", {
-    id,
-    className: "shell-region",
-    role: "region",
-    ariaLabel: label,
-  });
-  host.append(element(document, "h2", { textContent: heading }));
-  return host;
-}
+import { el, button, icon } from "./dom.js";
 
 export function createAppShell(root) {
-  if (!(root instanceof root.ownerDocument.defaultView.HTMLElement)) {
+  if (!(root instanceof root.ownerDocument.defaultView.HTMLElement))
     throw new Error("createAppShell requires an HTML root element");
+  const d = root.ownerDocument;
+  const skipLink = el(d, "a", "Skip to current mission", "skip-link");
+  skipLink.href = "#main-content";
+  const header = el(d, "header", "", "app-header");
+  const brand = el(d, "div", "", "product-mark");
+  brand.setAttribute("role", "button");
+  brand.tabIndex = 0;
+  brand.setAttribute("aria-label", "Trailcraft home");
+  const compass = el(d, "span", "", "compass-mark");
+  compass.setAttribute("aria-hidden", "true");
+  const brandCopy = el(d, "div");
+  brandCopy.append(
+    el(d, "h1", "Trailcraft"),
+    el(d, "p", "LEARN TODAY. BUILD TOMORROW.", "brand-tagline"),
+  );
+  brand.append(compass, brandCopy);
+  const menuButton = button(d, "☰", null, "menu-button secondary-button");
+  menuButton.setAttribute("aria-label", "Open navigation");
+  menuButton.setAttribute("aria-expanded", "false");
+  menuButton.setAttribute("aria-controls", "app-sidebar");
+  const breadcrumb = el(d, "div", "", "header-breadcrumb");
+  const unitStatus = el(d, "p", "", "unit-status");
+  const runtimeStatus = el(d, "p", "", "runtime-status");
+  runtimeStatus.setAttribute("aria-live", "polite");
+  const runtimeDiagnosticText = el(d, "p", "", "runtime-diagnostic-text");
+  const runtimeDiagnostic = el(d, "details", "", "runtime-diagnostic");
+  runtimeDiagnostic.hidden = true;
+  runtimeDiagnostic.append(
+    el(d, "summary", "Technical diagnostic"),
+    runtimeDiagnosticText,
+  );
+  breadcrumb.append(unitStatus, runtimeStatus, runtimeDiagnostic);
+  const localStatus = el(d, "div", "Saved on this device", "local-status");
+  const headerSearch = el(d, "form", "", "header-search");
+  headerSearch.setAttribute("role", "search");
+  const searchInput = el(d, "input");
+  searchInput.type = "search";
+  searchInput.placeholder = "Search lessons, topics, or skills…";
+  searchInput.setAttribute("aria-label", "Search all missions");
+  const searchButton = button(d, "Search", null, "header-search-submit");
+  searchButton.type = "submit";
+  headerSearch.append(icon(d, "search"), searchInput, searchButton);
+  header.append(menuButton, brand, headerSearch, breadcrumb, localStatus);
+  const sidebar = el(d, "aside", "", "app-sidebar");
+  sidebar.id = "app-sidebar";
+  const platformNav = el(d, "nav", "", "platform-nav");
+  platformNav.setAttribute("aria-label", "Trailcraft sections");
+  const navButtons = {};
+  for (const [page, label] of [
+    ["home", "Home"],
+    ["learn", "Learn"],
+    ["trail", "Trail Map"],
+    ["shelf", "Study Shelf"],
+    ["notes", "Notes"],
+    ["mastery", "Mastery"],
+    ["portfolio", "Portfolio"],
+    ["settings", "Settings"],
+  ]) {
+    const b = button(d, "", null, "platform-button");
+    b.dataset.page = page;
+    b.append(icon(d, page), el(d, "span", label));
+    platformNav.append(b);
+    navButtons[page] = b;
   }
-
-  const { document } = root.ownerDocument.defaultView;
-  const skipLink = element(document, "a", {
-    className: "skip-link",
-    href: "#main-content",
-    textContent: "Skip to current mission",
-  });
-  const runtimeStatus = element(document, "p", {
-    className: "runtime-status",
-    ariaLive: "polite",
-  });
-  const runtimeDiagnosticText = element(document, "p", {
-    className: "runtime-diagnostic-text",
-  });
-  const runtimeDiagnostic = element(
-    document,
-    "details",
-    {
-      className: "runtime-diagnostic",
-      hidden: true,
-    },
-    [
-      element(document, "summary", {
-        textContent: "Technical diagnostic",
-      }),
-      runtimeDiagnosticText,
-    ],
+  const sidebarProgress = el(d, "div", "", "sidebar-progress");
+  const progressRing = el(d, "div", "0%", "progress-ring small-ring");
+  const progressStatus = el(d, "p", "", "progress-status");
+  const xpStatus = el(d, "p", "", "xp-status");
+  const progressText = el(d, "div");
+  progressText.append(progressStatus, xpStatus);
+  const progressLine = el(d, "div", "", "progress-line");
+  progressLine.append(progressRing, progressText);
+  const viewMap = button(d, "View trail map →", null);
+  viewMap.dataset.page = "trail";
+  sidebarProgress.append(
+    el(d, "p", "Your progress", "muted"),
+    progressLine,
+    viewMap,
   );
-  const unitStatus = element(document, "p", { className: "unit-status" });
-  const xpStatus = element(document, "p", { className: "xp-status" });
-  const progressStatus = element(document, "p", {
-    className: "progress-status",
-  });
-  const settingsButton = element(document, "button", {
-    type: "button",
-    className: "settings-button",
-    textContent: "Settings",
-  });
-  const learnButton = element(document, "button", {
-    type: "button",
-    className: "platform-button active",
-    textContent: "Learn",
-    ariaCurrent: "page",
-  });
-  const studyShelfButton = element(document, "button", {
-    type: "button",
-    className: "platform-button",
-    textContent: "Study Shelf",
-  });
-  const notesButton = element(document, "button", {
-    type: "button",
-    className: "platform-button",
-    textContent: "Notes",
-  });
-  const masteryButton = element(document, "button", {
-    type: "button",
-    className: "platform-button",
-    textContent: "Mastery",
-  });
-  const portfolioButton = element(document, "button", {
-    type: "button",
-    className: "platform-button",
-    textContent: "Portfolio",
-  });
-  const platformNav = element(
-    document,
-    "nav",
-    {
-      className: "platform-nav",
-      ariaLabel: "Trailcraft sections",
-    },
-    [
-      learnButton,
-      studyShelfButton,
-      notesButton,
-      masteryButton,
-      portfolioButton,
-    ],
-  );
-  const header = element(document, "header", { className: "app-header" }, [
-    element(document, "div", { className: "product-mark" }, [
-      element(document, "span", {
-        className: "compass-mark",
-        ariaHidden: "true",
-      }),
-      element(document, "div", {}, [
-        element(document, "h1", { textContent: "Trailcraft" }),
-        runtimeStatus,
-        runtimeDiagnostic,
-      ]),
-    ]),
+  const sidebarArt = el(d, "div", "", "sidebar-art");
+  sidebarArt.append(el(d, "p", "Small steps today.\nA brighter tomorrow."));
+  sidebar.append(
     platformNav,
-    element(document, "div", { className: "top-status" }, [
-      unitStatus,
-      xpStatus,
-      progressStatus,
-      settingsButton,
-    ]),
-  ]);
-
-  const onboardingHost = element(document, "section", {
-    id: "onboarding",
-    className: "onboarding-card field-card",
-    ariaLabel: "Welcome to Trailcraft",
-  });
-  const startButton = element(document, "button", {
-    type: "button",
-    className: "primary-button",
-    textContent: "Start level 1",
-  });
-
-  const mapHost = element(document, "div", { className: "map-host" });
-  const unitSelector = element(document, "div", {
-    className: "unit-selector",
-    ariaLabel: "Unit selector",
-  });
-  const allLevelsButton = element(document, "button", {
-    type: "button",
-    className: "secondary-button all-levels-button",
-    textContent: "All levels",
-  });
-  const trailNav = element(
-    document,
-    "nav",
-    {
-      className: "trail-nav field-card",
-      ariaLabel: "Quest trail",
-      tabIndex: 0,
-    },
-    [
-      element(document, "h2", { textContent: "Trail map" }),
-      unitSelector,
-      allLevelsButton,
-      mapHost,
-    ],
+    sidebarProgress,
+    sidebarArt,
+    el(d, "p", "TRAILCRAFT · LOCAL LEARNING", "sidebar-footer"),
   );
-
-  const lessonHost = element(document, "div", { className: "lesson-host" });
-  const main = element(
-    document,
-    "main",
-    {
-      id: "main-content",
-      className: "mission-main",
-      tabIndex: 0,
-      ariaLabel: "Current lesson",
-    },
-    [
-      element(
-        document,
-        "section",
-        {
-          className: "mission-card field-card",
-          ariaLabel: "Current mission",
-        },
-        [
-          element(document, "header", { className: "mission-heading" }, [
-            element(document, "p", {
-              className: "mission-kicker",
-              textContent: "Current mission",
-            }),
-          ]),
-          lessonHost,
-        ],
-      ),
-    ],
+  const navBackdrop = button(d, "", null, "nav-backdrop");
+  navBackdrop.hidden = true;
+  navBackdrop.setAttribute("aria-label", "Close navigation");
+  const main = el(d, "main", "", "main-content");
+  main.id = "main-content";
+  main.tabIndex = -1;
+  const onboardingHost = el(d, "section", "", "onboarding-card field-card");
+  onboardingHost.setAttribute("aria-label", "Welcome to Trailcraft");
+  const startButton = button(d, "Start learning →", null, "primary-button");
+  const pageHost = el(d, "div", "", "page-host");
+  const levelShell = el(d, "div", "", "lesson-page");
+  levelShell.hidden = true;
+  const lessonHeader = el(d, "header", "", "lesson-header");
+  const stageNav = el(d, "nav", "", "stage-nav");
+  stageNav.setAttribute("aria-label", "Lesson stages");
+  for (const [stage, label, n] of [
+    ["learn", "Learn", "01"],
+    ["practice", "Practice", "02"],
+    ["task", "Your task", "03"],
+  ]) {
+    const b = button(d, "", null, "stage-button");
+    b.dataset.stage = stage;
+    b.append(el(d, "span", n, "stage-number"), el(d, "span", label));
+    stageNav.append(b);
+  }
+  const lessonHost = el(d, "div", "", "lesson-host");
+  const instructionCard = el(d, "section", "", "instruction-card field-card");
+  instructionCard.setAttribute("aria-label", "Mission instructions");
+  instructionCard.append(stageNav, lessonHost);
+  const editorHost = el(d, "section", "", "editor-region field-card");
+  editorHost.id = "editor-region";
+  editorHost.setAttribute("aria-label", "Python code editor");
+  const editorHeader = el(d, "header", "", "editor-header");
+  const editorTitle = el(d, "h2", "main.py");
+  const editorContext = el(d, "p", "", "editor-context");
+  const exampleCode = el(d, "pre", "", "worked-example-code");
+  exampleCode.hidden = true;
+  exampleCode.setAttribute("aria-label", "Worked example Python code");
+  const runButton = button(d, "Run", null, "primary-button");
+  runButton.disabled = true;
+  const resetButton = button(d, "Reset starter", null);
+  const controlsHost = el(d, "div", "", "run-controls");
+  controlsHost.setAttribute("aria-label", "Run controls");
+  controlsHost.append(resetButton, runButton);
+  editorHeader.append(editorTitle, controlsHost);
+  const editorMount = el(d, "div", "", "editor-mount");
+  const editorPositionStatus = el(
+    d,
+    "p",
+    "Ln 1, Col 1",
+    "editor-position-status",
   );
-
-  const editorHost = region(
-    document,
-    "editor-region",
-    "Python code editor",
-    "Your code",
+  const editorTabModeStatus = el(
+    d,
+    "p",
+    "Ctrl+Enter to run · Ctrl+M lets Tab leave the editor.",
+    "editor-tab-mode-status",
   );
-  const editorMount = element(document, "div", {
-    className: "editor-mount",
-  });
-  const editorPositionStatus = element(document, "p", {
-    className: "editor-position-status",
-    ariaLabel: "Cursor position: line 1, column 1",
-    textContent: "Ln 1, Col 1",
-  });
-  const editorTabModeStatus = element(document, "p", {
-    className: "editor-tab-mode-status",
-    ariaLive: "polite",
-    textContent:
-      "Tab inserts four spaces in the editor. Press Ctrl+M to move focus out with Tab.",
-  });
-  editorHost.append(editorMount, editorPositionStatus, editorTabModeStatus);
-  const runButton = element(document, "button", {
-    type: "button",
-    className: "primary-button",
-    textContent: "Run",
-    disabled: true,
-  });
-  const resetButton = element(document, "button", {
-    type: "button",
-    className: "secondary-button",
-    textContent: "Reset starter",
-  });
-  const controlsHost = element(
-    document,
-    "div",
-    {
-      className: "run-controls",
-      ariaLabel: "Run controls",
-    },
-    [runButton, resetButton],
+  editorTabModeStatus.setAttribute("aria-live", "polite");
+  const editorFooter = el(d, "div", "", "editor-footer");
+  editorFooter.append(editorPositionStatus, editorTabModeStatus);
+  editorHost.append(
+    editorHeader,
+    editorContext,
+    exampleCode,
+    editorMount,
+    editorFooter,
   );
-  const editorHeader = element(document, "header", {
-    className: "editor-header",
-  });
-  editorHeader.append(editorHost.querySelector("h2"), controlsHost);
-  editorHost.prepend(editorHeader);
-  const stdout = element(document, "pre", {
-    className: "console-output stdout",
-    role: "region",
-    ariaLabel: "Your program’s output",
-    textContent: "(no output)",
-  });
-  const stderr = element(document, "pre", {
-    className: "console-output stderr",
-    role: "region",
-    ariaLabel: "Errors and helpful hints",
-  });
-  const stderrLabel = element(document, "p", {
-    className: "console-label stderr-label",
-    textContent: "Errors and helpful hints",
-  });
-  const inputTranscript = element(document, "div", {
-    className: "input-transcript",
-    role: "region",
-    ariaLabel: "Input transcript",
-  });
-  const consoleHost = region(
-    document,
-    "console-region",
-    "Program console",
-    "Console",
+  const consoleHost = el(d, "section", "", "console-region field-card");
+  consoleHost.id = "console-region";
+  consoleHost.setAttribute("aria-label", "Program console");
+  const stdout = el(
+    d,
+    "pre",
+    "Run your code to see the result.",
+    "console-output stdout",
   );
+  stdout.setAttribute("aria-label", "Your program’s output");
+  stdout.setAttribute("role", "region");
+  const stderr = el(d, "pre", "", "console-output stderr");
+  stderr.setAttribute("aria-label", "Errors and helpful hints");
+  stderr.setAttribute("role", "region");
+  const stderrLabel = el(
+    d,
+    "p",
+    "Errors and helpful hints",
+    "console-label stderr-label",
+  );
+  const inputTranscript = el(d, "div", "", "input-transcript");
+  inputTranscript.setAttribute("aria-label", "Input transcript");
+  inputTranscript.setAttribute("role", "region");
   consoleHost.append(
-    element(document, "p", {
-      className: "console-label",
-      textContent: "Your program’s output",
-    }),
+    el(d, "h2", "›_  Output"),
     stdout,
     stderrLabel,
     stderr,
     inputTranscript,
   );
-  const feedbackHost = element(document, "section", {
-    id: "feedback-region",
-    className: "feedback-host",
-    ariaLive: "polite",
-    role: "status",
-    ariaLabel: "Run feedback",
-  });
-  const previousButton = element(document, "button", {
-    type: "button",
-    className: "secondary-button",
-    textContent: "Previous",
-    disabled: true,
-  });
-  const nextButton = element(document, "button", {
-    type: "button",
-    className: "primary-button",
-    textContent: "Next",
-    disabled: true,
-  });
-  const navigationHost = element(
-    document,
-    "nav",
-    {
-      className: "level-navigation",
-      ariaLabel: "Level navigation",
-    },
-    [previousButton, nextButton],
-  );
-  const workspace = element(
-    document,
-    "aside",
-    {
-      className: "workspace",
-      ariaLabel: "Code and results",
-      tabIndex: 0,
-    },
-    [editorHost, consoleHost, feedbackHost, navigationHost],
-  );
-
-  const levelShell = element(
-    document,
-    "div",
-    {
-      className: "app-layout",
-      hidden: true,
-    },
-    [trailNav, main, workspace],
-  );
-  const dialogHost = element(document, "div", { id: "dialog-host" });
-
+  const feedbackHost = el(d, "section", "", "feedback-host");
+  feedbackHost.id = "feedback-region";
+  feedbackHost.setAttribute("aria-live", "polite");
+  feedbackHost.setAttribute("role", "status");
+  feedbackHost.setAttribute("aria-label", "Run feedback");
+  const previousButton = button(d, "← Previous mission", null);
+  const nextButton = button(d, "Next mission →", null, "primary-button");
+  previousButton.disabled = true;
+  nextButton.disabled = true;
+  const navigationHost = el(d, "nav", "", "level-navigation");
+  navigationHost.setAttribute("aria-label", "Level navigation");
+  navigationHost.append(previousButton, nextButton);
+  const workspace = el(d, "section", "", "workspace");
+  workspace.setAttribute("aria-label", "Code and results");
+  workspace.tabIndex = -1;
+  workspace.append(editorHost, consoleHost, feedbackHost);
+  const quickNav = el(d, "nav", "", "mobile-workspace-nav");
+  quickNav.setAttribute("aria-label", "Workspace shortcuts");
+  for (const [label, target] of [
+    ["Instructions", instructionCard],
+    ["Code", editorHost],
+    ["Output", consoleHost],
+  ]) {
+    const shortcut = button(d, label, () => {
+      target.scrollIntoView({ block: "start" });
+      target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+    });
+    shortcut.dataset.shortcut = label.toLowerCase();
+    quickNav.append(shortcut);
+  }
+  const lessonGrid = el(d, "div", "", "lesson-grid");
+  lessonGrid.append(instructionCard, workspace);
+  levelShell.append(lessonHeader, quickNav, lessonGrid, navigationHost);
+  main.append(onboardingHost, levelShell, pageHost);
+  const dialogHost = el(d, "div");
+  dialogHost.id = "dialog-host";
+  const storageStatus = el(d, "p", "", "storage-status");
+  storageStatus.hidden = true;
+  storageStatus.setAttribute("role", "alert");
+  const shell = el(d, "div", "", "app-body");
+  shell.append(sidebar, main);
   root.replaceChildren(
     skipLink,
     header,
-    onboardingHost,
-    levelShell,
+    storageStatus,
+    shell,
+    navBackdrop,
     dialogHost,
   );
-
+  const mapHost = el(d, "div");
+  const unitSelector = el(d, "div");
+  const allLevelsButton = viewMap;
+  const trailNav = sidebar;
   return {
     root,
     skipLink,
     header,
+    brand,
+    headerSearch,
+    searchInput,
+    sidebar,
+    menuButton,
+    navBackdrop,
+    viewMap,
+    storageStatus,
+    localStatus,
     runtimeStatus,
     runtimeDiagnostic,
     runtimeDiagnosticText,
     unitStatus,
     xpStatus,
     progressStatus,
-    settingsButton,
+    progressRing,
     platformNav,
-    learnButton,
-    studyShelfButton,
-    notesButton,
-    masteryButton,
-    portfolioButton,
+    ...Object.fromEntries(
+      Object.entries(navButtons).map(([k, v]) => [`${k}Button`, v]),
+    ),
+    learnButton: navButtons.learn,
+    trailButton: navButtons.trail,
+    studyShelfButton: navButtons.shelf,
+    settingsButton: navButtons.settings,
     onboardingHost,
     startButton,
     levelShell,
+    pageHost,
+    lessonHeader,
+    stageNav,
+    instructionCard,
     trailNav,
     mapHost,
     unitSelector,
@@ -359,6 +286,11 @@ export function createAppShell(root) {
     editorHost,
     editorMount,
     editorHeader,
+    editorTitle,
+    editorContext,
+    exampleCode,
+    editorFooter,
+    quickNav,
     editorPositionStatus,
     editorTabModeStatus,
     controlsHost,

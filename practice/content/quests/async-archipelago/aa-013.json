@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "aa-013",
+  "region": "async-archipelago",
+  "order": 13,
+  "kind": "quest",
+  "title": "Add to the Logbook",
+  "concepts": ["files", "strings"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The lighthouse keeper keeps a logbook on the third island. Each night she adds one line - the weather, a ship, a strange light - and each morning she reads the whole book again. The book must never lose yesterday. The keeper has seen a young apprentice open the logbook with the same ceremony as a fresh page, and the keeper's eye has not stopped twitching since.\n\n\"Append,\" she says, pressing a finger to the book. \"You add to the end. You do not start over. And when I read it back, I want the lines, not the ink stains - strip them, skip the empty ones, keep the order.\"",
+  "brief": "Write two functions:\n\n- `append_log(filename, message)` - open the file in append mode (`\"a\"`), write `message + \"\\n\"`, and close it. Never erase earlier entries.\n- `read_log(filename)` - return the list of stripped, non-empty lines, in order.\n\n```python\nappend_log('log.txt', 'first')\nappend_log('log.txt', 'second')\nread_log('log.txt')   # ['first', 'second']\n```",
+  "starter_code": "def append_log(filename, message):\n    # TODO: append mode, write the message and a newline, close\n    pass\n\n\ndef read_log(filename):\n    lines = []\n    handle = open(filename, \"r\")\n    # TODO: strip each line, skip empties, keep order\n    handle.close()\n    return lines\n",
+  "hints": [
+    "Mode 'a' writes at the end and keeps what was there; mode 'w' starts over - the whole quest is that difference.",
+    "`handle.write(message + '\\n')` keeps one entry per line.",
+    "In read_log: for each line, `stripped = line.strip()`; if it is non-empty, append it."
+  ],
+  "solution": "def append_log(filename, message):\n    handle = open(filename, \"a\")\n    handle.write(message + \"\\n\")\n    handle.close()\n\n\ndef read_log(filename):\n    lines = []\n    handle = open(filename, \"r\")\n    for line in handle:\n        stripped = line.strip()\n        if stripped:\n            lines.append(stripped)\n    handle.close()\n    return lines\n",
+  "tests": [
+    {
+      "name": "two entries in order",
+      "code": "append_log('log.txt', 'first')\nappend_log('log.txt', 'second')\neq(read_log('log.txt'), ['first', 'second'])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "appending keeps the old entries",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('old entry\\n')\nappend_log('log.txt', 'new entry')\neq(read_log('log.txt'), ['old entry', 'new entry'])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "an empty log",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('')\neq(read_log('log.txt'), [])\nimport os\nos.remove('log.txt')"
+    },
+    {
+      "name": "blank lines are skipped",
+      "code": "with open('log.txt', 'w') as handle:\n    handle.write('a\\n\\n\\nb\\n')\neq(read_log('log.txt'), ['a', 'b'])\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    },
+    {
+      "name": "entries are stripped",
+      "code": "append_log('log.txt', '  padded  ')\neq(read_log('log.txt'), ['padded'])\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    },
+    {
+      "name": "inner spaces survive",
+      "code": "append_log('log.txt', 'storm at midnight')\neq(read_log('log.txt'), ['storm at midnight'])\nimport os\nos.remove('log.txt')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def append_log(filename, message):\n    handle = open(filename, \"w\")\n    handle.write(message + \"\\n\")\n    handle.close()\n\n\ndef read_log(filename):\n    lines = []\n    handle = open(filename, \"r\")\n    for line in handle:\n        stripped = line.strip()\n        if stripped:\n            lines.append(stripped)\n    handle.close()\n    return lines\n",
+      "reason": "write mode erases the log: the second entry destroys the first"
+    },
+    {
+      "code": "def append_log(filename, message):\n    handle = open(filename, \"a\")\n    handle.write(message)\n    handle.close()\n\n\ndef read_log(filename):\n    lines = []\n    handle = open(filename, \"r\")\n    for line in handle:\n        stripped = line.strip()\n        if stripped:\n            lines.append(stripped)\n    handle.close()\n    return lines\n",
+      "reason": "no newline after the message, so two entries become one line"
+    },
+    {
+      "code": "def append_log(filename, message):\n    handle = open(filename, \"a\")\n    handle.write(message + \"\\n\")\n    handle.close()\n\n\ndef read_log(filename):\n    lines = []\n    handle = open(filename, \"r\")\n    for line in handle:\n        lines.append(line)\n    handle.close()\n    return lines\n",
+      "reason": "returns raw lines with newlines and blank lines instead of stripped entries"
+    }
+  ]
+}

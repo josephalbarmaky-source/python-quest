@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "oc-034",
+  "region": "oop-castle",
+  "order": 34,
+  "kind": "quest",
+  "title": "The Magic Attribute",
+  "concepts": ["properties"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The castle architect has a rectangle problem. The area is not stored anywhere - it is not a thing, it is a consequence. Whenever the width or the height changes, the area changes, and keeping a stored copy in sync has burned three clerks already.\n\n\"I want to ask for `rect.area` like it is an attribute,\" she says, \"and have the castle work out the multiplication on the spot. No parentheses. No stale copies. Just a method wearing an attribute's coat.\" She slides a chisel across the bench. \"That is what `@property` is for.\"",
+  "brief": "The `Rectangle` class stores `width` and `height`. Add a read-only property `area`:\n\n```python\nclass Rectangle:\n    ...\n    @property\n    def area(self):\n        ...\n```\n\n- `rect.area` is used **without parentheses** and returns `width * height`.\n- It is computed on every access, so changing `rect.width` immediately changes `rect.area`.\n- It is read-only: assigning `rect.area = 5` raises `AttributeError`.",
+  "starter_code": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    # TODO: add a read-only area property\n",
+  "hints": [
+    "`@property` turns a method into something you access like an attribute - the method is still called, just without parentheses.",
+    "Inside the method, compute from the current attributes: `return self.width * self.height`. Do not store it.",
+    "With only a getter and no setter, the property is read-only, so assigning to it raises AttributeError automatically."
+  ],
+  "solution": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def area(self):\n        return self.width * self.height\n",
+  "tests": [
+    {
+      "name": "area is width times height",
+      "code": "eq(Rectangle(3, 4).area, 12)"
+    },
+    {
+      "name": "no parentheses needed",
+      "code": "check(isinstance(Rectangle(2, 2).area, int), 'rect.area should be a number, not a method')"
+    },
+    {
+      "name": "changing width updates the area",
+      "code": "rect = Rectangle(2, 5)\nrect.width = 10\neq(rect.area, 50)",
+      "hidden": true
+    },
+    {
+      "name": "changing height updates the area",
+      "code": "rect = Rectangle(2, 5)\nrect.height = 1\neq(rect.area, 2)",
+      "hidden": true
+    },
+    {
+      "name": "it is read-only",
+      "code": "rect = Rectangle(1, 1)\nraises(AttributeError, setattr, rect, 'area', 5)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n",
+      "reason": "no @property: rect.area is a bound method, and you would have to call rect.area()"
+    },
+    {
+      "code": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n        self.area = width * height\n",
+      "reason": "stores the area once; it goes stale as soon as width or height changes"
+    },
+    {
+      "code": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def area(self):\n        return self.width + self.height\n",
+      "reason": "adds instead of multiplying"
+    }
+  ]
+}

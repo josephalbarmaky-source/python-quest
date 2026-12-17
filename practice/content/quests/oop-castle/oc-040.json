@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "oc-040",
+  "region": "oop-castle",
+  "order": 40,
+  "kind": "boss",
+  "title": "The Gilded Gatekeeper",
+  "concepts": ["encapsulation", "properties", "methods"],
+  "difficulty": 4,
+  "xp": 190,
+  "lore": "The treasury was robbed last night, and the strange part is that the door is intact. The Gilded Gatekeeper - who has keys, a ledger, and an expression of wounded innocence - swears nothing unguarded happened. The treasurer has doubts. She hands you the audit book.\n\n\"Read the actions, one by one. Guarded writes go through the counters. Unguarded writes go straight into the vaults, and those are the ones I want counted and named. At the end, tell me three things: what is left in total, what is in each vault, and which vaults are in the red. A vault that is negative is a vault that has been robbed, or a vault that has been lying.\"\n\nThe Gatekeeper smiles. \"You cannot see a private vault,\" it says. \"Exactly,\" says the treasurer. \"That is why we audit the ledger, not the door.\"",
+  "brief": "Finish the audit of the heist.\n\n**`Treasury`**\n- `_vaults` is a private dict of name → amount.\n- `store(vault, amount)` refuses `amount <= 0` (returns `False`, changes nothing), otherwise adds and returns `True`.\n- `take(vault, amount)` refuses `amount <= 0` or more than held (returns `False`, changes nothing), otherwise subtracts and returns `True`.\n- `total` property: the sum of all vaults.\n- `names` property: the vault names, sorted.\n\n**`audit(actions)`**\n- `actions` is a list of `(verb, vault, amount)`.\n- `\"store\"` and `\"take\"` go through the guarded methods; `\"sneak\"` writes **directly** into `_vaults` (`get` + amount), counting one unguarded write, no matter what the guards would have said.\n- Return `{\"total\": ..., \"vaults\": {name: amount sorted by name}, \"alarms\": [sorted names whose final amount is negative], \"unguarded\": <number of sneaks>}`.\n\n```python\naudit([('store', 'gold', 10), ('sneak', 'gold', -15)])\n# {'total': -5, 'vaults': {'gold': -5}, 'alarms': ['gold'], 'unguarded': 1}\n```",
+  "starter_code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        # TODO: refuse nonsense amounts\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        # TODO: refuse nonsense or overdrafts\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n\n\ndef audit(actions):\n    treasury = Treasury()\n    unguarded = 0\n    for verb, vault, amount in actions:\n        if verb == 'store':\n            treasury.store(vault, amount)\n        elif verb == 'take':\n            treasury.take(vault, amount)\n        else:\n            # BUG: a sneak still goes through the guards\n            treasury.store(vault, abs(amount))\n    return {\n        \"total\": treasury.total,\n        \"vaults\": dict(treasury._vaults),\n        \"alarms\": [],\n        \"unguarded\": unguarded,\n    }\n",
+  "hints": [
+    "The guards are the same two checks as before: positive amount for store; positive and affordable for take.",
+    "A sneak is not a store: write straight into `treasury._vaults` with `get(vault, 0) + amount`, and add one to the unguarded count - even if the amount is legal.",
+    "Build the report at the end: sort the vault names for the `vaults` dict, collect names whose amount is negative for `alarms`, and use the `total` property."
+  ],
+  "solution": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n\n\ndef audit(actions):\n    treasury = Treasury()\n    unguarded = 0\n    for verb, vault, amount in actions:\n        if verb == 'store':\n            treasury.store(vault, amount)\n        elif verb == 'take':\n            treasury.take(vault, amount)\n        else:\n            treasury._vaults[vault] = treasury._vaults.get(vault, 0) + amount\n            unguarded += 1\n    return {\n        \"total\": treasury.total,\n        \"vaults\": {name: treasury._vaults[name] for name in sorted(treasury._vaults)},\n        \"alarms\": sorted(name for name, amount in treasury._vaults.items() if amount < 0),\n        \"unguarded\": unguarded,\n    }\n",
+  "tests": [
+    {
+      "name": "guarded actions only",
+      "code": "report = audit([('store', 'gold', 10), ('take', 'gold', 4)])\neq(report, {'total': 6, 'vaults': {'gold': 6}, 'alarms': [], 'unguarded': 0})"
+    },
+    {
+      "name": "an overdraft is refused",
+      "code": "eq(audit([('store', 'gold', 10), ('take', 'gold', 20)])['total'], 10)"
+    },
+    {
+      "name": "a sneak is unguarded and can go negative",
+      "code": "report = audit([('store', 'gold', 10), ('sneak', 'gold', -15)])\neq(report['total'], -5)\neq(report['alarms'], ['gold'])\neq(report['unguarded'], 1)"
+    },
+    {
+      "name": "a negative store is refused",
+      "code": "eq(audit([('store', 'gold', -5)]), {'total': 0, 'vaults': {}, 'alarms': [], 'unguarded': 0})",
+      "hidden": true
+    },
+    {
+      "name": "vaults are reported sorted",
+      "code": "report = audit([('store', 'silver', 1), ('store', 'gold', 1)])\neq(list(report['vaults']), ['gold', 'silver'])",
+      "hidden": true
+    },
+    {
+      "name": "the treasury properties are read-only",
+      "code": "treasury = Treasury()\nraises(AttributeError, setattr, treasury, 'total', 1)\nraises(AttributeError, setattr, treasury, 'names', [])",
+      "hidden": true
+    },
+    {
+      "name": "an empty audit",
+      "code": "eq(audit([]), {'total': 0, 'vaults': {}, 'alarms': [], 'unguarded': 0})",
+      "hidden": true
+    },
+    {
+      "name": "a legal sneak still counts as unguarded",
+      "code": "report = audit([('sneak', 'gem', 5)])\neq(report['unguarded'], 1)\neq(report['alarms'], [])\neq(report['total'], 5)",
+      "hidden": true
+    },
+    {
+      "name": "several alarms are sorted",
+      "code": "report = audit([('sneak', 'zinc', -2), ('sneak', 'brass', -1), ('store', 'gold', 9)])\neq(report['alarms'], ['brass', 'zinc'])\neq(report['total'], 6)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n\n\ndef audit(actions):\n    treasury = Treasury()\n    unguarded = 0\n    for verb, vault, amount in actions:\n        if verb == 'store':\n            treasury.store(vault, amount)\n        elif verb == 'take':\n            treasury.take(vault, amount)\n        else:\n            treasury._vaults[vault] = treasury._vaults.get(vault, 0) + amount\n            unguarded += 1\n    return {\n        \"total\": treasury.total,\n        \"vaults\": {name: treasury._vaults[name] for name in sorted(treasury._vaults)},\n        \"alarms\": sorted(name for name, amount in treasury._vaults.items() if amount < 0),\n        \"unguarded\": unguarded,\n    }\n",
+      "reason": "store accepts negative amounts, so a heist can enter through the front door"
+    },
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n\n\ndef audit(actions):\n    treasury = Treasury()\n    unguarded = 0\n    for verb, vault, amount in actions:\n        if verb == 'store':\n            treasury.store(vault, amount)\n        elif verb == 'take':\n            treasury.take(vault, amount)\n        else:\n            treasury.store(vault, abs(amount))\n    return {\n        \"total\": treasury.total,\n        \"vaults\": {name: treasury._vaults[name] for name in sorted(treasury._vaults)},\n        \"alarms\": sorted(name for name, amount in treasury._vaults.items() if amount < 0),\n        \"unguarded\": unguarded,\n    }\n",
+      "reason": "the sneak is laundered through the guards (and made positive), so it is never counted and never alarms"
+    },
+    {
+      "code": "class Treasury:\n    def __init__(self):\n        self._vaults = {}\n\n    def store(self, vault, amount):\n        if amount <= 0:\n            return False\n        self._vaults[vault] = self._vaults.get(vault, 0) + amount\n        return True\n\n    def take(self, vault, amount):\n        if amount <= 0 or amount > self._vaults.get(vault, 0):\n            return False\n        self._vaults[vault] -= amount\n        return True\n\n    @property\n    def total(self):\n        return sum(self._vaults.values())\n\n    @property\n    def names(self):\n        return sorted(self._vaults)\n\n\ndef audit(actions):\n    treasury = Treasury()\n    unguarded = 0\n    for verb, vault, amount in actions:\n        if verb == 'store':\n            treasury.store(vault, amount)\n        elif verb == 'take':\n            treasury.take(vault, amount)\n        else:\n            treasury._vaults[vault] = treasury._vaults.get(vault, 0) + amount\n            unguarded += 1\n    return {\n        \"total\": treasury.total,\n        \"vaults\": dict(treasury._vaults),\n        \"alarms\": [name for name, amount in treasury._vaults.items() if amount < 0],\n        \"unguarded\": unguarded,\n    }\n",
+      "reason": "the vaults are not sorted and the alarms follow insertion order instead of being sorted"
+    }
+  ],
+  "reward_item": "property-pendant"
+}

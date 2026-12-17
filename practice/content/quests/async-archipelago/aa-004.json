@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "id": "aa-004",
+  "region": "async-archipelago",
+  "order": 4,
+  "kind": "quest",
+  "title": "The Else of the Story",
+  "concepts": ["try/except", "else", "comparison"],
+  "difficulty": 3,
+  "xp": 35,
+  "lore": "The harbour gate opens for anything that can name itself. Ships arrive all day carrying tide readings chalked on their hulls, and the gate clerk - a tired woman named Pell - has to sort each one into a pile before the bell rings: positive, zero, negative, or not a number at all.\n\nShe shows you her trick. \"First I try to read it as a number. If that fails, I know it's a word and I stop there. If it works - and this is the pretty part - I do the rest in the else. The else is the harbour that only opens when no exception is still swimming around. It keeps the sorting out of the try, where a broken comparison could get mistaken for a broken number.\"",
+  "brief": "Write `classify(text)`:\n\n- `try` to convert with `n = int(text)`;\n- `except ValueError` return `\"not a number\"`;\n- `else` return `\"positive\"`, `\"zero\"` or `\"negative\"` depending on `n`.\n\nUse the `else` branch: it runs only when the `try` finished without an exception, which keeps the comparison safely outside the part that catches conversion errors.",
+  "starter_code": "def classify(text):\n    \"\"\"Sort a tide reading into positive / zero / negative / not a number.\n\n    classify(\"7\") -> \"positive\"\n    classify(\"abc\") -> \"not a number\"\n    \"\"\"\n    # TODO: convert first, handle the failure, and sort in an else branch.\n    n = int(text)\n    if n > 0:\n        return \"positive\"\n    return \"negative\"\n",
+  "hints": [
+    "`int(text)` is the only step that can fail. Everything after it - the comparisons - should run only when it did not fail.",
+    "`try` / `except` / `else`: the `else` block runs when the `try` finished cleanly, and it is the natural home for the positive / zero / negative decision.",
+    "Three comparisons in the else: `n > 0` gives positive, `n < 0` gives negative, and anything left is zero. `int` already trims spaces and accepts a leading `+` or `-`."
+  ],
+  "solution": "def classify(text):\n    \"\"\"Sort a tide reading into positive / zero / negative / not a number.\n\n    classify(\"7\") -> \"positive\"\n    classify(\"abc\") -> \"not a number\"\n    \"\"\"\n    try:\n        n = int(text)\n    except ValueError:\n        return \"not a number\"\n    else:\n        if n > 0:\n            return \"positive\"\n        if n < 0:\n            return \"negative\"\n        return \"zero\"\n",
+  "tests": [
+    {
+      "name": "seven is positive",
+      "code": "eq(classify('7'), 'positive')"
+    },
+    {
+      "name": "zero has its own name",
+      "code": "eq(classify('0'), 'zero')"
+    },
+    {
+      "name": "minus four is negative",
+      "code": "eq(classify('-4'), 'negative')"
+    },
+    {
+      "name": "empty is not a number",
+      "code": "eq(classify(''), 'not a number')"
+    },
+    {
+      "name": "spaces still parse",
+      "code": "eq(classify(' 7 '), 'positive')",
+      "hidden": true
+    },
+    {
+      "name": "a decimal is not a number here",
+      "code": "eq(classify('3.5'), 'not a number')",
+      "hidden": true
+    },
+    {
+      "name": "plus and leading zeros",
+      "code": "eq(classify('+03'), 'positive')",
+      "hidden": true
+    },
+    {
+      "name": "whitespace only is not a number",
+      "code": "eq(classify('   '), 'not a number')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "def classify(text):\n    try:\n        n = int(text)\n    except ValueError:\n        return \"not a number\"\n    else:\n        return \"positive\" if n >= 0 else \"negative\"\n",
+      "reason": "uses >= 0, so zero is filed as positive"
+    },
+    {
+      "code": "def classify(text):\n    try:\n        n = int(text)\n    except ValueError:\n        n = 0\n    if n > 0:\n        return \"positive\"\n    if n < 0:\n        return \"negative\"\n    return \"zero\"\n",
+      "reason": "a failed conversion quietly becomes zero instead of \"not a number\""
+    },
+    {
+      "code": "def classify(text):\n    if not text.isdigit():\n        return \"not a number\"\n    n = int(text)\n    if n > 0:\n        return \"positive\"\n    if n < 0:\n        return \"negative\"\n    return \"zero\"\n",
+      "reason": "isdigit() rejects \" 7 \", \"+03\" and \"-4\", which int() happily accepts"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "oc-057",
+  "region": "oop-castle",
+  "order": 57,
+  "kind": "quest",
+  "title": "Structured Records",
+  "concepts": [
+    "dataclasses"
+  ],
+  "difficulty": 4,
+  "xp": 55,
+  "lore": "The archive is full of scrolls, and every scroll record is the same four lines of boilerplate: set the title, set the pages, set the tags, write an equality method, write a repr, forget the repr, get yelled at by the archivist. A tired scribe shows you a shortcut. \"The decorator writes the boring parts: the constructor, the representation, the equality. You write the fields and the defaults, and you get the rest for free.\"\n\nHe taps the tags field meaningfully. \"One warning. A list default in a class is shared by every instance - that is the trap from the shared-or-own quest, wearing a new hat. Use `field(default_factory=list)` and each scroll gets its own.\"",
+  "brief": "Write a `Scroll` **dataclass** with:\n\n- `title: str` (required),\n- `pages: int = 1`,\n- `tags: list = field(default_factory=list)`.\n\n```python\nfrom dataclasses import dataclass, field\n\n@dataclass\nclass Scroll:\n    ...\n```\n\n```python\nScroll('History')                     # pages 1, tags []\nScroll('History') == Scroll('History') # True - the decorator wrote __eq__\n```\n\nTwo scrolls with the same field values must compare equal, and their tag lists must be independent.",
+  "starter_code": "from dataclasses import dataclass, field\n\n\n# TODO: turn this into a dataclass with the three fields.\nclass Scroll:\n    def __init__(self, title, pages=1, tags=None):\n        self.title = title\n        self.pages = pages\n        self.tags = tags if tags is not None else []\n",
+  "hints": [
+    "The decorator goes right above the class: `@dataclass`. The fields are annotations in the class body, not `self.x` assignments.",
+    "`pages: int = 1` gives a default; `tags: list = field(default_factory=list)` gives a per-instance default.",
+    "Once it is a dataclass, do not write `__init__` yourself - the decorator writes it and would be overwritten by yours."
+  ],
+  "solution": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Scroll:\n    title: str\n    pages: int = 1\n    tags: list = field(default_factory=list)\n",
+  "tests": [
+    {
+      "name": "defaults fill in",
+      "code": "scroll = Scroll('History')\neq((scroll.title, scroll.pages, scroll.tags), ('History', 1, []))"
+    },
+    {
+      "name": "tag lists are independent",
+      "code": "a = Scroll('a')\nb = Scroll('b')\na.tags.append('x')\neq(b.tags, [], 'default_factory gives every scroll its own list')"
+    },
+    {
+      "name": "equal values compare equal",
+      "code": "eq(Scroll('A', 2, ['x']), Scroll('A', 2, ['x']))"
+    },
+    {
+      "name": "different values differ",
+      "code": "ne(Scroll('A', 2), Scroll('A', 3))"
+    },
+    {
+      "name": "the repr is generated",
+      "code": "text = repr(Scroll('History', 2))\ncheck(text.startswith('Scroll(') and 'History' in text, 'the dataclass writes __repr__')",
+      "hidden": true
+    },
+    {
+      "name": "keyword construction works",
+      "code": "eq(Scroll(title='A', pages=9).pages, 9)",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Scroll:\n    title: str\n    pages: int = 1\n    tags: list = []\n",
+      "reason": "a mutable dataclass default is rejected outright (ValueError) - use field(default_factory=list)"
+    },
+    {
+      "code": "from dataclasses import dataclass, field\n\n\nclass Scroll:\n    def __init__(self, title, pages=1, tags=None):\n        self.title = title\n        self.pages = pages\n        self.tags = tags if tags is not None else []\n",
+      "reason": "no @dataclass: there is no generated equality, so two identical scrolls compare unequal"
+    },
+    {
+      "code": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Scroll:\n    title: str\n    pages: int = 1\n    tags: list = None\n",
+      "reason": "tags defaults to None instead of an empty list, so a fresh scroll has no tags to append to"
+    }
+  ]
+}

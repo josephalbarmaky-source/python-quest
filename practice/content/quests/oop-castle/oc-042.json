@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "oc-042",
+  "region": "oop-castle",
+  "order": 42,
+  "kind": "quest",
+  "title": "A Different Oath",
+  "concepts": ["inheritance"],
+  "difficulty": 4,
+  "xp": 50,
+  "lore": "The Knight has learned to inherit, and now she wants to be interesting. \"A hero says 'hero',\" she says. \"A knight says 'knight'. Same question, different answer. Is that allowed, or does the family disown me?\"\n\nThe old hero laughs. \"That is the whole point of a child class. You inherit the shape, and you may re-write one method to suit yourself. We call it overriding. When someone asks a Knight who they are, the Knight answers - and when they ask a Hero, the Hero answers.\"",
+  "brief": "`Hero.greet()` returns `\"I am <name>, hero of the castle.\"`.\n\nOverride `greet()` in `Knight` so it returns `\"I am <name>, knight of the castle.\"` - same shape, different title. `Knight` should keep inheriting `__init__`.\n\n```python\nHero('Ada', 1).greet()    # 'I am Ada, hero of the castle.'\nKnight('Ada', 1).greet()  # 'I am Ada, knight of the castle.'\n```",
+  "starter_code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    # TODO: override greet with the knightly version\n    pass\n",
+  "hints": [
+    "Override means: define a method with the same name in the subclass. The subclass version wins for knight instances.",
+    "The Knight version has the same f-string shape, with 'knight' instead of 'hero'.",
+    "Do not touch Hero.greet - the parent's version must stay the same."
+  ],
+  "solution": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def greet(self):\n        return f\"I am {self.name}, knight of the castle.\"\n",
+  "tests": [
+    {
+      "name": "the knight answers differently",
+      "code": "eq(Knight('Ada', 1).greet(), 'I am Ada, knight of the castle.')"
+    },
+    {
+      "name": "the hero is unchanged",
+      "code": "eq(Hero('Ada', 1).greet(), 'I am Ada, hero of the castle.')"
+    },
+    {
+      "name": "the same call, two answers",
+      "code": "hero = Hero('Bo', 1)\nknight = Knight('Bo', 1)\nne(hero.greet(), knight.greet())"
+    },
+    {
+      "name": "the constructor is still inherited",
+      "code": "knight = Knight('Ada', 7)\neq((knight.name, knight.hp), ('Ada', 7))",
+      "hidden": true
+    },
+    {
+      "name": "the override really is a new method",
+      "code": "check(Knight.greet is not Hero.greet, 'Knight should define its own greet')",
+      "hidden": true
+    }
+  ],
+  "wrong_answers": [
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    pass\n",
+      "reason": "no override: the knight still answers like a hero"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, hero of the castle.\"\n\n\nclass Knight(Hero):\n    def greet(self):\n        return \"I am a knight of the castle.\"\n",
+      "reason": "hardcodes the title without the knight's own name"
+    },
+    {
+      "code": "class Hero:\n    def __init__(self, name, hp):\n        self.name = name\n        self.hp = hp\n\n    def greet(self):\n        return f\"I am {self.name}, knight of the castle.\"\n\n\nclass Knight(Hero):\n    pass\n",
+      "reason": "changes the parent instead of overriding in the child - the hero now answers like a knight"
+    }
+  ]
+}
