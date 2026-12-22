@@ -7,15 +7,14 @@ export default [
     objective:
       "Read four floats and display their mean with two decimal places.",
     intro: [],
-    what: "Describe the algorithm before coding: read four numbers, add them, divide by four, display the result. Comments begin with # and are ignored during execution. Separating a total from an average makes each step easy to inspect.",
+    what: "Plan before you write code: read the numbers, add them, divide, print. A line that starts with `#` is a comment. Python skips it, so you can use it for your plan.",
     goal: "Find the average of four numbers.",
     steps: [
       "Read four decimals.",
       "Add them up and divide by 4.",
       "Print `Average:` and the result with two decimal places.",
     ],
-    starter:
-      "# Read four floats and display their mean with two decimal places.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Track four separate readings, then calculate one mean after all four have been read.",
       "A common mistake: The count is four, even when some values are zero.",
@@ -26,11 +25,10 @@ export default [
       stdout: "Average: 25.00",
       inputs: ["10", "20", "30", "40"],
       explanation:
-        "The four example inputs total 100. Dividing the complete sum by four gives 25, displayed as 25.00. The algorithm comments describe the same read-calculate-display sequence as the code.",
+        "The four numbers add up to 100, and 100 divided by 4 is 25.",
     },
     practice: {
-      starter:
-        "# Practice: An algorithm for an average\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -177,7 +175,7 @@ export default [
     title: "Spread around the mean",
     objective: "Calculate the population standard deviation of five floats.",
     intro: [],
-    what: "Mean = (a+b+c+d+e)/5. Variance = ((a-mean)**2 + (b-mean)**2 + (c-mean)**2 + (d-mean)**2 + (e-mean)**2)/5. Standard deviation = variance**0.5. Squaring removes the signs; the final square root restores the original units. This is population standard deviation.",
+    what: "Standard deviation tells you how spread out numbers are. Find the mean, square each distance from the mean, average those squares, then take the square root with `** 0.5`.",
     goal: "Measure how spread out five numbers are (the standard deviation).",
     steps: [
       "Read five decimals and find their mean.",
@@ -185,8 +183,7 @@ export default [
       "Take the square root with `variance ** 0.5`.",
       "Print `Standard deviation:` and the result with two decimals.",
     ],
-    starter:
-      "# Calculate the population standard deviation of five floats.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Build three intermediate results: mean, population variance, and standard deviation. Reuse each result in the next calculation.",
       "A common mistake: The final operation is a square root, not another square.",
@@ -197,11 +194,10 @@ export default [
       stdout: "Standard deviation: 1.41",
       inputs: ["1", "2", "3", "4", "5"],
       explanation:
-        "The example values 1 through 5 have mean 3. Their squared deviations total 10, so population variance is 2. Raising that variance to 0.5 gives about 1.414, displayed as 1.41.",
+        "The mean of 1 to 5 is 3. The squares add up to 10, their average is 2, and the square root of 2 is about 1.41.",
     },
     practice: {
-      starter:
-        "# Practice: Spread around the mean\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -354,15 +350,14 @@ export default [
     objective:
       "Use coordinate differences and a square root to calculate distance.",
     intro: [],
-    what: "Distance = ((x2-x1)**2 + (y2-y1)**2)**0.5. Keep each subtraction inside parentheses before squaring. The x and y differences can be negative, but the squared sum is nonnegative. Read coordinates in the stated order so the points are not mixed.",
+    what: "To find the distance between two points, subtract the x values and the y values, square both answers, add them, and take the square root with `** 0.5`.",
     goal: "Find the straight-line distance between two points.",
     steps: [
       "Read four decimals: `x1`, `y1`, `x2`, `y2`.",
       "Square both differences, add them, then take the square root with `** 0.5`.",
       "Print `Distance:` and the result with two decimals.",
     ],
-    starter:
-      "# Use coordinate differences and a square root to calculate distance.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Pair each x coordinate with the other x coordinate, and each y coordinate with the other y coordinate, before applying the distance formula.",
       "A common mistake: Distance uses coordinate differences, not their sums.",
@@ -373,11 +368,10 @@ export default [
       stdout: "Distance: 10.00",
       inputs: ["1", "2", "7", "10"],
       explanation:
-        "The example points (1,2) and (7,10) differ by 6 horizontally and 8 vertically. Their squared differences total 100, whose square root is 10.00.",
+        "The points are 6 apart across and 8 apart up. 36 plus 64 is 100, and the square root of 100 is 10.",
     },
     practice: {
-      starter:
-        "# Practice: Distance between two points\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -529,15 +523,14 @@ export default [
     title: "Percentage increase",
     objective: "Measure a change relative to its initial value.",
     intro: [],
-    what: "Percentage increase = ((final-initial)/initial)*100. The initial amount is the reference denominator. A negative answer represents a decrease; keep it rather than removing its sign. Initial inputs in this mission are nonzero, so the formula is defined.",
+    what: "Percentage change is the difference divided by the starting value, times 100. If the value went down, the answer is negative.",
     goal: "Show how much a value grew, as a percentage.",
     steps: [
       "Read the starting amount, then the final amount (decimals).",
       "Use `(final - initial) / initial * 100`. A drop gives a negative answer.",
       "Print `Percentage increase:` and the result with two decimals and a `%`.",
     ],
-    starter:
-      "# Measure a change relative to its initial value.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Think about which amount represents the starting point when measuring a relative change.",
       "A common mistake: Percentage change is relative to the starting amount.",
@@ -548,10 +541,10 @@ export default [
       stdout: "Percentage increase: -25.00%",
       inputs: ["200", "150"],
       explanation:
-        "The example falls from 200 to 150. The difference is -50, and dividing by the original 200 gives -0.25. Multiplying by 100 displays a decrease of -25.00%.",
+        "200 falls to 150, a difference of -50. Divided by 200 and times 100, that is -25%.",
     },
     practice: {
-      starter: "# Practice: Percentage increase\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -699,15 +692,14 @@ export default [
     objective:
       "Apply a radius-squared formula and display three decimal places.",
     intro: [],
-    what: "Use volume = pi * radius**2 * height, with pi = 3.14159 supplied as a variable. Radius is squared; height is multiplied once. The .3f format requests three digits after the decimal point. All measurements use the same length unit.",
+    what: "The volume of a cylinder is pi times the radius squared times the height. `radius ** 2` squares the radius, and `:.3f` shows three decimals.",
     goal: "Find the volume of a cylinder.",
     steps: [
       "Read the radius, then the height (decimals).",
       "Use `3.14159 * radius ** 2 * height`.",
       "Print `Volume:` and the result with three decimals.",
     ],
-    starter:
-      "# Apply a radius-squared formula and display three decimal places.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Distinguish the circular base area from the height when translating the volume formula.",
       "A common mistake: A squared radius differs from twice the radius.",
@@ -717,12 +709,10 @@ export default [
       code: '# Read radius and height.\n# Multiply pi by radius squared and height.\n# Display three decimal places.\nradius = float(input())\nheight = float(input())\npi = 3.14159\nvolume = pi * radius ** 2 * height\nprint(f"Volume: {volume:.3f}")',
       stdout: "Volume: 113.097",
       inputs: ["3", "4"],
-      explanation:
-        "The example radius is 3 and height is 4. Squaring the radius gives 9; multiplying 3.14159 by 9 and 4 gives 113.09724, displayed as 113.097.",
+      explanation: "3 squared is 9. Pi times 9 times 4 is about 113.097.",
     },
     practice: {
-      starter:
-        "# Practice: Volume of a cylinder\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -869,15 +859,14 @@ export default [
     title: "Hours and leftover minutes",
     objective: "Split an integer duration into a quotient and a remainder.",
     intro: [],
-    what: "hours = minutes // 60 counts complete hours. remaining = minutes % 60 keeps the part left over. Together hours*60 + remaining reconstruct the original duration. The required wording stays hours and minutes even when a value is one; grammatical branching is not needed.",
+    what: "`//` counts the full hours and `%` gives the minutes left over.",
     goal: "Turn a number of minutes into hours and minutes.",
     steps: [
       "Read the total minutes (a whole number).",
       "Use `// 60` for the full hours and `% 60` for the minutes left over.",
       "Print them like `2 hours and 15 minutes`.",
     ],
-    starter:
-      "# Split an integer duration into a quotient and a remainder.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A complete hour uses 60 minutes. The leftover amount must be smaller than 60.",
       "A common mistake: The leftover minutes are the remainder, not another quotient.",
@@ -887,12 +876,10 @@ export default [
       code: '# Read total minutes.\n# Calculate full hours and the remaining minutes.\n# Display both values.\nminutes = int(input())\nhours = minutes // 60\nremaining = minutes % 60\nprint(f"{hours} hours and {remaining} minutes")',
       stdout: "2 hours and 15 minutes",
       inputs: ["135"],
-      explanation:
-        "For 135 minutes, integer division by 60 gives two full hours. The remainder is 15. The final sentence combines both integer results without introducing a decision.",
+      explanation: "135 minutes holds 2 full hours, with 15 minutes left over.",
     },
     practice: {
-      starter:
-        "# Practice: Hours and leftover minutes\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1050,8 +1037,7 @@ export default [
       "Read one decimal number.",
       "Print it in scientific notation with two decimals, like `4.57e-06`.",
     ],
-    starter:
-      "# Display a float in scientific notation to two decimal places.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Scientific notation changes how the number is displayed, not the number read from input.",
       "A common mistake: Fixed decimal formatting can hide very small magnitudes.",
@@ -1065,8 +1051,7 @@ export default [
         "0.00001234 is 1.234 times ten to the power of -5, so it prints as `1.23e-05`.",
     },
     practice: {
-      starter:
-        "# Practice: Small numbers in scientific notation\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1205,17 +1190,16 @@ export default [
     id: 18,
     key: "numeric-calculations/scientific-product",
     slug: "scientific-product",
-    title: "Multiply across magnitudes",
+    title: "Multiply very big and small numbers",
     objective: "Multiply two floats and show six scientific decimal places.",
     intro: [],
-    what: "Python accepts inputs such as 1e20 and 3e15 as floats. Multiply the numeric values first, then format the product with .6e. Six digits follow the coefficient decimal point. Formatting each input before multiplying would turn the values into text.",
+    what: "You can type big numbers in a short form: `3e15` means 3 followed by 15 zeros. `:.6e` prints the answer in that form with six decimals.",
     goal: "Multiply two numbers and show the answer in scientific notation.",
     steps: [
       "Read two decimal numbers and multiply them.",
       "Print the answer in scientific notation with six decimals.",
     ],
-    starter:
-      "# Multiply two floats and show six scientific decimal places.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "First calculate a numeric product; then choose the scientific display format.",
       "A common mistake: Scientific notation changes display, not the multiplication operation.",
@@ -1225,12 +1209,10 @@ export default [
       code: '# Read two floats.\n# Multiply their numeric values.\n# Display the product with six scientific decimal places.\na = float(input())\nb = float(input())\nproduct = a * b\nprint(f"{product:.6e}")',
       stdout: "8.000000e-18",
       inputs: ["2e-10", "4e-8"],
-      explanation:
-        "The example inputs 2e-10 and 4e-8 multiply to 8e-18. The .6e specification displays six digits after the coefficient decimal point: 8.000000e-18.",
+      explanation: "2 times 4 is 8, and the powers -10 and -8 add up to -18.",
     },
     practice: {
-      starter:
-        "# Practice: Multiply across magnitudes\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

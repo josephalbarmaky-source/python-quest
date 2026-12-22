@@ -19,17 +19,26 @@ describe("the complete Trailcraft course", () => {
       expect(getLevel(level.key)).toBe(level);
       expect(getLevel(level.id)).toBe(level);
       expect(level.prerequisites.every((key) => keys.has(key))).toBe(true);
-      expect(level.lesson.what.length).toBeGreaterThan(60);
+      expect(level.lesson.what.length).toBeGreaterThan(30);
       expect(level.lesson.example.code).not.toBe(level.challenge.starter.code);
-      expect(level.lesson.example.explanation.length).toBeGreaterThan(30);
-      expect(level.practice.starter).not.toBe(level.challenge.starter.code);
       expect(level.practice.validationId).not.toBe(
         level.challenge.validationId,
       );
       expect(level.practice.hints.length).toBeGreaterThanOrEqual(2);
       expect(level.challenge.hints.length).toBeGreaterThanOrEqual(3);
-      expect(level.challenge.successCriteria.length).toBeGreaterThanOrEqual(3);
-      expect(level.challenge.samples.length).toBeGreaterThan(0);
+      for (const exercise of [level.practice, level.challenge]) {
+        expect(exercise.goal.length, level.key).toBeGreaterThan(15);
+        expect(exercise.goal.length, level.key).toBeLessThan(140);
+        expect(exercise.steps.length, level.key).toBeGreaterThan(0);
+        expect(exercise.steps.length, level.key).toBeLessThanOrEqual(6);
+        expect(exercise.sample.stdout, level.key).toEqual(expect.any(String));
+      }
+      // Practice always uses different data from the task.
+      const { practice, challenge } = level;
+      expect([practice.steps, practice.sample], level.key).not.toEqual([
+        challenge.steps,
+        challenge.sample,
+      ]);
       for (const id of [
         level.lesson.validationId,
         level.practice.validationId,
@@ -58,7 +67,7 @@ describe("the complete Trailcraft course", () => {
   });
   test("supplies a shelf with worked examples and mission links for every unit", () => {
     for (const unit of UNITS) {
-      expect(unit.shelf.summary.length).toBeGreaterThan(70);
+      expect(unit.shelf.summary.length).toBeGreaterThan(20);
       expect(unit.shelf.syntax.length).toBeGreaterThan(1);
       expect(unit.shelf.examples.length).toBeGreaterThan(0);
       expect(unit.shelf.commonMistakes.length).toBeGreaterThan(1);

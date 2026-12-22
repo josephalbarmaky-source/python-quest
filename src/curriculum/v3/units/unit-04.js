@@ -6,7 +6,7 @@ export default [
     title: "Follow a changing value",
     objective: "Trace a balance through three updates.",
     intro: [],
-    what: "An assignment evaluates its right side using the current values before replacing the name on the left. Keeping a running balance means each later statement sees the balance left by the earlier statement. Print each stage to make the sequence visible.",
+    what: "You can give a variable a new value at any time. `balance = balance + 10` takes the old value, adds 10, and stores the answer under the same name.",
     goal: "Change a balance three times and show it after each change.",
     steps: [
       "Start `balance` at `40`.",
@@ -14,8 +14,7 @@ export default [
       "Subtract `8` and print it.",
       "Double it and print it.",
     ],
-    starter:
-      "# Trace a balance through three updates.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Trace the balance after each update. Every later operation uses the most recently stored value.",
       "A common mistake: The withdrawal uses the current balance, not the original balance.",
@@ -34,8 +33,7 @@ export default [
         "Subtract `5` and print it.",
         "Double it and print it.",
       ],
-      starter:
-        "# Practice: Follow a changing value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -128,15 +126,14 @@ export default [
     title: "Labels without quoted variables",
     objective: "Combine a text label and a calculated value.",
     intro: ["C_STR", "C_NEWLINE_ESCAPE"],
-    what: "Text in quotes is copied literally. A variable name outside quotes supplies its stored value. str(value) creates text from a number; print can also receive a label and value separately. A newline escape \\n inside a string starts a new output line.",
+    what: "Text in quotes prints exactly as you typed it. A name without quotes prints its value. Put a comma between them to print both on one line.",
     goal: "Show how many tickets were bought and what they cost.",
     steps: [
       "Read the number of tickets (a whole number).",
       "Each ticket costs `6`. Work out the total.",
       "Print a `Tickets:` line, then a `Total:` line.",
     ],
-    starter:
-      "# Combine a text label and a calculated value.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the ticket count and calculated cost separate so each label reports the right quantity.",
       "A common mistake: A quoted name is literal text, so its value is never displayed.",
@@ -148,8 +145,7 @@ export default [
       inputs: ["3"],
     },
     practice: {
-      starter:
-        "# Practice: Labels without quoted variables\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -288,15 +284,14 @@ export default [
     title: "A carefully grouped average",
     objective: "Correct an expression by grouping the intended sum.",
     intro: [],
-    what: "Multiplication and division happen before addition and subtraction. To average two values, divide their entire sum by two. Trace the ungrouped expression on paper, then add parentheses around the sum. Parentheses express the intended calculation, not just decoration.",
+    what: "Python multiplies and divides before it adds. To average two numbers, put the sum in parentheses so it happens first.",
     goal: "Find the number halfway between two numbers.",
     steps: [
       "Read two decimals.",
-      "Add them first, then divide by 2. You need brackets for this.",
+      "Add them first, then divide by 2. Use parentheses for this.",
       "Print `Mean:` and the result with two decimals.",
     ],
-    starter:
-      "# Calculate the mean of two entered numbers.\n# Write your program below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The two values must contribute equally; group the sum before dividing.",
       "A common mistake: Only the second value is halved when the sum is not grouped.",
@@ -308,8 +303,7 @@ export default [
       inputs: ["2", "6"],
     },
     practice: {
-      starter:
-        "# Practice: A carefully grouped average\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -448,15 +442,14 @@ export default [
     title: "Trace text and numeric values",
     objective: "Convert entered digits before adding a fee.",
     intro: ["C_TYPE"],
-    what: 'The text "12" and the integer 12 are different values. input() always returns text. Convert at the boundary, then keep the calculation numeric until the display step. type(value) can help inspect a value while debugging; remove diagnostic output from the final answer.',
+    what: "`input()` always gives you text, even when you type a number. Wrap it in `int()` before you do maths with it.",
     goal: "Add a fixed fee to a price.",
     steps: [
       "Read the price as a whole number.",
       "Add a fee of `7`.",
       "Print `Pay:` and the total.",
     ],
-    starter:
-      "# Convert entered digits before adding a fee.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Convert the entered price before adding the fixed fee so the operation is numeric.",
       "A common mistake: The fee increases the payment.",
@@ -468,8 +461,7 @@ export default [
       inputs: ["30"],
     },
     practice: {
-      starter:
-        "# Practice: Trace text and numeric values\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -606,18 +598,17 @@ export default [
     id: 23,
     key: "foundations/swap",
     slug: "swap",
-    title: "Preserve a value before replacing it",
+    title: "Swap two values",
     objective: "Swap two stored values using a temporary variable.",
     intro: [],
-    what: "Reassigning a name loses its previous value unless another name still stores it. Save the first value in a temporary variable, move the second into the first, then restore the saved value into the second. This three-step sequence avoids tuples, which come later.",
+    what: "When you give a variable a new value, the old one is gone. To swap two values, first save one of them in a third variable.",
     goal: "Swap the values of two variables.",
     steps: [
       "Read text into `first`, then into `second`.",
       "Swap them. A third variable can hold one value while you do it.",
       "Print `first`, then `second`.",
     ],
-    starter:
-      "# Swap two stored values using a temporary variable.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Save one original value before overwriting it. The temporary name prevents losing that value.",
       "A common mistake: Overwriting both names with the same current value loses the original first value.",
@@ -629,8 +620,7 @@ export default [
       inputs: ["red", "blue"],
     },
     practice: {
-      starter:
-        "# Practice: Preserve a value before replacing it\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -765,15 +755,14 @@ export default [
     title: "Checkpoint: a small receipt",
     objective: "Combine typed input, a percentage fee, and a precise receipt.",
     intro: [],
-    what: "A receipt is a sequence of small calculations: subtotal = quantity*unit_price, fee = subtotal*fee_percent/100, total = subtotal+fee. Keep each intermediate value so you can compare it with a hand calculation. Format money only at display time.",
+    what: "Work out a receipt in small steps: the subtotal, then the fee, then the total. The fee is `subtotal * fee_percent / 100`.",
     goal: "Print a small receipt with a fee added.",
     steps: [
       "Read the quantity (whole number), the unit price (decimal) and the fee percent (decimal).",
       "The subtotal is quantity times price. The fee is `subtotal * percent / 100`.",
       "Print `Items:`, `Subtotal:`, `Fee:` and `Total:` on four lines. Show money with two decimals.",
     ],
-    starter:
-      "# Combine typed input, a percentage fee, and a precise receipt.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Compute the item subtotal before calculating a percentage fee on it.",
       "A common mistake: The displayed total must include the fee.",
@@ -785,8 +774,7 @@ export default [
       inputs: ["2", "12", "5"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a small receipt\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

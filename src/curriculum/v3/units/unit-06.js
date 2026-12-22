@@ -6,15 +6,14 @@ export default [
     title: "An optional message",
     objective: "Run a statement only when a condition is true.",
     intro: ["C_IF_ELSE"],
-    what: "An if statement ends with a colon. The following indented statements belong to it and run only when its condition is true. Code after the block runs either way. Four spaces make the block easy to see.",
+    what: "Code indented under `if` runs only when the condition is true. The line after it, with no indent, always runs.",
     goal: "Give a badge for a high score.",
     steps: [
       "Read the score (a whole number).",
       "If it is 80 or more, print `Badge earned`.",
       "Always print `Checked` at the end.",
     ],
-    starter:
-      "# Run a statement only when a condition is true.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Only the award message is conditional. The completion message belongs after the conditional block.",
       "A common mistake: The boundary score of eighty also earns the badge.",
@@ -26,7 +25,7 @@ export default [
       inputs: ["79"],
     },
     practice: {
-      starter: "# Practice: An optional message\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -178,14 +177,13 @@ export default [
     title: "Choose one of two paths",
     objective: "Use if and else for complementary outcomes.",
     intro: [],
-    what: "else has no condition: it handles every case where the if condition was false. Align else with if. Exactly one branch runs, so the program produces one classification even at a boundary.",
+    what: "`else` runs when the `if` condition is false. Exactly one of the two blocks runs.",
     goal: "Say whether someone is an adult or a junior.",
     steps: [
       "Read the age (a whole number).",
       "Print `adult` if it is 18 or more. Otherwise print `junior`.",
     ],
-    starter:
-      "# Use if and else for complementary outcomes.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Choose one branch for the adult threshold and a second branch for every remaining age.",
       "A common mistake: The adult branch begins at eighteen.",
@@ -197,8 +195,7 @@ export default [
       inputs: ["17"],
     },
     practice: {
-      starter:
-        "# Practice: Choose one of two paths\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -350,14 +347,13 @@ export default [
     title: "Ordered score categories",
     objective: "Use elif to test a second condition only when needed.",
     intro: ["C_ELIF"],
-    what: "An if/elif/else chain is checked from top to bottom. Once a condition succeeds, later branches are skipped. Put the highest threshold first when categories overlap, or high values may be captured by a lower category.",
+    what: "Python checks `if`, then each `elif`, from top to bottom, and stops at the first one that is true. Put the highest score first.",
     goal: "Turn a score into a word.",
     steps: [
       "Read the score (a whole number).",
       "Print `excellent` for 90 or more, `pass` for 60 or more, or `retry` for anything lower.",
     ],
-    starter:
-      "# Use elif to test a second condition only when needed.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Order the thresholds from highest to lowest so a high score cannot be captured by a lower band first.",
       "A common mistake: The top branch must not swallow the middle category.",
@@ -369,8 +365,7 @@ export default [
       inputs: ["60"],
     },
     practice: {
-      starter:
-        "# Practice: Ordered score categories\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -523,15 +518,14 @@ export default [
     title: "A conditional discount",
     objective: "Calculate a price using a branch-specific rate.",
     intro: [],
-    what: "A decision can assign a value that later code uses. Set discount in both branches, then calculate the payable amount once after the decision. This avoids repeating shared output and makes it clear that every path provides a value.",
+    what: "Use `if` and `else` to choose a value, then use that value once after them. Both blocks must set it.",
     goal: "Give 10% off big orders.",
     steps: [
       "Read the order total (a decimal).",
       "Take 10% off if it is 100 or more.",
       "Print `Pay:` and the amount with two decimals.",
     ],
-    starter:
-      "# Calculate a price using a branch-specific rate.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Decide the discount from the subtotal, then calculate one final payment outside the branch.",
       "A common mistake: A discount reduces the amount due.",
@@ -543,8 +537,7 @@ export default [
       inputs: ["80"],
     },
     practice: {
-      starter:
-        "# Practice: A conditional discount\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -694,18 +687,17 @@ export default [
     id: 36,
     key: "decisions/nested",
     slug: "nested",
-    title: "Check the outer rule first",
+    title: "A question inside a question",
     objective: "Nest one decision inside another.",
     intro: [],
-    what: "Indentation can place a decision inside another branch. The inner condition is checked only after the outer condition succeeds. Use nesting when a second question matters only for a particular first answer.",
+    what: "You can put an `if` inside another `if`. The inner question is asked only when the outer one is true.",
     goal: "Decide what to show a club member.",
     steps: [
       "Read the membership answer, then the points (a whole number).",
       "If membership is not `yes`, print `join`.",
       "Otherwise print `reward` for 50 points or more, or `collect` for fewer.",
     ],
-    starter:
-      "# Nest one decision inside another.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check membership before examining points; points only matter for members.",
       "A common mistake: The inner reward boundary includes fifty points.",
@@ -717,8 +709,7 @@ export default [
       inputs: ["yes", "20"],
     },
     practice: {
-      starter:
-        "# Practice: Check the outer rule first\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -866,14 +857,13 @@ export default [
     title: "Even or odd",
     objective: "Use a remainder inside a decision.",
     intro: [],
-    what: "For an integer, number % 2 is zero exactly when it is even. Combine the remainder expression with == 0. This also handles zero and negative integers because evenness depends on divisibility, not magnitude.",
+    what: "`number % 2` is what is left after dividing by 2. An even number leaves 0.",
     goal: "Say whether a number is even or odd.",
     steps: [
       "Read a whole number.",
       "Print `even` if dividing by 2 leaves nothing over. Otherwise print `odd`.",
     ],
-    starter:
-      "# Use a remainder inside a decision.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A whole number’s remainder after division by two distinguishes the two categories.",
       "A common mistake: That condition swaps the classifications.",
@@ -885,7 +875,7 @@ export default [
       inputs: ["7"],
     },
     practice: {
-      starter: "# Practice: Even or odd\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1038,15 +1028,14 @@ export default [
     title: "Choose the larger measurement",
     objective: "Compare two values and preserve ties.",
     intro: [],
-    what: "A two-way choice can store one of two values. Use the same output step after the branch. When the values tie, either input has the same numeric result, so no extra tie branch is required here.",
+    what: "Use `if` and `else` to store the bigger of two numbers in one variable, then print it.",
     goal: "Find the larger of two numbers.",
     steps: [
       "Read two decimals.",
       "Pick the larger one. If they are equal, either is fine.",
       "Print `Larger:` and the number with one decimal.",
     ],
-    starter:
-      "# Compare two values and preserve ties.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Choose and store one of the two entered values before formatting the result.",
       "A common mistake: Reversing the comparison selects the smaller value.",
@@ -1058,8 +1047,7 @@ export default [
       inputs: ["9", "4"],
     },
     practice: {
-      starter:
-        "# Practice: Choose the larger measurement\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1209,18 +1197,17 @@ export default [
     id: 39,
     key: "decisions/safe-division",
     slug: "safe-division",
-    title: "Guard a calculation",
+    title: "Avoid dividing by zero",
     objective: "Avoid division by zero with an explicit branch.",
     intro: [],
-    what: "Check a denominator before dividing. If it is zero, display a clear message and skip the division. Otherwise calculate normally. Put the risky operation inside the safe branch so it cannot execute on the zero path.",
+    what: "Python cannot divide by zero, so check the number first. If it is zero, print a message. If not, divide.",
     goal: "Divide two numbers safely.",
     steps: [
       "Read two decimals: the top, then the bottom.",
       "If the bottom is 0, print `Cannot divide`.",
       "Otherwise print the answer with two decimals.",
     ],
-    starter:
-      "# Avoid division by zero with an explicit branch.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check the denominator before performing a division that could fail.",
       "A common mistake: The denominator determines whether division is defined.",
@@ -1232,7 +1219,7 @@ export default [
       inputs: ["9", "2"],
     },
     practice: {
-      starter: "# Practice: Guard a calculation\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1386,15 +1373,14 @@ export default [
     objective:
       "Combine categories, a free-delivery threshold and formatted totals.",
     intro: [],
-    what: "Start by classifying the destination, then apply an override for a sufficiently large order. The order matters: compute the normal fee first, then replace it with zero when the free-delivery rule applies. Finally add the selected fee to the subtotal.",
+    what: "Set the normal delivery price first. After that, a second `if` can change it to 0 for a big order.",
     goal: "Work out the delivery cost of an order.",
     steps: [
       "Read the destination (`local` or `remote`), then the order total (a decimal).",
       "Delivery is `5` for local and `12` for remote. It is free when the order is 100 or more.",
       "Print `Delivery:` and `Total:` (order plus delivery) with two decimals.",
     ],
-    starter:
-      "# Combine categories, a free-delivery threshold and formatted totals.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Choose a destination charge, then consider whether the order qualifies for free delivery.",
       "A common mistake: Exactly one hundred qualifies for free delivery.",
@@ -1406,8 +1392,7 @@ export default [
       inputs: ["local", "40"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a delivery quote\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

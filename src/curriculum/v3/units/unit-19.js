@@ -3,10 +3,10 @@ export default [
     id: 153,
     key: "project/amount-parser",
     slug: "amount-parser",
-    title: "Project 1: trustworthy amounts",
+    title: "Project 1: check an amount",
     objective: "Create a reusable amount parser with explicit validity.",
     intro: [],
-    what: "The journal accepts nonnegative decimal amounts. Returning a validity flag alongside the number distinguishes a valid zero from rejected data. Handle conversion failure first, then reject negative values. For this project inputs are ordinary finite decimal text, not nan or infinity.",
+    what: "You will now build an expense journal in eight steps. Step one is a function that checks an amount. It returns True and the number, or False and 0.",
     goal: "Project step 1: check that an amount is usable.",
     steps: [
       "Define `parse_amount(text)`. Return `(True, amount)` for a number that is 0 or more.",
@@ -14,8 +14,7 @@ export default [
       "Read some text and call the function.",
       "Print the `True` or `False`, then the amount with two decimals.",
     ],
-    starter:
-      "# Create a reusable amount parser with explicit validity.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Handle conversion failure and negative amounts as separate rejection reasons; zero is valid.",
       "A common mistake: Zero is a valid nonnegative amount.",
@@ -27,8 +26,7 @@ export default [
       inputs: ["bad"],
     },
     practice: {
-      starter:
-        "# Practice: Project 1: trustworthy amounts\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -410,10 +408,10 @@ export default [
     id: 154,
     key: "project/row-parser",
     slug: "row-parser",
-    title: "Project 2: a clean expense record",
+    title: "Project 2: read one expense",
     objective: "Build a row parser on the tested amount helper.",
     intro: [],
-    what: "Reuse parse_amount instead of duplicating its validation rules. The row parser checks two fields, strips and lowercases the category, rejects an empty category, and returns a dictionary only when the amount is valid. One helper owns each responsibility.",
+    what: "Turn one line into a record. Use `parse_amount` from the last step instead of writing the same check again.",
     goal: "Project step 2: turn one line into an expense.",
     steps: [
       "Keep your `parse_amount` function and remove the old printing.",
@@ -421,8 +419,7 @@ export default [
       "Return `{}` if there are not two parts, the category is empty or the amount is not usable.",
       "Read one line. Print it like `food: 4.00`, or print `Rejected`.",
     ],
-    starter:
-      "# Build a row parser on the tested amount helper.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Validate field count and category text before combining a cleaned category with the amount helper’s result.",
       "A common mistake: Categories must be normalised before grouping.",
@@ -441,8 +438,7 @@ export default [
         "Return `{}` if there are not two parts, the category is empty or the amount is not usable.",
         "Read one line. Print it like `food: 4.00`, or print `Rejected`.",
       ],
-      starter:
-        "# Practice: Project 2: a clean expense record\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -821,10 +817,10 @@ export default [
     id: 155,
     key: "project/batch-parser",
     slug: "batch-parser",
-    title: "Project 3: an auditable batch",
+    title: "Project 3: read many expenses",
     objective: "Collect accepted records and count rejected nonblank rows.",
     intro: [],
-    what: "Reuse the row parser inside a batch function. Blank lines are ignored; nonblank rejected rows increase the rejection count. Return both the accepted-record list and the rejection count so later stages can report complete coverage without rereading the source.",
+    what: "Use `parse_expense` on every line. Return the good records and the number of bad lines.",
     goal: "Project step 3: handle many lines at once.",
     steps: [
       "Keep your functions and remove the old printing.",
@@ -832,8 +828,7 @@ export default [
       'Call it with `["food,4", "bad", "gear,12", " "]`.',
       "Print `Accepted:` and `Rejected:` with the counts.",
     ],
-    starter:
-      "# Collect accepted records and count rejected nonblank rows.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Ignore blank rows without counting them as rejects. A nonblank invalid row increments the rejection count.",
       "A common mistake: Rejected nonblank rows must be counted.",
@@ -852,8 +847,7 @@ export default [
         'Call it with `["travel,3", "food,2", "oops", "gear,5"]`.',
         "Print `Accepted:` and `Rejected:` with the counts.",
       ],
-      starter:
-        "# Practice: Project 3: an auditable batch\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1121,7 +1115,7 @@ export default [
     title: "Project 4: category totals",
     objective: "Summarise accepted records without changing them.",
     intro: [],
-    what: "The grouping function accepts already-validated records, so it does not need to repeat parsing. Add each amount to its category total and return the totals dictionary. This clean boundary makes the function reusable and keeps rejected data out of arithmetic.",
+    what: "Add up the amounts for each category in a dictionary. The records are already checked, so you do not check them again.",
     goal: "Project step 4: add up each category.",
     steps: [
       "Keep your functions and remove the old printing.",
@@ -1129,8 +1123,7 @@ export default [
       'Use it on the lines `["food,4", "gear,12", "food,6"]`.',
       "Print each category like `food: 10.00`.",
     ],
-    starter:
-      "# Summarise accepted records without changing them.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Group accepted records without changing their order; repeated categories share one accumulated total.",
       "A common mistake: A repeated category contributes to its existing total.",
@@ -1149,8 +1142,7 @@ export default [
         'Use it on the lines `["travel,3", "food,7", "travel,5"]`.',
         "Print each category like `food: 10.00`.",
       ],
-      starter:
-        "# Practice: Project 4: category totals\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1459,10 +1451,10 @@ export default [
     id: 157,
     key: "project/file-reader",
     slug: "file-reader",
-    title: "Project 5: read a source file",
+    title: "Project 5: read a file",
     objective: "Connect the batch parser to virtual file input.",
     intro: [],
-    what: "The reader has one job: return file lines. Parsing remains in parse_batch, and reporting stays in the main program. This separation lets the same parsers work with test lists or files and makes a file-loading problem distinct from a data-validation problem.",
+    what: "Add a small function that opens a file and returns its lines. The functions you already have do the rest.",
     goal: "Project step 5: read the expenses from a file.",
     steps: [
       "Keep your functions and remove the old printing.",
@@ -1470,8 +1462,7 @@ export default [
       "Read `expenses.txt` and pass its lines to `parse_batch`.",
       "Print `Accepted:`, `Rejected:` and then each category like `food: 10.00`.",
     ],
-    starter:
-      "# Connect the batch parser to virtual file input.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep file reading separate from parsing so the same parsers work with lists and files.",
       "A common mistake: The reader must retain actual source lines.",
@@ -1490,8 +1481,7 @@ export default [
         "Read `demo.txt` and pass its lines to `parse_batch`.",
         "Print `Accepted:`, `Rejected:` and then each category like `food: 10.00`.",
       ],
-      starter:
-        "# Practice: Project 5: read a source file\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1817,7 +1807,7 @@ export default [
     title: "Project 6: a journal object",
     objective: "Let an object own accepted records and calculate their total.",
     intro: [],
-    what: "An object is useful when state and operations belong together. Each Journal owns its own record list, add(record) retains one accepted record, and total() calculates the sum of amounts. Parsing remains outside the object so its data contract stays clear.",
+    what: "Make a `Journal` object that keeps its own list of records. `add` stores a record and `total` adds up the amounts.",
     goal: "Project step 6: keep the expenses in an object.",
     steps: [
       "Keep your functions and remove the old printing.",
@@ -1825,8 +1815,7 @@ export default [
       'Add the good expenses from `["food,4", "gear,12", "food,6"]` to one journal.',
       "Print `Entries:` and the count, then `Total:` with two decimals.",
     ],
-    starter:
-      "# Let an object own accepted records and calculate their total.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep each journal’s record list independent and calculate its total from the records currently stored.",
       "A common mistake: The journal must retain earlier accepted records.",
@@ -1845,8 +1834,7 @@ export default [
         'Add the good expenses from `["travel,3", "food,8"]` to one journal.',
         "Print `Entries:` and the count, then `Total:` with two decimals.",
       ],
-      starter:
-        "# Practice: Project 6: a journal object\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2188,10 +2176,10 @@ export default [
     id: 159,
     key: "project/report-builder",
     slug: "report-builder",
-    title: "Project 7: a repeatable report",
+    title: "Project 7: the report",
     objective: "Return a report string that can be displayed or saved.",
     intro: [],
-    what: "Build one report string from the validated data and rejection count. Returning the text lets display and file writing share the same exact content. Include accepted count, rejected count, grouped totals and grand total, with a newline after every line.",
+    what: "Build the whole report as one piece of text and return it. You can then print it or save it.",
     goal: "Project step 7: build the whole report as text.",
     steps: [
       "Keep your code and remove the old printing.",
@@ -2199,8 +2187,7 @@ export default [
       'Use it on the lines `["food,4", "gear,12", "food,6", "bad"]`.',
       "Print the report. Show totals with two decimals.",
     ],
-    starter:
-      "# Return a report string that can be displayed or saved.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep report construction separate from printing. A returned string can later be saved or displayed.",
       "A common mistake: The rejection count is distinct from accepted-record count.",
@@ -2220,8 +2207,7 @@ export default [
         'Use it on the lines `["travel,3", "food,7", "travel,5"]`.',
         "Print the report. Show totals with two decimals.",
       ],
-      starter:
-        "# Practice: Project 7: a repeatable report\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2622,11 +2608,11 @@ export default [
     id: 160,
     key: "project/complete-journal",
     slug: "complete-journal",
-    title: "Project 8: the complete expense journal",
+    title: "Project 8: the finished journal",
     objective:
       "Deliver a validated file import and a saved, repeatable report.",
     intro: [],
-    what: "The final workflow composes the tested pieces: read rows, parse the batch, build the report, replace the destination, then display it. Keep expenses.txt unchanged. Running again should produce the same report, which is why report.txt uses w mode rather than append.",
+    what: "Connect all your functions: read the file, check the lines, build the report, save it and print it.",
     goal: "Project step 8: finish your expense journal.",
     steps: [
       "Keep your code and remove the old printing.",
@@ -2634,8 +2620,7 @@ export default [
       "Build the report with `make_report`.",
       "Save it in `report.txt`, replacing any old one, and print it.",
     ],
-    starter:
-      "# Deliver a validated file import and a saved, repeatable report.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Connect the helpers in stages: read, parse, report, save. Use the same report for the file and final display.",
       "A common mistake: The requested destination is report.txt.",
@@ -2655,8 +2640,7 @@ export default [
         "Build the report with `make_report`.",
         "Save it in `report.txt`, replacing any old one, and print it.",
       ],
-      starter:
-        "# Practice: Project 8: the complete expense journal\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

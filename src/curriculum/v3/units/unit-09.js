@@ -6,14 +6,13 @@ export default [
     title: "Keep values together",
     objective: "Create and display one ordered list.",
     intro: ["C_LIST_LITERAL"],
-    what: "Square brackets create a list. Commas separate its items, and the order is preserved. A list lets one name refer to several related values. Printing the list displays its brackets and quoted text items; printing each item separately is a later step.",
+    what: "Square brackets make a list. Put commas between the items. One name can then hold many values in order.",
     goal: "Make a list and print it.",
     steps: [
       'Store `"water"`, `"map"` and `"torch"` in a list called `supplies`.',
       "Print the list.",
     ],
-    starter:
-      "# Create and display one ordered list.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A list stores ordered text values. Store the collection before displaying it.",
       "A common mistake: List order is part of the requested data.",
@@ -30,8 +29,7 @@ export default [
         'Store `"tent"`, `"food"` and `"coat"` in a list called `supplies`.',
         "Print the list.",
       ],
-      starter:
-        "# Practice: Keep values together\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -146,14 +144,13 @@ export default [
     title: "How many items?",
     objective: "Use len to count the items in a list.",
     intro: ["C_LEN"],
-    what: "len(items) returns the number of items, not the largest index and not the length of the text inside each item. An empty list has length zero. Keep the count derived from the collection so it changes automatically when the data changes.",
+    what: "`len(items)` counts the items in a list.",
     goal: "Count the items in a list.",
     steps: [
       'Make a list of `"rope"`, `"map"`, `"water"` and `"coat"`.',
       "Print `Count:` and how many items it has.",
     ],
-    starter:
-      "# Use len to count the items in a list.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Ask the collection for its current size instead of typing a known count into the output.",
       "A common mistake: Length counts all items rather than reporting the last index.",
@@ -170,7 +167,7 @@ export default [
         'Make a list of `"food"` and `"tent"`.',
         "Print `Count:` and how many items it has.",
       ],
-      starter: "# Practice: How many items?\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -286,14 +283,13 @@ export default [
     title: "Pick a list position",
     objective: "Read items using zero-based indexing.",
     intro: ["C_LIST_INDEX"],
-    what: "items[0] selects the first item. For a list of four values, the valid nonnegative indices are 0, 1, 2, 3. Calculate len(items)-1 when you need the final valid index without fixing a particular list length.",
+    what: "Each list item has a position, and the first position is 0. The last one is `len(route) - 1`.",
     goal: "Get the first and last items of a list.",
     steps: [
       'Make a list of `"gate"`, `"bridge"`, `"forest"` and `"summit"`.',
       "Print the first item, then the last item, on separate lines.",
     ],
-    starter:
-      "# Read items using zero-based indexing.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Indexing starts at zero. Work out the last valid position from the collection’s length.",
       "A common mistake: Index one selects the second item, not the first.",
@@ -310,8 +306,7 @@ export default [
         'Make a list of `"home"`, `"river"`, `"hill"` and `"camp"`.',
         "Print the first item, then the last item, on separate lines.",
       ],
-      starter:
-        "# Practice: Pick a list position\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -425,18 +420,17 @@ export default [
     id: 60,
     key: "lists/update",
     slug: "update",
-    title: "Replace an item in place",
+    title: "Replace an item",
     objective: "Assign a new value to one list position.",
     intro: ["C_LIST_UPDATE"],
-    what: "A subscript can appear on the left of an assignment to replace a single item. Other positions keep their existing values. The index must already exist; replacing an item does not change the list length.",
+    what: '`items[1] = "new"` replaces the item at position 1. The other items stay the same.',
     goal: "Swap an old item in a list for a new one.",
     steps: [
       'Make a list of `"water"`, `"old map"` and `"torch"`.',
       'Change the second item to `"new map"`.',
       "Print the list, then its length.",
     ],
-    starter:
-      "# Assign a new value to one list position.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Change a single indexed element; the collection should keep the same number of items.",
       "A common mistake: The map is at index one; replacing index zero changes the wrong item.",
@@ -454,8 +448,7 @@ export default [
         'Change the second item to `"warm coat"`.',
         "Print the list, then its length.",
       ],
-      starter:
-        "# Practice: Replace an item in place\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -578,15 +571,14 @@ export default [
     title: "Add to the end",
     objective: "Append one new item without replacing existing data.",
     intro: ["C_LIST_APPEND"],
-    what: "items.append(value) adds value after the current last item and changes the existing list. It does not return the updated list. Call append as a statement, then print the list separately. The length increases by one.",
+    what: "`items.append(value)` adds a value to the end of the list. It changes the list itself, so write it on its own line.",
     goal: "Add an item to the end of a list.",
     steps: [
       'Make a list of `"map"` and `"water"`.',
       "Read one item and add it to the end.",
       "Print the list, then its length.",
     ],
-    starter:
-      "# Append one new item without replacing existing data.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Read the new item before appending it, then inspect the changed collection.",
       "A common mistake: Quote marks would append the word item instead of the entered value.",
@@ -598,7 +590,7 @@ export default [
       inputs: ["rope"],
     },
     practice: {
-      starter: "# Practice: Add to the end\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -766,15 +758,14 @@ export default [
     title: "Visit the actual items",
     objective: "Loop directly over list values.",
     intro: ["F_LIST_ITERATION"],
-    what: "for item in items assigns each list value to item in turn. This avoids indexing when you only need the values. The original ordering remains intact. Put the display inside the loop and the summary outside it.",
+    what: "`for item in items` goes through a list one item at a time. You do not need positions.",
     goal: "Go through a list one item at a time.",
     steps: [
       'Make a list of `"north"`, `"east"` and `"camp"`.',
       "Print each item on its own line with a loop.",
       "Print `Stops:` and how many there are.",
     ],
-    starter:
-      "# Loop directly over list values.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Inside the loop, display the current stop. The summary belongs after iteration finishes.",
       "A common mistake: Inside the loop, display the current item rather than the entire list.",
@@ -792,8 +783,7 @@ export default [
         "Print each item on its own line with a loop.",
         "Print `Stops:` and how many there are.",
       ],
-      starter:
-        "# Practice: Visit the actual items\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -920,18 +910,17 @@ export default [
     id: 63,
     key: "lists/list-total",
     slug: "list-total",
-    title: "Summarise numeric items",
+    title: "Total and average of a list",
     objective: "Add list values with an accumulator.",
     intro: [],
-    what: "An accumulator works with a list just as it works with a range. Initialise total once, then add each item in the iteration. Derive the count with len so the summary stays tied to the actual data.",
+    what: "Start `total` at 0 and add each item in a loop. Divide by `len(readings)` to get the average.",
     goal: "Find the total and average of a list of numbers.",
     steps: [
       "Make a list of `4`, `7`, `3` and `6`.",
       "Add up the numbers with a loop and print `Total:` and the sum.",
       "Print `Average:` and the average with two decimals.",
     ],
-    starter:
-      "# Add list values with an accumulator.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Start a total before the loop and update it once per reading. Calculate the average afterwards.",
       "A common mistake: Assigning the latest reading loses the running sum.",
@@ -949,8 +938,7 @@ export default [
         "Add up the numbers with a loop and print `Total:` and the sum.",
         "Print `Average:` and the average with two decimals.",
       ],
-      starter:
-        "# Practice: Summarise numeric items\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1080,15 +1068,14 @@ export default [
     title: "Build a filtered list",
     objective: "Append selected values into a new list.",
     intro: [],
-    what: "Begin with an empty result list. Visit every original value, test the selection rule, and append only the values that pass. Leave the original list intact so you can compare input and output. The result preserves encounter order.",
+    what: "Start with an empty list, `[]`. Go through the values and append only the ones that pass your check.",
     goal: "Copy only the bigger numbers into a new list.",
     steps: [
       "Make a list of `3`, `8`, `1`, `10` and `5`.",
       "Build a new list with only the numbers that are 5 or more.",
       "Print the new list, then the original list.",
     ],
-    starter:
-      "# Append selected values into a new list.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Create a new result list so selecting items does not overwrite the original data.",
       "A common mistake: The filter includes the boundary value five.",
@@ -1106,8 +1093,7 @@ export default [
         "Build a new list with only the numbers that are 5 or more.",
         "Print the new list, then the original list.",
       ],
-      starter:
-        "# Practice: Build a filtered list\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1237,15 +1223,14 @@ export default [
     title: "Remember whether an item was found",
     objective: "Use a Boolean flag across a complete search.",
     intro: [],
-    what: "Set found=False before searching. When a matching item appears, set found=True and keep it true. Do not reset it on later nonmatching items. This pattern records whether any item matched even without an early exit.",
+    what: "Start with `found = False`. When you see a match, set it to `True`. Leave it alone when an item does not match.",
     goal: "Check whether an item is in a list.",
     steps: [
       'Make a list of `"rope"`, `"map"` and `"water"`.',
       "Read one item and look for it in the list.",
       "Print `Found:` and `True` or `False`.",
     ],
-    starter:
-      "# Use a Boolean flag across a complete search.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Start with no match found; once a matching item appears, retain that knowledge.",
       "A common mistake: A successful comparison must record that a match was found.",
@@ -1257,8 +1242,7 @@ export default [
       inputs: ["rope"],
     },
     practice: {
-      starter:
-        "# Practice: Remember whether an item was found\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1427,15 +1411,14 @@ export default [
     title: "Checkpoint: a packing report",
     objective: "Create a list from input and report its ordered contents.",
     intro: [],
-    what: "A list can collect a bounded number of input lines before they are displayed. Read count first, append each item, then use a separate loop for the report. Separating collection from reporting makes both phases easier to check.",
+    what: "Use one loop to read items into a list and a second loop to print them.",
     goal: "Read a packing list and print it back.",
     steps: [
       "Read how many items there are (a whole number), then read each item.",
       "Print `Packed:` and the number of items.",
       "Print each item on its own line, in the same order.",
     ],
-    starter:
-      "# Create a list from input and report its ordered contents.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "First collect the requested number of entries, then report from the completed list.",
       "A common mistake: Every entered item must be collected before the report.",
@@ -1447,8 +1430,7 @@ export default [
       inputs: ["1", "coat"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a packing report\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

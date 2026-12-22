@@ -39,28 +39,44 @@ test("Home offers an honest fresh learning dashboard and real navigation", () =>
     onPage,
     now: "2026-09-25T10:00:00.000Z",
   });
-  expect(host.textContent).toContain("Welcome to Trailcraft");
-  expect(host.textContent).toContain("Your learning streak");
-  expect(host.textContent).toContain("Recent activity");
-  expect(host.textContent).toContain("Your activity starts here");
+  expect(host.textContent).toContain("Trailcraft");
+  expect(host.textContent).toContain("0 / 160");
+  expect(host.textContent).toContain("Pass one practice or task to start");
+  expect(host.textContent).toContain("Missions you finish will show up here.");
   host.querySelector('[data-action="continue-learning"]').click();
   expect(onLesson).toHaveBeenCalledWith(1);
   host.querySelector('[data-destination="trail"]').click();
   expect(onPage).toHaveBeenCalledWith("trail");
 });
 
-test("Learn presents a runnable worked example instead of a prefilled exercise editor", () => {
+test("the Example tab shows the example read-only, and Practice opens an empty file", () => {
   const e = mount();
-  expect(e.editorMount.hidden).toBe(true);
-  expect(e.exampleCode.hidden).toBe(false);
-  expect(e.exampleCode.textContent).toBe(getLevel(1).lesson.example.code);
-  expect(e.runButton.textContent).toBe("Run example");
-  expect(e.editorTitle.textContent).toContain("Worked example");
+  const code = () => e.editorMount.querySelector(".cm-content");
+  expect(code().textContent.replaceAll("\n", "")).toBe(
+    getLevel(1).lesson.example.code.replaceAll("\n", ""),
+  );
+  expect(code().getAttribute("contenteditable")).toBe("false");
+  expect(e.runButton.textContent).toBe("Run");
   e.stageNav.querySelector('[data-stage="practice"]').click();
-  expect(e.editorMount.hidden).toBe(false);
-  expect(e.exampleCode.hidden).toBe(true);
-  expect(e.editorContext.textContent).toContain("Write your code");
-  expect(e.runButton.textContent).toBe("Run code");
+  expect(code().getAttribute("contenteditable")).toBe("true");
+  expect(code().textContent).toContain("Write your code here.");
+  expect(e.lessonHost.textContent).toContain(getLevel(1).practice.goal);
+});
+
+test("mission, code, output and chat share one screen", () => {
+  const e = mount({ currentStage: "task" });
+  for (const part of [
+    e.lessonHost,
+    e.editorMount,
+    e.expectedColumn,
+    e.outputColumn,
+    e.chatHost,
+  ])
+    expect(e.levelShell.contains(part)).toBe(true);
+  expect(e.expectedColumn.textContent).toContain(
+    getLevel(1).challenge.sample.stdout.trim(),
+  );
+  expect(e.lessonHost.textContent).toContain(getLevel(1).challenge.goal);
 });
 
 test("Home navigation preserves the same editor and saved empty exercise", () => {
@@ -87,13 +103,11 @@ test("an ordinary visit opens Home while explicit lesson links still open the le
   });
   expect(active.getState().currentPage).toBe("home");
   expect(document.querySelector(".page-home")).not.toBeNull();
-  expect(document.querySelector(".onboarding-card").hidden).toBe(true);
   document.querySelector('[data-action="continue-learning"]').click();
   expect(active.getState().currentPage).toBe("learn");
   expect(active.getState().onboardingComplete).toBe(true);
-  expect(document.querySelector(".onboarding-card").hidden).toBe(true);
   expect(document.querySelector("#editor-region").textContent).toContain(
-    "Worked example",
+    "example.py",
   );
 });
 

@@ -3,18 +3,17 @@ export default [
     id: 103,
     key: "safe-input/conversion-error",
     slug: "conversion-error",
-    title: "Catch a failed conversion",
+    title: "When text is not a number",
     objective: "Handle ValueError when text is not an integer.",
     intro: ["C_TRY_EXCEPT", "C_VALUE_ERROR"],
-    what: "A conversion can fail before the next statement runs. Put that conversion in a try block and catch ValueError in an except block. The handler runs only when that specific failure occurs; a valid value follows the normal path.",
+    what: '`int("hello")` causes a ValueError. Put the risky line under `try`, and say what to do about the error under `except ValueError`.',
     goal: "Handle text that is not a number.",
     steps: [
       "Read some text and try to turn it into a whole number.",
       "If it works, print `Number:` and the number.",
       "If it fails, print `Invalid integer`.",
     ],
-    starter:
-      "# Handle ValueError when text is not an integer.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Limit the conversion to the protected operation and handle the matching conversion exception.",
       "A common mistake: A decimal string must not be accepted as an integer.",
@@ -26,8 +25,7 @@ export default [
       inputs: ["word"],
     },
     practice: {
-      starter:
-        "# Practice: Catch a failed conversion\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -209,18 +207,17 @@ export default [
     id: 104,
     key: "safe-input/zero-error",
     slug: "zero-error",
-    title: "Catch a zero denominator",
+    title: "When you divide by zero",
     objective: "Handle ZeroDivisionError separately from normal division.",
     intro: ["C_ZERO_DIVISION_ERROR"],
-    what: "A division can raise ZeroDivisionError. Place the risky division in try and give that exception a specific handler. This is an alternative to checking the denominator first; both approaches can be useful when the failure is clearly defined.",
+    what: "Dividing by zero causes a ZeroDivisionError. Catch it with `except ZeroDivisionError` and print a message.",
     goal: "Handle a division by zero.",
     steps: [
       "Read two decimals.",
       "Try to divide the first by the second and print the answer with two decimals.",
       "If the second is zero, print `Cannot divide`.",
     ],
-    starter:
-      "# Handle ZeroDivisionError separately from normal division.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep valid numeric input conversion separate from the operation that can divide by zero.",
       "A common mistake: The input order defines the numerator and denominator.",
@@ -232,8 +229,7 @@ export default [
       inputs: ["3", "0"],
     },
     practice: {
-      starter:
-        "# Practice: Catch a zero denominator\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -421,17 +417,16 @@ export default [
     id: 105,
     key: "safe-input/fallback",
     slug: "fallback",
-    title: "A conversion helper with a fallback",
+    title: "A safe number function",
     objective: "Return a documented fallback from a safe conversion function.",
     intro: [],
-    what: "A helper can centralise one expected failure. Catch ValueError around conversion and return a documented fallback. The caller should know that a fallback does not prove the input was valid; this mission chooses a nonnegative count and uses zero for invalid text.",
+    what: "A function can try to convert text and return 0 when that does not work. The rest of your program stays simple.",
     goal: "Write a function that never crashes on bad text.",
     steps: [
       "Define `safe_count(text)`. Return the text as a whole number, or `0` if that fails.",
       "Read some text and print `Count:` and the function's result.",
     ],
-    starter:
-      "# Return a documented fallback from a safe conversion function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A fallback value lets both success and failure paths return a usable count.",
       "A common mistake: The documented fallback is zero.",
@@ -443,8 +438,7 @@ export default [
       inputs: ["abc"],
     },
     practice: {
-      starter:
-        "# Practice: A conversion helper with a fallback\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -677,18 +671,17 @@ export default [
     id: 106,
     key: "safe-input/retry-type",
     slug: "retry-type",
-    title: "Retry until conversion succeeds",
+    title: "Ask until it is a number",
     objective: "Keep asking after a ValueError without losing a valid result.",
     intro: [],
-    what: "A Boolean flag can control a retry loop. Start with valid=False, set it to True only after conversion succeeds, and keep it false in the handler. The accepted value remains available after the loop finishes.",
+    what: "Keep asking until the text is a number. Start with `valid = False` and set it to `True` only after `int()` works.",
     goal: "Keep asking until you get a whole number.",
     steps: [
       "Keep reading text until it can be turned into a whole number.",
       "Print `Try again` for each bad one.",
       "Then print `Accepted:` and the number.",
     ],
-    starter:
-      "# Keep asking after a ValueError without losing a valid result.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Repeat until conversion succeeds. An invalid attempt must not mark the loop as finished.",
       "A common mistake: Rejected attempts must receive the retry message.",
@@ -700,8 +693,7 @@ export default [
       inputs: ["7"],
     },
     practice: {
-      starter:
-        "# Practice: Retry until conversion succeeds\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -889,10 +881,10 @@ export default [
     id: 107,
     key: "safe-input/retry-range",
     slug: "retry-range",
-    title: "Validate type and range",
+    title: "Check the number and its range",
     objective: "Separate numeric conversion from the business rule.",
     intro: [],
-    what: "A number can be syntactically valid yet outside the permitted range. First convert it, then test the range before marking the attempt valid. Keep a distinct message for a conversion failure and a numeric value that violates the rule.",
+    what: "There are two things to check here: is it a number, and is it in the allowed range? Give each problem its own message.",
     goal: "Keep asking until a number is valid and in range.",
     steps: [
       "Keep reading until you get a whole number from 1 to 5.",
@@ -900,8 +892,7 @@ export default [
       "Print `Out of range` for a whole number that is too small or too big.",
       "Then print `Accepted:` and the number.",
     ],
-    starter:
-      "# Separate numeric conversion from the business rule.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Conversion and range are separate checks with different feedback messages.",
       "A common mistake: The accepted range includes five.",
@@ -913,8 +904,7 @@ export default [
       inputs: ["1"],
     },
     practice: {
-      starter:
-        "# Practice: Validate type and range\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1107,18 +1097,17 @@ export default [
     id: 108,
     key: "safe-input/parse-pair",
     slug: "parse-pair",
-    title: "Return validity alongside a value",
+    title: "Did it work, and what is it?",
     objective: "Use a tuple to distinguish failure from a valid zero.",
     intro: [],
-    what: "Returning (valid, value) separates the success signal from the data. A valid zero and a failed conversion can then be distinguished. Unpack both values and choose the display based on the Boolean flag, not on the numeric value alone.",
+    what: "Return two values: whether it worked, and the number. That way you can tell a real 0 from a mistake.",
     goal: "Return whether it worked, along with the value.",
     steps: [
       "Define `parse_number(text)`. Return `(True, number)` if the text is a decimal, or `(False, 0)` if not.",
       "Read some text and call the function.",
       "Print `Value:` and the number with one decimal, or print `Invalid`.",
     ],
-    starter:
-      "# Use a tuple to distinguish failure from a valid zero.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Return an explicit validity flag so a valid numeric zero remains distinguishable from failure.",
       "A common mistake: Zero is a valid number even though its truth value is false.",
@@ -1130,8 +1119,7 @@ export default [
       inputs: ["3.5"],
     },
     practice: {
-      starter:
-        "# Practice: Return validity alongside a value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1346,18 +1334,17 @@ export default [
     id: 109,
     key: "safe-input/skip-bad",
     slug: "skip-bad",
-    title: "Keep valid rows and count rejects",
+    title: "Keep the good, count the bad",
     objective: "Handle each invalid item without losing the rest of a batch.",
     intro: [],
-    what: "Place try/except inside the loop when every item must be considered independently. A rejected conversion increases a reject counter; a successful conversion contributes to the total. Do not let one bad item abort processing of the remaining values.",
+    what: "Put `try` inside the loop, so one bad value does not stop the rest. Count the bad ones.",
     goal: "Add up the good numbers and count the bad ones.",
     steps: [
       "Read one line of values separated by commas.",
       "Add up the values that are whole numbers. Count the ones that are not.",
       "Print `Total:` and the sum, then `Rejected:` and the count.",
     ],
-    starter:
-      "# Handle each invalid item without losing the rest of a batch.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Handle conversion for each individual field so one bad value does not discard the other values.",
       "A common mistake: Every rejected field must be counted.",
@@ -1369,8 +1356,7 @@ export default [
       inputs: ["bad,1,no,5"],
     },
     practice: {
-      starter:
-        "# Practice: Keep valid rows and count rejects\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1566,15 +1552,14 @@ export default [
     title: "Checkpoint: a reliable average",
     objective: "Average valid numeric fields and handle an empty accepted set.",
     intro: [],
-    what: "A reliable summary tracks a numeric total, accepted count and rejected count separately. Only successful conversions increase the accepted count. If that count stays zero, display a clear no-data message instead of dividing by zero or inventing an average.",
+    what: "Keep three running values: the total, the good ones and the bad ones. If there are no good ones, print a message instead of dividing.",
     goal: "Average the good numbers in a messy line.",
     steps: [
       "Read one line of values separated by commas. Decimals are allowed.",
       "Print `Accepted:` and `Rejected:` with how many were numbers and how many were not.",
       "Print `Average:` with two decimals, or `No valid data` if nothing was a number.",
     ],
-    starter:
-      "# Average valid numeric fields and handle an empty accepted set.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Count successes and failures separately and avoid dividing when no value was accepted.",
       "A common mistake: Rejected fields do not belong in the average denominator.",
@@ -1586,8 +1571,7 @@ export default [
       inputs: ["x,y"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a reliable average\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

@@ -44,7 +44,7 @@ export function createChat({
   host,
   storage,
   getContext,
-  onOpenChange = () => {},
+  onChange = () => {},
   onClose = () => {},
   fetch: fetchImpl = (...args) => globalThis.fetch(...args),
 }) {
@@ -245,6 +245,7 @@ export function createChat({
         save({ model: modelSelect.value });
         configuring = false;
         render();
+        onChange();
         input.focus();
       };
     } else {
@@ -345,7 +346,7 @@ export function createChat({
     isOpen: (defaultOpen) => settings.open ?? defaultOpen,
     setOpen(open) {
       save({ open });
-      onOpenChange();
+      onChange();
     },
     // Each mission starts with a clean conversation.
     setMission(key) {

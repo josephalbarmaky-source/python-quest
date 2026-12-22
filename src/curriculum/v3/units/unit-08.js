@@ -6,14 +6,13 @@ export default [
     title: "Repeat a known number of times",
     objective: "Use range(stop) with a for loop.",
     intro: ["C_FOR_LOOP", "C_RANGE_ONE_ARGUMENT"],
-    what: "for takes each value produced by range in order. range(3) produces 0, 1, 2: it starts at zero and stops before three. Python advances the loop variable automatically, so a manual counter update is unnecessary.",
+    what: "`for` repeats a block once for each value. `range(3)` gives 0, 1 and 2: it starts at 0 and stops before 3.",
     goal: "Print the numbers that `range` makes.",
     steps: [
       "Read how many numbers to print (a whole number).",
       "Use `range` to print them, starting from 0, one per line.",
     ],
-    starter:
-      "# Use range(stop) with a for loop.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Think about the first number and the excluded stop used by a one-argument range.",
       "A common mistake: The stop value itself is excluded.",
@@ -23,12 +22,10 @@ export default [
       code: "count = int(input())\nfor number in range(count):\n    print(number)",
       stdout: "0\n1",
       inputs: ["2"],
-      explanation:
-        "range(2) supplies zero and then one. The body runs twice, and Python advances the loop variable without a manual increment.",
+      explanation: "`range(2)` gives 0 and then 1, so the block runs twice.",
     },
     practice: {
-      starter:
-        "# Practice: Repeat a known number of times\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -187,17 +184,16 @@ export default [
     id: 50,
     key: "for-loops/start-stop",
     slug: "start-stop",
-    title: "Choose both range boundaries",
+    title: "Choose where a range starts and stops",
     objective: "Use a start value and an exclusive stop.",
     intro: ["C_RANGE_MULTI_ARGUMENT"],
-    what: "range(start, stop) begins at start and stops just before stop. To include an intended last integer, use last+1 as the stop. This makes an inclusive task requirement and an exclusive Python tool work together.",
+    what: "`range(start, stop)` begins at `start` and stops just before `stop`. To include the last number, use `last + 1`.",
     goal: "Print every number between two numbers.",
     steps: [
       "Read the first and last number (whole numbers).",
       "Print every number from first to last, including both, one per line.",
     ],
-    starter:
-      "# Use a start value and an exclusive stop.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The requested final value is inclusive, while a range’s stop is excluded.",
       "A common mistake: Without the extra one, the final number is omitted.",
@@ -209,8 +205,7 @@ export default [
       inputs: ["1", "1"],
     },
     practice: {
-      starter:
-        "# Practice: Choose both range boundaries\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -368,14 +363,13 @@ export default [
     title: "A short square table",
     objective: "Transform each value produced by a range.",
     intro: [],
-    what: "The loop variable is a normal value that can be used in an expression. Calculate its square on each iteration and show both the original and transformed values. The print statement belongs inside the loop so every row appears.",
+    what: "You can use the loop variable in a calculation. `number ** 2` is the number times itself.",
     goal: "Print a small table of squares.",
     steps: [
       "Read `n` (a whole number).",
       "For each number from 1 to `n`, print the number and its square, separated by a space.",
     ],
-    starter:
-      "# Transform each value produced by a range.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Use the loop’s current value both as the displayed number and as the input to the square calculation.",
       "A common mistake: Squaring and doubling agree at two but not at other values.",
@@ -387,8 +381,7 @@ export default [
       inputs: ["1"],
     },
     practice: {
-      starter:
-        "# Practice: A short square table\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -546,14 +539,13 @@ export default [
     title: "Select even values from a range",
     objective: "Place a decision inside a for loop.",
     intro: [],
-    what: "A loop visits candidates and a decision selects which candidates produce output. Test number%2==0 inside the loop. The print is indented again because it belongs to both the loop and the conditional branch.",
+    what: "Put an `if` inside a loop to print only some of the numbers. The `print` needs two levels of indent.",
     goal: "Print only the even numbers.",
     steps: [
       "Read `n` (a whole number).",
       "Print each even number from 1 to `n`, one per line.",
     ],
-    starter:
-      "# Place a decision inside a for loop.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Visit the candidate numbers and print only those satisfying the even-number condition.",
       "A common mistake: The filter must keep even candidates.",
@@ -565,8 +557,7 @@ export default [
       inputs: ["2"],
     },
     practice: {
-      starter:
-        "# Practice: Select even values from a range\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -716,18 +707,17 @@ export default [
     id: 53,
     key: "for-loops/product",
     slug: "product",
-    title: "Build a factorial product",
+    title: "Multiply 1 up to n",
     objective: "Use one as the starting value for multiplication.",
     intro: [],
-    what: "For multiplication, the accumulator starts at one because multiplying by one leaves a value unchanged. Starting at zero would force every later product to remain zero. Factorial n! means the product 1*2*...*n; 0! is defined as one.",
+    what: "A factorial multiplies every number from 1 up to n. Start the product at 1, because starting at 0 would make every answer 0.",
     goal: "Work out a factorial, such as 4 × 3 × 2 × 1.",
     steps: [
       "Read `n` (a whole number).",
       "Start at 1 and multiply by every number from 1 to `n`.",
       "Print `Factorial:` and the result.",
     ],
-    starter:
-      "# Use one as the starting value for multiplication.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Choose an initial accumulator that preserves multiplication, including when the loop has no iterations.",
       "A common mistake: Zero is not the identity for multiplication.",
@@ -739,8 +729,7 @@ export default [
       inputs: ["0"],
     },
     practice: {
-      starter:
-        "# Practice: Build a factorial product\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -893,15 +882,14 @@ export default [
     title: "Average a known number of readings",
     objective: "Read and add a fixed number of inputs inside a loop.",
     intro: [],
-    what: "Read the count first so the for loop knows how many measurements to request. Add each reading to a total. The count is positive in this mission, so division is defined. Display the average only after all readings have been included.",
+    what: "Read how many numbers there are, then use `range(count)` to read that many. Add them up in the loop and divide after it.",
     goal: "Average a set of readings.",
     steps: [
       "Read how many readings there are (a whole number).",
       "Read that many decimals and add them up.",
       "Print `Average:` and the result with two decimals.",
     ],
-    starter:
-      "# Read and add a fixed number of inputs inside a loop.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Read exactly the requested number of measurements inside the loop, then divide by that count.",
       "A common mistake: An accumulator must retain earlier readings.",
@@ -913,8 +901,7 @@ export default [
       inputs: ["1", "7.5"],
     },
     practice: {
-      starter:
-        "# Practice: Average a known number of readings\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1077,15 +1064,14 @@ export default [
     title: "Rows inside rows",
     objective: "Use a bounded nested loop to visit pairs.",
     intro: [],
-    what: "A nested loop completes its full inner range for each outer value. Think of the outer variable as a row and the inner variable as a column. With r rows and c columns, the print runs r*c times. Keep both dimensions small when checking the output.",
+    what: "A loop can sit inside another loop. For every row, the inner loop goes through all the columns.",
     goal: "Print every row and column pair in a grid.",
     steps: [
       "Read the number of rows, then columns (whole numbers).",
       "Print each pair as `row column`, one per line, counting from 1.",
       "Finish all the columns of row 1 before starting row 2.",
     ],
-    starter:
-      "# Use a bounded nested loop to visit pairs.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Use one loop for rows and another for the columns within each row.",
       "A common mistake: The last column is required on every row.",
@@ -1103,7 +1089,7 @@ export default [
         "Print each pair as `row column`, one per line, counting from 1.",
         "Finish all the columns of row 1 before starting row 2.",
       ],
-      starter: "# Practice: Rows inside rows\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1256,15 +1242,14 @@ export default [
     title: "Checkpoint: a multiplication report",
     objective: "Combine a repeated table and a running total.",
     intro: [],
-    what: "A report can include repeated detail rows followed by one summary. Calculate each multiple, print the row, and add that multiple to an accumulator. The final total is outside the loop so it is printed once after the table is complete.",
+    what: "Print one line and add to the total in each round. Print the final total after the loop, with no indent.",
     goal: "Print a times table and its total.",
     steps: [
       "Read the base number, then how many lines to print (whole numbers).",
       "Print each line like `3 x 1 = 3`, counting up from 1.",
       "Print `Total:` and the sum of all the answers.",
     ],
-    starter:
-      "# Combine a repeated table and a running total.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Add each product to a total while building the table. Display the total after the loop.",
       "A common mistake: The report total adds the products, not their row numbers.",
@@ -1276,8 +1261,7 @@ export default [
       inputs: ["2", "1"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a multiplication report\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

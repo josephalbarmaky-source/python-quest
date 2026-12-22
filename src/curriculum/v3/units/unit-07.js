@@ -6,14 +6,13 @@ export default [
     title: "Count up with while",
     objective: "Repeat an action while advancing a counter.",
     intro: ["C_WHILE_LOOP", "C_NAME_AUG_ASSIGN"],
-    what: "while checks its condition before every iteration. Initialise the counter before the loop and increase it inside the block. += 1 means add one to the existing value. When the condition becomes false, execution continues after the loop.",
+    what: "`while` repeats its block as long as the condition is true. Change the counter inside the block, or the loop never stops. `+= 1` adds one.",
     goal: "Count up from 1.",
     steps: [
       "Read the last number (a whole number).",
       "Use `while` to print every number from 1 up to it, one per line.",
     ],
-    starter:
-      "# Repeat an action while advancing a counter.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Set an initial counter, choose an inclusive stopping condition, and update the counter inside the loop.",
       "A common mistake: The final value must be included.",
@@ -24,10 +23,10 @@ export default [
       stdout: "1\n2",
       inputs: ["2"],
       explanation:
-        "The condition is checked before each iteration. Starting at one prints 1, then the update makes two, which also prints. Updating to three makes the condition false and ends the loop.",
+        "The loop prints 1 and then 2. When `number` becomes 3, the condition is false and the loop ends.",
     },
     practice: {
-      starter: "# Practice: Count up with while\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -182,15 +181,14 @@ export default [
     title: "Count down to launch",
     objective: "Move a loop counter towards a lower boundary.",
     intro: [],
-    what: "A decreasing loop still needs an update on every iteration. Subtract one after printing the current count. The message after the loop executes once, after the count reaches zero; keeping it outside prevents repeated launch messages.",
+    what: "To count down, take 1 away each time with `-= 1`. A line after the loop, with no indent, runs once at the end.",
     goal: "Count down to a launch.",
     steps: [
       "Read the starting number (a whole number).",
       "Print each number down to 1, one per line.",
       "Then print `Launch` once.",
     ],
-    starter:
-      "# Move a loop counter towards a lower boundary.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the launch message outside the loop so it appears once after the countdown.",
       "A common mistake: The countdown must include one.",
@@ -202,8 +200,7 @@ export default [
       inputs: ["1"],
     },
     practice: {
-      starter:
-        "# Practice: Count down to launch\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -350,18 +347,17 @@ export default [
     id: 43,
     key: "while-loops/running-total",
     slug: "running-total",
-    title: "Accumulate a running total",
+    title: "Keep a running total",
     objective: "Keep an accumulator across loop iterations.",
     intro: [],
-    what: "An accumulator starts at an identity value, usually zero for addition. Add each newly visited number to it. Initialise total outside the loop; placing total=0 inside would discard earlier contributions. Print the accumulated result after the loop.",
+    what: "To add up many numbers, start `total` at 0 before the loop. Add one number to it each time around.",
     goal: "Add up all the numbers from 1 to n.",
     steps: [
       "Read `n` (a whole number).",
       "Add 1, 2, 3 and so on, up to `n`, using a `while` loop.",
       "Print `Sum:` and the total.",
     ],
-    starter:
-      "# Keep an accumulator across loop iterations.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Use separate names for the current number and the running sum.",
       "A common mistake: Replacing the total keeps only the latest number.",
@@ -373,8 +369,7 @@ export default [
       inputs: ["1"],
     },
     practice: {
-      starter:
-        "# Practice: Accumulate a running total\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -521,18 +516,17 @@ export default [
     id: 44,
     key: "while-loops/sentinel",
     slug: "sentinel",
-    title: "Stop at a zero sentinel",
+    title: "Stop at zero",
     objective: "Read a sequence until a special end marker appears.",
     intro: [],
-    what: "A sentinel signals the end of data and is not part of the result. Read the first value before the loop, process it while it is not the sentinel, then read the next value at the end of the loop. This pattern avoids a break statement.",
+    what: "Sometimes one special value means “stop”. Here it is 0. Read a value before the loop, and read the next one at the end of each round.",
     goal: "Add numbers until a 0 appears.",
     steps: [
       "Keep reading whole numbers until you read `0`.",
       "Add up all the numbers before it.",
       "Print `Total:` and the sum.",
     ],
-    starter:
-      "# Read a sequence until a special end marker appears.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check for the sentinel before adding the value. Read the next value during each repetition.",
       "A common mistake: The task adds values, not the number of entries.",
@@ -544,8 +538,7 @@ export default [
       inputs: ["2", "-1", "5", "0"],
     },
     practice: {
-      starter:
-        "# Practice: Stop at a zero sentinel\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -692,17 +685,16 @@ export default [
     id: 45,
     key: "while-loops/retry",
     slug: "retry",
-    title: "Retry an out-of-range value",
+    title: "Ask again until it fits",
     objective: "Repeat numeric input until it meets a range rule.",
     intro: [],
-    what: "The first attempt can be valid or invalid. Read once, then repeat only while the value is outside the allowed range. The expression value<1 or value>5 describes either invalid side. Keep the final accepted value available after the loop.",
+    what: "Use `while` to ask again as long as the answer is not allowed. `value < 1 or value > 5` is true when the number is too small or too big.",
     goal: "Keep asking until a number is in range.",
     steps: [
       "Keep reading whole numbers until one is from 1 to 5.",
       "Print `Accepted:` and that number.",
     ],
-    starter:
-      "# Repeat numeric input until it meets a range rule.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Continue while either range boundary is violated. Keep the accepted value for the final output.",
       "A common mistake: No number can be below one and above five simultaneously.",
@@ -714,8 +706,7 @@ export default [
       inputs: ["1"],
     },
     practice: {
-      starter:
-        "# Practice: Retry an out-of-range value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -862,18 +853,17 @@ export default [
     id: 46,
     key: "while-loops/growth",
     slug: "growth",
-    title: "Count repeated growth steps",
+    title: "Count the growth steps",
     objective: "Stop a calculation when it reaches a target.",
     intro: [],
-    what: "A loop can change a value without reading new input. Track the number of changes separately from the growing value. Check the target before each update so an already-sufficient starting value needs zero steps.",
+    what: "A loop can change one value and count the rounds at the same time. Double the value and add 1 to `steps` in each round.",
     goal: "Count how many doublings it takes to reach a target.",
     steps: [
       "Read the starting number, then the target (whole numbers).",
       "Keep doubling the number while it is below the target. Count each doubling.",
       "Print `Steps:` and the count, then `Value:` and the final number.",
     ],
-    starter:
-      "# Stop a calculation when it reaches a target.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Track both the growing value and the number of doublings; the starting value may already meet the target.",
       "A common mistake: An exact target is already sufficient and must not be doubled again.",
@@ -885,8 +875,7 @@ export default [
       inputs: ["4", "16"],
     },
     practice: {
-      starter:
-        "# Practice: Count repeated growth steps\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1036,15 +1025,14 @@ export default [
     title: "Count digits by shrinking a number",
     objective: "Use integer division to make progress towards zero.",
     intro: [],
-    what: "Dividing a positive integer by ten with // removes its final decimal digit. Count how many removals are needed to reach zero. Treat the input zero separately because it has one digit even though the loop would otherwise run zero times.",
+    what: "`number // 10` removes the last digit. Count how many times you can do that before you reach 0. The number 0 itself has one digit.",
     goal: "Count the digits in a number.",
     steps: [
       "Read a whole number (0 or more).",
       "Keep dividing by 10 with `//` and count the steps. The number 0 has one digit.",
       "Print `Digits:` and the count.",
     ],
-    starter:
-      "# Use integer division to make progress towards zero.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Removing a final decimal digit repeatedly can count digits. Handle zero as a one-digit number.",
       "A common mistake: Zero is still written with one digit.",
@@ -1056,8 +1044,7 @@ export default [
       inputs: ["9"],
     },
     practice: {
-      starter:
-        "# Practice: Count digits by shrinking a number\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1212,15 +1199,14 @@ export default [
     title: "Checkpoint: a measurement session",
     objective: "Track both a count and a total until a sentinel.",
     intro: [],
-    what: "A session summary needs two accumulators: one counts accepted measurements, the other adds them. Update both inside the same loop. After termination, guard the average when there were no measurements. The sentinel is a negative one and does not contribute.",
+    what: "Keep two running values: how many numbers you read, and their total. -1 means stop. Check that the count is not 0 before you divide.",
     goal: "Count and average some measurements.",
     steps: [
       "Keep reading decimals until you read `-1`. Do not include the `-1`.",
       "Print `Count:` and how many there were.",
       "Print `Average:` with two decimals. Use 0 if there were none.",
     ],
-    starter:
-      "# Track both a count and a total until a sentinel.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Track accepted count and total separately; the sentinel is not a measurement, and an empty session needs its own average.",
       "A common mistake: An average divides the sum by the number of measurements.",
@@ -1232,8 +1218,7 @@ export default [
       inputs: ["10", "-1"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a measurement session\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

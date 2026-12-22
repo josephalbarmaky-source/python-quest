@@ -6,14 +6,13 @@ export default [
     title: "Name the fields",
     objective: "Create a dictionary and read values by key.",
     intro: ["C_DICT_LITERAL", "C_DICT_LOOKUP"],
-    what: 'A dictionary pairs keys with values using colons inside braces. Each key identifies a field, so the value can be found without remembering its position. Quoted keys are text values; record["name"] reads the value attached to that key.',
+    what: 'A dictionary stores values under names, called keys. `record["name"]` gets the value stored under `"name"`.',
     goal: "Store facts about a person in a dictionary.",
     steps: [
       'Make a dictionary with `name` as `"Ari"`, `role` as `"guide"` and `points` as `12`.',
       "Print the name, role and points on three lines.",
     ],
-    starter:
-      "# Create a dictionary and read values by key.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Choose meaningful dictionary keys, then retrieve the stored values through those keys.",
       "A common mistake: Each output line must read its matching field.",
@@ -30,7 +29,7 @@ export default [
         'Make a dictionary with `name` as `"Sol"`, `role` as `"scout"` and `points` as `8`.',
         "Print the name, role and points on three lines.",
       ],
-      starter: "# Practice: Name the fields\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -162,15 +161,14 @@ export default [
     title: "Update one field",
     objective: "Replace a value under an existing dictionary key.",
     intro: ["C_DICT_UPDATE"],
-    what: 'Assigning to record[key] updates that key while preserving the other fields. The new value can be calculated from the current value. Unlike a list index, a dictionary key is meaningful data such as "points".',
+    what: '`record["points"] = 10` changes the value under that key. You can use the old value to work out the new one.',
     goal: "Add points to someone's score.",
     steps: [
       'Make a dictionary with `name` as `"Mina"` and `points` as `7`.',
       "Read the points earned (a whole number) and add them to `points`.",
       "Print `Mina:` and the new points.",
     ],
-    starter:
-      "# Replace a value under an existing dictionary key.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Retrieve the current points, combine them with earned points, and store the updated field.",
       "A common mistake: Earned points increase the stored total.",
@@ -182,7 +180,7 @@ export default [
       inputs: ["0"],
     },
     practice: {
-      starter: "# Practice: Update one field\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -364,15 +362,14 @@ export default [
     title: "Add a new field",
     objective: "Insert a dictionary key that was not present before.",
     intro: [],
-    what: "Assignment through a new key inserts a field. The dictionary grows by one entry; existing fields remain. len(record) counts key-value pairs. This differs from a list, where assigning to an out-of-range index is invalid.",
+    what: "Give a value to a new key and Python adds it to the dictionary. `len(record)` counts the keys.",
     goal: "Add a new fact to a dictionary.",
     steps: [
       'Make a dictionary with `name` as `"Ari"`.',
       "Read a role and store it under `role`.",
       "Print the role, then `Fields:` and how many entries the dictionary has.",
     ],
-    starter:
-      "# Insert a dictionary key that was not present before.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Assigning to a new key adds a field; the length describes how many keys are present afterwards.",
       "A common mistake: The new role must have its own key instead of overwriting the name.",
@@ -384,7 +381,7 @@ export default [
       inputs: ["helper"],
     },
     practice: {
-      starter: "# Practice: Add a new field\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -566,15 +563,14 @@ export default [
     title: "Check before lookup",
     objective: "Use membership to handle a missing dictionary key.",
     intro: ["C_MEMBERSHIP"],
-    what: "key in dictionary asks whether the key exists. It does not search through the dictionary values. Use this check before a lookup when the input may name an unknown key, then provide an explicit missing-data message.",
+    what: "`item in prices` checks whether a key is in the dictionary. Check first, because looking up a missing key stops your program with an error.",
     goal: "Look up a price without crashing.",
     steps: [
       "Make a dictionary of prices: `map` costs `5` and `rope` costs `8`.",
       "Read an item. If it is in the dictionary, print its price.",
       "Otherwise print `Unknown item`.",
     ],
-    starter:
-      "# Use membership to handle a missing dictionary key.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check whether the key exists before retrieving its value.",
       "A common mistake: Reversing membership attempts to look up missing keys.",
@@ -586,7 +582,7 @@ export default [
       inputs: ["rope"],
     },
     practice: {
-      starter: "# Practice: Check before lookup\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -769,14 +765,13 @@ export default [
     title: "Visit dictionary keys",
     objective: "Iterate directly over a dictionary.",
     intro: ["C_DICT_ITERATION"],
-    what: "Looping over a dictionary yields its keys in insertion order. Use each key to retrieve its value when you need both. A dictionary keeps that order, so a deterministic report can follow the order in which the fields were created.",
+    what: "A `for` loop over a dictionary gives you its keys. Use each key to look up its value.",
     goal: "Print everything in a dictionary.",
     steps: [
       "Make a dictionary of stock: `map` is `3`, `rope` is `5` and `water` is `2`.",
       "Loop through it and print each entry like `map: 3`.",
     ],
-    starter:
-      "# Iterate directly over a dictionary.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Looping over a dictionary gives keys; use each key to retrieve its associated quantity.",
       "A common mistake: The value after the colon comes from the dictionary lookup.",
@@ -793,8 +788,7 @@ export default [
         "Make a dictionary of stock: `tent` is `2` and `coat` is `4`.",
         "Loop through it and print each entry like `tent: 2`.",
       ],
-      starter:
-        "# Practice: Visit dictionary keys\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -931,18 +925,17 @@ export default [
     id: 92,
     key: "records/items",
     slug: "items",
-    title: "Unpack each key-value pair",
+    title: "Keys and values together",
     objective: "Use items() to iterate over both parts of an entry.",
     intro: ["C_TUPLE_UNPACK", "C_DICT_ITEMS"],
-    what: "dictionary.items() supplies key-value pairs. A for target with two names unpacks each pair into those names. This is tuple unpacking syntax; it saves a second lookup and makes the roles visible in the loop header.",
+    what: "`stock.items()` gives you the key and the value together. Write two names after `for` to catch both.",
     goal: "Add up all the values in a dictionary.",
     steps: [
       "Make a dictionary of stock: `map` is `3`, `rope` is `5` and `water` is `2`.",
       "Loop through it with `.items()` and add up the numbers.",
       "Print `Total:` and the sum.",
     ],
-    starter:
-      "# Use items() to iterate over both parts of an entry.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Unpack each item into its key and quantity, adding only the quantities.",
       "A common mistake: Count quantities, not distinct keys.",
@@ -960,8 +953,7 @@ export default [
         "Loop through it with `.items()` and add up the numbers.",
         "Print `Total:` and the sum.",
       ],
-      starter:
-        "# Practice: Unpack each key-value pair\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1100,18 +1092,17 @@ export default [
     id: 93,
     key: "records/word-counts",
     slug: "word-counts",
-    title: "Build a frequency dictionary",
+    title: "Count every word",
     objective: "Create and update counts as values appear.",
     intro: [],
-    what: "For each word, check whether it already has a count. Existing keys increase by one; new keys begin at one. This separates the first occurrence from later occurrences. Report counts in first-seen order using items().",
+    what: "To count words, use a dictionary. If the word is already a key, add 1 to its count. If not, set its count to 1.",
     goal: "Count how many times each word appears.",
     steps: [
       "Read a line of words separated by spaces.",
       "Count each word in a dictionary.",
       "Print each word once, like `map: 2`, in the order the words first appear.",
     ],
-    starter:
-      "# Create and update counts as values appear.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The first occurrence creates a count, while later occurrences update that existing count.",
       "A common mistake: A repeated word must increase its frequency.",
@@ -1123,8 +1114,7 @@ export default [
       inputs: ["red red blue red"],
     },
     practice: {
-      starter:
-        "# Practice: Build a frequency dictionary\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1315,14 +1305,13 @@ export default [
     title: "A list of records",
     objective: "Use a dictionary for each row in a collection.",
     intro: [],
-    what: "A list can hold dictionaries as its items. The outer list preserves row order; each inner dictionary names the fields within a row. Loop over the records, then use keys on the current record. This avoids parallel lists whose positions might get out of sync.",
+    what: "A list can hold dictionaries. Go through the list, and use the keys on each one.",
     goal: "Print a list of people and their scores.",
     steps: [
       "Make a list of two dictionaries with `name` and `score`: Ari has `7` and Mina has `9`.",
       "Loop through the list and print each one like `Ari: 7`.",
     ],
-    starter:
-      "# Use a dictionary for each row in a collection.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Each loop item is a record; retrieve both fields from that current record.",
       "A common mistake: The score field must supply the numeric part.",
@@ -1339,7 +1328,7 @@ export default [
         "Make a list of two dictionaries with `name` and `score`: Jo has `5` and Bea has `8`.",
         "Loop through the list and print each one like `Jo: 5`.",
       ],
-      starter: "# Practice: A list of records\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1483,10 +1472,10 @@ export default [
     id: 95,
     key: "records/record-filter",
     slug: "record-filter",
-    title: "Filter by a record field",
+    title: "Pick the records you want",
     objective: "Select complete records using one field as a condition.",
     intro: [],
-    what: "A record filter tests one field but may report another. Keep the whole record in the loop so the name stays associated with its score. Compare numeric values as numbers rather than converting them to text.",
+    what: "Check one field in the `if`, such as the score, and print another field, such as the name.",
     goal: "Find everyone who reached a score.",
     steps: [
       "Make a list of dictionaries with `name` and `score`: Ari `5`, Mina `8`, Sol `10`.",
@@ -1494,8 +1483,7 @@ export default [
       "Print each name whose score is that or higher.",
       "Print `Matches:` and how many there were.",
     ],
-    starter:
-      "# Select complete records using one field as a condition.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Count matches only when the record’s score meets the inclusive threshold.",
       "A common mistake: The filter includes scores equal to the minimum.",
@@ -1507,8 +1495,7 @@ export default [
       inputs: ["10"],
     },
     practice: {
-      starter:
-        "# Practice: Filter by a record field\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1704,15 +1691,14 @@ export default [
     title: "Checkpoint: inventory value",
     objective: "Combine record fields into a calculated summary.",
     intro: [],
-    what: "Each inventory record pairs a quantity with a unit price. Compute a line value from the current record and accumulate the values across all records. Keeping this calculation inside a function makes the summary reusable for other inventories.",
+    what: "For each item, multiply the quantity by the price and add it to the total. Return the total from a function.",
     goal: "Work out what an inventory is worth.",
     steps: [
       "Make a list of dictionaries with `item`, `quantity` and `price`: 3 maps at `5` and 2 ropes at `8`.",
       "Define `inventory_value(records)` so it returns the sum of quantity times price.",
       "Print `Value:` and the result with two decimals.",
     ],
-    starter:
-      "# Combine record fields into a calculated summary.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Calculate the value of each record before adding it to the inventory total.",
       "A common mistake: A line value multiplies quantity and unit price.",
@@ -1730,8 +1716,7 @@ export default [
         "Define `inventory_value(records)` so it returns the sum of quantity times price.",
         "Print `Value:` and the result with two decimals.",
       ],
-      starter:
-        "# Practice: Checkpoint: inventory value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

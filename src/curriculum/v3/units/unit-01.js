@@ -22,8 +22,7 @@ export default [
       "Subtract to get `profit`.",
       "Print `profit`.",
     ],
-    starter:
-      "# Store revenue and costs, calculate their difference, and display profit.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Separate the two stored amounts from the value you calculate. Profit is what remains after expenses.",
       "A common mistake: Adding costs overstates profit; expenses must be subtracted.",
@@ -43,8 +42,7 @@ export default [
         "Subtract to get `profit`.",
         "Print `profit`.",
       ],
-      starter:
-        "# Practice: From revenue to profit\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -168,8 +166,7 @@ export default [
       "Print each one on its own line.",
       "Print all three again on one line, separated by spaces.",
     ],
-    starter:
-      "# Read a last name, an integer age, and a decimal temperature.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep text as text, but convert age to a whole number and temperature to a decimal before displaying them.",
       "A common mistake: Temperature may include a decimal; int cannot parse that input.",
@@ -183,8 +180,7 @@ export default [
         "The name stays text, 19 becomes a whole number and 18.25 keeps its decimals. The last `print` puts all three on one line.",
     },
     practice: {
-      starter:
-        "# Practice: Text, integers, and decimals\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -392,8 +388,7 @@ export default [
       "Print these on seven lines, using `first` and `second`: `+`, `-`, `*`, `/`, `//`, `%`, `**`.",
       "Print only the results, with no labels.",
     ],
-    starter:
-      "# Apply the seven arithmetic operators to two integer inputs.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Plan seven results in the required order. Compare ordinary division, whole-number division and remainder carefully.",
       "A common mistake: The quotient and remainder answer different questions.",
@@ -407,8 +402,7 @@ export default [
         "With 9 and 2, `/` gives 4.5, `//` gives 4 and `%` gives 1. The last line works out 9 squared.",
     },
     practice: {
-      starter:
-        "# Practice: Seven arithmetic results\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -574,15 +568,14 @@ export default [
     objective:
       "Divide two integers and format the result to two decimal places.",
     intro: ["C_F_STRING", "C_NUMBER_FORMAT"],
-    what: 'Division produces a number; formatting controls how it is displayed. In f"{result:.2f}", the f enables an expression in braces, the colon starts the format, and .2f requests exactly two digits after the decimal point. Formatting rounds the display, without changing the stored value.',
+    what: 'An f-string puts a value inside text: `f"{result}"`. Add `:.2f` to show exactly two decimals. This changes how the number looks, not the number itself.',
     goal: "Divide one whole number by another and show two decimal places.",
     steps: [
       "Read the top number, then the bottom number.",
       "Divide the first by the second.",
       "Print the answer with two decimal places.",
     ],
-    starter:
-      "# Divide two integers and format the result to two decimal places.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Calculate the numeric quotient before choosing how many decimal places to display.",
       "A common mistake: One decimal place fails the explicit two-place display requirement.",
@@ -593,11 +586,10 @@ export default [
       stdout: "1.25",
       inputs: ["5", "4"],
       explanation:
-        "The input values 5 and 4 produce the numeric quotient 1.25. The format after the colon controls two displayed decimal places; it does not perform another division.",
+        "5 divided by 4 is 1.25, and `:.2f` shows it with two decimals.",
     },
     practice: {
-      starter:
-        "# Practice: Exactly two decimal places\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -734,15 +726,14 @@ export default [
     title: "A two-currency converter",
     objective: "Convert a dollar amount with two stored exchange rates.",
     intro: [],
-    what: "A conversion multiplies an amount by a rate. Store each rate under a descriptive name, then calculate both outputs from the same input. The fixed rates here are exercise data, not live financial advice. The .1f format keeps exactly one decimal digit, including a trailing zero.",
+    what: "To change money into another currency, multiply it by the rate. Keep each rate in its own variable. `:.1f` shows one decimal.",
     goal: "Convert US dollars into dirhams and pounds.",
     steps: [
       "Read an amount in dollars (a decimal).",
       "Multiply it by `3.67` for dirhams and by `0.72` for pounds.",
       "Print `Dirham:` and `Pounds:` lines, each with one decimal place.",
     ],
-    starter:
-      "# Convert a dollar amount with two stored exchange rates.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the two exchange rates separate and apply each to the same dollar amount.",
       "A common mistake: Each currency needs its own rate.",
@@ -753,11 +744,10 @@ export default [
       stdout: "Dirham: 91.8\nPounds: 18.0",
       inputs: ["25"],
       explanation:
-        "For the example input 25, each currency is calculated from the same dollar amount using its own rate. The displayed dirham result rounds to 91.8 and pounds to 18.0.",
+        "The same 25 dollars is multiplied by each rate. 91.75 shows as 91.8, and 18 shows as 18.0.",
     },
     practice: {
-      starter:
-        "# Practice: A two-currency converter\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

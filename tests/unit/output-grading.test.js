@@ -4,12 +4,12 @@ import { levels, getLevel, getValidation } from "../../src/curriculum/index.js";
 import { loadPythonHarness } from "../helpers/python-harness.js";
 import { fixtures } from "../fixtures/v3/index.js";
 
-function gradePrograms(programs) {
+function gradePrograms(programs, stage = "practice") {
   const jobs = programs.map(({ id, code }) => {
     const level = getLevel(id);
     return {
       level,
-      validation: getValidation(level.practice.validationId),
+      validation: getValidation(level[stage].validationId),
       code,
     };
   });
@@ -47,60 +47,59 @@ print(_pq_json.dumps(reports))
   return reports;
 }
 
-test("copying only the displayed Practice output never completes an exercise", () => {
-  const reports = gradePrograms(
-    levels.map((level) => ({
-      id: level.id,
-      code: level.practice.example.stdout
-        .split("\n")
-        .map((line) => `print(${JSON.stringify(line)})`)
-        .join("\n"),
-    })),
+const printed = (text) =>
+  text
+    .split("\n")
+    .map((line) => `print(${JSON.stringify(line)})`)
+    .join("\n");
+const passedIds = (reports) =>
+  reports.filter((report) => report.passed).map((report) => report.id);
+
+test("copying the sample output never passes a mission that reads input", () => {
+  const withInput = levels.filter(
+    ({ challenge }) => challenge.sample.inputs.length,
   );
-  expect(
-    reports.filter((report) => report.passed).map((report) => report.id),
-  ).toEqual([]);
+  expect(withInput.length).toBeGreaterThan(80);
+  const reports = gradePrograms(
+    withInput.map((level) => ({
+      id: level.id,
+      code: [
+        ...level.challenge.sample.inputs.map(() => "input()"),
+        printed(level.challenge.sample.stdout),
+      ].join("\n"),
+    })),
+    "challenge",
+  );
+  expect(passedIds(reports)).toEqual([]);
 }, 65_000);
 
-test("reading and discarding the sample inputs does not replace the mission technique", () => {
-  const ids = [3, 12, 26, 34, 43, 54, 65, 69, 78, 90, 99, 104, 121, 139, 154];
-  const reports = gradePrograms(
-    ids.map((id) => {
-      const level = getLevel(id);
-      return {
-        id,
-        code: [
-          ...level.practice.example.inputs.map(() => "input()"),
-          ...level.practice.example.stdout
-            .split("\n")
-            .map((line) => `print(${JSON.stringify(line)})`),
-        ].join("\n"),
-      };
-    }),
-  );
-  expect(
-    reports.filter((report) => report.passed).map((report) => report.id),
-  ).toEqual([]);
+test("any code that prints the right output passes, whatever it uses", () => {
+  const programs = [
+    { id: 1, code: "print(98456 - 45000)" },
+    {
+      id: 21,
+      code: 'numbers = [float(input()) for _ in range(2)]\nprint(f"Mean: {sum(numbers) / len(numbers):.2f}")',
+    },
+    {
+      id: 21,
+      code: 'from statistics import mean\nprint("Mean: %.2f" % mean([float(input("First? ")), float(input("Second? "))]))',
+    },
+  ];
+  expect(passedIds(gradePrograms(programs, "challenge"))).toEqual([1, 21, 21]);
 });
 
-test("class and project Practices require their declared interfaces and real processing", () => {
-  const reports = gradePrograms([
-    {
-      id: 127,
-      code: 'class Trail:\n    unrelated = "running"\nprint("running")',
-    },
-    {
-      id: 154,
-      code: 'def parse_expense(text):\n    return {"category": "food", "amount": 8.5}\ninput()\nprint("food: 8.50")',
-    },
-    {
-      id: 160,
-      code: 'with open("report.txt", "w") as file:\n    file.write("Accepted: 3\\nRejected: 1\\ntravel: 8.00\\nfood: 2.00\\nTotal: 10.00\\n")\nprint("Accepted: 3\\nRejected: 1\\ntravel: 8.00\\nfood: 2.00\\nTotal: 10.00")',
-    },
-  ]);
-  expect(
-    reports.filter((report) => report.passed).map((report) => report.id),
-  ).toEqual([]);
+test("the page stays protected even though any technique is allowed", () => {
+  const blocked = [
+    "import os",
+    "import js",
+    'eval("1")',
+    "print.__globals__",
+    'open("/etc/passwd")',
+  ].map((code) => ({
+    id: 1,
+    code: `${code}\n${printed(getLevel(1).challenge.sample.stdout)}`,
+  }));
+  expect(passedIds(gradePrograms(blocked, "challenge"))).toEqual([]);
 });
 
 test("Practice accepts equivalent arithmetic, ordinary variable names and repeated calls in a loop", () => {

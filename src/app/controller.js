@@ -157,6 +157,9 @@ export function createController({
     }
   }
 
+  let chatOverEditor = false;
+  let wideLayout = null;
+
   function matches(query) {
     return (
       elements.root.ownerDocument.defaultView.matchMedia?.(query).matches ===
@@ -171,13 +174,23 @@ export function createController({
   }
 
   function renderChatPanel() {
-    const open = chat.isOpen(matches(WIDE_LAYOUT));
+    const open = matches(WIDE_LAYOUT) ? chat.isOpen(true) : chatOverEditor;
     elements.levelShell.dataset.chat = open ? "open" : "closed";
     elements.chatToggle.setAttribute("aria-expanded", String(open));
   }
 
+  // On smaller windows the chat lies over the editor, so it always starts
+  // closed there. Only the choice made on a wide window is remembered.
+  function setChatOpen(open) {
+    if (matches(WIDE_LAYOUT)) chat.setOpen(open);
+    else {
+      chatOverEditor = open;
+      renderChatPanel();
+    }
+  }
+
   function askChat(question) {
-    chat.setOpen(true);
+    setChatOpen(true);
     if (matches(NARROW_LAYOUT)) showPane("chat");
     void chat.ask(question);
   }
@@ -480,6 +493,7 @@ export function createController({
     const page = state.currentPage ?? "home";
     elements.pageHost.hidden = page === "learn";
     elements.levelShell.hidden = page !== "learn";
+    if (elements.root.dataset.page !== page) closeMenu();
     elements.root.dataset.page = page;
     for (const node of elements.platformNav.querySelectorAll("[data-page]")) {
       const active = node.dataset.page === page;
@@ -734,16 +748,12 @@ export function createController({
     renderFeedback(elements.feedbackHost, {
       status: running
         ? "running"
-        : storageWarning && !result
-          ? "info"
-          : passed
-            ? "passed"
-            : result
-              ? "failed"
-              : "idle",
-      message: running
-        ? "Running your code…"
-        : (result?.message ?? storageWarning ?? ""),
+        : passed
+          ? "passed"
+          : result
+            ? "failed"
+            : "idle",
+      message: running ? "Running your code…" : (result?.message ?? ""),
       detail: running ? "" : (result?.detail ?? ""),
       failureCode: running ? null : (result?.failureCode ?? null),
       firstPassXp: result?.firstPassXp ?? null,
@@ -1169,16 +1179,22 @@ export function createController({
       host: elements.chatHost,
       storage,
       getContext: chatContext,
-      onOpenChange: renderChatPanel,
+      onChange: () => {
+        renderChatPanel();
+        render();
+      },
       onClose: () => {
-        chat.setOpen(false);
+        setChatOpen(false);
         elements.chatToggle.focus();
       },
     });
     renderChatPanel();
     showPane("mission");
     elements.chatToggle.onclick = () =>
-      chat.setOpen(elements.levelShell.dataset.chat !== "open");
+      setChatOpen(elements.levelShell.dataset.chat !== "open");
+    wideLayout =
+      elements.root.ownerDocument.defaultView.matchMedia?.(WIDE_LAYOUT);
+    wideLayout?.addEventListener?.("change", renderChatPanel);
     for (const b of elements.paneNav.querySelectorAll("[data-show-pane]"))
       b.onclick = () => showPane(b.dataset.showPane);
     elements.programInput.oninput = () => {
@@ -1278,6 +1294,7 @@ export function createController({
     editor?.destroy();
     editor = null;
     chat?.destroy();
+    wideLayout?.removeEventListener?.("change", renderChatPanel);
     chat = null;
     elements.root.removeEventListener("keydown", handleMenuKeys);
     elements.skipLink.removeEventListener("click", skipToMission);

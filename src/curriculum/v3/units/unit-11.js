@@ -6,14 +6,13 @@ export default [
     title: "Name a reusable action",
     objective: "Define and call a function without parameters.",
     intro: ["C_FUNCTION", "C_NO_ARGUMENT_CALL"],
-    what: "def introduces a function definition, followed by its name, parentheses and a colon. Its indented body runs only when called. A call uses the same name followed by parentheses. Calling twice executes the body twice.",
+    what: "`def` gives a name to a block of code. The code runs only when you write the name with parentheses, like `signal()`.",
     goal: "Write a function and use it twice.",
     steps: [
       "Define a function `signal()` that prints `Trail ready`.",
       "Call it twice.",
     ],
-    starter:
-      "# Define and call a function without parameters.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A definition stores reusable behavior; only calling the function runs that behavior.",
       "A common mistake: The task asks for two calls.",
@@ -30,8 +29,7 @@ export default [
         "Define a function `signal()` that prints `Route ready`.",
         "Call it twice.",
       ],
-      starter:
-        "# Practice: Name a reusable action\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -184,14 +182,13 @@ export default [
     title: "One definition, different names",
     objective: "Pass a value through one parameter.",
     intro: ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
-    what: "A parameter is a local name that receives a value when the function is called. The same body can therefore work with different values. Use the parameter inside the output instead of a particular name written into the function.",
+    what: "A function can take a value. The name in the parentheses, here `name`, holds whatever you pass in.",
     goal: "Write a function that greets someone by name.",
     steps: [
       "Define `greet(name)` so it prints `Hello, ` and the name.",
       'Call it with `"Ari"`, then with `"Mina"`.',
     ],
-    starter:
-      "# Pass a value through one parameter.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the varying name in the parameter, so one function can produce both greetings.",
       "A common mistake: A hardcoded name prevents reuse for the second caller.",
@@ -208,8 +205,7 @@ export default [
         "Define `greet(name)` so it prints `Hello, ` and the name.",
         'Call it with `"Lea"`, then with `"Sol"`.',
       ],
-      starter:
-        "# Practice: One definition, different names\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -361,17 +357,16 @@ export default [
     id: 77,
     key: "functions/two-parameters",
     slug: "two-parameters",
-    title: "Order the arguments",
+    title: "Two values in the right order",
     objective: "Use two positional parameters with distinct roles.",
     intro: [],
-    what: "Arguments match positional parameters from left to right. A function that describes an item and quantity should use each parameter in the correct place. Clear parameter names reduce accidental reversal; a call must provide the needed number of values.",
+    what: "A function can take several values. Python matches them in order: the first value goes to the first name.",
     goal: "Write a function that takes two values.",
     steps: [
       "Define `label(item, quantity)` so it prints a line like `2 x map`.",
       'Call it with `"map", 2`, then with `"bottle", 4`.',
     ],
-    starter:
-      "# Use two positional parameters with distinct roles.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Use both parameters in their display order; parameter order and display order need not be the same.",
       "A common mistake: The output order differs from the parameter order.",
@@ -388,7 +383,7 @@ export default [
         "Define `label(item, quantity)` so it prints a line like `2 x map`.",
         'Call it with `"lamp", 5`, then with `"coat", 1`.',
       ],
-      starter: "# Practice: Order the arguments\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -543,14 +538,13 @@ export default [
     title: "Return a calculated value",
     objective: "Return a result instead of printing inside a function.",
     intro: ["C_RETURN"],
-    what: "return ends the function call and supplies a value to its caller. The caller can store that value, print it, or use it in another expression. This separates the computation from how its result is displayed.",
+    what: "`return` sends an answer back to the place where you called the function. You can then print it or store it.",
     goal: "Write a function that gives back an answer.",
     steps: [
       "Define `double(number)` so it returns the number times 2.",
       "Read a whole number and print the result of calling `double` with it.",
     ],
-    starter:
-      "# Return a result instead of printing inside a function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Return the calculation from the function. Let the caller decide when to display it.",
       "A common mistake: Doubling multiplies the input; it does not add a fixed amount.",
@@ -560,12 +554,10 @@ export default [
       code: "def double(number):\n    return number * 2\nvalue = int(input())\nprint(double(value))",
       stdout: "8",
       inputs: ["4"],
-      explanation:
-        "The caller passes four into number. return sends the doubled result eight back to the caller; the print outside the function displays that return value.",
+      explanation: "`double(4)` sends back 8, and `print` shows it.",
     },
     practice: {
-      starter:
-        "# Practice: Return a calculated value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -780,17 +772,16 @@ export default [
     id: 79,
     key: "functions/reusable-formula",
     slug: "reusable-formula",
-    title: "Package a familiar formula",
+    title: "Put a formula in a function",
     objective: "Write a conversion function and format the returned result.",
     intro: [],
-    what: "A formula function should accept the values it needs and return the computed number. Keep formatting in the caller so another caller can still use the numeric result. Reuse the Fahrenheit conversion formula from the early labs.",
+    what: "Put a formula in a function, so you can use it again with any number. Let the function return the number, and format it when you print.",
     goal: "Put the temperature formula inside a function.",
     steps: [
       "Define `celsius(fahrenheit)` so it returns `(fahrenheit - 32) * 5 / 9`.",
       "Read a decimal and print the function's result with one decimal place.",
     ],
-    starter:
-      "# Write a conversion function and format the returned result.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the reusable conversion independent of input and display formatting.",
       "A common mistake: The conversion first subtracts the freezing-point offset.",
@@ -802,8 +793,7 @@ export default [
       inputs: ["32"],
     },
     practice: {
-      starter:
-        "# Practice: Package a familiar formula\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1021,14 +1011,13 @@ export default [
     title: "Provide a sensible default",
     objective: "Give an optional parameter a default value.",
     intro: ["C_DEFAULT_PARAMETERS"],
-    what: "A default is written in the function definition after =. When a caller omits that argument, the default value is used. A caller can still supply a replacement. Required parameters appear before parameters with defaults.",
+    what: 'A parameter can have a default value: `role="learner"`. Python uses it when you do not pass one.',
     goal: "Give a function a value to use when none is given.",
     steps: [
       'Define `badge(name, role="learner")` so it returns text like `Ari: learner`.',
       'Print `badge("Ari")`, then print `badge("Mina", "guide")`.',
     ],
-    starter:
-      "# Give an optional parameter a default value.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Give the role a default so a call that supplies only a name still returns a complete badge.",
       "A common mistake: A provided role must override the default.",
@@ -1045,8 +1034,7 @@ export default [
         'Define `badge(name, role="learner")` so it returns text like `Ari: learner`.',
         'Print `badge("Lea")`, then print `badge("Bea", "guide")`.',
       ],
-      starter:
-        "# Practice: Provide a sensible default\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1204,14 +1192,13 @@ export default [
     title: "Keep each call independent",
     objective: "Use local variables without retaining earlier call data.",
     intro: [],
-    what: "A local variable is created for a particular function call. Initialising total inside the function ensures that each call starts fresh. This is different from initialising an accumulator inside the loop, where it would reset too frequently.",
+    what: "Start `total` at 0 inside the function but before the loop. Then every call starts fresh.",
     goal: "Write a function that adds up a list.",
     steps: [
       "Define `list_total(values)` so it returns the sum of the list. Start a new total inside the function.",
       "Print the result for `[2, 3, 5]`, then for `[7]`.",
     ],
-    starter:
-      "# Use local variables without retaining earlier call data.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Initialize the accumulator inside the function so each call begins independently.",
       "A common mistake: The local total must accumulate all items within each call.",
@@ -1228,8 +1215,7 @@ export default [
         "Define `list_total(values)` so it returns the sum of the list. Start a new total inside the function.",
         "Print the result for `[1, 4, 6]`, then for `[8]`.",
       ],
-      starter:
-        "# Practice: Keep each call independent\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1392,14 +1378,13 @@ export default [
     title: "Return early for an empty case",
     objective: "Guard a calculation inside a function.",
     intro: [],
-    what: "A return in an if branch ends that call immediately. Use it to handle an empty collection before calculating an average. The remaining code can then assume the collection has at least one value and the division is safe.",
+    what: "`return` ends the function right away. Use it first to deal with an empty list, because you cannot divide by 0.",
     goal: "Write an average function that copes with an empty list.",
     steps: [
       "Define `average(values)`. Return `0` if the list is empty. Otherwise return the average.",
       "Print the result for `[3, 6, 9]`, then for `[]`, with one decimal each.",
     ],
-    starter:
-      "# Guard a calculation inside a function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "An empty list must be handled before any division by its length.",
       "A common mistake: The specified empty-list result is zero.",
@@ -1416,8 +1401,7 @@ export default [
         "Define `average(values)`. Return `0` if the list is empty. Otherwise return the average.",
         "Print the result for `[10, 20]`, then for `[]`, with one decimal each.",
       ],
-      starter:
-        "# Practice: Return early for an empty case\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1585,14 +1569,13 @@ export default [
     title: "A function that answers yes or no",
     objective: "Return a Boolean condition for a caller to use.",
     intro: [],
-    what: "A predicate is simply a function that returns True or False. Returning a comparison is enough; an extra if/else that returns True and False separately is optional. The caller can use the returned Boolean in its own decision.",
+    what: "A function can return True or False. You can use it directly in an `if`.",
     goal: "Write a function that answers yes or no.",
     steps: [
       "Define `in_range(value)` so it returns whether the value is from 1 to 5.",
       "Read a whole number. Print `accepted` if the function returns `True`. Otherwise print `retry`.",
     ],
-    starter:
-      "# Return a Boolean condition for a caller to use.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Have the function return a Boolean and let the caller choose the displayed message.",
       "A common mistake: The upper endpoint is included.",
@@ -1609,8 +1592,7 @@ export default [
         "Define `in_range(value)` so it returns whether the value is from 1 to 5.",
         "Read a whole number. Print `accepted` if the function returns `True`. Otherwise print `retry`.",
       ],
-      starter:
-        "# Practice: A function that answers yes or no\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1835,15 +1817,14 @@ export default [
     title: "Connect two small functions",
     objective: "Use one function result as another function input.",
     intro: [],
-    what: "Small functions become useful building blocks when their outputs have clear types. One function can clean text and another can format the cleaned result. Keep the order visible in the caller so each stage can be tested independently.",
+    what: "Give each function one small job. Pass the answer from the first one to the second one.",
     goal: "Pass the result of one function to another.",
     steps: [
       "Define `clean_name(text)`: return the text without outer spaces, in lowercase.",
       "Define `make_label(name)`: return `Guide: ` followed by the name.",
       "Read a name, clean it, make the label and print it.",
     ],
-    starter:
-      "# Use one function result as another function input.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Pass the cleaned result into the labeling function rather than processing the original text twice.",
       "A common mistake: The cleaning function must remove edge whitespace.",
@@ -1855,8 +1836,7 @@ export default [
       inputs: ["MiNa"],
     },
     practice: {
-      starter:
-        "# Practice: Connect two small functions\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2090,15 +2070,14 @@ export default [
     title: "Return a new collection",
     objective: "Build a transformed list without changing its input.",
     intro: [],
-    what: "Create a new list inside the function and append each transformed value. Return that list after the loop. Keeping the input unchanged lets callers use both the raw values and the transformed results without unexpected side effects.",
+    what: "Make an empty list inside the function, append each new value, and return the list after the loop. The original list does not change.",
     goal: "Write a function that makes a new list of doubled numbers.",
     steps: [
       "Define `doubled(values)` so it returns a new list with every number times 2.",
       "Start with the list `[2, 5, 8]`.",
       "Print the doubled list, then the original list, which should not change.",
     ],
-    starter:
-      "# Build a transformed list without changing its input.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Append transformed values into a new list; do not assign over the original elements.",
       "A common mistake: The function must double every element.",
@@ -2116,8 +2095,7 @@ export default [
         "Start with the list `[4, 7]`.",
         "Print the doubled list, then the original list, which should not change.",
       ],
-      starter:
-        "# Practice: Return a new collection\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2279,15 +2257,14 @@ export default [
     title: "Checkpoint: a reusable quote",
     objective: "Separate an order calculation from its input and output.",
     intro: [],
-    what: "A useful function takes plain values and returns a result without asking for input itself. That makes it testable with several cases. Keep input and display in the main program, and put the subtotal and conditional discount calculation inside the function.",
+    what: "Let the function do the calculation and return the price. Read the input and print the answer outside it.",
     goal: "Quote a price, with a discount for bigger orders.",
     steps: [
       "Define `quote(quantity, price)` so it returns quantity times price. Take 10% off for 5 or more items.",
       "Read the quantity (whole number) and price (decimal).",
       "Print `Quote:` and the result with two decimals.",
     ],
-    starter:
-      "# Separate an order calculation from its input and output.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Calculate the ordinary subtotal before deciding whether the quantity earns a discount.",
       "A common mistake: The discount starts at exactly five items.",
@@ -2299,8 +2276,7 @@ export default [
       inputs: ["4", "10"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: a reusable quote\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

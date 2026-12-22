@@ -33,7 +33,7 @@ export function renderHomePage(d, body, state, handlers) {
       "p",
       state.onboardingComplete
         ? "Welcome back. Your next mission is ready."
-        : "Learn Python by writing it, one small mission at a time.",
+        : "Python Quest: learn Python by writing it, one small mission at a time.",
     ),
   );
 
@@ -80,11 +80,11 @@ export function renderHomePage(d, body, state, handlers) {
     link.href = `http://127.0.0.1:${practicePort}/`;
     const copy = el(d, "span");
     copy.append(
-      el(d, "strong", "Practice adventure"),
+      el(d, "strong", "Open practice RPG"),
       el(
         d,
         "span",
-        `Optional game with ${import.meta.env.VITE_TRAILCRAFT_QUESTS} quests. It saves separately.`,
+        `Optional game with ${import.meta.env.VITE_TRAILCRAFT_QUESTS} quests. Its progress is saved separately.`,
         "muted",
       ),
     );

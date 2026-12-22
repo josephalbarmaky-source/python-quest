@@ -118,3 +118,16 @@
   font-size: var(--code-size);
   line-height: 1.5;
 }
+
+@media (max-height: 800px) {
+  .editor-column {
+    grid-template-rows: minmax(0, 1fr) minmax(200px, 46%);
+  }
+  .result-column {
+    padding-block: 0.35rem;
+  }
+  .result-text,
+  .program-input {
+    line-height: 1.35;
+  }
+}

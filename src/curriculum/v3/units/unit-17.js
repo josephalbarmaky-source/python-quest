@@ -6,14 +6,13 @@ export default [
     title: "Describe a kind of object",
     objective: "Define a class with a simple class attribute.",
     intro: ["C_CLASS_DEF"],
-    what: "class introduces a named type. Its indented body describes attributes or methods shared by that type. A simple class attribute is useful for a common label. ClassName.attribute reads a value stored on the class. Here Trail.category reads the shared category label.",
+    what: "A class describes a kind of thing. A value inside it, like `category`, is read with a dot: `Trail.category`.",
     goal: "Make your first class.",
     steps: [
       'Define a class `Trail` with `category = "walking"` inside it.',
       "Print `Trail.category`.",
     ],
-    starter:
-      "# Define a class with a simple class attribute.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A class attribute belongs to the class definition and can be read through the class name.",
       "A common mistake: The required category is walking.",
@@ -30,8 +29,7 @@ export default [
         'Define a class `Trail` with `category = "running"` inside it.',
         "Print `Trail.category`.",
       ],
-      starter:
-        "# Practice: Describe a kind of object\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -202,15 +200,14 @@ export default [
     title: "Make two objects",
     objective: "Instantiate a class and read its shared label.",
     intro: ["C_CLASS_INSTANTIATION", "F_ATTRIBUTE_READ"],
-    what: "Calling a class name creates an instance. Two calls produce two objects even when their class attributes have the same values. Store each object under its own variable; attribute access uses a dot after the instance name.",
+    what: "A class is like a plan. `Trail()` makes one object from the plan, and you can make as many as you like.",
     goal: "Make two objects from one class.",
     steps: [
       'Define a class `Trail` with `category = "walking"` inside it.',
       "Create two objects with `Trail()`.",
       "Print the category of each one.",
     ],
-    starter:
-      "# Instantiate a class and read its shared label.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Create two objects before reading their attributes; each read uses the relevant instance.",
       "A common mistake: An attribute lookup must not be quoted as literal text.",
@@ -228,7 +225,7 @@ export default [
         "Create two objects with `Trail()`.",
         "Print the category of each one.",
       ],
-      starter: "# Practice: Make two objects\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -403,17 +400,16 @@ export default [
     id: 129,
     key: "classes/initializer",
     slug: "initializer",
-    title: "Initialise new objects",
+    title: "Run code when an object is made",
     objective: "Use __init__ to perform setup for every new instance.",
     intro: ["C_INIT", "C_SELF"],
-    what: "Python calls __init__ when an instance is created. Its first parameter is self, which refers to that instance. This introductory example shows the timing with a setup message; later missions will store values on self instead of printing during initialisation.",
+    what: "`__init__` runs by itself every time you make a new object.",
     goal: "Run some code whenever an object is created.",
     steps: [
       "Define a class `Explorer` with an `__init__` that prints `Explorer created`.",
       "Create two explorers. The message should appear twice.",
     ],
-    starter:
-      "# Use __init__ to perform setup for every new instance.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The initializer runs automatically when an object is created; no separate manual initializer call is needed.",
       "A common mistake: Assigning the existing object does not create another instance.",
@@ -430,8 +426,7 @@ export default [
         "Define a class `Explorer` with an `__init__` that prints `Guide created`.",
         "Create two explorers. The message should appear twice.",
       ],
-      starter:
-        "# Practice: Initialise new objects\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -591,15 +586,14 @@ export default [
     title: "Give each object its own name",
     objective: "Store constructor input as an instance attribute.",
     intro: ["C_PUBLIC_ATTRIBUTE"],
-    what: "An assignment to self.name stores a value on the current instance. The constructor parameter is local, while the attribute remains available after __init__ finishes. Different instances can therefore retain different values even though they use the same definition.",
+    what: "`self.name = name` stores a value on this one object. Each object keeps its own name.",
     goal: "Give each object its own name.",
     steps: [
       "Define a class `Explorer` that takes a name and stores it in `self.name`.",
       'Create one called `"Ari"` and one called `"Mina"`.',
       "Print each explorer's name.",
     ],
-    starter:
-      "# Store constructor input as an instance attribute.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Store the constructor argument on the instance so it remains available after initialization.",
       "A common mistake: The attribute must use each constructor argument.",
@@ -617,8 +611,7 @@ export default [
         'Create one called `"Jo"` and one called `"Bea"`.',
         "Print each explorer's name.",
       ],
-      starter:
-        "# Practice: Give each object its own name\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -781,18 +774,17 @@ export default [
     id: 131,
     key: "classes/two-attributes",
     slug: "two-attributes",
-    title: "Keep a pair of object fields",
+    title: "Two values in one object",
     objective: "Store and read two related instance attributes.",
     intro: [],
-    what: "An object can keep several named fields. Assign each constructor parameter to a matching self attribute. The caller can read those attributes later without maintaining a separate dictionary of fields; the class defines the object shape.",
+    what: "An object can store several values. Give each one its own `self.` line.",
     goal: "Store two facts in one object.",
     steps: [
       "Define a class `Explorer` that stores a name and a role.",
       'Create `"Mina"` with the role `"guide"`.',
       "Print them from the object, like `Mina: guide`.",
     ],
-    starter:
-      "# Store and read two related instance attributes.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Retain both constructor arguments as attributes before building the name card.",
       "A common mistake: Each field stores its corresponding parameter.",
@@ -810,8 +802,7 @@ export default [
         'Create `"Sol"` with the role `"scout"`.',
         "Print them from the object, like `Sol: scout`.",
       ],
-      starter:
-        "# Practice: Keep a pair of object fields\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -977,14 +968,13 @@ export default [
     title: "Ask an object to do something",
     objective: "Define and call an instance method.",
     intro: ["C_INSTANCE_METHOD", "F_INSTANCE_METHOD_RETURN"],
-    what: "An instance method is a function inside a class whose first parameter is self. Call it on an object using object.method(). Python supplies self automatically. The method can return a result so the caller controls its display.",
+    what: "A function inside a class is called a method. Call it with a dot: `scout.signal()`. Python fills in `self` for you.",
     goal: "Give an object something it can do.",
     steps: [
       "Define a class `Explorer` with a method `signal` that returns `Ready`.",
       "Create an explorer, call `signal` and print the result.",
     ],
-    starter:
-      "# Define and call an instance method.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Return the message from the instance method and display the returned value at the call site.",
       "A common mistake: The method must return the specified signal.",
@@ -1001,8 +991,7 @@ export default [
         "Define a class `Explorer` with a method `signal` that returns `Equipped`.",
         "Create an explorer, call `signal` and print the result.",
       ],
-      starter:
-        "# Practice: Ask an object to do something\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1175,15 +1164,14 @@ export default [
     title: "A method with another argument",
     objective: "Use explicit method parameters alongside self.",
     intro: ["F_INSTANCE_METHOD_PARAMETERS"],
-    what: "The caller supplies only the parameters after self. A method can combine object behaviour with a supplied value and return the result. Count the caller arguments separately from self when reading the method signature.",
+    what: "A method can take extra values after `self`. You pass only those values when you call it.",
     goal: "Write a method that takes a value.",
     steps: [
       "Define a class `Messenger` with a method `greet(self, name)` that returns `Hello, ` and the name.",
       "Create one messenger.",
       'Print its greeting for `"Ari"`, then for `"Mina"`.',
     ],
-    starter:
-      "# Use explicit method parameters alongside self.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The method uses its name argument for the greeting, allowing one object to greet multiple people.",
       "A common mistake: A method parameter must affect each call independently.",
@@ -1201,8 +1189,7 @@ export default [
         "Create one messenger.",
         'Print its greeting for `"Bea"`, then for `"Sol"`.',
       ],
-      starter:
-        "# Practice: A method with another argument\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1373,18 +1360,17 @@ export default [
     id: 134,
     key: "classes/method-state",
     slug: "method-state",
-    title: "Derive a label from stored state",
+    title: "Build a label from stored values",
     objective: "Read instance attributes inside a method.",
     intro: [],
-    what: "A method uses self.attribute to access the values stored on the same object. It can create a label without duplicating those values elsewhere. This keeps the presentation close to the data while leaving printing to the caller.",
+    what: "A method can use the values stored on the object. Read them with `self.name` and `self.role`.",
     goal: "Let an object describe itself.",
     steps: [
       "Define a class `Explorer` that stores a name and a role.",
       "Add a method `label` that returns text like `Ari: scout`.",
       'Create `"Ari"` with the role `"scout"` and print the label.',
     ],
-    starter:
-      "# Read instance attributes inside a method.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Read the object’s stored attributes inside the method so the label reflects that object.",
       "A common mistake: The name belongs before the role in the label.",
@@ -1402,8 +1388,7 @@ export default [
         "Add a method `label` that returns text like `Ari: scout`.",
         'Create `"Sol"` with the role `"helper"` and print the label.',
       ],
-      starter:
-        "# Practice: Derive a label from stored state\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1577,15 +1562,14 @@ export default [
     title: "Update an object through a method",
     objective: "Change instance state and read it after several calls.",
     intro: ["C_ATTRIBUTE_AUG_ASSIGN"],
-    what: "An object can remember changes between method calls. Initialise an attribute once in __init__, then update it in a method using self.count += amount. Do not reset the attribute inside the update method or earlier calls would be lost.",
+    what: "A method can change a stored value. `self.count += amount` remembers the new count for the next call.",
     goal: "Make a counter object that adds up.",
     steps: [
       "Define a class `Counter` whose `count` starts at 0.",
       "Add a method `add(self, amount)` that increases `count`.",
       "Add `3`, then `5`, to one counter and print its count.",
     ],
-    starter:
-      "# Change instance state and read it after several calls.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Initialize count once per instance and let later calls update that stored state.",
       "A common mistake: The second call must retain the first addition.",
@@ -1603,8 +1587,7 @@ export default [
         "Add a method `add(self, amount)` that increases `count`.",
         "Add `1`, then `4`, to one counter and print its count.",
       ],
-      starter:
-        "# Practice: Update an object through a method\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1779,7 +1762,7 @@ export default [
     title: "Keep instances independent",
     objective: "Verify that changing one object does not change another.",
     intro: [],
-    what: "Each instance gets its own attributes when __init__ runs. Updating the first counter should not alter the second. Testing two instances is a practical way to notice accidental shared state or reusing one object under two names.",
+    what: "Each object has its own values. Changing the first counter does not change the second one.",
     goal: "Show that two objects do not affect each other.",
     steps: [
       "Define a class `Counter` that takes a starting count and has an `add(self, amount)` method.",
@@ -1787,8 +1770,7 @@ export default [
       "Add `4` to the first one only.",
       "Print both counts, the first one first.",
     ],
-    starter:
-      "# Verify that changing one object does not change another.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "An update to one instance must not change the other instance’s stored count.",
       "A common mistake: Two variable names for one object do not create independent state.",
@@ -1807,8 +1789,7 @@ export default [
         "Add `5` to the first one only.",
         "Print both counts, the first one first.",
       ],
-      starter:
-        "# Practice: Keep instances independent\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1983,7 +1964,7 @@ export default [
     title: "Give every object its own list",
     objective: "Create a mutable collection inside __init__.",
     intro: [],
-    what: "A list created inside __init__ belongs to that instance. Methods can append to it and report its length. Creating separate objects and adding different items confirms that the collections are independent, which is essential for a useful object model.",
+    what: "Make the empty list inside `__init__`. Then every object gets its own list.",
     goal: "Give each backpack its own list of items.",
     steps: [
       "Define a class `Pack` that starts with an empty list in `self.items`.",
@@ -1991,8 +1972,7 @@ export default [
       'Create two packs. Add `"map"` and `"water"` to the first and `"coat"` to the second.',
       "Print each pack's total.",
     ],
-    starter:
-      "# Create a mutable collection inside __init__.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Create the items list during initialization so each pack owns a separate list.",
       "A common mistake: Replacing the list discards previously packed items.",
@@ -2011,8 +1991,7 @@ export default [
         'Create two packs. Add `"rope"` to the first, and `"coat"` and `"food"` to the second.',
         "Print each pack's total.",
       ],
-      starter:
-        "# Practice: Give every object its own list\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2192,7 +2171,7 @@ export default [
     title: "Checkpoint: a small budget object",
     objective: "Encapsulate a balance and guarded spending operation.",
     intro: [],
-    what: "A small class can own one piece of state and the rules for changing it. A spend method should update the balance only when the amount is affordable, and return a Boolean so the caller knows what happened. Keep the failed operation from changing state.",
+    what: "Let the object check its own rules. `spend` takes the money and returns True, or changes nothing and returns False.",
     goal: "Make a budget that refuses to overspend.",
     steps: [
       "Define a class `Budget` that takes a starting balance.",
@@ -2200,8 +2179,7 @@ export default [
       "Start with `30`. Spend `12`, then `25`, and print each result.",
       "Print `Balance:` and what is left with two decimals.",
     ],
-    starter:
-      "# Encapsulate a balance and guarded spending operation.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Validate both nonnegativity and affordability before changing the balance.",
       "A common mistake: Successful spending reduces the balance.",
@@ -2220,8 +2198,7 @@ export default [
         "Start with `25`. Spend `7`, then `18`, and print each result.",
         "Print `Balance:` and what is left with two decimals.",
       ],
-      starter:
-        "# Practice: Checkpoint: a small budget object\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

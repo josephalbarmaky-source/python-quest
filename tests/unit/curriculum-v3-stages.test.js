@@ -2,15 +2,18 @@ import { describe, expect, test } from "vitest";
 import { levels, getValidation } from "../../src/curriculum/index.js";
 
 describe("stage instructions match the graded work", () => {
-  test("practice samples show the practice data and target output", () => {
+  test("the sample shown to the learner is the first case that gets graded", () => {
     for (const level of levels) {
-      const sample = getValidation(level.practice.validationId).cases[0];
-      expect(level.practice.example.inputs, level.key).toEqual(sample.inputs);
-      expect(level.practice.example.stdout, level.key).toBe(
-        sample.assertions.find((assertion) =>
+      for (const exercise of [level.practice, level.challenge]) {
+        const visible = getValidation(exercise.validationId).cases.find(
+          ({ visibility }) => visibility === "visible",
+        );
+        const output = visible.assertions.find((assertion) =>
           ["stdoutExact", "stdoutNumeric"].includes(assertion.type),
-        ).value,
-      );
+        );
+        expect(exercise.sample.inputs, level.key).toEqual(visible.inputs);
+        expect(exercise.sample.stdout, level.key).toBe(output.value);
+      }
     }
   });
   test("teaches visible syntax and gives learner-facing tool names", () => {
@@ -35,19 +38,6 @@ describe("stage instructions match the graded work", () => {
       expect(level.challenge.starter.append.length).toBeGreaterThan(20);
     }
   });
-});
-
-test("task samples find their output assertion even when interface assertions come first", () => {
-  for (const level of levels) {
-    const validation = getValidation(level.challenge.validationId);
-    const visible = validation.cases.find(
-      (sample) => sample.visibility === "visible",
-    );
-    const output = visible.assertions.find((assertion) =>
-      ["stdoutExact", "stdoutNumeric"].includes(assertion.type),
-    );
-    expect(level.challenge.samples[0].stdout, level.key).toBe(output.value);
-  }
 });
 
 test("all mission DTOs remain plain JSON without undefined values", () => {

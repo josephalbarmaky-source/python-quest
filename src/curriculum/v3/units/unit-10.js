@@ -3,17 +3,16 @@ export default [
     id: 67,
     key: "text/case",
     slug: "case",
-    title: "A consistent case",
+    title: "Capitals and small letters",
     objective: "Use upper and lower to normalise text.",
     intro: ["C_UPPER", "C_LOWER"],
-    what: "A string method is called after a dot. upper() returns an uppercase copy and lower() returns a lowercase copy; the original string remains unchanged. Call the method with parentheses even though it takes no extra arguments.",
+    what: "`text.upper()` gives the text in capitals and `text.lower()` gives it in small letters. The original text does not change.",
     goal: "Show text in capitals and in small letters.",
     steps: [
       "Read one line of text.",
       "Print it in capitals, then in small letters, then as it was typed.",
     ],
-    starter:
-      "# Use upper and lower to normalise text.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep the original string available while producing both transformed versions.",
       "A common mistake: The second output specifically asks for lowercase.",
@@ -25,7 +24,7 @@ export default [
       inputs: ["Camp One"],
     },
     practice: {
-      starter: "# Practice: A consistent case\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -183,18 +182,17 @@ export default [
     id: 68,
     key: "text/trim",
     slug: "trim",
-    title: "Remove edge whitespace",
+    title: "Remove extra spaces",
     objective: "Strip leading and trailing spaces while preserving the middle.",
     intro: ["C_STRIP"],
-    what: "strip() returns a copy without leading and trailing whitespace. Interior spaces stay in place. Save the cleaned value before measuring it, because spaces at the edges count towards the length of the original string.",
+    what: "`text.strip()` removes spaces at the start and end. Spaces between words stay.",
     goal: "Remove extra spaces from the ends of some text.",
     steps: [
       "Read one line of text.",
       "Remove the spaces at the start and end.",
       "Print the clean text, then its length.",
     ],
-    starter:
-      "# Strip leading and trailing spaces while preserving the middle.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Store the trimmed string so the displayed text and length describe the same value.",
       "A common mistake: Untrimmed edge spaces change both the display and the length.",
@@ -206,8 +204,7 @@ export default [
       inputs: [" north "],
     },
     practice: {
-      starter:
-        "# Practice: Remove edge whitespace\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -366,17 +363,16 @@ export default [
     id: 69,
     key: "text/normalise",
     slug: "normalise",
-    title: "Normalise before comparing",
+    title: "Clean text before you compare",
     objective: "Chain simple cleaning steps before a decision.",
     intro: [],
-    what: "Text from a user may differ in case or have accidental edge spaces. Strip first and lower the result before comparing it with the canonical word. Each method returns text, so the result of one can be the receiver of the next.",
+    what: "People type “YES”, “ yes ” or “Yes”. Use `.strip().lower()` to make them all the same before you compare.",
     goal: 'Accept "yes" even when it is typed messily.',
     steps: [
       "Read an answer. Remove the spaces around it and make it lowercase.",
       "Print `confirmed` if it is `yes`. Otherwise print `not confirmed`.",
     ],
-    starter:
-      "# Chain simple cleaning steps before a decision.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Normalize whitespace and case before making the yes/no comparison.",
       "A common mistake: Cleaning spaces alone does not handle uppercase responses.",
@@ -388,8 +384,7 @@ export default [
       inputs: ["yes"],
     },
     practice: {
-      starter:
-        "# Practice: Normalise before comparing\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -553,18 +548,17 @@ export default [
     id: 70,
     key: "text/split",
     slug: "split",
-    title: "Split one line into fields",
+    title: "Split one line into parts",
     objective: "Turn delimited text into a list of fields.",
     intro: ["C_SPLIT"],
-    what: 'split(",") cuts a string at each comma and returns a list. The separator disappears; any spaces beside it remain inside the fields until stripped. A delimiter tells the program where one field ends and the next begins.',
+    what: '`line.split(",")` cuts text at every comma and gives you a list of the parts.',
     goal: "Split one line into a list.",
     steps: [
       "Read one line with three items separated by commas.",
       "Split it into a list at the commas.",
       "Print the list, then the second item.",
     ],
-    starter:
-      "# Turn delimited text into a list of fields.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Splitting creates an ordered list; identify which zero-based position holds the second field.",
       "A common mistake: The second field has index one.",
@@ -576,8 +570,7 @@ export default [
       inputs: ["red,green,blue"],
     },
     practice: {
-      starter:
-        "# Practice: Split one line into fields\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -740,14 +733,13 @@ export default [
     title: "Inspect the ends of a word",
     objective: "Use string indexing with a length-derived final index.",
     intro: [],
-    what: "Strings have positions just like lists. word[0] is the first character, and word[len(word)-1] is the last. This mission guarantees a nonempty word, so both positions exist. The result of indexing a string is a one-character string.",
+    what: "Letters in a word have positions, just like items in a list. The first letter is `word[0]`, and the last is `word[len(word) - 1]`.",
     goal: "Look at the ends of a word.",
     steps: [
       "Read a word.",
       "Print its first letter, its last letter and its length, on three lines.",
     ],
-    starter:
-      "# Use string indexing with a length-derived final index.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A string supports indexing and length just as a sequence does. Check the one-character case.",
       "A common mistake: The second result must use the final position.",
@@ -759,8 +751,7 @@ export default [
       inputs: ["camp"],
     },
     practice: {
-      starter:
-        "# Practice: Inspect the ends of a word\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -923,15 +914,14 @@ export default [
     title: "Count a target word",
     objective: "Count exact matches in split text.",
     intro: [],
-    what: "After splitting a line on spaces, loop over the words and compare each with a target. Increment a count for every exact match. This mission uses single spaces and lowercase words, so punctuation and normalisation are intentionally outside its input format.",
+    what: 'Split the line into words with `split(" ")`. Go through them and add 1 to `count` each time a word matches.',
     goal: "Count how often a word appears.",
     steps: [
       "Read a line of words, then the word to look for.",
       "Count the exact matches.",
       "Print `Count:` and the number.",
     ],
-    starter:
-      "# Count exact matches in split text.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Compare complete words after splitting so a short target is not counted inside a longer word.",
       "A common mistake: There may be more than one matching word.",
@@ -943,7 +933,7 @@ export default [
       inputs: ["red blue red red", "red"],
     },
     practice: {
-      starter: "# Practice: Count a target word\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1108,17 +1098,16 @@ export default [
     id: 73,
     key: "text/build-message",
     slug: "build-message",
-    title: "Assemble a delimited label",
+    title: "Join words into one line",
     objective: "Build text incrementally without an extra separator.",
     intro: [],
-    what: "Concatenation with + combines strings. When building a list-like message, add the separator only after the first item has already been written. Testing whether the result is empty is a simple way to avoid a leading or trailing separator.",
+    what: "`+` joins text together. Add the arrow only when the message already has something in it, so there is no extra arrow at the start.",
     goal: "Join words with arrows between them.",
     steps: [
       'Make a list of `"gate"`, `"river"` and `"camp"`.',
       "Print them on one line with ` -> ` between the words, but not at the ends.",
     ],
-    starter:
-      "# Build text incrementally without an extra separator.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Decide whether a separator is needed before adding each new word to the growing message.",
       "A common mistake: The separator belongs after a previous item, not before the first one.",
@@ -1135,8 +1124,7 @@ export default [
         'Make a list of `"home"`, `"hill"` and `"tent"`.',
         "Print them on one line with ` -> ` between the words, but not at the ends.",
       ],
-      starter:
-        "# Practice: Assemble a delimited label\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1270,15 +1258,14 @@ export default [
     title: "Checkpoint: clean a roster",
     objective: "Split, trim and normalise several names.",
     intro: [],
-    what: "Cleaning a delimited line combines collection and text skills. Split once to identify fields, then strip and lowercase each field before appending it to a new list. This keeps the original raw input available if the cleaned result needs investigation.",
+    what: "Split the line at the commas, clean each part with `.strip().lower()`, and append it to a new list.",
     goal: "Clean up a messy list of names.",
     steps: [
       "Read one line with three names separated by commas.",
       "Remove the spaces around each name and make it lowercase. Put the names in a new list.",
       "Print the list, then `Names:` and how many there are.",
     ],
-    starter:
-      "# Split, trim and normalise several names.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Process each field separately and store the cleaned names in input order.",
       "A common mistake: Each field needs trimming as well as case normalisation.",
@@ -1290,8 +1277,7 @@ export default [
       inputs: ["Sam,RO, Lee"],
     },
     practice: {
-      starter:
-        "# Practice: Checkpoint: clean a roster\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

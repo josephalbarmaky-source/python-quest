@@ -1,7 +1,7 @@
 export const shelves = {
   "variables-input": {
     summary:
-      "Store meaningful values in named variables, read text from the keyboard, convert numeric input, and describe a result with exact formatting. These five missions retain the five objectives in Lab 2.",
+      "Store values in variables, read what the user types, and print neat results.",
     syntax: [
       "name = value",
       "text = input()",
@@ -9,9 +9,9 @@ export const shelves = {
       'print(f"{number:.2f}")',
     ],
     commonMistakes: [
-      "input() returns text until converted.",
-      "The = sign stores a value; it is not a mathematical equality test.",
-      "Keep commas out of numeric literals: 98456, not 98,456.",
+      "`input()` always gives text. Use `int()` or `float()` to get a number.",
+      "`=` stores a value. It does not compare.",
+      "Write `98456`, not `98,456`.",
     ],
     examples: [
       {
@@ -19,7 +19,7 @@ export const shelves = {
         stdout: "Remaining: 650",
         inputs: [],
         explanation:
-          "Store both amounts before subtracting. The remaining amount is 650; the label and number are separate print arguments.",
+          "2400 minus 1750 is 650. The comma prints the label and the number on one line.",
       },
     ],
     lessonKeys: [
@@ -32,24 +32,23 @@ export const shelves = {
   },
   expressions: {
     summary:
-      "Choose readable variable names and combine previously learned input, conversion, arithmetic and formatting to solve five complete Lab 3 exercises. Formulas are supplied; focus on translating steps accurately.",
+      "Use input, numbers and formatting together to solve small everyday problems.",
     syntax: [
       "mean = total / count",
       "celsius = (fahrenheit - 32) * 5 / 9",
       'print(f"{amount:.2f}")',
     ],
     commonMistakes: [
-      "Group a whole sum before dividing it.",
-      "Convert height from centimetres to metres before squaring.",
-      "Apply tax to the subtotal before subtracting the gift certificate.",
+      "Add everything first, then divide: `(a + b) / 2`.",
+      "Turn centimetres into metres before you square.",
+      "Add the tax before you take off the gift card.",
     ],
     examples: [
       {
         code: 'length = 7.5\nwidth = 2.0\narea = length * width\nprint(f"Area: {area:.2f}")',
         stdout: "Area: 15.00",
         inputs: [],
-        explanation:
-          "The product is calculated numerically, then .2f displays 15.00. Formatting does not replace the stored number.",
+        explanation: "7.5 times 2 is 15, and `:.2f` shows it as 15.00.",
       },
     ],
     lessonKeys: [
@@ -61,17 +60,16 @@ export const shelves = {
     ],
   },
   "numeric-calculations": {
-    summary:
-      "Translate supplied formulas into small, clearly sequenced programs. Each Lab 4 task starts with an algorithm in comments, reads the requested number of values, calculates intermediate results, and formats its final output.",
+    summary: "Turn a formula into code, one small step at a time.",
     syntax: [
       "# Read, calculate, display",
       "root = value ** 0.5",
       'print(f"{value:.2e}")',
     ],
     commonMistakes: [
-      "Population variance divides by the full count, not count minus one.",
-      "Square a difference with parentheses around the subtraction.",
-      "Scientific notation uses e; .2e and .6e have different precision.",
+      "Put parentheses around a subtraction before you square it.",
+      "`//` gives the whole part, and `%` gives what is left over.",
+      "`:.2e` and `:.6e` show a different number of decimals.",
     ],
     examples: [
       {
@@ -79,7 +77,7 @@ export const shelves = {
         stdout: "3 hours and 5 minutes",
         inputs: [],
         explanation:
-          "Three complete groups of sixty leave five minutes. The quotient and remainder reconstruct the original 185 minutes.",
+          "185 minutes holds 3 full hours, with 5 minutes left over.",
       },
     ],
     lessonKeys: [
@@ -94,17 +92,16 @@ export const shelves = {
     ],
   },
   foundations: {
-    summary:
-      "Slow down and trace how values change. Practise reassignment, expression order, output formatting, comments and finding calculation mistakes before introducing decisions or repetition.",
+    summary: "Follow how a value changes from one line to the next.",
     syntax: [
       "name = name + amount",
       'print(f"{value:.2f}")',
       "# Explain why this step exists",
     ],
     commonMistakes: [
-      "An assignment replaces the earlier value.",
-      "Quoted variable names print as text.",
-      "Fix one cause at a time and rerun the same sample.",
+      "A new value replaces the old one.",
+      "A name in quotes prints as text, not as its value.",
+      "Fix one problem at a time, then run again.",
     ],
     examples: [
       {
@@ -112,7 +109,7 @@ export const shelves = {
         stdout: "rope map",
         inputs: [],
         explanation:
-          "Save the original first value before overwriting it. The temporary variable makes the final pair rope map.",
+          "`saved` keeps “map” safe while `first` gets its new value.",
       },
     ],
     lessonKeys: [
@@ -126,12 +123,12 @@ export const shelves = {
   },
   comparisons: {
     summary:
-      "Expressions can answer yes-or-no questions. Compare numbers and text, build compound conditions with and/or/not, and test exact boundary cases while keeping the result as a Boolean value.",
+      "Ask yes-or-no questions about numbers and text. The answer is True or False.",
     syntax: ["value == target", "low <= value and value <= high", "not ready"],
     commonMistakes: [
-      "= assigns; == compares.",
-      "At an inclusive boundary use <= or >=.",
-      "and requires both conditions; or requires at least one.",
+      "`=` stores a value, and `==` compares.",
+      "`>= 60` includes 60, and `> 60` does not.",
+      "`and` needs both sides to be true. `or` needs one.",
     ],
     examples: [
       {
@@ -139,7 +136,7 @@ export const shelves = {
         stdout: "True\nFalse",
         inputs: [],
         explanation:
-          "Both inclusive bounds are true, so ready is True. not reverses that single Boolean to False.",
+          "18 is between 12 and 24, so `ready` is True. `not` flips it to False.",
       },
     ],
     lessonKeys: [
@@ -153,13 +150,12 @@ export const shelves = {
     ],
   },
   decisions: {
-    summary:
-      "Use Boolean expressions to choose which statements run. Start with one optional action, add alternatives, build ordered categories, and combine decisions with the numeric calculations you already know.",
+    summary: "Make your program choose what to do.",
     syntax: ["if condition:", "    action()", "elif other_condition:", "else:"],
     commonMistakes: [
-      "Indent all statements belonging to a branch.",
-      "An elif chain stops at the first true condition.",
-      "Separate if statements can both run; an if/else chooses one.",
+      "Indent every line that belongs to the `if`.",
+      "`elif` stops at the first true condition.",
+      "Two separate `if` lines can both run.",
     ],
     examples: [
       {
@@ -167,7 +163,7 @@ export const shelves = {
         stdout: "Fee: 6",
         inputs: [],
         explanation:
-          "Fourteen fails the near-distance condition, so the else branch supplies six. The shared print follows the decision.",
+          "14 is not 10 or less, so the `else` block sets the fee to 6.",
       },
     ],
     lessonKeys: [
@@ -183,13 +179,12 @@ export const shelves = {
     ],
   },
   "while-loops": {
-    summary:
-      "Repeat while a condition remains true. Track a counter, accumulate results, stop at a sentinel, and retry input without losing the accepted data. Each loop must have a clear route to termination.",
+    summary: "Repeat something until a condition is no longer true.",
     syntax: ["while condition:", "    counter = counter + 1", "total += value"],
     commonMistakes: [
-      "Update the value tested by the condition.",
-      "Do not include a sentinel in the calculation.",
-      "Initialise a total before the loop, not inside it.",
+      "Change the value in the condition, or the loop never stops.",
+      "Do not add the “stop” value to your total.",
+      "Set the total to 0 before the loop, not inside it.",
     ],
     examples: [
       {
@@ -197,7 +192,7 @@ export const shelves = {
         stdout: "Steps: 3",
         inputs: [],
         explanation:
-          "The state moves 9 to 6 to 3 to 0. Three updates terminate the loop; the summary prints only once.",
+          "The number goes from 9 to 6, to 3, to 0. That is three steps.",
       },
     ],
     lessonKeys: [
@@ -212,17 +207,16 @@ export const shelves = {
     ],
   },
   "for-loops": {
-    summary:
-      "Use for when the number of repetitions is known. Understand exclusive range endpoints, choose a starting value, combine loops with decisions, and assemble small reports from repeated calculations.",
+    summary: "Repeat something a known number of times.",
     syntax: [
       "for number in range(stop):",
       "for number in range(start, stop):",
       "    print(number)",
     ],
     commonMistakes: [
-      "range stops before its second argument.",
-      "Initialise accumulators outside the loop.",
-      "Indent only the statements that should repeat.",
+      "`range(1, 5)` stops at 4.",
+      "Set the total before the loop.",
+      "Indent only the lines that should repeat.",
     ],
     examples: [
       {
@@ -230,7 +224,7 @@ export const shelves = {
         stdout: "Total: 14",
         inputs: [],
         explanation:
-          "The range visits 2, 3, 4 and 5. Their accumulated total is 14; six is the excluded stop.",
+          "The loop adds 2, 3, 4 and 5, which makes 14. It stops before 6.",
       },
     ],
     lessonKeys: [
@@ -245,8 +239,7 @@ export const shelves = {
     ],
   },
   lists: {
-    summary:
-      "Keep related values in an ordered list. Access, update and append items, iterate over their contents, and build small summaries while preserving the original order.",
+    summary: "Keep many values in order under one name.",
     syntax: [
       'items = ["map", "water"]',
       "items[0]",
@@ -254,9 +247,9 @@ export const shelves = {
       "for item in items:",
     ],
     commonMistakes: [
-      "The first index is zero.",
-      "A list length is one more than its final valid index.",
-      "Resetting an output list inside a loop discards earlier items.",
+      "The first position is 0.",
+      "The last position is one less than the length.",
+      "Make the empty result list before the loop, not inside it.",
     ],
     examples: [
       {
@@ -264,7 +257,7 @@ export const shelves = {
         stdout: "[2, 4]",
         inputs: [],
         explanation:
-          "The new list retains two then four in encounter order. The five-unit item fails the strict less-than condition.",
+          "2 and 4 are below 5, so they go into the new list. 5 does not.",
       },
     ],
     lessonKeys: [
@@ -281,13 +274,12 @@ export const shelves = {
     ],
   },
   text: {
-    summary:
-      "Treat text as data that can be normalised, split, searched and assembled. Learn a small set of useful string methods and make whitespace and case handling explicit instead of assuming input is already clean.",
+    summary: "Clean, split and join text.",
     syntax: ["text.strip()", "text.lower()", "text.upper()", 'text.split(",")'],
     commonMistakes: [
-      "String methods return a new value; save or use it.",
-      "strip removes edge whitespace, not spaces between words.",
-      "split requires the separator actually used in the input.",
+      "A text method gives you new text. Store it or print it.",
+      "`strip()` does not remove spaces between words.",
+      "Split on the mark that is really in the text.",
     ],
     examples: [
       {
@@ -295,7 +287,7 @@ export const shelves = {
         stdout: "north\neast\ncamp",
         inputs: [],
         explanation:
-          "Split identifies three fields. Trimming removes each field edge; lower then normalises its spelling before display.",
+          "The line has three parts. Each one is trimmed and put in small letters.",
       },
     ],
     lessonKeys: [
@@ -311,24 +303,23 @@ export const shelves = {
   },
   functions: {
     summary:
-      "Give a repeated operation a name, supply values through parameters, and return results for callers to use. Separate computation from display, test more than one input, and combine small functions into a clear workflow.",
+      "Give a block of code a name, pass values to it, and get an answer back.",
     syntax: [
       "def function_name(parameter):",
       "    return result",
       "answer = function_name(value)",
     ],
     commonMistakes: [
-      "Defining a function does not call it.",
-      "print displays a result; return sends it back to the caller.",
-      "A local variable belongs to its function call.",
+      "Writing `def` does not run the function. You must call it.",
+      "`print` shows a value. `return` sends it back.",
+      "Variables inside a function are not visible outside it.",
     ],
     examples: [
       {
         code: "def remaining(total, used):\n    return total - used\nanswer = remaining(28, 9)\nprint(answer)",
         stdout: "19",
         inputs: [],
-        explanation:
-          "The two arguments become local parameters. return sends 19 to the caller, which stores and displays it.",
+        explanation: "The function gets 28 and 9 and sends back 19.",
       },
     ],
     lessonKeys: [
@@ -347,8 +338,7 @@ export const shelves = {
     ],
   },
   records: {
-    summary:
-      "Use meaningful keys to organise fields and counts. Read and update dictionary values, handle missing keys, iterate in insertion order, and combine dictionaries into small record collections.",
+    summary: "Store values under names, so you can look them up.",
     syntax: [
       'record = {"name": "Ari", "points": 4}',
       'record["points"] = 8',
@@ -356,9 +346,9 @@ export const shelves = {
       "for key, value in record.items():",
     ],
     commonMistakes: [
-      "A dictionary lookup uses a key, not a numeric position.",
-      "Check a potentially missing key before looking it up.",
-      "Repeated keys replace earlier values; they do not create duplicate entries.",
+      "Look up a value by its key, not by its position.",
+      "Check that a key exists before you look it up.",
+      "Each key can appear only once.",
     ],
     examples: [
       {
@@ -366,7 +356,7 @@ export const shelves = {
         stdout: "tent 3\nlamp 6",
         inputs: [],
         explanation:
-          "Only the tent count changes to three. items() then exposes both fields of each pair in insertion order.",
+          "The tent count goes from 2 to 3. `items()` then gives each name with its count.",
       },
     ],
     lessonKeys: [
@@ -384,7 +374,7 @@ export const shelves = {
   },
   "tuples-sets": {
     summary:
-      "Choose a collection shape that expresses the data. Tuples hold fixed groups in order; sets hold unique values for membership checks. Avoid relying on the display order of a set.",
+      "Use a tuple for a small fixed group, and a set for values without repeats.",
     syntax: [
       "point = (3, 4)",
       "x, y = point",
@@ -392,9 +382,9 @@ export const shelves = {
       '"map" in tags',
     ],
     commonMistakes: [
-      "A tuple is not a mutable list.",
-      "A one-item tuple needs a trailing comma.",
-      "Set display order is not a stable report format.",
+      "You cannot change an item in a tuple.",
+      "A tuple with one item needs a comma: `(5,)`.",
+      "A set has no fixed order, so do not count on it when you print.",
     ],
     examples: [
       {
@@ -402,7 +392,7 @@ export const shelves = {
         stdout: "17.0\nFalse",
         inputs: [],
         explanation:
-          "The tuple keeps two coordinates together and unpacking names them. The separate set answers a membership question without positional indexing.",
+          "The tuple gives x and y. The set answers whether “east” is allowed.",
       },
     ],
     lessonKeys: [
@@ -415,8 +405,7 @@ export const shelves = {
     ],
   },
   "safe-input": {
-    summary:
-      "Expect malformed input and handle specific failures clearly. Use try/except around the operation that may fail, retry when appropriate, and keep invalid data out of later calculations.",
+    summary: "Deal with bad input without stopping your program.",
     syntax: [
       "try:",
       "    number = int(text)",
@@ -424,17 +413,16 @@ export const shelves = {
       '    print("Invalid number")',
     ],
     commonMistakes: [
-      "Catch the specific expected exception.",
-      "A fallback value must be distinguished from a valid measurement.",
-      "Do not hide unrelated errors inside an oversized try block.",
+      "Say which error you expect, such as `ValueError`.",
+      "Do not mix up a real 0 with a failed value.",
+      "Put only the risky lines under `try`.",
     ],
     examples: [
       {
         code: 'fields = ["6", "bad", "4"]\ntotal = 0\nfor field in fields:\n    try:\n        total += int(field)\n    except ValueError:\n        print("Skipped:", field)\nprint("Total:", total)',
         stdout: "Skipped: bad\nTotal: 10",
         inputs: [],
-        explanation:
-          "The bad field is reported, while the next valid field is still processed. Six plus four gives ten.",
+        explanation: "“bad” is skipped, and the loop goes on. 6 plus 4 is 10.",
       },
     ],
     lessonKeys: [
@@ -449,8 +437,7 @@ export const shelves = {
     ],
   },
   files: {
-    summary:
-      "Read and write small text files inside the course sandbox. Make modes explicit, preserve line boundaries, parse rows carefully, and create derived reports without overwriting the source. Files here are virtual and reset to the mission seeds for each run.",
+    summary: "Save text to a file and read it back.",
     syntax: [
       'with open("note.txt", "w") as file:',
       '    file.write("ready\\n")',
@@ -458,9 +445,9 @@ export const shelves = {
       "    text = file.read()",
     ],
     commonMistakes: [
-      "Mode w replaces existing content.",
-      "write does not add a newline automatically.",
-      "The sandbox files are not files on your computer.",
+      'Mode `"w"` erases what was in the file.',
+      "`write()` does not start a new line. Add `\\n`.",
+      "These files live inside this app, not on your computer.",
     ],
     examples: [
       {
@@ -468,7 +455,7 @@ export const shelves = {
         stdout: "coat\nfood",
         inputs: [],
         explanation:
-          "Writing stores two newline-terminated rows. Reopening in r mode demonstrates that the stored text can be read after the first context closes.",
+          "The first block saves two lines. The second block opens the file and prints them.",
       },
     ],
     lessonKeys: [
@@ -486,7 +473,7 @@ export const shelves = {
   },
   modules: {
     summary:
-      "Import a small set of safe standard-library tools. Use math for numeric operations, seed random experiments for repeatability, and give imported functions clear names. The sandbox only allows the modules introduced here.",
+      "Use tools that come with Python, such as `math`, `random` and `statistics`.",
     syntax: [
       "import math",
       "math.sqrt(value)",
@@ -494,9 +481,9 @@ export const shelves = {
       "from statistics import mean",
     ],
     commonMistakes: [
-      "A module name qualifies its functions: math.sqrt.",
-      "Random output must be seeded for a repeatable exercise.",
-      "An imported alias changes the local name, not the calculation.",
+      "Write the module name first: `math.sqrt(9)`.",
+      "Set the seed once, before you pick random numbers.",
+      "After `import mean as average`, you must write `average`.",
     ],
     examples: [
       {
@@ -504,7 +491,7 @@ export const shelves = {
         stdout: "8\n3",
         inputs: [],
         explanation:
-          "The mean is eight. Dividing by three needs three whole packs when the quotient is rounded upward.",
+          "The average is 8. A third of it is about 2.67, which rounds up to 3.",
       },
     ],
     lessonKeys: [
@@ -517,8 +504,7 @@ export const shelves = {
     ],
   },
   classes: {
-    summary:
-      "Group related state and behaviour into simple objects. Start with class definitions, initialise each instance separately, use public attributes and methods, then build a small collection of objects with a clear responsibility.",
+    summary: "Keep values together with the actions that belong to them.",
     syntax: [
       "class Explorer:",
       "    def __init__(self, name):",
@@ -526,9 +512,9 @@ export const shelves = {
       "    def label(self):",
     ],
     commonMistakes: [
-      "self refers to the current instance.",
-      "Each instance needs its own mutable list in __init__.",
-      "A method must be called with parentheses to run.",
+      "`self` is the object itself.",
+      "Make lists inside `__init__`, so each object has its own.",
+      "Add parentheses to run a method.",
     ],
     examples: [
       {
@@ -536,7 +522,7 @@ export const shelves = {
         stdout: "13",
         inputs: [],
         explanation:
-          "Initialisation gives this tank eighteen litres. Its use method changes only that instance, leaving thirteen.",
+          "The tank starts with 18 litres and uses 5, so 13 are left.",
       },
     ],
     lessonKeys: [
@@ -556,24 +542,23 @@ export const shelves = {
   },
   automation: {
     summary:
-      "Build reliable small data workflows from ordinary text. Define a row format, clean fields, convert values, reject bad records, group and summarise accepted data, and write deterministic reports with clear counts. This is simple delimited text, not full quoted CSV.",
+      "Read rows of data, clean them, skip the bad ones, and write a report.",
     syntax: [
       'parts = line.strip().split(",")',
       'record = {"name": parts[0], "amount": float(parts[1])}',
       "totals[key] = totals[key] + amount",
     ],
     commonMistakes: [
-      "Check field count before indexing.",
-      "Convert numeric fields before arithmetic.",
-      "A comma inside a quoted field needs a CSV parser; these exercises explicitly exclude it.",
+      "Check how many parts a row has before you use them.",
+      "Turn amounts into numbers before you add them.",
+      "These rows are simple. A comma always separates two parts.",
     ],
     examples: [
       {
         code: 'rows = ["food,3", "gear,9", "food,5"]\ntotals = {}\nfor row in rows:\n    category, text = row.split(",")\n    amount = float(text)\n    if category in totals:\n        totals[category] = totals[category] + amount\n    else:\n        totals[category] = amount\nfor category, total in totals.items():\n    print(f"{category}: {total:.2f}")',
         stdout: "food: 8.00\ngear: 9.00",
         inputs: [],
-        explanation:
-          "Repeated food rows combine into eight while gear keeps nine. The conversion occurs before addition, preventing string concatenation.",
+        explanation: "The two food rows add up to 8. Gear stays at 9.",
       },
     ],
     lessonKeys: [
@@ -594,8 +579,7 @@ export const shelves = {
     ],
   },
   project: {
-    summary:
-      "Build an expense journal in eight recoverable stages. Keep earlier helper definitions, replace the demonstration section as each stage evolves, and finish with a validated import, an object that owns accepted records, and a repeatable report file.",
+    summary: "Build a complete expense journal, one step at a time.",
     syntax: [
       "parse_amount(text)",
       "parse_expense(row)",
@@ -603,9 +587,9 @@ export const shelves = {
       "journal.add(record)",
     ],
     commonMistakes: [
-      "Keep the source file unchanged; write to a separate report.",
-      "Replace earlier demonstration prints so each stage has one clear entry point.",
-      "Treat rejected rows as evidence to report, not data to silently discard.",
+      "Write to a new file, and leave the first file as it is.",
+      "Remove test prints from earlier steps.",
+      "Count the bad rows, so nothing disappears without a trace.",
     ],
     examples: [
       {
@@ -613,7 +597,7 @@ export const shelves = {
         stdout: "True\nFalse\nFalse",
         inputs: [],
         explanation:
-          "This small project reminder separates validity from numeric data. Valid positive text, malformed text and a negative value exercise three distinct paths.",
+          "2.75 is fine. “bad” is not a number, and -4 is below zero, so both give False.",
       },
     ],
     lessonKeys: [

@@ -3,18 +3,17 @@ export default [
     id: 139,
     key: "automation/two-fields",
     slug: "two-fields",
-    title: "Parse one delimited record",
+    title: "Read one row of data",
     objective: "Split a simple two-field row into text and numeric data.",
     intro: [],
-    what: "A row format is a contract: here each row is name,amount with exactly one comma and no quoted commas. Strip the row, split at the comma, then convert only the numeric field. Preserve the name as text and state the output format explicitly.",
+    what: "Split a line like `map, 4.5` at the comma. Keep the first part as text and turn the second part into a number.",
     goal: "Read a name and an amount from one line.",
     steps: [
       "Read one line like `Map, 5`. Split it at the comma.",
       "Remove the spaces around both parts and turn the amount into a decimal.",
       "Print them like `Map: 5.00`.",
     ],
-    starter:
-      "# Split a simple two-field row into text and numeric data.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Split the row into fields before converting only its amount field.",
       "A common mistake: Only the second field contains the amount.",
@@ -26,8 +25,7 @@ export default [
       inputs: [" map , 8 "],
     },
     practice: {
-      starter:
-        "# Practice: Parse one delimited record\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -233,18 +231,17 @@ export default [
     id: 140,
     key: "automation/field-count",
     slug: "field-count",
-    title: "Validate the row shape",
+    title: "Check the number of parts",
     objective: "Check the number of fields before reading positions.",
     intro: [],
-    what: "A malformed row may have too few or too many fields. Count the split parts first. Only access the known positions when the count matches the contract. This prevents an indexing failure and keeps the meaning of accepted records unambiguous.",
+    what: "After you split a line, check how many parts you have. If there are not exactly two, print a message.",
     goal: "Check that a line has exactly two parts.",
     steps: [
       "Read one line and split it at the commas.",
       "If there are not exactly two parts, print `Invalid row`.",
       "Otherwise print each part on its own line, without the spaces around it.",
     ],
-    starter:
-      "# Check the number of fields before reading positions.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check how many fields were produced before accessing their positions.",
       "A common mistake: Rows with extra fields are also invalid.",
@@ -256,8 +253,7 @@ export default [
       inputs: ["broken"],
     },
     practice: {
-      starter:
-        "# Practice: Validate the row shape\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -463,10 +459,10 @@ export default [
     id: 141,
     key: "automation/numeric-field",
     slug: "numeric-field",
-    title: "Validate the amount field",
+    title: "Check the amount",
     objective: "Reject malformed numeric data after checking row shape.",
     intro: [],
-    what: "Validation happens in stages: first ensure the row has two fields, then attempt numeric conversion. Catch ValueError for a bad amount. Keeping the shape check outside the conversion handler makes each rejection reason easy to understand.",
+    what: "Check in two steps. First, are there two parts? Then, is the second part a number? Use `try` for the second step.",
     goal: "Check a line for two kinds of mistake.",
     steps: [
       "Read one line like `Map, 5` and split it at the commas.",
@@ -474,8 +470,7 @@ export default [
       "If the amount is not a number, print `Invalid amount`.",
       "Otherwise print it like `Map: 5.00`.",
     ],
-    starter:
-      "# Reject malformed numeric data after checking row shape.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Validate row shape first, then catch numeric conversion failure separately.",
       "A common mistake: Valid amounts may contain a decimal part.",
@@ -487,8 +482,7 @@ export default [
       inputs: ["rope,unknown"],
     },
     practice: {
-      starter:
-        "# Practice: Validate the amount field\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -699,10 +693,10 @@ export default [
     id: 142,
     key: "automation/record-parser",
     slug: "record-parser",
-    title: "Return a validated record",
+    title: "Turn a row into a record",
     objective: "Package row parsing into a reusable function.",
     intro: [],
-    what: "A parser can return a dictionary for accepted data and an empty dictionary for rejection. Its contract must specify both. Validate the field count, convert the amount, then build the record only when every check succeeds.",
+    what: "Write a function that returns a dictionary when the line is good, and an empty one, `{}`, when it is not.",
     goal: "Turn the checking into a function you can reuse.",
     steps: [
       "Define `parse_row(text)` for a line like `Map, 5`. Return a dictionary with `name` and `amount`.",
@@ -710,8 +704,7 @@ export default [
       "Read one line and call the function.",
       "Print it like `Map: 5.00`, or print `Rejected`.",
     ],
-    starter:
-      "# Package row parsing into a reusable function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Let the parser return a record or an empty dictionary; the caller handles display.",
       "A common mistake: The valid field count must be accepted rather than rejected.",
@@ -723,8 +716,7 @@ export default [
       inputs: ["rope,bad"],
     },
     practice: {
-      starter:
-        "# Practice: Return a validated record\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -971,18 +963,17 @@ export default [
     id: 143,
     key: "automation/clean-fields",
     slug: "clean-fields",
-    title: "Normalise record identities",
+    title: "Clean up category names",
     objective: "Clean textual identifiers before constructing a record.",
     intro: [],
-    what: "Two labels that differ only in case or edge spaces can represent the same category. Normalise those identifiers once during parsing. Keep numeric conversion separate and retain consistent labels so later grouping does not accidentally split equivalent categories.",
+    what: "“Food” and “ food ” mean the same thing. Clean the category with `.strip().lower()` before you use it.",
     goal: "Tidy up a category and its amount.",
     steps: [
       "Read one line like `Food, 4` and split it at the comma.",
       "Remove the spaces around the category and make it lowercase. Turn the amount into a decimal.",
       "Print them with just a comma between, like `food,4.00`.",
     ],
-    starter:
-      "# Clean textual identifiers before constructing a record.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Normalize only the category text, keeping numeric conversion and decimal formatting separate.",
       "A common mistake: Case normalisation keeps equivalent category names together.",
@@ -994,8 +985,7 @@ export default [
       inputs: ["GEAR,8"],
     },
     practice: {
-      starter:
-        "# Practice: Normalise record identities\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1206,18 +1196,17 @@ export default [
     id: 144,
     key: "automation/batch-input",
     slug: "batch-input",
-    title: "Collect a bounded batch",
+    title: "Read several rows",
     objective: "Parse several rows into a list of records.",
     intro: [],
-    what: "Read the count before the rows to keep input bounded. Parse each valid row and append its record. This mission guarantees valid row shapes and numbers so you can focus on preserving all records and their order before adding rejection handling.",
+    what: "Read the number of lines first. For each line, make a dictionary and append it to a list.",
     goal: "Read several rows and list them.",
     steps: [
       "Read how many rows there are (a whole number), then read that many lines like `Map, 5`.",
       "Print each one like `Map: 5.00`.",
       "Print `Records:` and how many there were.",
     ],
-    starter:
-      "# Parse several rows into a list of records.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Build the record list first so later output uses a consistent collection of parsed records.",
       "A common mistake: Every promised row must become a record.",
@@ -1229,8 +1218,7 @@ export default [
       inputs: ["1", "rope,8"],
     },
     practice: {
-      starter:
-        "# Practice: Collect a bounded batch\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1451,10 +1439,10 @@ export default [
     id: 145,
     key: "automation/accepted-rejected",
     slug: "accepted-rejected",
-    title: "Audit a mixed batch",
+    title: "Good rows and bad rows",
     objective: "Keep accepted records and count rejected rows.",
     intro: [],
-    what: "For a mixed batch, do not let malformed rows stop later rows from being examined. Check each row independently and only append records after successful conversion. Maintain a rejection count alongside the list of accepted records.",
+    what: "Check every line by itself. Keep the good ones in a list and count the bad ones.",
     goal: "Sort good rows from bad ones.",
     steps: [
       "Read how many rows there are (a whole number), then read that many lines like `Map, 5`.",
@@ -1462,8 +1450,7 @@ export default [
       "Print `Accepted:` and `Rejected:` with the counts.",
       "Print `Total:` and the sum of the good amounts with two decimals.",
     ],
-    starter:
-      "# Keep accepted records and count rejected rows.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Classify each row exactly once and total only the successfully accepted amounts.",
       "A common mistake: The batch total includes every accepted amount.",
@@ -1475,7 +1462,7 @@ export default [
       inputs: ["2", "water,x", "food,3.5"],
     },
     practice: {
-      starter: "# Practice: Audit a mixed batch\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1699,15 +1686,14 @@ export default [
     title: "Group amounts by category",
     objective: "Accumulate separate totals for each dictionary key.",
     intro: [],
-    what: "Grouping uses a dictionary of running totals. When a category first appears, initialise its total; on later rows, add to it. Normalising categories before this step prevents accidental duplicate groups. Report in first-seen order for deterministic output.",
+    what: "Use a dictionary to keep one total for each category. If the category is new, start its total. If not, add to it.",
     goal: "Add up the amounts in each category.",
     steps: [
       "Read three lines like `Food, 4`.",
       "Remove the spaces around the category and make it lowercase. Add up the amounts for each one.",
       "Print each category like `food: 10.00`, in the order they first appear.",
     ],
-    starter:
-      "# Accumulate separate totals for each dictionary key.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Create a total on the first category occurrence and add to it on later occurrences.",
       "A common mistake: Replacing a category total loses earlier rows in that group.",
@@ -1719,8 +1705,7 @@ export default [
       inputs: ["a,1", "a,2", "b,3"],
     },
     practice: {
-      starter:
-        "# Practice: Group amounts by category\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1936,18 +1921,17 @@ export default [
     id: 147,
     key: "automation/find-largest",
     slug: "find-largest",
-    title: "Select a record by value",
+    title: "Find the biggest amount",
     objective: "Track the largest record while preserving its label.",
     intro: [],
-    what: "To find a maximum without a new library, start with the first record and compare each later candidate with the current best. Update the whole record when a larger amount appears so its label stays attached. Use > to retain the first record in a tie.",
+    what: "To find the biggest, start with the first record as `best`. Go through the others and replace `best` when you find a bigger one.",
     goal: "Find the record with the largest amount.",
     steps: [
       "Make a list of dictionaries with `name` and `amount`: map `5`, rope `12`, water `3`.",
       "Find the one with the largest amount.",
       "Print it like `rope: 12.00`.",
     ],
-    starter:
-      "# Track the largest record while preserving its label.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Start with a real candidate record and replace it only when a larger amount is found.",
       "A common mistake: The comparison must select the greatest amount.",
@@ -1965,8 +1949,7 @@ export default [
         "Find the one with the largest amount.",
         "Print it like `rope: 7.00`.",
       ],
-      starter:
-        "# Practice: Select a record by value\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2163,11 +2146,11 @@ export default [
     id: 148,
     key: "automation/deduplicate",
     slug: "deduplicate",
-    title: "Keep the first occurrence",
+    title: "Skip the repeats",
     objective:
       "Deduplicate records by a normalised key while preserving order.",
     intro: [],
-    what: "Deduplication requires a clear identity rule. Here a stripped lowercase name identifies an item, and the first occurrence wins. A dictionary can record keys already seen while a list preserves the retained order. Do not replace a retained record when its key repeats.",
+    what: "Remember the names you have already seen. Keep a record only when its name is new.",
     goal: "Keep only the first row for each name.",
     steps: [
       "Read three lines like `Map, 5`.",
@@ -2175,8 +2158,7 @@ export default [
       "If you have already seen a name, skip that row.",
       "Print the rows you kept like `map: 5.00`.",
     ],
-    starter:
-      "# Deduplicate records by a normalised key while preserving order.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Record which normalized names have been seen so later duplicates can be ignored.",
       "A common mistake: Only a first occurrence should be retained.",
@@ -2188,8 +2170,7 @@ export default [
       inputs: ["a,1", "a,2", "b,3"],
     },
     practice: {
-      starter:
-        "# Practice: Keep the first occurrence\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2405,18 +2386,17 @@ export default [
     id: 149,
     key: "automation/file-import",
     slug: "file-import",
-    title: "Import structured text",
+    title: "Read rows from a file",
     objective: "Read simple delimited records from a seeded file.",
     intro: [],
-    what: "A file row can use the same parser as keyboard input. Skip blank lines, split each remaining row, convert its amount, and retain its label. The source here has no header and no quoted commas; that format is part of the contract.",
+    what: "You can treat a line from a file just like typed input: strip it, split it and convert the number.",
     goal: "Read sales from a file and total them.",
     steps: [
       "Read `sales.txt`. Each line looks like `Map,5`. Skip blank lines.",
       "Print each one like `Map: 5.00`.",
       "Print `Total:` and the sum with two decimals.",
     ],
-    starter:
-      "# Read simple delimited records from a seeded file.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Skip blank file lines before parsing their two fields.",
       "A common mistake: The final total must include all file rows.",
@@ -2434,8 +2414,7 @@ export default [
         "Print each one like `Map: 5.00`.",
         "Print `Total:` and the sum with two decimals.",
       ],
-      starter:
-        "# Practice: Import structured text\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2661,18 +2640,17 @@ export default [
     id: 150,
     key: "automation/report-export",
     slug: "report-export",
-    title: "Export a deterministic report",
+    title: "Write the totals to a file",
     objective: "Write a formatted summary while preserving source data.",
     intro: [],
-    what: "Automation should leave a predictable output file and keep the source intact. Read and compute first, then write a fresh summary in a separate file. Fixed labels, ordering and decimal places make the report easy to compare across runs.",
+    what: "Read the file and work out the totals first. Then write them to a new file.",
     goal: "Write a short sales summary to a file.",
     steps: [
       "Read `sales.txt`. Each line looks like `food,4`.",
       "Make two lines: `Lines:` with how many rows there are, and `Total:` with the sum (two decimals).",
       "Save them in `summary.txt` and print them.",
     ],
-    starter:
-      "# Write a formatted summary while preserving source data.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Build one report string after processing all records, then reuse it for the file and display.",
       "A common mistake: The line counter increases once per processed row.",
@@ -2690,8 +2668,7 @@ export default [
         "Make two lines: `Lines:` with how many rows there are, and `Total:` with the sum (two decimals).",
         "Save them in `summary.txt` and print them.",
       ],
-      starter:
-        "# Practice: Export a deterministic report\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -2945,15 +2922,14 @@ export default [
     title: "Make a report safe to rerun",
     objective: "Use replacement output for deterministic reruns.",
     intro: [],
-    what: "A derived report normally replaces its previous version. Appending on every run would duplicate the summary and make repeat executions disagree. Put the transformation inside a function and call it twice to prove the destination contains one current report.",
+    what: 'Open the report with `"w"`, so each run replaces the old one. With `"a"`, the report would grow every time.',
     goal: "Save a report that replaces the old one each time.",
     steps: [
       "Define `write_total(values)`. It adds up the list and writes `Total: ` and the sum (two decimals) to `total.txt`.",
       "Call it with `[2, 3]`, then with `[4, 6]`.",
       "Print what is in `total.txt`. Only the second total should be there.",
     ],
-    starter:
-      "# Use replacement output for deterministic reruns.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Each call replaces the file contents; appending would preserve an obsolete earlier report.",
       "A common mistake: Appending duplicates report content across repeat runs.",
@@ -2971,8 +2947,7 @@ export default [
         "Call it with `[1, 2]`, then with `[7, 9]`.",
         "Print what is in `total.txt`. Only the second total should be there.",
       ],
-      starter:
-        "# Practice: Make a report safe to rerun\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -3220,10 +3195,10 @@ export default [
     id: 152,
     key: "automation/automation-audit",
     slug: "automation-audit",
-    title: "Checkpoint: a complete import audit",
+    title: "Checkpoint: a full file report",
     objective: "Clean, validate, group and report a small dataset.",
     intro: [],
-    what: "A complete import joins the earlier stages without hiding rejected data. Read each nonblank line, check its shape, normalise its category, attempt amount conversion, and group accepted values. Report rejection count first, then category totals in first-seen order.",
+    what: "Put it all together: read each line, count the bad ones, and keep a total for each category.",
     goal: "Clean up a file of expenses and total each category.",
     steps: [
       "Read `expenses.txt`. Each line looks like `Food, 4`. Skip blank lines.",
@@ -3231,8 +3206,7 @@ export default [
       "Make categories lowercase without outer spaces, and add up each one.",
       "Print `Rejected:` and the count, then each category like `food: 10.00`.",
     ],
-    starter:
-      "# Clean, validate, group and report a small dataset.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Normalize categories only for structurally valid numeric rows and preserve first-seen group order.",
       "A common mistake: Repeated categories must accumulate instead of replacing their total.",
@@ -3251,8 +3225,7 @@ export default [
         "Make categories lowercase without outer spaces, and add up each one.",
         "Print `Rejected:` and the count, then each category like `food: 10.00`.",
       ],
-      starter:
-        "# Practice: Checkpoint: a complete import audit\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

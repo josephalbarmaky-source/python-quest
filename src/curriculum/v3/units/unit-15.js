@@ -6,14 +6,13 @@ export default [
     title: "Save a short note",
     objective: "Write text to a virtual file using a context manager.",
     intro: ["C_WITH_OPEN", "C_FILE_WRITE"],
-    what: 'with open(path,"w") opens a text file for writing and closes it when the indented block finishes. write(text) stores exactly the provided text; it does not add a newline. The course uses a virtual filesystem, so this file is separate from files on your computer.',
+    what: '`open("note.txt", "w")` opens a file to write in. `with` closes it for you. The file lives inside this app, not on your computer.',
     goal: "Save a note to a file.",
     steps: [
       "Write `Trail ready` to a file called `note.txt`.",
       "Print `Saved note.txt`.",
     ],
-    starter:
-      "# Write text to a virtual file using a context manager.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Open the destination for replacement writing and close it before displaying the confirmation.",
       "A common mistake: The file must contain the complete required note.",
@@ -30,7 +29,7 @@ export default [
         "Write `Route checked` to a file called `note.txt`.",
         "Print `Saved note.txt`.",
       ],
-      starter: "# Practice: Save a short note\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -194,15 +193,14 @@ export default [
     title: "Write several lines",
     objective: "Insert explicit newline characters in a text file.",
     intro: [],
-    what: "The escape \\n represents a line break inside a Python string. File.write stores it as part of the file. Building a two-line document means placing one newline between the lines and, when requested, another at the end. Displaying a confirmation is separate from writing content.",
+    what: "`\\n` starts a new line inside text. `write()` does not add it for you, so put one at the end of each line.",
     goal: "Save two lines to a file.",
     steps: [
       "Write `map` and `water` to `packing.txt`, each on its own line.",
       "End each line with a newline, `\\n`.",
       "Print `Saved 2 lines`.",
     ],
-    starter:
-      "# Insert explicit newline characters in a text file.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Each stored line needs its own newline, including the final line.",
       "A common mistake: Without newline escapes the two items run together.",
@@ -220,7 +218,7 @@ export default [
         "End each line with a newline, `\\n`.",
         "Print `Saved 2 lines`.",
       ],
-      starter: "# Practice: Write several lines\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -384,14 +382,13 @@ export default [
     title: "Read a complete file",
     objective: "Load text from a seeded file and display it.",
     intro: ["C_FILE_READ", "C_PRINT_OPTIONS"],
-    what: 'Opening a file in r mode reads existing content. read() returns the entire text as one string. If the file already ends with a newline, print(text,end="") avoids adding another newline. The end keyword controls what print appends after its values.',
+    what: '`open(name, "r")` opens a file to read, and `read()` gives you all its text. Print with `end=""` to avoid an extra empty line.',
     goal: "Read a file and print what it says.",
     steps: [
       "Open `note.txt`, which is already there.",
       "Read all of it and print it once.",
     ],
-    starter:
-      "# Load text from a seeded file and display it.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "The file may already end in a newline; avoid adding another one during display.",
       "A common mistake: Print the loaded value rather than its variable name.",
@@ -408,8 +405,7 @@ export default [
         "Open `demo.txt`, which is already there.",
         "Read all of it and print it once.",
       ],
-      starter:
-        "# Practice: Read a complete file\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -589,15 +585,14 @@ export default [
     title: "Visit one line at a time",
     objective: "Iterate through a text file and clean each line.",
     intro: ["C_FILE_ITERATION"],
-    what: "A text file can be iterated directly in a for loop. Each line normally includes its newline character. strip() removes that edge whitespace before display, preventing doubled blank lines when print supplies its own newline.",
+    what: "You can loop over a file one line at a time. Each line ends with a hidden new-line mark, and `strip()` removes it.",
     goal: "Read a file one line at a time.",
     steps: [
       "Open `items.txt` and loop through its lines.",
       "Remove the spaces and newline around each line with `.strip()`.",
       "Print each one after `Item:`.",
     ],
-    starter:
-      "# Iterate through a text file and clean each line.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Iteration returns each line with any existing newline. Trim that whitespace before adding the label.",
       "A common mistake: Retained newline characters create unwanted blank lines in the report.",
@@ -615,8 +610,7 @@ export default [
         "Remove the spaces and newline around each line with `.strip()`.",
         "Print each one after `Item:`.",
       ],
-      starter:
-        "# Practice: Visit one line at a time\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -799,18 +793,17 @@ export default [
     id: 115,
     key: "files/count-lines",
     slug: "count-lines",
-    title: "Count nonblank lines",
+    title: "Count the lines with text",
     objective: "Ignore blank file lines while counting data rows.",
     intro: [],
-    what: "A file may include empty or whitespace-only lines. Strip each line and compare with an empty string before counting it. The counter belongs outside the loop and increases only for data lines; blank separators should not become records.",
+    what: 'Some lines in a file may be empty. Strip each line and count it only when it is not `""`.',
     goal: "Count the lines in a file, ignoring blank ones.",
     steps: [
       "Open `items.txt` and loop through its lines.",
       "Count only the lines that have some text.",
       "Print `Items:` and the count.",
     ],
-    starter:
-      "# Ignore blank file lines while counting data rows.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Decide whether a trimmed line is empty before increasing the count.",
       "A common mistake: Count data lines, not their blank separators.",
@@ -828,8 +821,7 @@ export default [
         "Count only the lines that have some text.",
         "Print `Items:` and the count.",
       ],
-      starter:
-        "# Practice: Count nonblank lines\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1020,15 +1012,14 @@ export default [
     title: "Add without replacing",
     objective: "Append a new entry to an existing file.",
     intro: ["C_FILE_APPEND"],
-    what: "Mode a opens a file for appending: new text is written after existing content. Mode w would erase that content first. Ensure an entry ends with a newline so the next entry will start on a new line. Read the result afterwards to verify preservation.",
+    what: 'Mode `"a"` adds to the end of a file. Mode `"w"` would erase what is already there.',
     goal: "Add a line to the end of a log file.",
     steps: [
       "Read one event (text).",
       "Add it to the end of `log.txt`, followed by a newline. Keep what is already there.",
       "Print the whole file.",
     ],
-    starter:
-      "# Append a new entry to an existing file.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Append the new event, close that write, then reopen the file to inspect the complete contents.",
       "A common mistake: Writing mode erases the earlier log entry.",
@@ -1040,8 +1031,7 @@ export default [
       inputs: ["packed"],
     },
     practice: {
-      starter:
-        "# Practice: Add without replacing\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1260,18 +1250,17 @@ export default [
     id: 117,
     key: "files/numeric-file",
     slug: "numeric-file",
-    title: "Total numeric lines",
+    title: "Add up a file of numbers",
     objective: "Convert clean file lines before accumulating values.",
     intro: [],
-    what: "File contents arrive as text just like keyboard input. Strip each line, skip blanks, then convert its value before adding it. This mission supplies valid numeric rows, so error handling is not needed yet. Format the final total after the file is closed.",
+    what: "Lines in a file are text. Strip each one, skip the empty ones, and use `float()` before you add.",
     goal: "Add up the numbers in a file.",
     steps: [
       "Open `numbers.txt` and skip any blank lines.",
       "Turn each line into a decimal and add it up.",
       "Print `Total:` and the sum with two decimals.",
     ],
-    starter:
-      "# Convert clean file lines before accumulating values.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Skip empty text before converting a line to a number.",
       "A common mistake: The report must include every numeric row.",
@@ -1289,7 +1278,7 @@ export default [
         "Turn each line into a decimal and add it up.",
         "Print `Total:` and the sum with two decimals.",
       ],
-      starter: "# Practice: Total numeric lines\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1478,18 +1467,17 @@ export default [
     id: 118,
     key: "files/write-report",
     slug: "write-report",
-    title: "Save a derived report",
+    title: "Save a report in a new file",
     objective: "Write a calculated result to a different file.",
     intro: [],
-    what: "A derived report should have its own destination so the source remains available. First read and calculate, then open the output in w mode. This keeps the raw data and the result separate, and makes the transformation repeatable.",
+    what: "Read the first file and work out the answer. Then write the answer to a second file, so the first one stays the same.",
     goal: "Add up a file and save the answer in another file.",
     steps: [
       "Add up the whole numbers in `numbers.txt`.",
       "Write one line to `report.txt`: `Total: ` followed by the sum.",
       "Print `Report saved`.",
     ],
-    starter:
-      "# Write a calculated result to a different file.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Finish calculating before writing the report, and include the required final newline.",
       "A common mistake: The saved report must contain the sum, not the final reading.",
@@ -1507,8 +1495,7 @@ export default [
         "Write one line to `report.txt`: `Total: ` followed by the sum.",
         "Print `Report saved`.",
       ],
-      starter:
-        "# Practice: Save a derived report\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1720,15 +1707,14 @@ export default [
     title: "Create a clean text copy",
     objective: "Normalise file rows while retaining their original order.",
     intro: [],
-    what: "A cleaning copy reads the original and writes cleaned lines to a new file. Use an intermediate list so the source file is closed before the output file is opened. Skip blank lines, strip edge whitespace, and normalise case consistently.",
+    what: "Read the names, clean them, and keep them in a list. Then write the list to a new file, one name per line.",
     goal: "Make a clean copy of a list of names.",
     steps: [
       "Read `names.txt` and skip any blank lines.",
       "Remove the spaces around each name and make it lowercase.",
       "Write each clean name on its own line in `clean.txt`, and print it too.",
     ],
-    starter:
-      "# Normalise file rows while retaining their original order.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Filter and clean the names before writing them so blank entries never become output lines.",
       "A common mistake: Cleaning the report also requires lowercase normalisation.",
@@ -1746,8 +1732,7 @@ export default [
         "Remove the spaces around each name and make it lowercase.",
         "Write each clean name on its own line in `clean.txt`, and print it too.",
       ],
-      starter:
-        "# Practice: Create a clean text copy\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1959,7 +1944,7 @@ export default [
     title: "Checkpoint: audit a numeric file",
     objective: "Reject invalid file rows and save a reliable summary.",
     intro: [],
-    what: "Combine line cleaning, conversion handling, counters and a separate report file. Ignore blank lines completely; count a nonblank conversion failure as rejected. Only valid numbers contribute to the total. A clear summary records both what was used and what was excluded.",
+    what: "Go through the file line by line. Skip empty lines, add up the numbers, and count the lines that are not numbers. Then save the report.",
     goal: "Check a file of readings and write a short report.",
     steps: [
       "Read `readings.txt` and skip blank lines.",
@@ -1967,8 +1952,7 @@ export default [
       "Make three lines: `Accepted:`, `Rejected:` and `Total:` (two decimals).",
       "Save them in `audit.txt` and print them.",
     ],
-    starter:
-      "# Reject invalid file rows and save a reliable summary.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Classify each nonblank row, then build one report used for both the file and the display.",
       "A common mistake: Rejected rows must not increase the accepted count.",
@@ -1987,8 +1971,7 @@ export default [
         "Make three lines: `Accepted:`, `Rejected:` and `Total:` (two decimals).",
         "Save them in `audit.txt` and print them.",
       ],
-      starter:
-        "# Practice: Checkpoint: audit a numeric file\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

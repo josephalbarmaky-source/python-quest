@@ -13,8 +13,7 @@ export default [
       "Store `12` in the first valid name and `40` in the second, then print their sum.",
       "Print the four invalid names as text, one per line, in the order above.",
     ],
-    starter:
-      "# Recognise valid identifiers and use them in assignments.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Check the first character and every later character of each candidate name. Invalid names can still be displayed as text.",
       "A common mistake: A mixed-case name beginning with a letter is valid; a leading digit is not.",
@@ -34,8 +33,7 @@ export default [
         "Store `6` in the first valid name and `20` in the second, then print their sum.",
         "Print the four invalid names as text, one per line, in the order above.",
       ],
-      starter:
-        "# Practice: Names Python can read\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -144,15 +142,14 @@ export default [
     objective:
       "Store five separate grades and calculate their arithmetic mean.",
     intro: [],
-    what: "The mean is the total divided by the number of values: mean = (g1 + g2 + g3 + g4 + g5) / 5. Parentheses ensure the entire sum is divided. Five separate variables preserve the lab workload before lists are introduced. Print the result using .2f.",
+    what: "The average is the total divided by how many numbers there are. Put the whole sum in parentheses, so Python adds first and divides last.",
     goal: "Find the average of five grades.",
     steps: [
       "Store `85`, `90`, `78`, `92` and `88` in five variables.",
       "Add them up and divide by 5.",
       "Print `Average:` and the result with two decimal places.",
     ],
-    starter:
-      "# Store five separate grades and calculate their arithmetic mean.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Keep five named values, form their total, and account for all five grades when finding the mean.",
       "A common mistake: Five grades require a denominator of five.",
@@ -162,8 +159,7 @@ export default [
       code: 'g1 = 60\ng2 = 75\ng3 = 80\ng4 = 65\ng5 = 70\naverage = (g1 + g2 + g3 + g4 + g5) / 5\nprint(f"Average: {average:.2f}")',
       stdout: "Average: 70.00",
       inputs: [],
-      explanation:
-        "The five example grades sum to 350. Parentheses make the complete sum the numerator, and division by five gives 70. The output format preserves both trailing zeros.",
+      explanation: "The five grades add up to 350, and 350 divided by 5 is 70.",
     },
     practice: {
       goal: "Find the average of five grades.",
@@ -172,7 +168,7 @@ export default [
         "Add them up and divide by 5.",
         "Print `Average:` and the result with two decimal places.",
       ],
-      starter: "# Practice: Average five grades\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -275,15 +271,14 @@ export default [
     title: "Fahrenheit to Celsius",
     objective: "Translate a grouped conversion formula into Python.",
     intro: [],
-    what: "Use C = (F - 32) * 5 / 9. Subtract 32 before multiplying by 5; parentheses make that order explicit. Input may contain decimals. Display Celsius to one decimal place. The physical formula is provided so this mission tests translation and formatting.",
+    what: "To turn Fahrenheit into Celsius, subtract 32, multiply by 5 and divide by 9. The parentheses make Python subtract first.",
     goal: "Convert a temperature from Fahrenheit to Celsius.",
     steps: [
       "Read the Fahrenheit temperature (a decimal).",
       "Use the formula `(f - 32) * 5 / 9`.",
       "Print `Celsius:` and the result with one decimal place.",
     ],
-    starter:
-      "# Translate a grouped conversion formula into Python.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Translate the conversion formula in stages; the subtraction must happen before scaling.",
       "A common mistake: Without grouping, multiplication occurs before subtraction.",
@@ -294,11 +289,10 @@ export default [
       stdout: "Celsius: 10.0",
       inputs: ["50"],
       explanation:
-        "The example starts at 50 Fahrenheit. Subtracting 32 gives 18, multiplying by five gives 90, and dividing by nine gives 10.0 Celsius.",
+        "For 50 degrees: 50 minus 32 is 18, times 5 is 90, divided by 9 is 10.",
     },
     practice: {
-      starter:
-        "# Practice: Fahrenheit to Celsius\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -432,7 +426,7 @@ export default [
     id: 9,
     key: "expressions/body-composition",
     slug: "body-composition",
-    title: "Four linked measurements",
+    title: "Four body measurements",
     objective:
       "Calculate four percentages and indices from supplied measurements.",
     intro: [],
@@ -443,8 +437,7 @@ export default [
       "Percentages are `part / weight * 100`. BFMI is `fat / metres ** 2`, where metres is `height / 100`.",
       "Print `Fat:`, `Muscle:` (from lean), `BFMI:` and `Water:` with two decimals. Add `%` to all except BFMI.",
     ],
-    starter:
-      "# Calculate four percentages and indices from supplied measurements.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Convert the height to metres before calculating BFMI. Each percentage compares a component mass with total body weight.",
       "A common mistake: The BFMI denominator uses metres, not centimetres.",
@@ -464,8 +457,7 @@ export default [
         "Percentages are `part / weight * 100`. BFMI is `fat / metres ** 2`, where metres is `height / 100`.",
         "Print `Fat:`, `Muscle:` (from lean), `BFMI:` and `Water:` with two decimals. Add `%` to all except BFMI.",
       ],
-      starter:
-        "# Practice: Four linked measurements\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -603,7 +595,7 @@ export default [
     objective:
       "Read ten values and calculate a taxed bill after a gift certificate.",
     intro: [],
-    what: "First add the eight ordered-item prices. Tax = subtotal * tax_rate / 100. Tab = subtotal + tax - gift. The gift is subtracted after tax. A negative tab means unused gift value. Read each price separately; this lab intentionally uses no loop or collection.",
+    what: "Work in the order of a real bill: add up the prices, work out the tax, then take off the gift card. Tax is `subtotal * tax_rate / 100`.",
     goal: "Work out a restaurant bill for two people who have a gift card.",
     steps: [
       "Read 10 decimals: the gift card, the tax percent, then 4 dish prices for person 1 and 4 for person 2.",
@@ -611,8 +603,7 @@ export default [
       "The tab is subtotal plus tax, minus the gift card. It may be negative.",
       "Print `Subtotal:`, `Tax:` and `Tab:` with two decimals.",
     ],
-    starter:
-      "# Read ten values and calculate a taxed bill after a gift certificate.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Plan the ten input reads before calculating. The eight prices form the subtotal; the tax and gift affect the final tab differently.",
       "A common mistake: Tax is added to the bill, not subtracted.",
@@ -623,11 +614,10 @@ export default [
       stdout: "Subtotal: 35.00\nTax: 3.50\nTab: 28.50",
       inputs: ["10", "10", "2", "8", "2", "3", "4", "9", "3", "4"],
       explanation:
-        "The eight example prices sum to 35. A ten-percent tax adds 3.50, and the gift value of 10 is subtracted afterwards, leaving a tab of 28.50. Every price is read once.",
+        "The prices add up to 35. Tax adds 3.50 and the gift card takes off 10, which leaves 28.50.",
     },
     practice: {
-      starter:
-        "# Practice: A restaurant bill for two\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

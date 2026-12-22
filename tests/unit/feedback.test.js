@@ -20,15 +20,16 @@ const EXACT_GENERIC_ERRORS = {
   NameError:
     "Python does not know that name yet. Check spelling and whether you assigned it first.",
   TypeError:
-    "These values cannot be used together in that way. Check whether text needs conversion.",
+    "These values cannot be used together. You may need int() or float() to turn text into a number.",
   ValueError:
-    "The value has the right general type, but Python cannot convert or use its contents.",
+    "Python cannot use this value. For example, int() cannot read a decimal or a word.",
   IndexError:
     "That list position does not exist. Remember that the first position is 0.",
   KeyError:
     "That dictionary does not contain the requested key. Check its exact spelling.",
   ZeroDivisionError: "A number cannot be divided by zero.",
-  EOFError: "The program asked for more input than this mission provides.",
+  EOFError:
+    "Your program asked for more input than there is. Count your input() calls.",
 };
 
 describe("Task 21 feedback catalog", () => {
@@ -71,7 +72,7 @@ describe("Task 21 feedback catalog", () => {
       "That tool appears later on the trail. Solve this mission with the ideas unlocked so far.",
     );
     expect(VALIDATOR_FEEDBACK.hidden_mismatch).toBe(
-      "Your example works, but another allowed input found a gap. Re-read the mission and avoid hard-coded values.",
+      "It works with the sample input, but not with another input.",
     );
   });
 
@@ -296,8 +297,7 @@ describe("Task 23 result normalization", () => {
       status: "failed",
       expected: null,
       actual: null,
-      message:
-        "Your example works, but another allowed input found a gap. Re-read the mission and avoid hard-coded values.",
+      message: "It works with the sample input, but not with another input.",
     });
     expect(JSON.stringify(hidden)).not.toContain("secret");
   });

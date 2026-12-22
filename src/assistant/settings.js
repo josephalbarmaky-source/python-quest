@@ -1,4 +1,4 @@
-import { MODEL_APPS } from "./client.js";
+import { MODEL_APPS, normalizeAddress } from "./client.js";
 
 // Kept apart from course progress: clearing, exporting or importing a course
 // never touches the model connection.
@@ -18,8 +18,8 @@ export function loadAssistantSettings(storage) {
       app: MODEL_APPS.some(({ id }) => id === saved.app)
         ? saved.app
         : DEFAULTS.app,
-      address:
-        typeof saved.address === "string" ? saved.address : DEFAULTS.address,
+      // Throws for any address that is not on this computer.
+      address: normalizeAddress(saved.address ?? DEFAULTS.address),
       model: typeof saved.model === "string" ? saved.model : DEFAULTS.model,
       open: typeof saved.open === "boolean" ? saved.open : DEFAULTS.open,
     };

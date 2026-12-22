@@ -6,15 +6,14 @@ export default [
     title: "Use a library square root",
     objective: "Import math and call its sqrt function.",
     intro: ["C_IMPORT_MODULE", "C_MATH_SQRT"],
-    what: "import math makes the module available under the name math. The dot selects a function from that module. math.sqrt(value) returns a square root; inputs here are nonnegative. Compare this explicit library operation with the earlier **0.5 formula.",
+    what: "`import math` gives you extra number tools. `math.sqrt(value)` finds a square root.",
     goal: "Use Python's own square root tool.",
     steps: [
       "Import `math`.",
       "Read a decimal and find its square root with `math.sqrt`.",
       "Print `Root:` and the result with three decimals.",
     ],
-    starter:
-      "# Import math and call its sqrt function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Import the module before using its square-root operation, then format the returned number.",
       "A common mistake: A square root reverses squaring; it does not square again.",
@@ -26,8 +25,7 @@ export default [
       inputs: ["2"],
     },
     practice: {
-      starter:
-        "# Practice: Use a library square root\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -225,15 +223,14 @@ export default [
     title: "Round up to whole containers",
     objective: "Use math.ceil when partial capacity requires another unit.",
     intro: ["C_MATH_CEIL"],
-    what: "Ordinary rounding and rounding up solve different problems. If containers hold a fixed capacity, any fractional remainder needs a whole additional container. Divide the amount by capacity and pass that ratio to math.ceil, which returns the smallest integer at least as large.",
+    what: "You cannot buy half a box, so round up. `math.ceil(2.1)` gives 3.",
     goal: "Work out how many boxes you need.",
     steps: [
       "Read the amount, then how much one box holds (decimals).",
       "Divide, then round up to a whole box with `math.ceil`.",
       "Print `Containers:` and the number.",
     ],
-    starter:
-      "# Use math.ceil when partial capacity requires another unit.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "A partially filled final container still counts as one whole container.",
       "A common mistake: Truncation misses a partly filled final container.",
@@ -245,8 +242,7 @@ export default [
       inputs: ["20", "10"],
     },
     practice: {
-      starter:
-        "# Practice: Round up to whole containers\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -445,14 +441,13 @@ export default [
     title: "A repeatable random experiment",
     objective: "Seed a random generator and draw bounded integers.",
     intro: ["C_RANDOM_SEED", "C_RANDOM_RANDINT"],
-    what: "A pseudo-random generator produces a repeatable sequence when given the same seed. random.randint(a,b) includes both endpoints. Seed once before drawing the sequence; reseeding inside the loop would restart it for every draw.",
+    what: "`random.randint(1, 6)` picks a number from 1 to 6. `random.seed(11)` makes it pick the same numbers every time, so your answer can be checked.",
     goal: "Roll a dice three times.",
     steps: [
       "Import `random` and call `random.seed(7)` once, so the rolls are the same every time.",
       "Print three rolls from `random.randint(1, 6)`, one per line.",
     ],
-    starter:
-      "# Seed a random generator and draw bounded integers.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Set the seed once before the loop, not again on every roll.",
       "A common mistake: The requested experiment draws across all six possible faces.",
@@ -469,8 +464,7 @@ export default [
         "Import `random` and call `random.seed(13)` once, so the rolls are the same every time.",
         "Print three rolls from `random.randint(1, 6)`, one per line.",
       ],
-      starter:
-        "# Practice: A repeatable random experiment\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -632,15 +626,14 @@ export default [
     title: "Import one useful function",
     objective: "Use a selective import for statistics.mean.",
     intro: ["C_IMPORT_FROM_MEAN"],
-    what: "from statistics import mean binds just the named function locally. Call mean(values) without a module prefix. It computes the arithmetic mean of a nonempty numeric collection. The input contract still matters: an empty list needs a deliberate guard.",
+    what: "`from statistics import mean` brings in one tool. You can then write `mean(readings)` to get the average.",
     goal: "Use Python's own average tool.",
     steps: [
       "Import `mean` from `statistics`.",
       "Make a list of `2`, `5`, `8` and `9`.",
       "Print `Mean:` and its average with two decimals.",
     ],
-    starter:
-      "# Use a selective import for statistics.mean.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Import the named function and pass it the complete list of readings.",
       "A common mistake: Count and mean measure different properties of the collection.",
@@ -658,8 +651,7 @@ export default [
         "Make a list of `4` and `8`.",
         "Print `Mean:` and its average with two decimals.",
       ],
-      starter:
-        "# Practice: Import one useful function\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -818,15 +810,14 @@ export default [
     title: "Give an import a clear local name",
     objective: "Use an import alias consistently.",
     intro: ["C_IMPORT_ALIAS"],
-    what: "The as keyword chooses a local name for an imported function. An alias can make the role clearer in a program, but calls must use that local name. The original function behaviour is unchanged; only its name in this file differs.",
+    what: "`as` gives an imported tool a name you choose. After `import mean as average`, you write `average(...)`.",
     goal: "Import a tool under a name you choose.",
     steps: [
       "Import `mean` from `statistics` and call it `average`.",
       "Read three decimals into a list.",
       "Print `Average:` and the result with one decimal.",
     ],
-    starter:
-      "# Use an import alias consistently.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Use the chosen import alias consistently when calling the function.",
       "A common mistake: The alias refers to the mean calculation, not the list length.",
@@ -838,8 +829,7 @@ export default [
       inputs: ["1", "1", "1"],
     },
     practice: {
-      starter:
-        "# Practice: Give an import a clear local name\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -1049,15 +1039,14 @@ export default [
     title: "Checkpoint: plan from measurements",
     objective: "Combine mean and ceiling in a reusable planning function.",
     intro: [],
-    what: "Use the mean to estimate a typical daily demand and ceiling to buy a sufficient whole number of packs. Keep the supplied pack size positive. A function can combine imported tools while leaving the choice of input and formatting to the caller.",
+    what: "Use `mean` to find the usual amount for one day, multiply it by the days, and use `math.ceil` to round the packs up.",
     goal: "Work out how many packs to buy for three days.",
     steps: [
       "Define `packs_needed(readings, pack_size)`: average the readings, multiply by 3, divide by the pack size and round up.",
       "Call it with `[4, 6, 8]` and a pack size of `5`.",
       "Print `Packs:` and the answer.",
     ],
-    starter:
-      "# Combine mean and ceiling in a reusable planning function.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Convert typical daily demand into three days of demand before calculating and rounding the pack count.",
       "A common mistake: The plan covers three days of typical demand.",
@@ -1075,8 +1064,7 @@ export default [
         "Call it with `[5, 7, 9]` and a pack size of `6`.",
         "Print `Packs:` and the answer.",
       ],
-      starter:
-        "# Practice: Checkpoint: plan from measurements\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

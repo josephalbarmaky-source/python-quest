@@ -1,4 +1,4 @@
-import { el, button, icon, richText } from "./dom.js";
+import { el, button, icon, iconButton, richText } from "./dom.js";
 
 const nextStep = (d, text, onClick, className = "primary-button") => {
   const node = button(d, "", onClick, className);
@@ -69,27 +69,41 @@ function renderExercise(
   const hints = el(d, "section", "", "mission-hints");
   hints.setAttribute("aria-label", "Hints");
   if (count) {
-    const list = el(d, "ol", "", "hint-list");
-    for (const hint of exercise.hints.slice(0, count))
-      list.append(richText(d, "li", hint));
-    hints.append(list);
+    // One hint shows at a time, so the instructions never need scrolling.
+    const total = exercise.hints.length;
+    let shown = count - 1;
+    const card = el(d, "div", "", "hint-card");
+    const place = el(d, "span", "", "hint-place");
+    const text = el(d, "div");
+    text.setAttribute("aria-live", "polite");
+    const move = (step) => () => {
+      shown += step;
+      draw();
+    };
+    const previous = iconButton(d, "previous", "Previous hint", move(-1));
+    const next = iconButton(d, "next", "Next hint", move(1));
+    const draw = () => {
+      place.textContent = `Hint ${shown + 1} of ${total}`;
+      text.replaceChildren(richText(d, "p", exercise.hints[shown]));
+      previous.disabled = shown === 0;
+      next.disabled = shown === count - 1;
+    };
+    const header = el(d, "header");
+    header.append(place);
+    if (count > 1) header.append(previous, next);
+    card.append(header, text);
+    draw();
+    hints.append(card);
   }
   const finished = count >= exercise.hints.length;
   const hintButton = button(d, "", onRevealHint);
   hintButton.dataset.action = "show-hint";
+  hintButton.hidden = finished;
   hintButton.append(
     icon(d, "hint"),
-    el(
-      d,
-      "span",
-      finished
-        ? "No more hints"
-        : count
-          ? `Next hint (${count} of ${exercise.hints.length})`
-          : "Show a hint",
-    ),
+    el(d, "span", count ? "Show another hint" : "Show a hint"),
   );
-  hintButton.disabled = hintDisabled || finished;
+  hintButton.disabled = hintDisabled;
   hints.append(hintButton);
   article.append(hints);
 }

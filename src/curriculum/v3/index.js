@@ -18,9 +18,12 @@ const validationsList = [];
 function practiceCaseFor(m) {
   const sample = m.cases.find((c) => c.visibility === "visible");
   const other = m.cases.find((c) => c.visibility === "hidden");
+  const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const same =
-    JSON.stringify(sample.inputs) === JSON.stringify(m.practiceCase.inputs);
-  return !m.practice.steps && other && same && sample.inputs.length
+    equal(sample.inputs, m.practiceCase.inputs) &&
+    // Project step 2 differs only in where its first function comes from.
+    (m.id === 154 || equal(m.practice.steps ?? m.steps, m.steps));
+  return other && same && sample.inputs.length
     ? { ...other, id: "visible", visibility: "visible" }
     : m.practiceCase;
 }
@@ -132,7 +135,7 @@ export const levels = freezeDeep(
           fromLevelId: m.id > 153 ? m.id - 1 : null,
           append:
             m.id > 153
-              ? `\n# ${m.title}\n# Keep existing helper definitions. Replace the previous demonstration section.\n# ${m.objective}\n`
+              ? `\n# ${m.title}\n# Keep your functions above. Replace the old test code with the new step.\n`
               : "",
         },
         visibleCaseId: "visible",

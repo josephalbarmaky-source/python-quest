@@ -31,12 +31,12 @@ test.each(["learn", "practice", "task"])(
     controller.handleRuntimeState({ status: "stopping" });
     controller.handleRuntimeState({ status: "restarting" });
     expect(elements.runtimeStatus.textContent).toBe(
-      "That run was stopped. Rebuilding the Python workspace...",
+      "Stopped. Restarting Python…",
     );
 
     controller.handleRuntimeState({ status: "loading" });
     expect(elements.runtimeStatus.textContent).toBe(
-      "That run was stopped. Rebuilding the Python workspace...",
+      "Stopped. Restarting Python…",
     );
     expect(elements.runButton.disabled).toBe(true);
 
@@ -49,10 +49,7 @@ test.each(["learn", "practice", "task"])(
         visible: {},
       },
     });
-    const runAgain = [...elements.feedbackHost.querySelectorAll("button")].find(
-      (button) => button.textContent === "Run again",
-    );
-    expect(runAgain?.disabled).toBe(true);
+    expect(elements.runButton.disabled).toBe(true);
 
     controller.handleRuntimeState({ status: "ready" });
     expect(elements.runtimeStatus.textContent).toBe("Python ready");
@@ -68,9 +65,7 @@ test("shows a bounded technical diagnostic disclosure while the runtime is degra
     error: { message: "pyodide.asm.wasm could not be loaded" },
   });
 
-  expect(elements.runtimeStatus.textContent).toBe(
-    "Python engine is unavailable. Retry Python.",
-  );
+  expect(elements.runtimeStatus.textContent).toBe("Python did not start");
   expect(elements.runtimeDiagnostic.hidden).toBe(false);
   expect(elements.runtimeDiagnostic.textContent).toContain(
     "Technical diagnostic",

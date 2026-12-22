@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { describe, expect, test } from "vitest";
 import { loadPythonHarness } from "../helpers/python-harness.js";
 import { assertMainToWorkerMessage } from "../../src/runtime/protocol.js";
-import { describeInputRequests } from "../../src/editor/input-requests.js";
 
 const features = [
   "C_PRINT",
@@ -257,7 +256,7 @@ describe("lab numeric runtime", () => {
     });
   });
 
-  test("protocol and input metadata share the sixteen-value boundary", () => {
+  test("the protocol accepts at most sixteen input values", () => {
     const { case: ignoredCase, ...run } = payload("input()");
     expect(ignoredCase.id).toBe("visible");
     const message = { type: "run", ...run, previewInputs: Array(16).fill("1") };
@@ -268,8 +267,6 @@ describe("lab numeric runtime", () => {
         previewInputs: Array(17).fill("1"),
       }),
     ).toThrow("sixteen");
-    expect(describeInputRequests("input()", 16)).toHaveLength(16);
-    expect(() => describeInputRequests("input()", 17)).toThrow("16");
   });
 
   test("permits taught append mode and counts existing bytes against the file quota", () => {

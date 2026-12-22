@@ -19,12 +19,11 @@ describe("collectLearnerFields", () => {
           explanation:
             "The first line opens the file; the indented line uses it.",
         },
-        why: "The file closes even when later work stops.",
       },
       challenge: {
-        brief: "Open the mission file safely.",
+        goal: "Open the mission file safely.",
         allowedTools: ["with", "open"],
-        successCriteria: ["Use the supplied filename.", "Keep work indented."],
+        steps: ["Use the supplied filename.", "Keep work indented."],
         constraints: ["Internal With matcher."],
         starter: {
           kind: "inline",
@@ -74,23 +73,19 @@ describe("collectLearnerFields", () => {
         text: "The first line opens the file; the indented line uses it.",
       },
       {
-        path: "lesson.why",
-        text: "The file closes even when later work stops.",
-      },
-      {
-        path: "challenge.brief",
+        path: "challenge.goal",
         text: "Open the mission file safely.",
       },
-      { path: "challenge.allowedTools[0]", text: "with" },
-      { path: "challenge.allowedTools[1]", text: "open" },
       {
-        path: "challenge.successCriteria[0]",
+        path: "challenge.steps[0]",
         text: "Use the supplied filename.",
       },
       {
-        path: "challenge.successCriteria[1]",
+        path: "challenge.steps[1]",
         text: "Keep work indented.",
       },
+      { path: "challenge.allowedTools[0]", text: "with" },
+      { path: "challenge.allowedTools[1]", text: "open" },
       {
         path: "challenge.starter.code",
         text: '# Open "mission.txt".\n',
@@ -128,12 +123,11 @@ describe("collectLearnerFields", () => {
           stdout: "",
           explanation: "The line uses the piece.",
         },
-        why: "It helps.",
       },
       challenge: {
-        brief: "Try it.",
+        goal: "Try it.",
         allowedTools: [],
-        successCriteria: ["Use the piece."],
+        steps: ["Use the piece."],
         constraints: ["AST matcher internals"],
         starter: {
           kind: "inline",

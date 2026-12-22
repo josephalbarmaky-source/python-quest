@@ -64,7 +64,10 @@ test("clearing progress during a real client run restarts the Worker before onbo
     elements.dialogHost
       .querySelector(".destructive-dialog .danger-button")
       .click();
-    elements.startButton.click();
+    elements.pageHost
+      .querySelector('[data-action="continue-learning"]')
+      .click();
+    elements.stageNav.querySelector('[data-stage="task"]').click();
     await Promise.resolve();
     await Promise.resolve();
     expect(workers[0].terminate).toHaveBeenCalledTimes(1);

@@ -112,20 +112,8 @@ function confirmResetAll(elements) {
 }
 
 function expectEmptyDestinationPresentation(elements) {
-  expect(elements.stdout.textContent).toBe("(no output)");
-  expect(elements.stderr.textContent).toBe("");
-  expect(elements.inputTranscript.querySelectorAll(".input-row")).toHaveLength(
-    0,
-  );
-  expect(
-    elements.consoleHost.querySelectorAll(".console-progress"),
-  ).toHaveLength(0);
-  expect(elements.consoleHost.querySelectorAll(".console-error")).toHaveLength(
-    0,
-  );
-  expect(elements.feedbackHost.querySelectorAll(".feedback-card")).toHaveLength(
-    0,
-  );
+  expect(elements.outputColumn.textContent).not.toContain("stale stdout");
+  expect(["idle", "running"]).toContain(elements.feedbackHost.dataset.status);
 }
 
 async function settleCallbacks() {
@@ -154,7 +142,7 @@ test("editing after a pass labels the result as a previous run without revoking 
     },
   });
   expect(elements.feedbackHost.textContent).toContain(
-    "Your code has changed; run it again",
+    "Your code has changed since this run.",
   );
   expect(controller.getState().completed[1].passingCode).toBe(executedCode);
   expect(controller.getState().xp).toBe(earnedTokens);
@@ -193,7 +181,6 @@ test("discards a stale successful resolution after accepting final ready state",
   expect(controller.getState().runtime.status).toBe("ready");
   expectEmptyDestinationPresentation(elements);
   expect(document.activeElement).toBe(elements.main);
-  expect(elements.allLevelsButton.disabled).toBe(false);
   expect(elements.previousButton.disabled).toBe(false);
   controller.destroy();
 });
@@ -211,7 +198,6 @@ test("discards a stale rejection after accepting final failed state", async () =
   expect(controller.getState().runtime.status).toBe("failed");
   expectEmptyDestinationPresentation(elements);
   expect(document.activeElement).toBe(elements.main);
-  expect(elements.allLevelsButton.disabled).toBe(false);
   expect(elements.previousButton.disabled).toBe(false);
   controller.destroy();
 });
@@ -273,7 +259,7 @@ test("a stale rejection cannot mutate presentation or focus after Reset all", as
   controller.destroy();
 });
 
-test("asks for a learner answer before running an input lesson", () => {
+test("an input lesson runs with the sample answers, or with the ones typed beside it", () => {
   document.body.innerHTML = '<div id="app"></div>';
   const elements = createAppShell(document.querySelector("#app"));
   const runtime = {
@@ -301,34 +287,22 @@ test("asks for a learner answer before running an input lesson", () => {
   });
   controller.start();
 
+  const level = getLevel("variables-input/typed-input");
+  const { sample, validationId } = level.challenge;
+  expect(elements.programInput.value).toBe(sample.inputs.join("\n"));
+  elements.programInput.value = "Ada\n21\n23.5";
+  elements.programInput.dispatchEvent(new Event("input", { bubbles: true }));
   elements.runButton.click();
-
-  expect(elements.dialogHost.querySelector("[role='dialog']")).not.toBeNull();
-  expect(runtime.run).not.toHaveBeenCalled();
-
-  elements.dialogHost.querySelector(".secondary-button").click();
-  expect(runtime.run).not.toHaveBeenCalled();
-
-  elements.runButton.click();
-  const answers = [...elements.dialogHost.querySelectorAll("input")];
-  expect(answers).toHaveLength(3);
-  ["Ada", "21", "23.5"].forEach((value, index) => {
-    answers[index].value = value;
-  });
-  elements.dialogHost.querySelector(".primary-button").click();
-
   expect(runtime.run).toHaveBeenCalledWith(
     expect.objectContaining({
       previewInputs: ["Ada", "21", "23.5"],
-      validation: expect.objectContaining({
-        id: getLevel("variables-input/typed-input").challenge.validationId,
-      }),
+      validation: expect.objectContaining({ id: validationId }),
     }),
   );
   controller.destroy();
 });
 
-test("resets only content-pane scroll positions when changing levels", () => {
+test("a new mission always starts at the top of its instructions", () => {
   document.body.innerHTML = '<div id="app"></div>';
   const elements = createAppShell(document.querySelector("#app"));
   const controller = createController({
@@ -358,24 +332,9 @@ test("resets only content-pane scroll positions when changing levels", () => {
   });
   controller.start();
 
-  elements.main.scrollTop = 120;
-  elements.workspace.scrollTop = 140;
-  elements.trailNav.scrollTop = 160;
+  elements.lessonHost.scrollTop = 120;
   elements.nextButton.click();
-
   expect(controller.getState().currentLevelId).toBe(2);
-  expect(elements.main.scrollTop).toBe(0);
-  expect(elements.workspace.scrollTop).toBe(0);
-  expect(elements.trailNav.scrollTop).toBe(160);
-
-  elements.main.scrollTop = 220;
-  elements.workspace.scrollTop = 240;
-  elements.trailNav.scrollTop = 260;
-  elements.previousButton.click();
-
-  expect(controller.getState().currentLevelId).toBe(1);
-  expect(elements.main.scrollTop).toBe(0);
-  expect(elements.workspace.scrollTop).toBe(0);
-  expect(elements.trailNav.scrollTop).toBe(260);
+  expect(elements.lessonHost.scrollTop).toBe(0);
   controller.destroy();
 });

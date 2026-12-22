@@ -3,10 +3,9 @@ import { expect, test, vi } from "vitest";
 import { levels } from "../../src/curriculum/index.js";
 import { createInitialState } from "../../src/state/reducer.js";
 import { selectPortfolio } from "../../src/state/selectors.js";
-import { createProjectsCard } from "../../src/ui/dashboard-widgets.js";
 import { renderPage } from "../../src/ui/page-views.js";
 
-test("recent projects show the newest saved revisions, including earlier milestones", () => {
+test("Portfolio opens the newest project step and lets the learner read earlier ones", () => {
   const projects = levels
     .filter((level) => ["project", "final"].includes(level.kind))
     .slice(0, 4);
@@ -30,13 +29,16 @@ test("recent projects show the newest saved revisions, including earlier milesto
     ),
   };
   const onLesson = vi.fn();
-  const card = createProjectsCard(document, state, { onLesson });
-  const links = [...card.querySelectorAll("button")];
-  expect(links.map((node) => node.querySelector("strong").textContent)).toEqual(
-    [projects[0].title, projects[3].title, projects[2].title],
-  );
-  expect(links[0].textContent).toContain("Revision 2");
-  links[0].click();
+  const host = document.createElement("div");
+  renderPage(host, "portfolio", state, { onLesson });
+  const rows = [...host.querySelectorAll(".explorer-row")];
+  expect(rows).toHaveLength(projects.length);
+  const detail = host.querySelector(".explorer-detail");
+  expect(detail.textContent).toContain(`# My project ${projects[3].id}`);
+  rows[0].click();
+  expect(detail.textContent).toContain(`# My project ${projects[0].id}`);
+  expect(detail.textContent).toContain("Version 2");
+  detail.querySelector("button").click();
   expect(onLesson).toHaveBeenCalledExactlyOnceWith(projects[0].id);
   expect(selectPortfolio(state).map((project) => project.levelId)).toEqual(
     projects.map((level) => level.id),
@@ -48,11 +50,8 @@ test("future badge previews name rewards actually earned by curriculum checkpoin
   renderPage(host, "mastery", createInitialState(), {
     now: "2026-09-25T12:00:00.000Z",
   });
-  const upcoming = [...host.querySelectorAll(".unearned-badge")];
-  const rewards = levels.filter((level) => level.reward.badgeId).slice(0, 3);
-  expect(upcoming).toHaveLength(rewards.length);
-  expect(
-    upcoming.map((node) => node.querySelector("span").textContent),
-  ).toEqual(rewards.map((level) => level.reward.badgeId));
-  expect(host.querySelectorAll(".refined-badges .badge")).toHaveLength(0);
+  const rewards = levels.map((level) => level.reward.badgeId).filter(Boolean);
+  const badges = [...host.querySelectorAll(".badge-list li")];
+  expect(badges.map((node) => node.children[1].textContent)).toEqual(rewards);
+  expect(host.querySelectorAll(".badge-list .is-earned")).toHaveLength(0);
 });

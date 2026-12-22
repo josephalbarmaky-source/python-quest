@@ -51,7 +51,7 @@ describe("Trailcraft Foundation shell", () => {
     document.body.innerHTML = '<div id="app"></div>';
     const elements = createAppShell(document.querySelector("#app"));
 
-    expect(elements.header.querySelector("h1").textContent).toBe("Trailcraft");
+    expect(elements.header.textContent).toContain("Trailcraft");
     expect(elements.platformNav.getAttribute("aria-label")).toBe(
       "Trailcraft sections",
     );
@@ -193,11 +193,11 @@ describe("Trailcraft Foundation shell", () => {
 
   test("opens the course Study Shelf page and saves current lesson notes", () => {
     const { controller, elements } = controllerHarness();
-    elements.studyShelfButton.click();
+    elements.platformNav.querySelector('[data-page="shelf"]').click();
     expect(elements.pageHost.textContent).toContain("Study Shelf");
-    expect(
-      elements.pageHost.querySelectorAll(".shelf-grid>section"),
-    ).toHaveLength(19);
+    expect(elements.pageHost.querySelectorAll(".explorer-row")).toHaveLength(
+      19,
+    );
     elements.notesButton.click();
     const textarea = elements.pageHost.querySelector("textarea");
     textarea.value = "A local lesson note.";

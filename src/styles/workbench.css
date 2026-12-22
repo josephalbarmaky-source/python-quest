@@ -203,6 +203,8 @@
 .editor-column {
   display: grid;
   grid-template-rows: minmax(0, 1fr) minmax(200px, 42%);
+  /* Long code lines scroll inside the editor instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 }

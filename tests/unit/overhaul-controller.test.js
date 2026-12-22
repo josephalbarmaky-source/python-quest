@@ -52,7 +52,7 @@ test("stage switches save separate drafts and show the correct instructions", ()
   });
   elements.stageNav.querySelector('[data-stage="practice"]').click();
   expect(view.state.doc.toString()).toBe("# practice draft");
-  expect(elements.lessonHost.textContent).toContain("Make it your own");
+  expect(elements.lessonHost.textContent).toContain("What to do");
   controller.destroy();
 });
 
@@ -101,10 +101,13 @@ test("legacy archive links open their requested record, including navigation wit
     },
     window,
   });
-  expect(document.querySelector("#legacy-1")?.open).toBe(true);
+  expect(document.querySelector(".archive-record").textContent).toContain(
+    "first note",
+  );
   window.history.replaceState(null, "", "#/archive/2");
   window.dispatchEvent(new HashChangeEvent("hashchange"));
-  expect(document.querySelector("#legacy-2")?.open).toBe(true);
-  expect(document.querySelector("#legacy-1")?.open).toBe(false);
+  const record = document.querySelector(".archive-record").textContent;
+  expect(record).toContain("second note");
+  expect(record).not.toContain("first note");
   app.destroy();
 });

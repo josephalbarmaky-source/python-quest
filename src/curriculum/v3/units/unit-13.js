@@ -6,14 +6,13 @@ export default [
     title: "A fixed pair",
     objective: "Create and read an ordered tuple.",
     intro: ["C_TUPLE_LITERAL"],
-    what: "Parentheses with comma-separated values create a tuple. A tuple keeps order and supports indexing, but its entries cannot be reassigned like list entries. Use it for a fixed group such as an x,y coordinate.",
+    what: "Parentheses with commas make a tuple: a small group of values that does not change. Read it by position, like a list.",
     goal: "Store a point as a pair of numbers.",
     steps: [
       "Store `3` and `4` together in a tuple called `point`.",
       "Print the first as `x=3` and the second as `y=4`, on two lines.",
     ],
-    starter:
-      "# Create and read an ordered tuple.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Tuple positions identify the two coordinates; keep their displayed labels in the required order.",
       "A common mistake: The y coordinate is the second tuple item.",
@@ -30,7 +29,7 @@ export default [
         "Store `2` and `7` together in a tuple called `point`.",
         "Print the first as `x=2` and the second as `y=7`, on two lines.",
       ],
-      starter: "# Practice: A fixed pair\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -168,15 +167,14 @@ export default [
     title: "Name the parts of a tuple",
     objective: "Unpack a fixed group into separate variables.",
     intro: [],
-    what: "Unpacking assigns each tuple item to a corresponding name. The number of names must equal the number of items. Clear names make later calculations easier to read than repeated numeric indices.",
+    what: "You can give each part of a tuple its own name in one line: `width, height = dimensions`.",
     goal: "Find the area and perimeter of a rectangle.",
     steps: [
       "Store width `6` and height `4` in one tuple, then unpack it into two variables.",
       "Print `Area:` and width times height.",
       "Print `Perimeter:` and twice the width plus height.",
     ],
-    starter:
-      "# Unpack a fixed group into separate variables.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Unpacking gives meaningful names to the dimensions. Area and perimeter use different calculations.",
       "A common mistake: Perimeter includes two widths and two heights.",
@@ -194,8 +192,7 @@ export default [
         "Print `Area:` and width times height.",
         "Print `Perimeter:` and twice the width plus height.",
       ],
-      starter:
-        "# Practice: Name the parts of a tuple\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -333,15 +330,14 @@ export default [
     title: "Return two related results",
     objective: "Return a tuple and unpack it in the caller.",
     intro: [],
-    what: "A function can return a fixed group using a tuple. The caller can unpack the returned pair into descriptive names. This keeps related results together without introducing global variables or calling the same calculation twice.",
+    what: "A function can return two values at once. Use two names to catch them: `hours, minutes = split_minutes(total)`.",
     goal: "Write a function that gives back two answers.",
     steps: [
       "Define `split_minutes(total)` so it returns the hours and the minutes left over.",
       "Read a number of minutes (a whole number).",
       "Print the result like `2 hours and 15 minutes`.",
     ],
-    starter:
-      "# Return a tuple and unpack it in the caller.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Return both related results together, then unpack them at the call site.",
       "A common mistake: The second tuple item must be the remainder.",
@@ -353,8 +349,7 @@ export default [
       inputs: ["60"],
     },
     practice: {
-      starter:
-        "# Practice: Return two related results\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -580,15 +575,14 @@ export default [
     title: "Count unique values",
     objective: "Use a set literal to eliminate duplicates.",
     intro: ["C_SET_LITERAL"],
-    what: "A set stores unique values. Repeated equal entries in a set literal contribute only once to its length. Sets do not provide positional order, so report their size or membership instead of relying on the order of a printed set.",
+    what: "A set, written with `{ }`, keeps each value only once. `len()` then tells you how many different values there are.",
     goal: "Count the different tags, ignoring repeats.",
     steps: [
       'Put `"map"`, `"rope"`, `"map"`, `"water"` and `"rope"` in a set.',
       "Print `Unique:` and how many different tags there are.",
       'Print whether `"water"` is in the set.',
     ],
-    starter:
-      "# Use a set literal to eliminate duplicates.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Repeated values do not create extra set members. Check membership separately from counting.",
       "A common mistake: Duplicate entries do not increase set size.",
@@ -606,7 +600,7 @@ export default [
         "Print `Unique:` and how many different tags there are.",
         'Print whether `"coat"` is in the set.',
       ],
-      starter: "# Practice: Count unique values\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -750,15 +744,14 @@ export default [
     title: "Allowed labels",
     objective: "Use a set to express a group of valid choices.",
     intro: [],
-    what: "Membership in a set is a direct way to ask whether a value belongs to a known group. Normalise text first when case and edge spaces should not matter. This avoids a long chain of equality comparisons joined by or.",
+    what: "Keep the allowed words in a set and check with `in`. Clean the input first with `.strip().lower()`.",
     goal: "Check whether a colour is allowed.",
     steps: [
       'Make a set of `"red"`, `"green"` and `"blue"`.',
       "Read a colour. Remove the spaces around it and make it lowercase.",
       "Print `allowed` if it is in the set. Otherwise print `unknown`.",
     ],
-    starter:
-      "# Use a set to express a group of valid choices.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Normalize the entered colour before asking whether it is in the allowed set.",
       "A common mistake: Membership selects the allowed colours, not the unknown ones.",
@@ -770,7 +763,7 @@ export default [
       inputs: ["red"],
     },
     practice: {
-      starter: "# Practice: Allowed labels\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {
@@ -968,15 +961,14 @@ export default [
     title: "Checkpoint: route coordinates",
     objective: "Combine ordered pairs with a membership rule.",
     intro: [],
-    what: "Different collection shapes can serve different jobs in one program. A list preserves route order, tuples keep each coordinate pair together, and a set records permitted labels. Unpack each pair before computing its distance from the origin.",
+    what: "You can loop over a list of pairs and name both parts: `for x, y in points`. The distance from (0, 0) is `(x ** 2 + y ** 2) ** 0.5`.",
     goal: "Measure some points, then check a travel mode.",
     steps: [
       "Make a list of the points `(3, 4)`, `(0, 2)` and `(6, 8)`.",
       "Print each point's distance from (0, 0), `(x ** 2 + y ** 2) ** 0.5`, with one decimal.",
       'Read a travel mode. Print whether it is in the set of `"walk"` and `"cycle"`.',
     ],
-    starter:
-      "# Combine ordered pairs with a membership rule.\n# Write your solution below.\n",
+    starter: "# Write your code here.\n",
     hints: [
       "Unpack each point while iterating, then perform the separate mode-membership check.",
       "A common mistake: Both coordinate differences must be squared.",
@@ -994,8 +986,7 @@ export default [
         "Print each point's distance from (0, 0), `(x ** 2 + y ** 2) ** 0.5`, with one decimal.",
         'Read a travel mode. Print whether it is in the set of `"walk"` and `"cycle"`.',
       ],
-      starter:
-        "# Practice: Checkpoint: route coordinates\n# Write your program below.\n",
+      starter: "# Write your code here.\n",
     },
     cases: [
       {

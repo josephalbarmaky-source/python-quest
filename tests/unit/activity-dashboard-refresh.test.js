@@ -40,23 +40,23 @@ test("same-day clock rollback and recovery refresh dashboard facts without repla
   controller.start();
   const editor = elements.editorMount.querySelector(".cm-editor");
   const streak = () =>
-    elements.pageHost.querySelector(".streak-hero strong").textContent;
+    elements.pageHost.querySelector(".metric strong").textContent;
   expect(streak()).toBe("1");
-  expect(elements.pageHost.querySelectorAll(".activity-item")).toHaveLength(1);
+  expect(elements.pageHost.querySelectorAll(".recent-list li")).toHaveLength(1);
 
   clock = localHour(11);
   document.dispatchEvent(new Event("visibilitychange"));
   expect(streak()).toBe("0");
-  expect(elements.pageHost.textContent).toContain("Some saved dates are ahead");
-  expect(elements.pageHost.querySelectorAll(".activity-item")).toHaveLength(0);
+  expect(elements.pageHost.textContent).toContain("Some saved dates are later");
+  expect(elements.pageHost.querySelectorAll(".recent-list li")).toHaveLength(0);
 
   clock = localHour(13);
   window.dispatchEvent(new Event("focus"));
   expect(streak()).toBe("1");
   expect(elements.pageHost.textContent).not.toContain(
-    "Some saved dates are ahead",
+    "Some saved dates are later",
   );
-  expect(elements.pageHost.querySelectorAll(".activity-item")).toHaveLength(1);
+  expect(elements.pageHost.querySelectorAll(".recent-list li")).toHaveLength(1);
   expect(elements.editorMount.querySelector(".cm-editor")).toBe(editor);
   expect(controller.getState().practiceDrafts[1].code).toBe("");
 });
