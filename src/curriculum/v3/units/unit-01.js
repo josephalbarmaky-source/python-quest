@@ -15,47 +15,36 @@ export default [
       "C_ADD_SUB",
       "C_COMMENT",
     ],
-    what: "A variable is a name for a value. Python runs statements from top to bottom. Write revenue before the expression that uses it. Subtraction is written with -, and print shows the calculated value without quotation marks.",
-    task: "A business earned 98456 and spent 45000. Store those amounts once in variables named revenue and costs. Calculate the amount left in a variable named profit, then display that value once without a label.",
+    what: "A variable is a name for a value. Python runs your code from top to bottom, one line at a time.",
+    goal: "Work out how much money a business kept after paying its costs.",
+    steps: [
+      "Store `98456` in `revenue` and `45000` in `costs`.",
+      "Subtract to get `profit`.",
+      "Print `profit`.",
+    ],
     starter:
       "# Store revenue and costs, calculate their difference, and display profit.\n# Write your solution below.\n",
-    criteria: [
-      "A business earned 98456 and spent 45000. Store those amounts once in variables named revenue and costs. Calculate the amount left in a variable named profit, then display that value once without a label.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A variable is a name for a value. Python runs statements from top to bottom. Write revenue before the expression that uses it. Subtraction is written with -, and print shows the calculated value without quotation marks.",
-      "Check this likely mistake: Adding costs overstates profit; expenses must be subtracted.",
+      "Separate the two stored amounts from the value you calculate. Profit is what remains after expenses.",
+      "A common mistake: Adding costs overstates profit; expenses must be subtracted.",
+      "The key line looks like this: `profit = revenue - costs`",
     ],
     example: {
       code: "revenue = 62000\ncosts = 27000\nprofit = revenue - costs\nprint(profit)",
       stdout: "35000",
       inputs: [],
       explanation:
-        'The first two statements store 62000 and 27000. The subtraction stores 35000 in profit. print(profit) looks up that result; printing the word "profit" would show text instead.',
+        "`profit` holds `62000 - 27000`, so `print(profit)` shows 35000.",
     },
     practice: {
-      objective:
-        "Practice: Store revenue and costs, calculate their difference, and display profit.",
-      brief:
-        "A small business earned 71000 and spent 27000. Store both amounts in named variables, calculate the profit, and display it without a label. Write the program yourself, then run it with the practice sample below.",
+      goal: "Work out the profit of a small business.",
+      steps: [
+        "Store `71000` in `revenue` and `27000` in `costs`.",
+        "Subtract to get `profit`.",
+        "Print `profit`.",
+      ],
       starter:
         "# Practice: From revenue to profit\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Separate the two stored amounts from the value you calculate. Profit is what remains after expenses.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: From revenue to profit\n# Write your program below.\n",
-        stdout: "44000",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -172,47 +161,30 @@ export default [
       "C_FLOAT_CONVERSION",
       "C_DECIMAL_LITERAL",
     ],
-    what: "input() reads one line as text. int(input()) converts a whole-number answer; float(input()) preserves a decimal part. Store the three results separately. print accepts several values and separates them with one space. Prompts are optional and are not graded.",
-    task: "Read last_name, age, current_temperature in that order. Print each on its own line, then all three on one line separated by spaces. Temperature displays as a Python float.",
+    what: "`input()` reads one answer as text. Use `int()` to turn it into a whole number, or `float()` to turn it into a decimal number.",
+    goal: "Read three facts about a person, then print them back.",
+    steps: [
+      "Read a last name (text), an age (whole number) and a temperature (decimal), in that order.",
+      "Print each one on its own line.",
+      "Print all three again on one line, separated by spaces.",
+    ],
     starter:
       "# Read a last name, an integer age, and a decimal temperature.\n# Write your solution below.\n",
-    criteria: [
-      "Read last_name, age, current_temperature in that order. Print each on its own line, then all three on one line separated by spaces. Temperature displays as a Python float.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "input() reads one line as text. int(input()) converts a whole-number answer; float(input()) preserves a decimal part. Store the three results separately. print accepts several values and separates them with one space. Prompts are optional and are not graded.",
-      "Check this likely mistake: Temperature may include a decimal; int cannot parse that input.",
+      "Keep text as text, but convert age to a whole number and temperature to a decimal before displaying them.",
+      "A common mistake: Temperature may include a decimal; int cannot parse that input.",
+      "The key line looks like this: `temperature = float(input())`",
     ],
     example: {
       code: "last_name = input()\nage = int(input())\ncurrent_temperature = float(input())\nprint(last_name)\nprint(age)\nprint(current_temperature)\nprint(last_name, age, current_temperature)",
       stdout: "Silva\n19\n18.25\nSilva 19 18.25",
       inputs: ["Silva", "19", "18.25"],
       explanation:
-        "Silva remains text. int converts 19 to a whole number, and float preserves the decimal part of 18.25. The first three prints show separate values; the final print places them on one line with spaces.",
+        "The name stays text, 19 becomes a whole number and 18.25 keeps its decimals. The last `print` puts all three on one line.",
     },
     practice: {
-      objective:
-        "Practice: Read a last name, an integer age, and a decimal temperature.",
-      brief:
-        "Read last_name, age, current_temperature in that order. Print each on its own line, then all three on one line separated by spaces. Temperature displays as a Python float. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Text, integers, and decimals\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Keep text as text, but convert age to a whole number and temperature to a decimal before displaying them.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Text, integers, and decimals\n# Write your program below.\n",
-        stdout: "Chen\n32\n27.0\nChen 32 27.0",
-        inputs: ["Chen", "32", "27.0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -307,7 +279,7 @@ export default [
           {
             type: "namespaceValue",
             path: "current_temperature",
-            value: 27.0,
+            value: 27,
           },
         ],
       },
@@ -413,47 +385,30 @@ export default [
     title: "Seven arithmetic results",
     objective: "Apply the seven arithmetic operators to two integer inputs.",
     intro: ["C_MULT_DIV_GROUP", "C_FLOOR_DIVISION", "C_MODULO", "C_POWER"],
-    what: "For integers a and b: + adds, - subtracts, * multiplies, / gives decimal division, // gives the floor quotient, % gives the remainder, and ** raises a to a power. Parentheses group an expression. The second input will be positive, so division is defined.",
-    task: "Read two integers: a nonnegative first value and a positive second value. On seven separate lines, display their sum, difference, product, quotient, whole-number quotient, remainder, and the first value raised to the second. Do not add labels.",
+    what: "Python has seven number operators. `/` always gives a decimal answer. `//` gives the whole part, `%` gives what is left over, and `**` means “to the power of”.",
+    goal: "Read two whole numbers and show seven calculations with them.",
+    steps: [
+      "Read the first number, then the second.",
+      "Print these on seven lines, using `first` and `second`: `+`, `-`, `*`, `/`, `//`, `%`, `**`.",
+      "Print only the results, with no labels.",
+    ],
     starter:
       "# Apply the seven arithmetic operators to two integer inputs.\n# Write your solution below.\n",
-    criteria: [
-      "Read two integers: a nonnegative first value and a positive second value. On seven separate lines, display their sum, difference, product, quotient, whole-number quotient, remainder, and the first value raised to the second. Do not add labels.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "For integers a and b: + adds, - subtracts, * multiplies, / gives decimal division, // gives the floor quotient, % gives the remainder, and ** raises a to a power. Parentheses group an expression. The second input will be positive, so division is defined.",
-      "Check this likely mistake: The quotient and remainder answer different questions.",
+      "Plan seven results in the required order. Compare ordinary division, whole-number division and remainder carefully.",
+      "A common mistake: The quotient and remainder answer different questions.",
+      "The key line looks like this: `print(first // second)`",
     ],
     example: {
       code: "a = int(input())\nb = int(input())\nprint(a + b)\nprint(a - b)\nprint(a * b)\nprint(a / b)\nprint(a // b)\nprint(a % b)\nprint(a ** b)",
       stdout: "11\n7\n18\n4.5\n4\n1\n81",
       inputs: ["9", "2"],
       explanation:
-        "With 9 and 2, division gives 4.5, floor division gives 4, and remainder gives 1. The last line computes 9 squared. These different results make each operator visible.",
+        "With 9 and 2, `/` gives 4.5, `//` gives 4 and `%` gives 1. The last line works out 9 squared.",
     },
     practice: {
-      objective:
-        "Practice: Apply the seven arithmetic operators to two integer inputs.",
-      brief:
-        "Read two integers: a nonnegative first value and a positive second value. On seven separate lines, display their sum, difference, product, quotient, whole-number quotient, remainder, and the first value raised to the second. Do not add labels. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Seven arithmetic results\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Plan seven results in the required order. Compare ordinary division, whole-number division and remainder carefully.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Seven arithmetic results\n# Write your program below.\n",
-        stdout: "15\n9\n36\n4.0\n4\n0\n1728",
-        inputs: ["12", "3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -620,18 +575,18 @@ export default [
       "Divide two integers and format the result to two decimal places.",
     intro: ["C_F_STRING", "C_NUMBER_FORMAT"],
     what: 'Division produces a number; formatting controls how it is displayed. In f"{result:.2f}", the f enables an expression in braces, the colon starts the format, and .2f requests exactly two digits after the decimal point. Formatting rounds the display, without changing the stored value.',
-    task: "Read two integers, numerator then nonzero denominator. Print only their quotient with exactly two decimal places.",
+    goal: "Divide one whole number by another and show two decimal places.",
+    steps: [
+      "Read the top number, then the bottom number.",
+      "Divide the first by the second.",
+      "Print the answer with two decimal places.",
+    ],
     starter:
       "# Divide two integers and format the result to two decimal places.\n# Write your solution below.\n",
-    criteria: [
-      "Read two integers, numerator then nonzero denominator. Print only their quotient with exactly two decimal places.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'Division produces a number; formatting controls how it is displayed. In f"{result:.2f}", the f enables an expression in braces, the colon starts the format, and .2f requests exactly two digits after the decimal point. Formatting rounds the display, without changing the stored value.',
-      "Check this likely mistake: One decimal place fails the explicit two-place display requirement.",
+      "Calculate the numeric quotient before choosing how many decimal places to display.",
+      "A common mistake: One decimal place fails the explicit two-place display requirement.",
+      'The key line looks like this: `print(f"{result:.2f}")`',
     ],
     example: {
       code: 'numerator = int(input())\ndenominator = int(input())\nresult = numerator / denominator\nprint(f"{result:.2f}")',
@@ -641,25 +596,8 @@ export default [
         "The input values 5 and 4 produce the numeric quotient 1.25. The format after the colon controls two displayed decimal places; it does not perform another division.",
     },
     practice: {
-      objective:
-        "Practice: Divide two integers and format the result to two decimal places.",
-      brief:
-        "Read two integers, numerator then nonzero denominator. Print only their quotient with exactly two decimal places. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Exactly two decimal places\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Calculate the numeric quotient before choosing how many decimal places to display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Exactly two decimal places\n# Write your program below.\n",
-        stdout: "1.38",
-        inputs: ["11", "8"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -797,18 +735,18 @@ export default [
     objective: "Convert a dollar amount with two stored exchange rates.",
     intro: [],
     what: "A conversion multiplies an amount by a rate. Store each rate under a descriptive name, then calculate both outputs from the same input. The fixed rates here are exercise data, not live financial advice. The .1f format keeps exactly one decimal digit, including a trailing zero.",
-    task: "Read a decimal USD amount. Store rates 3.67 for dirham and 0.72 for pounds. Print Dirham: followed by the converted amount, then Pounds: followed by its amount, each with one decimal place.",
+    goal: "Convert US dollars into dirhams and pounds.",
+    steps: [
+      "Read an amount in dollars (a decimal).",
+      "Multiply it by `3.67` for dirhams and by `0.72` for pounds.",
+      "Print `Dirham:` and `Pounds:` lines, each with one decimal place.",
+    ],
     starter:
       "# Convert a dollar amount with two stored exchange rates.\n# Write your solution below.\n",
-    criteria: [
-      "Read a decimal USD amount. Store rates 3.67 for dirham and 0.72 for pounds. Print Dirham: followed by the converted amount, then Pounds: followed by its amount, each with one decimal place.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A conversion multiplies an amount by a rate. Store each rate under a descriptive name, then calculate both outputs from the same input. The fixed rates here are exercise data, not live financial advice. The .1f format keeps exactly one decimal digit, including a trailing zero.",
-      "Check this likely mistake: Each currency needs its own rate.",
+      "Keep the two exchange rates separate and apply each to the same dollar amount.",
+      "A common mistake: Each currency needs its own rate.",
+      'The key line looks like this: `print(f"Dirham: {usd * 3.67:.1f}")`',
     ],
     example: {
       code: 'usd = float(input())\ndirham_rate = 3.67\npound_rate = 0.72\ndirham = usd * dirham_rate\npounds = usd * pound_rate\nprint(f"Dirham: {dirham:.1f}")\nprint(f"Pounds: {pounds:.1f}")',
@@ -818,25 +756,8 @@ export default [
         "For the example input 25, each currency is calculated from the same dollar amount using its own rate. The displayed dirham result rounds to 91.8 and pounds to 18.0.",
     },
     practice: {
-      objective:
-        "Practice: Convert a dollar amount with two stored exchange rates.",
-      brief:
-        "Read a decimal USD amount. Store rates 3.67 for dirham and 0.72 for pounds. Print Dirham: followed by the converted amount, then Pounds: followed by its amount, each with one decimal place. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: A two-currency converter\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Keep the two exchange rates separate and apply each to the same dollar amount.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A two-currency converter\n# Write your program below.\n",
-        stdout: "Dirham: 45.9\nPounds: 9.0",
-        inputs: ["12.5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

@@ -7,44 +7,30 @@ export default [
     objective: "Create a dictionary and read values by key.",
     intro: ["C_DICT_LITERAL", "C_DICT_LOOKUP"],
     what: 'A dictionary pairs keys with values using colons inside braces. Each key identifies a field, so the value can be found without remembering its position. Quoted keys are text values; record["name"] reads the value attached to that key.',
-    task: 'Create a dictionary with name="Ari", role="guide", points=12. Print name, role and points on three lines using key lookups.',
+    goal: "Store facts about a person in a dictionary.",
+    steps: [
+      'Make a dictionary with `name` as `"Ari"`, `role` as `"guide"` and `points` as `12`.',
+      "Print the name, role and points on three lines.",
+    ],
     starter:
       "# Create a dictionary and read values by key.\n# Write your solution below.\n",
-    criteria: [
-      'Create a dictionary with name="Ari", role="guide", points=12. Print name, role and points on three lines using key lookups.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'A dictionary pairs keys with values using colons inside braces. Each key identifies a field, so the value can be found without remembering its position. Quoted keys are text values; record["name"] reads the value attached to that key.',
-      "Check this likely mistake: Each output line must read its matching field.",
+      "Choose meaningful dictionary keys, then retrieve the stored values through those keys.",
+      "A common mistake: Each output line must read its matching field.",
+      'The key line looks like this: `print(person["name"])`',
     ],
     example: {
       code: 'record = {"name": "Mina", "role": "scout", "points": 8}\nprint(record["name"])\nprint(record["role"])\nprint(record["points"])',
       stdout: "Mina\nscout\n8",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Create a dictionary and read values by key.",
-      brief:
-        "Create a dictionary with the fields name, role and points, storing Sol, scout and 8 respectively. Use key lookups to display those three values on separate lines in that order. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Name the fields\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Choose meaningful dictionary keys, then retrieve the stored values through those keys.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Store facts about a person in a dictionary.",
+      steps: [
+        'Make a dictionary with `name` as `"Sol"`, `role` as `"scout"` and `points` as `8`.',
+        "Print the name, role and points on three lines.",
       ],
-      example: {
-        code: "# Practice: Name the fields\n# Write your program below.\n",
-        stdout: "Sol\nscout\n8",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Name the fields\n# Write your program below.\n",
     },
     cases: [
       {
@@ -177,44 +163,26 @@ export default [
     objective: "Replace a value under an existing dictionary key.",
     intro: ["C_DICT_UPDATE"],
     what: 'Assigning to record[key] updates that key while preserving the other fields. The new value can be calculated from the current value. Unlike a list index, a dictionary key is meaningful data such as "points".',
-    task: 'Create {"name":"Mina","points":7}. Read integer earned, add it to points, then print Mina: followed by the new points total.',
+    goal: "Add points to someone's score.",
+    steps: [
+      'Make a dictionary with `name` as `"Mina"` and `points` as `7`.',
+      "Read the points earned (a whole number) and add them to `points`.",
+      "Print `Mina:` and the new points.",
+    ],
     starter:
       "# Replace a value under an existing dictionary key.\n# Write your solution below.\n",
-    criteria: [
-      'Create {"name":"Mina","points":7}. Read integer earned, add it to points, then print Mina: followed by the new points total.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'Assigning to record[key] updates that key while preserving the other fields. The new value can be calculated from the current value. Unlike a list index, a dictionary key is meaningful data such as "points".',
-      "Check this likely mistake: Earned points increase the stored total.",
+      "Retrieve the current points, combine them with earned points, and store the updated field.",
+      "A common mistake: Earned points increase the stored total.",
+      'The key line looks like this: `person["points"] = person["points"] + earned`',
     ],
     example: {
       code: "record = {\"name\": \"Mina\", \"points\": 7}\nearned = int(input())\nrecord['points'] = record['points'] + earned\nprint(f\"{record['name']}: {record['points']}\")",
       stdout: "Mina: 7",
       inputs: ["0"],
-      explanation:
-        "Follow the example in order. It reads 0. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Replace a value under an existing dictionary key.",
-      brief:
-        'Create {"name":"Mina","points":7}. Read integer earned, add it to points, then print Mina: followed by the new points total. Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Update one field\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Retrieve the current points, combine them with earned points, and store the updated field.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Update one field\n# Write your program below.\n",
-        stdout: "Mina: 17",
-        inputs: ["10"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -397,45 +365,26 @@ export default [
     objective: "Insert a dictionary key that was not present before.",
     intro: [],
     what: "Assignment through a new key inserts a field. The dictionary grows by one entry; existing fields remain. len(record) counts key-value pairs. This differs from a list, where assigning to an out-of-range index is invalid.",
-    task: 'Create {"name":"Ari"}. Read a role and add it under key "role". Print the role, then Fields: and the dictionary length.',
+    goal: "Add a new fact to a dictionary.",
+    steps: [
+      'Make a dictionary with `name` as `"Ari"`.',
+      "Read a role and store it under `role`.",
+      "Print the role, then `Fields:` and how many entries the dictionary has.",
+    ],
     starter:
       "# Insert a dictionary key that was not present before.\n# Write your solution below.\n",
-    criteria: [
-      'Create {"name":"Ari"}. Read a role and add it under key "role". Print the role, then Fields: and the dictionary length.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Assignment through a new key inserts a field. The dictionary grows by one entry; existing fields remain. len(record) counts key-value pairs. This differs from a list, where assigning to an out-of-range index is invalid.",
-      "Check this likely mistake: The new role must have its own key instead of overwriting the name.",
+      "Assigning to a new key adds a field; the length describes how many keys are present afterwards.",
+      "A common mistake: The new role must have its own key instead of overwriting the name.",
+      'The key line looks like this: `person["role"] = role`',
     ],
     example: {
       code: 'record = {"name": "Ari"}\nrecord["role"] = input()\nprint(record["role"])\nprint("Fields:", len(record))',
       stdout: "helper\nFields: 2",
       inputs: ["helper"],
-      explanation:
-        "Follow the example in order. It reads helper. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Insert a dictionary key that was not present before.",
-      brief:
-        'Create {"name":"Ari"}. Read a role and add it under key "role". Print the role, then Fields: and the dictionary length. Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Add a new field\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Assigning to a new key adds a field; the length describes how many keys are present afterwards.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Add a new field\n# Write your program below.\n",
-        stdout: "learner\nFields: 2",
-        inputs: ["learner"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -618,44 +567,26 @@ export default [
     objective: "Use membership to handle a missing dictionary key.",
     intro: ["C_MEMBERSHIP"],
     what: "key in dictionary asks whether the key exists. It does not search through the dictionary values. Use this check before a lookup when the input may name an unknown key, then provide an explicit missing-data message.",
-    task: 'Use prices={"map":5,"rope":8}. Read an item key. If present print its price; otherwise print "Unknown item".',
+    goal: "Look up a price without crashing.",
+    steps: [
+      "Make a dictionary of prices: `map` costs `5` and `rope` costs `8`.",
+      "Read an item. If it is in the dictionary, print its price.",
+      "Otherwise print `Unknown item`.",
+    ],
     starter:
       "# Use membership to handle a missing dictionary key.\n# Write your solution below.\n",
-    criteria: [
-      'Use prices={"map":5,"rope":8}. Read an item key. If present print its price; otherwise print "Unknown item".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "key in dictionary asks whether the key exists. It does not search through the dictionary values. Use this check before a lookup when the input may name an unknown key, then provide an explicit missing-data message.",
-      "Check this likely mistake: Reversing membership attempts to look up missing keys.",
+      "Check whether the key exists before retrieving its value.",
+      "A common mistake: Reversing membership attempts to look up missing keys.",
+      "The key line looks like this: `if item in prices:`",
     ],
     example: {
       code: 'prices = {"map": 5, "rope": 8}\nitem = input()\nif item in prices:\n    print(prices[item])\nelse:\n    print("Unknown item")',
       stdout: "8",
       inputs: ["rope"],
-      explanation:
-        "Follow the example in order. It reads rope. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use membership to handle a missing dictionary key.",
-      brief:
-        'Use prices={"map":5,"rope":8}. Read an item key. If present print its price; otherwise print "Unknown item". Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Check before lookup\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Check whether the key exists before retrieving its value.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Check before lookup\n# Write your program below.\n",
-        stdout: "Unknown item",
-        inputs: ["torch"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -839,45 +770,31 @@ export default [
     objective: "Iterate directly over a dictionary.",
     intro: ["C_DICT_ITERATION"],
     what: "Looping over a dictionary yields its keys in insertion order. Use each key to retrieve its value when you need both. A dictionary keeps that order, so a deterministic report can follow the order in which the fields were created.",
-    task: 'Create stock={"map":3,"rope":5,"water":2}. Loop over its keys and print KEY: VALUE on one line per entry.',
+    goal: "Print everything in a dictionary.",
+    steps: [
+      "Make a dictionary of stock: `map` is `3`, `rope` is `5` and `water` is `2`.",
+      "Loop through it and print each entry like `map: 3`.",
+    ],
     starter:
       "# Iterate directly over a dictionary.\n# Write your solution below.\n",
-    criteria: [
-      'Create stock={"map":3,"rope":5,"water":2}. Loop over its keys and print KEY: VALUE on one line per entry.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Looping over a dictionary yields its keys in insertion order. Use each key to retrieve its value when you need both. A dictionary keeps that order, so a deterministic report can follow the order in which the fields were created.",
-      "Check this likely mistake: The value after the colon comes from the dictionary lookup.",
+      "Looping over a dictionary gives keys; use each key to retrieve its associated quantity.",
+      "A common mistake: The value after the colon comes from the dictionary lookup.",
+      "The key line looks like this: `for item in stock:`",
     ],
     example: {
       code: 'stock = {"tent": 1, "coat": 4}\nfor item in stock:\n    print(f"{item}: {stock[item]}")',
       stdout: "tent: 1\ncoat: 4",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Iterate directly over a dictionary.",
-      brief:
-        "Create a stock dictionary with tent holding 2 and coat holding 4, in that order. Loop through its keys and display each entry as KEY: VALUE. Write the program yourself, then run it with the practice sample below.",
+      goal: "Print everything in a dictionary.",
+      steps: [
+        "Make a dictionary of stock: `tent` is `2` and `coat` is `4`.",
+        "Loop through it and print each entry like `tent: 2`.",
+      ],
       starter:
         "# Practice: Visit dictionary keys\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Looping over a dictionary gives keys; use each key to retrieve its associated quantity.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Visit dictionary keys\n# Write your program below.\n",
-        stdout: "tent: 2\ncoat: 4",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1018,46 +935,33 @@ export default [
     objective: "Use items() to iterate over both parts of an entry.",
     intro: ["C_TUPLE_UNPACK", "C_DICT_ITEMS"],
     what: "dictionary.items() supplies key-value pairs. A for target with two names unpacks each pair into those names. This is tuple unpacking syntax; it saves a second lookup and makes the roles visible in the loop header.",
-    task: 'Create stock={"map":3,"rope":5,"water":2}. Use items() to calculate the total quantity. Print Total: and that total.',
+    goal: "Add up all the values in a dictionary.",
+    steps: [
+      "Make a dictionary of stock: `map` is `3`, `rope` is `5` and `water` is `2`.",
+      "Loop through it with `.items()` and add up the numbers.",
+      "Print `Total:` and the sum.",
+    ],
     starter:
       "# Use items() to iterate over both parts of an entry.\n# Write your solution below.\n",
-    criteria: [
-      'Create stock={"map":3,"rope":5,"water":2}. Use items() to calculate the total quantity. Print Total: and that total.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "dictionary.items() supplies key-value pairs. A for target with two names unpacks each pair into those names. This is tuple unpacking syntax; it saves a second lookup and makes the roles visible in the loop header.",
-      "Check this likely mistake: Count quantities, not distinct keys.",
+      "Unpack each item into its key and quantity, adding only the quantities.",
+      "A common mistake: Count quantities, not distinct keys.",
+      "The key line looks like this: `for item, quantity in stock.items():`",
     ],
     example: {
       code: 'stock = {"coat": 4, "tent": 2}\ntotal = 0\nfor item, quantity in stock.items():\n    total += quantity\nprint("Total:", total)',
       stdout: "Total: 6",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use items() to iterate over both parts of an entry.",
-      brief:
-        "Create a stock dictionary with coat holding 3 and tent holding 2. Use its items to accumulate the total quantity. Display Total: followed by your calculated total. Write the program yourself, then run it with the practice sample below.",
+      goal: "Add up all the values in a dictionary.",
+      steps: [
+        "Make a dictionary of stock: `coat` is `3` and `tent` is `2`.",
+        "Loop through it with `.items()` and add up the numbers.",
+        "Print `Total:` and the sum.",
+      ],
       starter:
         "# Practice: Unpack each key-value pair\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Unpack each item into its key and quantity, adding only the quantities.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Unpack each key-value pair\n# Write your program below.\n",
-        stdout: "Total: 5",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1200,45 +1104,27 @@ export default [
     objective: "Create and update counts as values appear.",
     intro: [],
     what: "For each word, check whether it already has a count. Existing keys increase by one; new keys begin at one. This separates the first occurrence from later occurrences. Report counts in first-seen order using items().",
-    task: "Read lowercase words separated by single spaces. Count each word in a dictionary. Print WORD: COUNT for each distinct word in first-seen order.",
+    goal: "Count how many times each word appears.",
+    steps: [
+      "Read a line of words separated by spaces.",
+      "Count each word in a dictionary.",
+      "Print each word once, like `map: 2`, in the order the words first appear.",
+    ],
     starter:
       "# Create and update counts as values appear.\n# Write your solution below.\n",
-    criteria: [
-      "Read lowercase words separated by single spaces. Count each word in a dictionary. Print WORD: COUNT for each distinct word in first-seen order.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "For each word, check whether it already has a count. Existing keys increase by one; new keys begin at one. This separates the first occurrence from later occurrences. Report counts in first-seen order using items().",
-      "Check this likely mistake: A repeated word must increase its frequency.",
+      "The first occurrence creates a count, while later occurrences update that existing count.",
+      "A common mistake: A repeated word must increase its frequency.",
+      "The key line looks like this: `counts[word] = counts[word] + 1`",
     ],
     example: {
       code: 'words = input().split(" ")\ncounts = {}\nfor word in words:\n    if word in counts:\n        counts[word] = counts[word] + 1\n    else:\n        counts[word] = 1\nfor word, count in counts.items():\n    print(f"{word}: {count}")',
       stdout: "red: 3\nblue: 1",
       inputs: ["red red blue red"],
-      explanation:
-        "Follow the example in order. It reads red red blue red. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Create and update counts as values appear.",
-      brief:
-        "Read lowercase words separated by single spaces. Count each word in a dictionary. Print WORD: COUNT for each distinct word in first-seen order. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Build a frequency dictionary\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "The first occurrence creates a count, while later occurrences update that existing count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Build a frequency dictionary\n# Write your program below.\n",
-        stdout: "map: 2\nrope: 1\nwater: 1",
-        inputs: ["map rope map water"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1430,44 +1316,30 @@ export default [
     objective: "Use a dictionary for each row in a collection.",
     intro: [],
     what: "A list can hold dictionaries as its items. The outer list preserves row order; each inner dictionary names the fields within a row. Loop over the records, then use keys on the current record. This avoids parallel lists whose positions might get out of sync.",
-    task: 'Use records=[{"name":"Ari","score":7},{"name":"Mina","score":9}]. Print NAME: SCORE for each record in order.',
+    goal: "Print a list of people and their scores.",
+    steps: [
+      "Make a list of two dictionaries with `name` and `score`: Ari has `7` and Mina has `9`.",
+      "Loop through the list and print each one like `Ari: 7`.",
+    ],
     starter:
       "# Use a dictionary for each row in a collection.\n# Write your solution below.\n",
-    criteria: [
-      'Use records=[{"name":"Ari","score":7},{"name":"Mina","score":9}]. Print NAME: SCORE for each record in order.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A list can hold dictionaries as its items. The outer list preserves row order; each inner dictionary names the fields within a row. Loop over the records, then use keys on the current record. This avoids parallel lists whose positions might get out of sync.",
-      "Check this likely mistake: The score field must supply the numeric part.",
+      "Each loop item is a record; retrieve both fields from that current record.",
+      "A common mistake: The score field must supply the numeric part.",
+      "The key line looks like this: `for record in records:`",
     ],
     example: {
       code: 'records = [{"name": "Sol", "score": 5}, {"name": "Bea", "score": 8}]\nfor record in records:\n    print(f"{record[\'name\']}: {record[\'score\']}")',
       stdout: "Sol: 5\nBea: 8",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a dictionary for each row in a collection.",
-      brief:
-        "Create a list of two records: Jo with score 5, followed by Bea with score 8. Each dictionary uses name and score keys. Loop through the records and display each as NAME: SCORE. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: A list of records\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Each loop item is a record; retrieve both fields from that current record.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Print a list of people and their scores.",
+      steps: [
+        "Make a list of two dictionaries with `name` and `score`: Jo has `5` and Bea has `8`.",
+        "Loop through the list and print each one like `Jo: 5`.",
       ],
-      example: {
-        code: "# Practice: A list of records\n# Write your program below.\n",
-        stdout: "Jo: 5\nBea: 8",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: A list of records\n# Write your program below.\n",
     },
     cases: [
       {
@@ -1615,46 +1487,28 @@ export default [
     objective: "Select complete records using one field as a condition.",
     intro: [],
     what: "A record filter tests one field but may report another. Keep the whole record in the loop so the name stays associated with its score. Compare numeric values as numbers rather than converting them to text.",
-    task: 'Use [{"name":"Ari","score":5},{"name":"Mina","score":8},{"name":"Sol","score":10}]. Read integer minimum. Print names whose score>=minimum, then Matches: and the count.',
+    goal: "Find everyone who reached a score.",
+    steps: [
+      "Make a list of dictionaries with `name` and `score`: Ari `5`, Mina `8`, Sol `10`.",
+      "Read the lowest score to accept (a whole number).",
+      "Print each name whose score is that or higher.",
+      "Print `Matches:` and how many there were.",
+    ],
     starter:
       "# Select complete records using one field as a condition.\n# Write your solution below.\n",
-    criteria: [
-      'Use [{"name":"Ari","score":5},{"name":"Mina","score":8},{"name":"Sol","score":10}]. Read integer minimum. Print names whose score>=minimum, then Matches: and the count.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A record filter tests one field but may report another. Keep the whole record in the loop so the name stays associated with its score. Compare numeric values as numbers rather than converting them to text.",
-      "Check this likely mistake: The filter includes scores equal to the minimum.",
+      "Count matches only when the record’s score meets the inclusive threshold.",
+      "A common mistake: The filter includes scores equal to the minimum.",
+      'The key line looks like this: `if record["score"] >= minimum:`',
     ],
     example: {
       code: 'records = [{"name": "Ari", "score": 5}, {"name": "Mina", "score": 8}, {"name": "Sol", "score": 10}]\nminimum = int(input())\ncount = 0\nfor record in records:\n    if record["score"] >= minimum:\n        print(record["name"])\n        count += 1\nprint("Matches:", count)',
       stdout: "Sol\nMatches: 1",
       inputs: ["10"],
-      explanation:
-        "Follow the example in order. It reads 10. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Select complete records using one field as a condition.",
-      brief:
-        'Use [{"name":"Ari","score":5},{"name":"Mina","score":8},{"name":"Sol","score":10}]. Read integer minimum. Print names whose score>=minimum, then Matches: and the count. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Filter by a record field\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Count matches only when the record’s score meets the inclusive threshold.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Filter by a record field\n# Write your program below.\n",
-        stdout: "Mina\nSol\nMatches: 2",
-        inputs: ["8"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1851,45 +1705,33 @@ export default [
     objective: "Combine record fields into a calculated summary.",
     intro: [],
     what: "Each inventory record pairs a quantity with a unit price. Compute a line value from the current record and accumulate the values across all records. Keeping this calculation inside a function makes the summary reusable for other inventories.",
-    task: 'Define inventory_value(records), summing quantity*price for each record. Use [{"item":"map","quantity":3,"price":5},{"item":"rope","quantity":2,"price":8}] and print Value: with two decimals.',
+    goal: "Work out what an inventory is worth.",
+    steps: [
+      "Make a list of dictionaries with `item`, `quantity` and `price`: 3 maps at `5` and 2 ropes at `8`.",
+      "Define `inventory_value(records)` so it returns the sum of quantity times price.",
+      "Print `Value:` and the result with two decimals.",
+    ],
     starter:
       "# Combine record fields into a calculated summary.\n# Write your solution below.\n",
-    criteria: [
-      'Define inventory_value(records), summing quantity*price for each record. Use [{"item":"map","quantity":3,"price":5},{"item":"rope","quantity":2,"price":8}] and print Value: with two decimals.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Each inventory record pairs a quantity with a unit price. Compute a line value from the current record and accumulate the values across all records. Keeping this calculation inside a function makes the summary reusable for other inventories.",
-      "Check this likely mistake: A line value multiplies quantity and unit price.",
+      "Calculate the value of each record before adding it to the inventory total.",
+      "A common mistake: A line value multiplies quantity and unit price.",
+      'The key line looks like this: `total = total + record["quantity"] * record["price"]`',
     ],
     example: {
       code: 'def inventory_value(records):\n    total = 0\n    for record in records:\n        total += record[\'quantity\'] * record[\'price\']\n    return total\nrecords = [{"item": "map", "quantity": 4, "price": 5}, {"item": "rope", "quantity": 2, "price": 6}]\nprint(f"Value: {inventory_value(records):.2f}")',
       stdout: "Value: 32.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Combine record fields into a calculated summary.",
-      brief:
-        "Define inventory_value(records) to total quantity multiplied by price for each record. Use a map record with quantity 1 and price 5, then a rope record with quantity 2 and price 6. The keys are item, quantity and price. Display Value: with the returned total to two decimals. Write the program yourself, then run it with the practice sample below.",
+      goal: "Work out what an inventory is worth.",
+      steps: [
+        "Make a list of dictionaries with `item`, `quantity` and `price`: 1 map at `5` and 2 ropes at `6`.",
+        "Define `inventory_value(records)` so it returns the sum of quantity times price.",
+        "Print `Value:` and the result with two decimals.",
+      ],
       starter:
         "# Practice: Checkpoint: inventory value\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Calculate the value of each record before adding it to the inventory total.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: inventory value\n# Write your program below.\n",
-        stdout: "Value: 17.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

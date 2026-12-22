@@ -7,44 +7,30 @@ export default [
     objective: "Create and read an ordered tuple.",
     intro: ["C_TUPLE_LITERAL"],
     what: "Parentheses with comma-separated values create a tuple. A tuple keeps order and supports indexing, but its entries cannot be reassigned like list entries. Use it for a fixed group such as an x,y coordinate.",
-    task: "Create point=(3,4). Print x=3 and y=4 on separate lines by reading the two tuple positions.",
+    goal: "Store a point as a pair of numbers.",
+    steps: [
+      "Store `3` and `4` together in a tuple called `point`.",
+      "Print the first as `x=3` and the second as `y=4`, on two lines.",
+    ],
     starter:
       "# Create and read an ordered tuple.\n# Write your solution below.\n",
-    criteria: [
-      "Create point=(3,4). Print x=3 and y=4 on separate lines by reading the two tuple positions.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Parentheses with comma-separated values create a tuple. A tuple keeps order and supports indexing, but its entries cannot be reassigned like list entries. Use it for a fixed group such as an x,y coordinate.",
-      "Check this likely mistake: The y coordinate is the second tuple item.",
+      "Tuple positions identify the two coordinates; keep their displayed labels in the required order.",
+      "A common mistake: The y coordinate is the second tuple item.",
+      'The key line looks like this: `print(f"x={point[0]}")`',
     ],
     example: {
       code: 'point = (5, 8)\nprint(f"x={point[0]}")\nprint(f"y={point[1]}")',
       stdout: "x=5\ny=8",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Create and read an ordered tuple.",
-      brief:
-        "Store the point with coordinates 2 and 7 in a tuple. Use its positions to display x= followed by the first coordinate and y= followed by the second, on separate lines. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: A fixed pair\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Tuple positions identify the two coordinates; keep their displayed labels in the required order.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Store a point as a pair of numbers.",
+      steps: [
+        "Store `2` and `7` together in a tuple called `point`.",
+        "Print the first as `x=2` and the second as `y=7`, on two lines.",
       ],
-      example: {
-        code: "# Practice: A fixed pair\n# Write your program below.\n",
-        stdout: "x=2\ny=7",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: A fixed pair\n# Write your program below.\n",
     },
     cases: [
       {
@@ -183,45 +169,33 @@ export default [
     objective: "Unpack a fixed group into separate variables.",
     intro: [],
     what: "Unpacking assigns each tuple item to a corresponding name. The number of names must equal the number of items. Clear names make later calculations easier to read than repeated numeric indices.",
-    task: "Create dimensions=(6,4). Unpack into width,height. Print Area: and width*height, then Perimeter: and 2*(width+height).",
+    goal: "Find the area and perimeter of a rectangle.",
+    steps: [
+      "Store width `6` and height `4` in one tuple, then unpack it into two variables.",
+      "Print `Area:` and width times height.",
+      "Print `Perimeter:` and twice the width plus height.",
+    ],
     starter:
       "# Unpack a fixed group into separate variables.\n# Write your solution below.\n",
-    criteria: [
-      "Create dimensions=(6,4). Unpack into width,height. Print Area: and width*height, then Perimeter: and 2*(width+height).",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Unpacking assigns each tuple item to a corresponding name. The number of names must equal the number of items. Clear names make later calculations easier to read than repeated numeric indices.",
-      "Check this likely mistake: Perimeter includes two widths and two heights.",
+      "Unpacking gives meaningful names to the dimensions. Area and perimeter use different calculations.",
+      "A common mistake: Perimeter includes two widths and two heights.",
+      "The key line looks like this: `width, height = dimensions`",
     ],
     example: {
       code: 'dimensions = (5, 3)\nwidth, height = dimensions\nprint("Area:", width * height)\nprint("Perimeter:", 2 * (width + height))',
       stdout: "Area: 15\nPerimeter: 16",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Unpack a fixed group into separate variables.",
-      brief:
-        "Store width 8 and height 2 in a dimensions tuple, then unpack it. Calculate and display Area: followed by the rectangle’s area, then Perimeter: followed by its perimeter. Write the program yourself, then run it with the practice sample below.",
+      goal: "Find the area and perimeter of a rectangle.",
+      steps: [
+        "Store width `8` and height `2` in one tuple, then unpack it into two variables.",
+        "Print `Area:` and width times height.",
+        "Print `Perimeter:` and twice the width plus height.",
+      ],
       starter:
         "# Practice: Name the parts of a tuple\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Unpacking gives meaningful names to the dimensions. Area and perimeter use different calculations.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Name the parts of a tuple\n# Write your program below.\n",
-        stdout: "Area: 16\nPerimeter: 20",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -360,45 +334,27 @@ export default [
     objective: "Return a tuple and unpack it in the caller.",
     intro: [],
     what: "A function can return a fixed group using a tuple. The caller can unpack the returned pair into descriptive names. This keeps related results together without introducing global variables or calling the same calculation twice.",
-    task: "Define split_minutes(total) returning (total//60,total%60). Read a nonnegative integer, unpack the return value, and print X hours and Y minutes.",
+    goal: "Write a function that gives back two answers.",
+    steps: [
+      "Define `split_minutes(total)` so it returns the hours and the minutes left over.",
+      "Read a number of minutes (a whole number).",
+      "Print the result like `2 hours and 15 minutes`.",
+    ],
     starter:
       "# Return a tuple and unpack it in the caller.\n# Write your solution below.\n",
-    criteria: [
-      "Define split_minutes(total) returning (total//60,total%60). Read a nonnegative integer, unpack the return value, and print X hours and Y minutes.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A function can return a fixed group using a tuple. The caller can unpack the returned pair into descriptive names. This keeps related results together without introducing global variables or calling the same calculation twice.",
-      "Check this likely mistake: The second tuple item must be the remainder.",
+      "Return both related results together, then unpack them at the call site.",
+      "A common mistake: The second tuple item must be the remainder.",
+      "The key line looks like this: `return (total // 60, total % 60)`",
     ],
     example: {
       code: 'def split_minutes(total):\n    return (total // 60, total % 60)\ntotal = int(input())\nhours, minutes = split_minutes(total)\nprint(f"{hours} hours and {minutes} minutes")',
       stdout: "1 hours and 0 minutes",
       inputs: ["60"],
-      explanation:
-        "Follow the example in order. It reads 60. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Return a tuple and unpack it in the caller.",
-      brief:
-        "Define split_minutes(total) returning (total//60,total%60). Read a nonnegative integer, unpack the return value, and print X hours and Y minutes. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Return two related results\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Return both related results together, then unpack them at the call site.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return two related results\n# Write your program below.\n",
-        stdout: "0 hours and 59 minutes",
-        inputs: ["59"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -625,44 +581,32 @@ export default [
     objective: "Use a set literal to eliminate duplicates.",
     intro: ["C_SET_LITERAL"],
     what: "A set stores unique values. Repeated equal entries in a set literal contribute only once to its length. Sets do not provide positional order, so report their size or membership instead of relying on the order of a printed set.",
-    task: 'Create tags={"map","rope","map","water","rope"}. Print Unique: followed by len(tags), then print whether "water" is in tags.',
+    goal: "Count the different tags, ignoring repeats.",
+    steps: [
+      'Put `"map"`, `"rope"`, `"map"`, `"water"` and `"rope"` in a set.',
+      "Print `Unique:` and how many different tags there are.",
+      'Print whether `"water"` is in the set.',
+    ],
     starter:
       "# Use a set literal to eliminate duplicates.\n# Write your solution below.\n",
-    criteria: [
-      'Create tags={"map","rope","map","water","rope"}. Print Unique: followed by len(tags), then print whether "water" is in tags.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A set stores unique values. Repeated equal entries in a set literal contribute only once to its length. Sets do not provide positional order, so report their size or membership instead of relying on the order of a printed set.",
-      "Check this likely mistake: Duplicate entries do not increase set size.",
+      "Repeated values do not create extra set members. Check membership separately from counting.",
+      "A common mistake: Duplicate entries do not increase set size.",
+      'The key line looks like this: `print("water" in tags)`',
     ],
     example: {
       code: 'tags = {"tent", "food", "tent", "coat", "food"}\nprint("Unique:", len(tags))\nprint("coat" in tags)',
       stdout: "Unique: 3\nTrue",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a set literal to eliminate duplicates.",
-      brief:
-        "Create a set literal from the tags lamp, food, lamp, coat and food. Display Unique: with the size of the set, then display whether coat belongs to it. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Count unique values\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Repeated values do not create extra set members. Check membership separately from counting.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Count the different tags, ignoring repeats.",
+      steps: [
+        'Put `"lamp"`, `"food"`, `"lamp"`, `"coat"` and `"food"` in a set.',
+        "Print `Unique:` and how many different tags there are.",
+        'Print whether `"coat"` is in the set.',
       ],
-      example: {
-        code: "# Practice: Count unique values\n# Write your program below.\n",
-        stdout: "Unique: 3\nTrue",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Count unique values\n# Write your program below.\n",
     },
     cases: [
       {
@@ -807,44 +751,26 @@ export default [
     objective: "Use a set to express a group of valid choices.",
     intro: [],
     what: "Membership in a set is a direct way to ask whether a value belongs to a known group. Normalise text first when case and edge spaces should not matter. This avoids a long chain of equality comparisons joined by or.",
-    task: 'Use allowed={"red","green","blue"}. Read a colour, strip and lowercase it. Print "allowed" if it belongs to the set, otherwise "unknown".',
+    goal: "Check whether a colour is allowed.",
+    steps: [
+      'Make a set of `"red"`, `"green"` and `"blue"`.',
+      "Read a colour. Remove the spaces around it and make it lowercase.",
+      "Print `allowed` if it is in the set. Otherwise print `unknown`.",
+    ],
     starter:
       "# Use a set to express a group of valid choices.\n# Write your solution below.\n",
-    criteria: [
-      'Use allowed={"red","green","blue"}. Read a colour, strip and lowercase it. Print "allowed" if it belongs to the set, otherwise "unknown".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Membership in a set is a direct way to ask whether a value belongs to a known group. Normalise text first when case and edge spaces should not matter. This avoids a long chain of equality comparisons joined by or.",
-      "Check this likely mistake: Membership selects the allowed colours, not the unknown ones.",
+      "Normalize the entered colour before asking whether it is in the allowed set.",
+      "A common mistake: Membership selects the allowed colours, not the unknown ones.",
+      "The key line looks like this: `if colour in allowed:`",
     ],
     example: {
       code: 'allowed = {"red", "green", "blue"}\ncolour = input().strip().lower()\nif colour in allowed:\n    print("allowed")\nelse:\n    print("unknown")',
       stdout: "allowed",
       inputs: ["red"],
-      explanation:
-        "Follow the example in order. It reads red. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a set to express a group of valid choices.",
-      brief:
-        'Use allowed={"red","green","blue"}. Read a colour, strip and lowercase it. Print "allowed" if it belongs to the set, otherwise "unknown". Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Allowed labels\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Normalize the entered colour before asking whether it is in the allowed set.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Allowed labels\n# Write your program below.\n",
-        stdout: "unknown",
-        inputs: ["purple"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1043,45 +969,33 @@ export default [
     objective: "Combine ordered pairs with a membership rule.",
     intro: [],
     what: "Different collection shapes can serve different jobs in one program. A list preserves route order, tuples keep each coordinate pair together, and a set records permitted labels. Unpack each pair before computing its distance from the origin.",
-    task: 'Use points=[(3,4),(0,2),(6,8)]. For each x,y pair print its distance from the origin to one decimal. Then use allowed={"walk","cycle"}, read a mode, and print whether it is allowed.',
+    goal: "Measure some points, then check a travel mode.",
+    steps: [
+      "Make a list of the points `(3, 4)`, `(0, 2)` and `(6, 8)`.",
+      "Print each point's distance from (0, 0), `(x ** 2 + y ** 2) ** 0.5`, with one decimal.",
+      'Read a travel mode. Print whether it is in the set of `"walk"` and `"cycle"`.',
+    ],
     starter:
       "# Combine ordered pairs with a membership rule.\n# Write your solution below.\n",
-    criteria: [
-      'Use points=[(3,4),(0,2),(6,8)]. For each x,y pair print its distance from the origin to one decimal. Then use allowed={"walk","cycle"}, read a mode, and print whether it is allowed.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Different collection shapes can serve different jobs in one program. A list preserves route order, tuples keep each coordinate pair together, and a set records permitted labels. Unpack each pair before computing its distance from the origin.",
-      "Check this likely mistake: Both coordinate differences must be squared.",
+      "Unpack each point while iterating, then perform the separate mode-membership check.",
+      "A common mistake: Both coordinate differences must be squared.",
+      "The key line looks like this: `for x, y in points:`",
     ],
     example: {
       code: 'points = [(0, 5), (8, 6)]\nfor x, y in points:\n    distance = (x ** 2 + y ** 2) ** 0.5\n    print(f"{distance:.1f}")\nallowed = {"walk", "cycle"}\nmode = input()\nprint(mode in allowed)',
       stdout: "5.0\n10.0\nFalse",
       inputs: ["drive"],
-      explanation:
-        "Follow the example in order. It reads drive. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Combine ordered pairs with a membership rule.",
-      brief:
-        "Store the points (0, 5) and (8, 6) as tuples in a list. For each point, calculate and display its distance from the origin with one decimal place. Then create a set containing walk and cycle, read a mode, and display whether it belongs to the set. Write the program yourself, then run it with the practice sample below.",
+      goal: "Measure some points, then check a travel mode.",
+      steps: [
+        "Make a list of the points `(0, 5)` and `(8, 6)`.",
+        "Print each point's distance from (0, 0), `(x ** 2 + y ** 2) ** 0.5`, with one decimal.",
+        'Read a travel mode. Print whether it is in the set of `"walk"` and `"cycle"`.',
+      ],
       starter:
         "# Practice: Checkpoint: route coordinates\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Unpack each point while iterating, then perform the separate mode-membership check.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: route coordinates\n# Write your program below.\n",
-        stdout: "5.0\n10.0\nTrue",
-        inputs: ["cycle"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

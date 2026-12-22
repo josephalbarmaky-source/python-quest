@@ -8,31 +8,32 @@ export const GENERIC_ERROR_FEEDBACK = Object.freeze({
   NameError:
     "Python does not know that name yet. Check spelling and whether you assigned it first.",
   TypeError:
-    "These values cannot be used together in that way. Check whether text needs conversion.",
+    "These values cannot be used together. You may need int() or float() to turn text into a number.",
   ValueError:
-    "The value has the right general type, but Python cannot convert or use its contents.",
+    "Python cannot use this value. For example, int() cannot read a decimal or a word.",
   IndexError:
     "That list position does not exist. Remember that the first position is 0.",
   KeyError:
     "That dictionary does not contain the requested key. Check its exact spelling.",
   ZeroDivisionError: "A number cannot be divided by zero.",
-  EOFError: "The program asked for more input than this mission provides.",
+  EOFError:
+    "Your program asked for more input than there is. Count your input() calls.",
 });
 
 export const VALIDATOR_FEEDBACK = Object.freeze({
   source_too_large:
     "Your code is longer than this mission can run. Keep it under 20 KiB.",
   unsafe_capability:
-    "That capability is unavailable in Trailcraft. Use only the tools introduced on the trail.",
+    "Trailcraft blocks this tool to keep the page safe. Try solving the task another way.",
   syntax_error: GENERIC_ERROR_FEEDBACK.SyntaxError,
   future_concept:
     "That tool appears later on the trail. Solve this mission with the ideas unlocked so far.",
   missing_requirement:
-    "Your code is missing one structure requested by this mission. Re-read the challenge constraints.",
+    "This run did not pass yet. Compare your output with the expected output.",
   forbidden_requirement:
     "This mission asks for a different structure. Remove the disallowed shortcut and try again.",
   hidden_mismatch:
-    "Your example works, but another allowed input found a gap. Re-read the mission and avoid hard-coded values.",
+    "It works with the sample input, but not with another input.",
 });
 
 const authoredFeedback = Object.freeze(

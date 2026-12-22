@@ -1,0 +1,578 @@
+.page-host {
+  height: 100%;
+}
+.page-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.9rem 1.4rem;
+  overflow: auto;
+}
+.page-heading {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.9rem;
+  margin-bottom: 0.7rem;
+}
+.page-heading h1 {
+  color: var(--text-strong);
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+.panel {
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+  min-width: 0;
+}
+.panel-title {
+  color: var(--text-strong);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.panel h3 {
+  margin-top: 0.4rem;
+  color: var(--text-strong);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.code-block {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--editor-text);
+  background: var(--chrome);
+  overflow: auto;
+}
+
+/* Home */
+.page-home {
+  padding: 0;
+}
+.welcome-banner {
+  flex: none;
+  padding: 2.4rem max(2rem, calc(50% - 520px)) 1.6rem;
+  color: #ffffff;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.25)),
+    url("/art/trail-mountains.webp") center 40% / cover;
+}
+.welcome-banner h1 {
+  font-size: 2.3rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.welcome-banner p {
+  font-size: 1.15rem;
+}
+.home-columns {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 3rem;
+  align-content: start;
+  padding: 1.5rem max(2rem, calc(50% - 520px));
+}
+.home-column {
+  display: grid;
+  gap: 1.3rem;
+  align-content: start;
+}
+.home-column .panel-title {
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+.resume-card,
+.start-link {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text);
+  background: none;
+  text-align: left;
+  text-decoration: none;
+}
+.resume-card {
+  align-items: center;
+  padding: 1rem;
+  border-color: var(--accent);
+  background: var(--chrome);
+}
+.resume-card > .icon {
+  width: 26px;
+  height: 26px;
+}
+.resume-card > .icon,
+.start-link > .icon {
+  margin-top: 0.15rem;
+  color: var(--link);
+}
+.resume-card:hover,
+.start-link:hover {
+  background: var(--hover);
+}
+.resume-card span span,
+.resume-card strong,
+.start-link span span,
+.start-link strong {
+  display: block;
+}
+.resume-card strong {
+  color: var(--text-strong);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.start-link strong {
+  color: var(--link);
+  font-weight: 400;
+}
+.resume-label {
+  color: var(--link);
+}
+.progress-lines {
+  display: grid;
+  gap: 0.6rem;
+}
+.progress-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem;
+}
+.progress-line progress {
+  grid-column: 1 / -1;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+}
+.metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.metric .icon {
+  color: var(--link);
+}
+.metric strong {
+  color: var(--text-strong);
+}
+.streak-week {
+  display: flex;
+  gap: 0.6rem;
+}
+.streak-day {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.streak-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--field-border);
+  border-radius: 50%;
+}
+.streak-day.is-today .streak-mark {
+  border-color: var(--accent);
+}
+.streak-day.is-active .streak-mark {
+  color: var(--on-accent);
+  border-color: transparent;
+  background: var(--accent-button);
+}
+.heatmap-cells {
+  display: grid;
+  grid-auto-columns: 14px;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 11px);
+  gap: 3px;
+}
+.heatmap-cell {
+  border-radius: 2px;
+  background: var(--field);
+}
+.heatmap-cell[data-intensity="1"] {
+  background: color-mix(in srgb, var(--accent) 45%, var(--field));
+}
+.heatmap-cell[data-intensity="2"] {
+  background: color-mix(in srgb, var(--accent) 65%, var(--field));
+}
+.heatmap-cell[data-intensity="3"] {
+  background: color-mix(in srgb, var(--accent) 85%, var(--field));
+}
+.heatmap-cell[data-intensity="4"] {
+  background: var(--accent);
+}
+.heatmap-cell.is-today {
+  outline: 1px solid var(--muted);
+}
+.heatmap-cell.is-future {
+  opacity: 0.35;
+}
+.recent-list {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recent-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Trail Map */
+.trail-toolbar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-bottom: 0.7rem;
+}
+.journey-search-label {
+  position: relative;
+  width: min(300px, 100%);
+}
+.journey-search-label input {
+  width: 100%;
+  padding-left: 30px;
+}
+.trail-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-left: auto;
+  color: var(--muted);
+}
+.trail-key::before {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin-right: 0.35rem;
+  border: 1px solid var(--field-border);
+  border-radius: 2px;
+  content: "";
+  vertical-align: -1px;
+}
+.trail-key.is-completed::before {
+  border-color: var(--success);
+  background: var(--success-surface);
+}
+.trail-key.is-current::before {
+  border-color: var(--accent);
+  background: var(--accent-button);
+}
+.trail-key.is-available::before {
+  border-color: var(--link);
+}
+.trail-key.is-locked::before {
+  border-style: dashed;
+}
+.trail-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.6rem;
+  align-content: start;
+  min-height: 0;
+  overflow: auto;
+}
+.trail-unit {
+  padding: 0.5rem 0.7rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--chrome);
+}
+.trail-unit header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+.trail-unit h2 {
+  overflow: hidden;
+  color: var(--text-strong);
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trail-squares {
+  display: flex;
+  gap: 4px;
+}
+.journey-mission {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 40px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+  color: var(--text);
+  background: var(--editor);
+  font-size: 0.86rem;
+}
+.journey-mission.is-completed {
+  color: var(--success);
+  border-color: var(--success);
+  background: var(--success-surface);
+}
+.journey-mission.is-current {
+  color: var(--on-accent);
+  border-color: var(--accent);
+  background: var(--accent-button);
+}
+.journey-mission.is-available {
+  border-color: var(--link);
+}
+.journey-mission.is-locked {
+  border-style: dashed;
+  color: var(--muted);
+}
+.journey-mission:hover {
+  border-color: var(--text-strong);
+}
+.journey-mission[aria-pressed="true"] {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+.trail-grid.is-results .journey-mission {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  max-width: none;
+  min-height: 34px;
+  padding: 0 0.7rem;
+  text-align: left;
+}
+.journey-preview {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-top: 0.7rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  background: var(--chrome);
+}
+.journey-preview h2 {
+  color: var(--text-strong);
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+/* List and detail pages */
+.explorer {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(200px, 270px) minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.explorer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  padding: 0.5rem 0;
+  border-right: 1px solid var(--border);
+  background: var(--chrome);
+}
+.explorer-list input {
+  margin: 0 0.6rem;
+}
+.explorer-rows {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.explorer-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.22rem 0.8rem;
+  border: 0;
+  color: var(--text);
+  background: none;
+  text-align: left;
+}
+.explorer-row:hover {
+  background: var(--hover);
+}
+.explorer-row[aria-current="true"] {
+  color: var(--text-strong);
+  background: var(--selected);
+}
+.explorer-row[aria-current="true"] .muted {
+  color: inherit;
+}
+.explorer-row:focus-visible {
+  outline-offset: -1px;
+}
+.explorer-detail {
+  display: grid;
+  gap: 0.7rem;
+  align-content: start;
+  min-height: 0;
+  padding: 0.9rem 1.2rem;
+  overflow: auto;
+}
+.explorer-detail h2 {
+  color: var(--text-strong);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.explorer-detail h3 {
+  color: var(--text-strong);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.shelf-detail {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2rem;
+}
+.shelf-column {
+  display: grid;
+  gap: 0.55rem;
+  align-content: start;
+}
+.shelf-missions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.chip-button {
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
+  color: var(--link);
+  background: none;
+  font-size: 0.86rem;
+}
+.chip-button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.chip-button:disabled {
+  color: var(--muted);
+  border-style: dashed;
+}
+.notes-detail,
+.code-detail {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-content: stretch;
+}
+.saved-note {
+  white-space: pre-wrap;
+}
+.empty-page {
+  display: grid;
+  flex: 1;
+  gap: 0.5rem;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.empty-page > .icon {
+  width: 40px;
+  height: 40px;
+  color: var(--muted);
+}
+.empty-page p {
+  max-width: 44ch;
+}
+
+/* Mastery and Settings */
+.mastery-layout,
+.settings-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 2.6rem;
+  align-content: start;
+}
+.mastery-side {
+  display: grid;
+  gap: 1.1rem;
+  align-content: start;
+}
+.skill-rows {
+  display: grid;
+  gap: 0.35rem;
+}
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(60px, 1fr) 3.2rem;
+  align-items: center;
+  gap: 0.8rem;
+}
+.badge-list {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+}
+.badge-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+.badge-list .is-earned {
+  color: var(--text-strong);
+}
+.badge-list .is-earned .icon {
+  color: var(--success);
+}
+.settings-layout {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.settings-group {
+  display: grid;
+  gap: 0.2rem;
+}
+.settings-group legend {
+  margin-bottom: 0.2rem;
+  color: var(--text-strong);
+}
+.settings-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.settings-layout .danger-button {
+  justify-self: start;
+}
+.key-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.3rem 0.9rem;
+}
+.key-list dt {
+  color: var(--text-strong);
+  font-family: var(--font-code);
+  font-size: 0.9rem;
+}

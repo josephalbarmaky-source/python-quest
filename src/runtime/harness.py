@@ -30,6 +30,41 @@ _PQ_DISALLOWED_NAMES = {
     "eval", "exec", "compile", "globals", "locals", "vars", "getattr",
     "setattr", "delattr", "breakpoint", "help", "__import__",
 }
+# Output grading accepts any technique, so the taught-so-far policy no longer
+# screens the source. These rules keep the same safety boundary without it.
+_PQ_OUTPUT_MODULES = _PQ_ALLOWED_MODULES | {
+    "collections", "csv", "dataclasses", "datetime", "decimal", "fractions",
+    "functools", "itertools", "json", "re", "string", "textwrap", "typing",
+}
+_PQ_OUTPUT_IMPORT_MESSAGE = (
+    "This module is not available here. Tools such as math, random, "
+    "statistics and collections are."
+)
+_PQ_OUTPUT_UNSAFE_MESSAGE = (
+    "Trailcraft blocks this tool to keep the page safe. "
+    "Try solving the task another way."
+)
+_PQ_INTROSPECTION_NAMES = {
+    "gi_frame", "gi_code", "gi_yieldfrom", "cr_frame", "cr_code", "cr_await",
+    "ag_frame", "ag_code", "ag_await", "tb_frame", "tb_next", "f_back",
+    "f_builtins", "f_code", "f_globals", "f_locals", "mro",
+}
+_PQ_PUBLIC_DUNDERS = {
+    "__init__", "__str__", "__repr__", "__len__", "__eq__", "__lt__",
+    "__add__", "__contains__", "__name__",
+}
+_PQ_OUTPUT_BUILTINS = (
+    "abs", "all", "any", "bool", "chr", "dict", "divmod", "enumerate",
+    "filter", "float", "format", "frozenset", "int", "isinstance", "iter",
+    "len", "list", "map", "max", "min", "next", "object", "ord", "pow",
+    "property", "range", "repr", "reversed", "round", "set", "sorted", "str",
+    "sum", "super", "tuple", "type", "zip", "__build_class__",
+    "Exception", "ArithmeticError", "AssertionError", "AttributeError",
+    "EOFError", "FileNotFoundError", "ImportError", "IndexError", "KeyError",
+    "LookupError", "NameError", "OSError", "OverflowError", "RuntimeError",
+    "StopIteration", "TypeError", "ValueError", "ZeroDivisionError",
+)
+_PQ_OUTPUT_ASSERTIONS = {"stdoutExact", "stdoutNumeric", "fileExact"}
 _PQ_OPERATOR_NODES = (
     _pq_ast.Add, _pq_ast.Sub, _pq_ast.Mult, _pq_ast.Div,
     _pq_ast.Mod, _pq_ast.FloorDiv, _pq_ast.Pow,
@@ -711,6 +746,49 @@ class _PQPolicy:
             if isinstance(node, (_pq_ast.FunctionDef, _pq_ast.ClassDef)):
                 if node.name.startswith("__") and node.name != "__init__":
                     return self._unsafe(node)
+        return None
+
+    def output_policy(self):
+        for node in _pq_ast.walk(self.tree):
+            if isinstance(node, (_pq_ast.Import, _pq_ast.ImportFrom)):
+                modules = (
+                    [node.module] if isinstance(node, _pq_ast.ImportFrom)
+                    else [alias.name for alias in node.names]
+                )
+                if (
+                    getattr(node, "level", 0)
+                    or any(name not in _PQ_OUTPUT_MODULES for name in modules)
+                    or any(alias.name.startswith("_") for alias in node.names)
+                ):
+                    return _pq_failure(
+                        "unsafe_capability", "import_unavailable",
+                        _PQ_OUTPUT_IMPORT_MESSAGE, node,
+                    )
+            names = []
+            if isinstance(node, _pq_ast.Attribute):
+                names = [node.attr]
+            elif isinstance(node, _pq_ast.Name):
+                names = [node.id]
+                if node.id in _PQ_DISALLOWED_NAMES:
+                    return _pq_failure(
+                        "unsafe_capability", "tool_unavailable",
+                        _PQ_OUTPUT_UNSAFE_MESSAGE, node,
+                    )
+            elif isinstance(
+                node,
+                (_pq_ast.FunctionDef, _pq_ast.AsyncFunctionDef, _pq_ast.ClassDef),
+            ):
+                names = [node.name]
+            elif isinstance(node, _pq_ast.MatchClass):
+                names = node.kwd_attrs
+            for name in names:
+                if name in _PQ_INTROSPECTION_NAMES or (
+                    name.startswith("__") and name not in _PQ_PUBLIC_DUNDERS
+                ):
+                    return _pq_failure(
+                        "unsafe_capability", "tool_unavailable",
+                        _PQ_OUTPUT_UNSAFE_MESSAGE, node,
+                    )
         return None
 
     def concept_policy(self):
@@ -2387,6 +2465,42 @@ def _pq_make_importer(allowed_imports):
     return restricted_import
 
 
+def _pq_output_module(name):
+    """Expose a module's public tools without the modules it imported itself."""
+    module = _pq_builtins.__import__(name)
+    public = getattr(module, "__all__", None) or [
+        key for key in vars(module) if not key.startswith("_")
+    ]
+    facade = _pq_types.ModuleType(name)
+    for key in public:
+        value = getattr(module, key)
+        if not isinstance(value, _pq_types.ModuleType):
+            setattr(facade, key, value)
+    return facade
+
+
+def _pq_output_builtins(print_function, input_function, open_function):
+    facades = {}
+
+    def output_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if level != 0 or name not in _PQ_OUTPUT_MODULES:
+            raise ImportError(_PQ_OUTPUT_IMPORT_MESSAGE)
+        if name not in facades:
+            facades[name] = _pq_output_module(name)
+        return facades[name]
+
+    allowed = {
+        name: getattr(_pq_builtins, name) for name in _PQ_OUTPUT_BUILTINS
+    }
+    allowed.update({
+        "print": print_function,
+        "input": input_function,
+        "open": open_function,
+        "__import__": output_import,
+    })
+    return allowed
+
+
 def _pq_restricted_builtins(
     permitted_through_level,
     allowed_imports,
@@ -2461,6 +2575,13 @@ def _pq_analyze_source(payload):
         code,
         policy_data.get("sourceFeatures"),
     )
+    if policy_data.get("grading") == "output":
+        return policy.output_policy() or {
+            "ok": True,
+            "failureCode": None,
+            "feedbackKey": None,
+            "error": None,
+        }
     failure = policy.global_policy()
     if failure:
         return failure
@@ -2544,6 +2665,37 @@ class ResourceLimitError(Exception):
 def _pq_normalize_output(value):
     normalized = value.replace("\r\n", "\n").replace("\r", "\n")
     return normalized[:-1] if normalized.endswith("\n") else normalized
+
+
+def _pq_forgiving_output(value):
+    """Ignore invisible differences: line-end spaces and outer blank lines."""
+    lines = [line.rstrip() for line in _pq_normalize_output(value).split("\n")]
+    return "\n".join(lines).strip("\n")
+
+
+def _pq_output_mismatch(assertion, stdout, safe_files):
+    """Return None when the output matches, otherwise what to show for it."""
+    expected = assertion.get("value")
+    if not isinstance(expected, str):
+        raise HarnessError("expected output must be a string")
+    path = None
+    if assertion["type"] == "fileExact":
+        path = assertion.get("path")
+        try:
+            actual = safe_files.read_bytes(path).decode("utf-8")
+        except FileNotFoundError:
+            return {"path": path, "expected": expected, "actual": None}
+        matched = _pq_forgiving_output(actual) == _pq_forgiving_output(expected)
+    else:
+        actual = stdout.normalized()
+        matched = _pq_forgiving_output(actual) == _pq_forgiving_output(expected)
+        if not matched and assertion["type"] == "stdoutNumeric":
+            matched = _pq_numeric_output_equal(
+                _pq_forgiving_output(actual), assertion
+            )
+    if matched:
+        return None
+    return {"path": path, "expected": expected, "actual": actual}
 
 
 def _pq_utf8_prefix(value, byte_limit):
@@ -3399,11 +3551,13 @@ def _pq_case_result(
     started_at,
     error=None,
     failed_assertion=None,
+    mismatch=None,
 ):
     return {
         "outcome": outcome,
         "stdoutBytes": stdout.byte_count,
         "failedAssertion": failed_assertion,
+        "mismatch": mismatch,
         "visible": {
             "stdout": stdout.normalized(),
             "stderr": stderr.normalized(),
@@ -3486,7 +3640,10 @@ def _pq_run_case(payload):
             if flush:
                 stdout.flush()
 
-        restricted = _pq_restricted_builtins(
+        output_grading = policy.get("grading") == "output"
+        restricted = _pq_output_builtins(
+            print_function, input_queue, safe_files.open
+        ) if output_grading else _pq_restricted_builtins(
             policy.get("permittedThroughLevel"),
             policy.get("allowedImports", []),
             policy.get("fileAccess", False),
@@ -3536,6 +3693,28 @@ def _pq_run_case(payload):
                     "traceback": "",
                 },
             )
+        if output_grading:
+            for assertion in assertions:
+                # Later file checks describe what a hidden function call would
+                # have written. Output grading never makes those calls.
+                if assertion.get("type") in {
+                    "callReturn", "callStdout", "classScenario"
+                }:
+                    break
+                if assertion.get("type") not in _PQ_OUTPUT_ASSERTIONS:
+                    continue
+                mismatch = _pq_output_mismatch(assertion, stdout, safe_files)
+                if mismatch:
+                    return _pq_case_result(
+                        "assertion_failed",
+                        stdout,
+                        stderr,
+                        input_queue,
+                        started_at,
+                        failed_assertion=assertion.get("type"),
+                        mismatch=mismatch,
+                    )
+            assertions = []
         for assertion in assertions:
             if not _pq_evaluate_assertion(
                 assertion,

@@ -1,3 +1,5 @@
+import { icon } from "./dom.js";
+
 function ensureRetryButton(elements) {
   if (!elements.controlsHost) {
     return null;
@@ -35,7 +37,12 @@ export function renderEditorControls(
   const navigationDisabled = running || runtimeStatus === "stopping";
   const ready = runtimeStatus === "ready";
   const failed = runtimeStatus === "failed";
-  elements.runButton.textContent = running ? "Stop" : "Run";
+  const { ownerDocument } = elements.runButton;
+  elements.runButton.replaceChildren(
+    icon(ownerDocument, running ? "stop" : "play"),
+    ownerDocument.createTextNode(running ? "Stop" : "Run"),
+  );
+  elements.runButton.title = running ? "Stop this run" : "Run (Ctrl+Enter)";
   elements.runButton.disabled = !running && !ready;
   elements.runButton.onclick = running ? onStop : onRun;
   elements.resetButton.disabled = !canReset || navigationDisabled;

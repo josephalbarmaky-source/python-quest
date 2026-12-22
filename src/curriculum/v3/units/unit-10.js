@@ -7,44 +7,25 @@ export default [
     objective: "Use upper and lower to normalise text.",
     intro: ["C_UPPER", "C_LOWER"],
     what: "A string method is called after a dot. upper() returns an uppercase copy and lower() returns a lowercase copy; the original string remains unchanged. Call the method with parentheses even though it takes no extra arguments.",
-    task: "Read one text line. Print its uppercase version, its lowercase version, then the original, on three lines.",
+    goal: "Show text in capitals and in small letters.",
+    steps: [
+      "Read one line of text.",
+      "Print it in capitals, then in small letters, then as it was typed.",
+    ],
     starter:
       "# Use upper and lower to normalise text.\n# Write your solution below.\n",
-    criteria: [
-      "Read one text line. Print its uppercase version, its lowercase version, then the original, on three lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A string method is called after a dot. upper() returns an uppercase copy and lower() returns a lowercase copy; the original string remains unchanged. Call the method with parentheses even though it takes no extra arguments.",
-      "Check this likely mistake: The second output specifically asks for lowercase.",
+      "Keep the original string available while producing both transformed versions.",
+      "A common mistake: The second output specifically asks for lowercase.",
+      "The key line looks like this: `print(text.upper())`",
     ],
     example: {
       code: "text = input()\nprint(text.upper())\nprint(text.lower())\nprint(text)",
       stdout: "CAMP ONE\ncamp one\nCamp One",
       inputs: ["Camp One"],
-      explanation:
-        "Follow the example in order. It reads Camp One. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use upper and lower to normalise text.",
-      brief:
-        "Read one text line. Print its uppercase version, its lowercase version, then the original, on three lines. Write the program yourself, then run it with the practice sample below.",
       starter: "# Practice: A consistent case\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Keep the original string available while producing both transformed versions.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A consistent case\n# Write your program below.\n",
-        stdout: "ABC\nabc\naBc",
-        inputs: ["aBc"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -206,46 +187,27 @@ export default [
     objective: "Strip leading and trailing spaces while preserving the middle.",
     intro: ["C_STRIP"],
     what: "strip() returns a copy without leading and trailing whitespace. Interior spaces stay in place. Save the cleaned value before measuring it, because spaces at the edges count towards the length of the original string.",
-    task: "Read a line with optional edge spaces. Store its stripped form. Print the cleaned text and then its length on separate lines.",
+    goal: "Remove extra spaces from the ends of some text.",
+    steps: [
+      "Read one line of text.",
+      "Remove the spaces at the start and end.",
+      "Print the clean text, then its length.",
+    ],
     starter:
       "# Strip leading and trailing spaces while preserving the middle.\n# Write your solution below.\n",
-    criteria: [
-      "Read a line with optional edge spaces. Store its stripped form. Print the cleaned text and then its length on separate lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "strip() returns a copy without leading and trailing whitespace. Interior spaces stay in place. Save the cleaned value before measuring it, because spaces at the edges count towards the length of the original string.",
-      "Check this likely mistake: Untrimmed edge spaces change both the display and the length.",
+      "Store the trimmed string so the displayed text and length describe the same value.",
+      "A common mistake: Untrimmed edge spaces change both the display and the length.",
+      "The key line looks like this: `clean = text.strip()`",
     ],
     example: {
       code: "text = input()\nclean = text.strip()\nprint(clean)\nprint(len(clean))",
       stdout: "north\n5",
       inputs: [" north "],
-      explanation:
-        "Follow the example in order. It reads  north . Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Strip leading and trailing spaces while preserving the middle.",
-      brief:
-        "Read a line with optional edge spaces. Store its stripped form. Print the cleaned text and then its length on separate lines. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Remove edge whitespace\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Store the trimmed string so the displayed text and length describe the same value.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Remove edge whitespace\n# Write your program below.\n",
-        stdout: "river camp\n10",
-        inputs: ["  river camp  "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -408,45 +370,26 @@ export default [
     objective: "Chain simple cleaning steps before a decision.",
     intro: [],
     what: "Text from a user may differ in case or have accidental edge spaces. Strip first and lower the result before comparing it with the canonical word. Each method returns text, so the result of one can be the receiver of the next.",
-    task: 'Read a response. Strip edge spaces and lowercase it. Print "confirmed" if the cleaned result equals "yes", otherwise print "not confirmed".',
+    goal: 'Accept "yes" even when it is typed messily.',
+    steps: [
+      "Read an answer. Remove the spaces around it and make it lowercase.",
+      "Print `confirmed` if it is `yes`. Otherwise print `not confirmed`.",
+    ],
     starter:
       "# Chain simple cleaning steps before a decision.\n# Write your solution below.\n",
-    criteria: [
-      'Read a response. Strip edge spaces and lowercase it. Print "confirmed" if the cleaned result equals "yes", otherwise print "not confirmed".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Text from a user may differ in case or have accidental edge spaces. Strip first and lower the result before comparing it with the canonical word. Each method returns text, so the result of one can be the receiver of the next.",
-      "Check this likely mistake: Cleaning spaces alone does not handle uppercase responses.",
+      "Normalize whitespace and case before making the yes/no comparison.",
+      "A common mistake: Cleaning spaces alone does not handle uppercase responses.",
+      "The key line looks like this: `clean = answer.strip().lower()`",
     ],
     example: {
       code: 'response = input()\nclean = response.strip().lower()\nif clean == "yes":\n    print("confirmed")\nelse:\n    print("not confirmed")',
       stdout: "confirmed",
       inputs: ["yes"],
-      explanation:
-        "Follow the example in order. It reads yes. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Chain simple cleaning steps before a decision.",
-      brief:
-        'Read a response. Strip edge spaces and lowercase it. Print "confirmed" if the cleaned result equals "yes", otherwise print "not confirmed". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Normalise before comparing\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Normalize whitespace and case before making the yes/no comparison.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Normalise before comparing\n# Write your program below.\n",
-        stdout: "confirmed",
-        inputs: [" YES "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -614,45 +557,27 @@ export default [
     objective: "Turn delimited text into a list of fields.",
     intro: ["C_SPLIT"],
     what: 'split(",") cuts a string at each comma and returns a list. The separator disappears; any spaces beside it remain inside the fields until stripped. A delimiter tells the program where one field ends and the next begins.',
-    task: "Read exactly three comma-separated item names with no extra spaces. Split on commas, print the resulting list, then print the second item.",
+    goal: "Split one line into a list.",
+    steps: [
+      "Read one line with three items separated by commas.",
+      "Split it into a list at the commas.",
+      "Print the list, then the second item.",
+    ],
     starter:
       "# Turn delimited text into a list of fields.\n# Write your solution below.\n",
-    criteria: [
-      "Read exactly three comma-separated item names with no extra spaces. Split on commas, print the resulting list, then print the second item.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'split(",") cuts a string at each comma and returns a list. The separator disappears; any spaces beside it remain inside the fields until stripped. A delimiter tells the program where one field ends and the next begins.',
-      "Check this likely mistake: The second field has index one.",
+      "Splitting creates an ordered list; identify which zero-based position holds the second field.",
+      "A common mistake: The second field has index one.",
+      'The key line looks like this: `items = text.split(",")`',
     ],
     example: {
       code: 'line = input()\nitems = line.split(",")\nprint(items)\nprint(items[1])',
       stdout: "['red', 'green', 'blue']\ngreen",
       inputs: ["red,green,blue"],
-      explanation:
-        "Follow the example in order. It reads red,green,blue. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Turn delimited text into a list of fields.",
-      brief:
-        "Read exactly three comma-separated item names with no extra spaces. Split on commas, print the resulting list, then print the second item. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Split one line into fields\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Splitting creates an ordered list; identify which zero-based position holds the second field.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Split one line into fields\n# Write your program below.\n",
-        stdout: "['one', 'two', 'three']\ntwo",
-        inputs: ["one,two,three"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -816,46 +741,26 @@ export default [
     objective: "Use string indexing with a length-derived final index.",
     intro: [],
     what: "Strings have positions just like lists. word[0] is the first character, and word[len(word)-1] is the last. This mission guarantees a nonempty word, so both positions exist. The result of indexing a string is a one-character string.",
-    task: "Read a nonempty word. Print its first character, last character, and length on separate lines.",
+    goal: "Look at the ends of a word.",
+    steps: [
+      "Read a word.",
+      "Print its first letter, its last letter and its length, on three lines.",
+    ],
     starter:
       "# Use string indexing with a length-derived final index.\n# Write your solution below.\n",
-    criteria: [
-      "Read a nonempty word. Print its first character, last character, and length on separate lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Strings have positions just like lists. word[0] is the first character, and word[len(word)-1] is the last. This mission guarantees a nonempty word, so both positions exist. The result of indexing a string is a one-character string.",
-      "Check this likely mistake: The second result must use the final position.",
+      "A string supports indexing and length just as a sequence does. Check the one-character case.",
+      "A common mistake: The second result must use the final position.",
+      "The key line looks like this: `print(word[len(word) - 1])`",
     ],
     example: {
       code: "word = input()\nprint(word[0])\nprint(word[len(word) - 1])\nprint(len(word))",
       stdout: "c\np\n4",
       inputs: ["camp"],
-      explanation:
-        "Follow the example in order. It reads camp. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use string indexing with a length-derived final index.",
-      brief:
-        "Read a nonempty word. Print its first character, last character, and length on separate lines. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Inspect the ends of a word\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "A string supports indexing and length just as a sequence does. Check the one-character case.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Inspect the ends of a word\n# Write your program below.\n",
-        stdout: "p\nn\n6",
-        inputs: ["python"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1019,44 +924,26 @@ export default [
     objective: "Count exact matches in split text.",
     intro: [],
     what: "After splitting a line on spaces, loop over the words and compare each with a target. Increment a count for every exact match. This mission uses single spaces and lowercase words, so punctuation and normalisation are intentionally outside its input format.",
-    task: "Read a line of lowercase words separated by single spaces, then a lowercase target word. Print Count: and the number of exact target matches.",
+    goal: "Count how often a word appears.",
+    steps: [
+      "Read a line of words, then the word to look for.",
+      "Count the exact matches.",
+      "Print `Count:` and the number.",
+    ],
     starter:
       "# Count exact matches in split text.\n# Write your solution below.\n",
-    criteria: [
-      "Read a line of lowercase words separated by single spaces, then a lowercase target word. Print Count: and the number of exact target matches.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "After splitting a line on spaces, loop over the words and compare each with a target. Increment a count for every exact match. This mission uses single spaces and lowercase words, so punctuation and normalisation are intentionally outside its input format.",
-      "Check this likely mistake: There may be more than one matching word.",
+      "Compare complete words after splitting so a short target is not counted inside a longer word.",
+      "A common mistake: There may be more than one matching word.",
+      'The key line looks like this: `for word in line.split(" "):`',
     ],
     example: {
       code: 'line = input()\ntarget = input()\nwords = line.split(" ")\ncount = 0\nfor word in words:\n    if word == target:\n        count += 1\nprint("Count:", count)',
       stdout: "Count: 3",
       inputs: ["red blue red red", "red"],
-      explanation:
-        "Follow the example in order. It reads red blue red red, red. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Count exact matches in split text.",
-      brief:
-        "Read a line of lowercase words separated by single spaces, then a lowercase target word. Print Count: and the number of exact target matches. Write the program yourself, then run it with the practice sample below.",
       starter: "# Practice: Count a target word\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Compare complete words after splitting so a short target is not counted inside a longer word.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Count a target word\n# Write your program below.\n",
-        stdout: "Count: 2",
-        inputs: ["map rope map water", "map"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1225,46 +1112,31 @@ export default [
     objective: "Build text incrementally without an extra separator.",
     intro: [],
     what: "Concatenation with + combines strings. When building a list-like message, add the separator only after the first item has already been written. Testing whether the result is empty is a simple way to avoid a leading or trailing separator.",
-    task: 'Use words=["gate", "river", "camp"]. Build and print the text gate -> river -> camp with a loop, adding separators only between words.',
+    goal: "Join words with arrows between them.",
+    steps: [
+      'Make a list of `"gate"`, `"river"` and `"camp"`.',
+      "Print them on one line with ` -> ` between the words, but not at the ends.",
+    ],
     starter:
       "# Build text incrementally without an extra separator.\n# Write your solution below.\n",
-    criteria: [
-      'Use words=["gate", "river", "camp"]. Build and print the text gate -> river -> camp with a loop, adding separators only between words.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Concatenation with + combines strings. When building a list-like message, add the separator only after the first item has already been written. Testing whether the result is empty is a simple way to avoid a leading or trailing separator.",
-      "Check this likely mistake: The separator belongs after a previous item, not before the first one.",
+      "Decide whether a separator is needed before adding each new word to the growing message.",
+      "A common mistake: The separator belongs after a previous item, not before the first one.",
+      'The key line looks like this: `message = message + " -> " + word`',
     ],
     example: {
       code: 'words = ["home", "hill", "lake"]\nmessage = ""\nfor word in words:\n    if message != "":\n        message = message + " -> "\n    message = message + word\nprint(message)',
       stdout: "home -> hill -> lake",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Build text incrementally without an extra separator.",
-      brief:
-        "Use the words home, hill and tent in a list. Build one message with a loop, placing an arrow separator between words. Display home -> hill -> tent without an extra separator at either end. Write the program yourself, then run it with the practice sample below.",
+      goal: "Join words with arrows between them.",
+      steps: [
+        'Make a list of `"home"`, `"hill"` and `"tent"`.',
+        "Print them on one line with ` -> ` between the words, but not at the ends.",
+      ],
       starter:
         "# Practice: Assemble a delimited label\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Decide whether a separator is needed before adding each new word to the growing message.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Assemble a delimited label\n# Write your program below.\n",
-        stdout: "home -> hill -> tent",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1399,45 +1271,27 @@ export default [
     objective: "Split, trim and normalise several names.",
     intro: [],
     what: "Cleaning a delimited line combines collection and text skills. Split once to identify fields, then strip and lowercase each field before appending it to a new list. This keeps the original raw input available if the cleaned result needs investigation.",
-    task: "Read three comma-separated names that may have edge spaces and mixed case. Build a list of stripped lowercase names. Print the list, then Names: and its length.",
+    goal: "Clean up a messy list of names.",
+    steps: [
+      "Read one line with three names separated by commas.",
+      "Remove the spaces around each name and make it lowercase. Put the names in a new list.",
+      "Print the list, then `Names:` and how many there are.",
+    ],
     starter:
       "# Split, trim and normalise several names.\n# Write your solution below.\n",
-    criteria: [
-      "Read three comma-separated names that may have edge spaces and mixed case. Build a list of stripped lowercase names. Print the list, then Names: and its length.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Cleaning a delimited line combines collection and text skills. Split once to identify fields, then strip and lowercase each field before appending it to a new list. This keeps the original raw input available if the cleaned result needs investigation.",
-      "Check this likely mistake: Each field needs trimming as well as case normalisation.",
+      "Process each field separately and store the cleaned names in input order.",
+      "A common mistake: Each field needs trimming as well as case normalisation.",
+      "The key line looks like this: `names.append(part.strip().lower())`",
     ],
     example: {
       code: 'line = input()\nparts = line.split(",")\nnames = []\nfor part in parts:\n    names.append(part.strip().lower())\nprint(names)\nprint("Names:", len(names))',
       stdout: "['sam', 'ro', 'lee']\nNames: 3",
       inputs: ["Sam,RO, Lee"],
-      explanation:
-        "Follow the example in order. It reads Sam,RO, Lee. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Split, trim and normalise several names.",
-      brief:
-        "Read three comma-separated names that may have edge spaces and mixed case. Build a list of stripped lowercase names. Print the list, then Names: and its length. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Checkpoint: clean a roster\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Process each field separately and store the cleaned names in input order.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: clean a roster\n# Write your program below.\n",
-        stdout: "['a', 'b', 'c']\nNames: 3",
-        inputs: [" a ,B,c "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

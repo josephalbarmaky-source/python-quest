@@ -39,6 +39,25 @@ function removeCapability(scope, name) {
   }
 }
 
+// Say which input the program was tested with and how its output differed, so
+// the learner can see the problem instead of guessing at it.
+function describeCheck(testCase, caseResult, hidden) {
+  const { mismatch } = caseResult;
+  const error = caseResult.visible.error;
+  return {
+    hidden,
+    inputs: [...(testCase.inputs ?? [])],
+    path: mismatch?.path ?? null,
+    expected:
+      mismatch?.expected ??
+      testCase.assertions?.find(({ type }) => type?.startsWith("stdout"))
+        ?.value ??
+      null,
+    actual: mismatch ? mismatch.actual : caseResult.visible.stdout,
+    error: error ? { type: error.type, message: error.message } : null,
+  };
+}
+
 export function createWorkerBootstrap({
   scope,
   sendMessage,
@@ -88,6 +107,7 @@ export function createWorkerBootstrap({
     caseResult,
     visible = caseResult.visible,
     previewed = false,
+    check = null,
   ) {
     const outcomes = {
       assertion_failed: {
@@ -116,6 +136,7 @@ export function createWorkerBootstrap({
       status: outcome.status,
       visible,
       ...(previewed ? { previewed: true } : {}),
+      ...(check ? { check } : {}),
       grading: {
         sourcePassed: true,
         visiblePassed: false,
@@ -213,6 +234,7 @@ export function createWorkerBootstrap({
     const hiddenCases = cases.filter(
       (testCase) => testCase.visibility === "hidden",
     );
+    const explainChecks = message.validation.policy?.grading === "output";
     let remainingOutputBytes = 64 * 1024;
     let previewResult = null;
     if (Array.isArray(message.previewInputs)) {
@@ -290,6 +312,9 @@ export function createWorkerBootstrap({
           visibleResult,
           presentedVisible,
           previewed,
+          explainChecks
+            ? describeCheck(visibleCase, visibleResult, false)
+            : null,
         ),
       );
       return;
@@ -381,6 +406,9 @@ export function createWorkerBootstrap({
           status: "failed",
           visible: presentedVisible,
           ...(previewed ? { previewed: true } : {}),
+          ...(explainChecks
+            ? { check: describeCheck(hiddenCase, hiddenResult, true) }
+            : {}),
           grading: {
             sourcePassed: true,
             visiblePassed: true,

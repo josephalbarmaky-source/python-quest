@@ -7,46 +7,27 @@ export default [
     objective: "Split a simple two-field row into text and numeric data.",
     intro: [],
     what: "A row format is a contract: here each row is name,amount with exactly one comma and no quoted commas. Strip the row, split at the comma, then convert only the numeric field. Preserve the name as text and state the output format explicitly.",
-    task: "Read a valid row NAME,AMOUNT. Strip the two fields, convert amount to float, and print NAME: AMOUNT with two decimals.",
+    goal: "Read a name and an amount from one line.",
+    steps: [
+      "Read one line like `Map, 5`. Split it at the comma.",
+      "Remove the spaces around both parts and turn the amount into a decimal.",
+      "Print them like `Map: 5.00`.",
+    ],
     starter:
       "# Split a simple two-field row into text and numeric data.\n# Write your solution below.\n",
-    criteria: [
-      "Read a valid row NAME,AMOUNT. Strip the two fields, convert amount to float, and print NAME: AMOUNT with two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A row format is a contract: here each row is name,amount with exactly one comma and no quoted commas. Strip the row, split at the comma, then convert only the numeric field. Preserve the name as text and state the output format explicitly.",
-      "Check this likely mistake: Only the second field contains the amount.",
+      "Split the row into fields before converting only its amount field.",
+      "A common mistake: Only the second field contains the amount.",
+      'The key line looks like this: `parts = row.split(",")`',
     ],
     example: {
       code: 'parts = input().strip().split(",")\nname = parts[0].strip()\namount = float(parts[1].strip())\nprint(f"{name}: {amount:.2f}")',
       stdout: "map: 8.00",
       inputs: [" map , 8 "],
-      explanation:
-        "Follow the example in order. It reads  map , 8 . Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Split a simple two-field row into text and numeric data.",
-      brief:
-        "Read a valid row NAME,AMOUNT. Strip the two fields, convert amount to float, and print NAME: AMOUNT with two decimals. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Parse one delimited record\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Split the row into fields before converting only its amount field.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Parse one delimited record\n# Write your program below.\n",
-        stdout: "rope: 12.25",
-        inputs: ["rope,12.25"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -256,46 +237,27 @@ export default [
     objective: "Check the number of fields before reading positions.",
     intro: [],
     what: "A malformed row may have too few or too many fields. Count the split parts first. Only access the known positions when the count matches the contract. This prevents an indexing failure and keeps the meaning of accepted records unambiguous.",
-    task: 'Read a row. If splitting on comma does not produce exactly two fields print "Invalid row". Otherwise print the stripped fields on separate lines; no numeric conversion yet.',
+    goal: "Check that a line has exactly two parts.",
+    steps: [
+      "Read one line and split it at the commas.",
+      "If there are not exactly two parts, print `Invalid row`.",
+      "Otherwise print each part on its own line, without the spaces around it.",
+    ],
     starter:
       "# Check the number of fields before reading positions.\n# Write your solution below.\n",
-    criteria: [
-      'Read a row. If splitting on comma does not produce exactly two fields print "Invalid row". Otherwise print the stripped fields on separate lines; no numeric conversion yet.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A malformed row may have too few or too many fields. Count the split parts first. Only access the known positions when the count matches the contract. This prevents an indexing failure and keeps the meaning of accepted records unambiguous.",
-      "Check this likely mistake: Rows with extra fields are also invalid.",
+      "Check how many fields were produced before accessing their positions.",
+      "A common mistake: Rows with extra fields are also invalid.",
+      "The key line looks like this: `if len(parts) != 2:`",
     ],
     example: {
       code: 'parts = input().split(",")\nif len(parts) != 2:\n    print("Invalid row")\nelse:\n    print(parts[0].strip())\n    print(parts[1].strip())',
       stdout: "Invalid row",
       inputs: ["broken"],
-      explanation:
-        "Follow the example in order. It reads broken. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Check the number of fields before reading positions.",
-      brief:
-        'Read a row. If splitting on comma does not produce exactly two fields print "Invalid row". Otherwise print the stripped fields on separate lines; no numeric conversion yet. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Validate the row shape\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Check how many fields were produced before accessing their positions.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Validate the row shape\n# Write your program below.\n",
-        stdout: "Invalid row",
-        inputs: ["a,b,c"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -505,46 +467,28 @@ export default [
     objective: "Reject malformed numeric data after checking row shape.",
     intro: [],
     what: "Validation happens in stages: first ensure the row has two fields, then attempt numeric conversion. Catch ValueError for a bad amount. Keeping the shape check outside the conversion handler makes each rejection reason easy to understand.",
-    task: 'Read NAME,AMOUNT. Print "Invalid row" if field count differs from two, "Invalid amount" for a failed float conversion, otherwise print NAME: AMOUNT to two decimals.',
+    goal: "Check a line for two kinds of mistake.",
+    steps: [
+      "Read one line like `Map, 5` and split it at the commas.",
+      "If there are not exactly two parts, print `Invalid row`.",
+      "If the amount is not a number, print `Invalid amount`.",
+      "Otherwise print it like `Map: 5.00`.",
+    ],
     starter:
       "# Reject malformed numeric data after checking row shape.\n# Write your solution below.\n",
-    criteria: [
-      'Read NAME,AMOUNT. Print "Invalid row" if field count differs from two, "Invalid amount" for a failed float conversion, otherwise print NAME: AMOUNT to two decimals.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Validation happens in stages: first ensure the row has two fields, then attempt numeric conversion. Catch ValueError for a bad amount. Keeping the shape check outside the conversion handler makes each rejection reason easy to understand.",
-      "Check this likely mistake: Valid amounts may contain a decimal part.",
+      "Validate row shape first, then catch numeric conversion failure separately.",
+      "A common mistake: Valid amounts may contain a decimal part.",
+      "The key line looks like this: `amount = float(parts[1])`",
     ],
     example: {
       code: 'parts = input().split(",")\nif len(parts) != 2:\n    print("Invalid row")\nelse:\n    try:\n        amount = float(parts[1].strip())\n        print(f"{parts[0].strip()}: {amount:.2f}")\n    except ValueError:\n        print("Invalid amount")',
       stdout: "Invalid amount",
       inputs: ["rope,unknown"],
-      explanation:
-        "Follow the example in order. It reads rope,unknown. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Reject malformed numeric data after checking row shape.",
-      brief:
-        'Read NAME,AMOUNT. Print "Invalid row" if field count differs from two, "Invalid amount" for a failed float conversion, otherwise print NAME: AMOUNT to two decimals. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Validate the amount field\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Validate row shape first, then catch numeric conversion failure separately.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Validate the amount field\n# Write your program below.\n",
-        stdout: "map: 5.25",
-        inputs: ["map,5.25"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -759,45 +703,28 @@ export default [
     objective: "Package row parsing into a reusable function.",
     intro: [],
     what: "A parser can return a dictionary for accepted data and an empty dictionary for rejection. Its contract must specify both. Validate the field count, convert the amount, then build the record only when every check succeeds.",
-    task: 'Define parse_row(text) returning {"name":stripped_name,"amount":float_amount} for a two-field numeric row, or {} otherwise. Read a row and print the record fields as NAME: X.XX, or "Rejected" for {}.',
+    goal: "Turn the checking into a function you can reuse.",
+    steps: [
+      "Define `parse_row(text)` for a line like `Map, 5`. Return a dictionary with `name` and `amount`.",
+      "Return an empty dictionary `{}` if the line is not valid.",
+      "Read one line and call the function.",
+      "Print it like `Map: 5.00`, or print `Rejected`.",
+    ],
     starter:
       "# Package row parsing into a reusable function.\n# Write your solution below.\n",
-    criteria: [
-      'Define parse_row(text) returning {"name":stripped_name,"amount":float_amount} for a two-field numeric row, or {} otherwise. Read a row and print the record fields as NAME: X.XX, or "Rejected" for {}.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A parser can return a dictionary for accepted data and an empty dictionary for rejection. Its contract must specify both. Validate the field count, convert the amount, then build the record only when every check succeeds.",
-      "Check this likely mistake: The valid field count must be accepted rather than rejected.",
+      "Let the parser return a record or an empty dictionary; the caller handles display.",
+      "A common mistake: The valid field count must be accepted rather than rejected.",
+      'The key line looks like this: `return {"name": parts[0].strip(), "amount": amount}`',
     ],
     example: {
       code: 'def parse_row(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    try:\n        amount = float(parts[1].strip())\n    except ValueError:\n        return {}\n    return {"name": parts[0].strip(), "amount": amount}\nrecord = parse_row(input())\nif len(record) == 0:\n    print("Rejected")\nelse:\n    print(f"{record[\'name\']}: {record[\'amount\']:.2f}")',
       stdout: "Rejected",
       inputs: ["rope,bad"],
-      explanation:
-        "Follow the example in order. It reads rope,bad. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Package row parsing into a reusable function.",
-      brief:
-        'Define parse_row(text) returning {"name":stripped_name,"amount":float_amount} for a two-field numeric row, or {} otherwise. Read a row and print the record fields as NAME: X.XX, or "Rejected" for {}. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Return a validated record\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Let the parser return a record or an empty dictionary; the caller handles display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return a validated record\n# Write your program below.\n",
-        stdout: "water: 2.75",
-        inputs: ["water,2.75"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1048,46 +975,27 @@ export default [
     objective: "Clean textual identifiers before constructing a record.",
     intro: [],
     what: "Two labels that differ only in case or edge spaces can represent the same category. Normalise those identifiers once during parsing. Keep numeric conversion separate and retain consistent labels so later grouping does not accidentally split equivalent categories.",
-    task: "Read a valid CATEGORY,AMOUNT row. Strip and lowercase the category, convert amount to float, then print category and amount to two decimals separated by one comma.",
+    goal: "Tidy up a category and its amount.",
+    steps: [
+      "Read one line like `Food, 4` and split it at the comma.",
+      "Remove the spaces around the category and make it lowercase. Turn the amount into a decimal.",
+      "Print them with just a comma between, like `food,4.00`.",
+    ],
     starter:
       "# Clean textual identifiers before constructing a record.\n# Write your solution below.\n",
-    criteria: [
-      "Read a valid CATEGORY,AMOUNT row. Strip and lowercase the category, convert amount to float, then print category and amount to two decimals separated by one comma.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Two labels that differ only in case or edge spaces can represent the same category. Normalise those identifiers once during parsing. Keep numeric conversion separate and retain consistent labels so later grouping does not accidentally split equivalent categories.",
-      "Check this likely mistake: Case normalisation keeps equivalent category names together.",
+      "Normalize only the category text, keeping numeric conversion and decimal formatting separate.",
+      "A common mistake: Case normalisation keeps equivalent category names together.",
+      "The key line looks like this: `category = parts[0].strip().lower()`",
     ],
     example: {
       code: 'parts = input().split(",")\ncategory = parts[0].strip().lower()\namount = float(parts[1].strip())\nprint(f"{category},{amount:.2f}")',
       stdout: "gear,8.00",
       inputs: ["GEAR,8"],
-      explanation:
-        "Follow the example in order. It reads GEAR,8. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Clean textual identifiers before constructing a record.",
-      brief:
-        "Read a valid CATEGORY,AMOUNT row. Strip and lowercase the category, convert amount to float, then print category and amount to two decimals separated by one comma. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Normalise record identities\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Normalize only the category text, keeping numeric conversion and decimal formatting separate.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Normalise record identities\n# Write your program below.\n",
-        stdout: "food,12.50",
-        inputs: [" Food , 12.5 "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1302,45 +1210,27 @@ export default [
     objective: "Parse several rows into a list of records.",
     intro: [],
     what: "Read the count before the rows to keep input bounded. Parse each valid row and append its record. This mission guarantees valid row shapes and numbers so you can focus on preserving all records and their order before adding rejection handling.",
-    task: "Read count from 1 to 4, then that many valid NAME,AMOUNT rows. Store dictionaries in a list. Print each name and formatted amount as NAME: X.XX, then Records: count.",
+    goal: "Read several rows and list them.",
+    steps: [
+      "Read how many rows there are (a whole number), then read that many lines like `Map, 5`.",
+      "Print each one like `Map: 5.00`.",
+      "Print `Records:` and how many there were.",
+    ],
     starter:
       "# Parse several rows into a list of records.\n# Write your solution below.\n",
-    criteria: [
-      "Read count from 1 to 4, then that many valid NAME,AMOUNT rows. Store dictionaries in a list. Print each name and formatted amount as NAME: X.XX, then Records: count.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Read the count before the rows to keep input bounded. Parse each valid row and append its record. This mission guarantees valid row shapes and numbers so you can focus on preserving all records and their order before adding rejection handling.",
-      "Check this likely mistake: Every promised row must become a record.",
+      "Build the record list first so later output uses a consistent collection of parsed records.",
+      "A common mistake: Every promised row must become a record.",
+      'The key line looks like this: `records.append({"name": name, "amount": amount})`',
     ],
     example: {
       code: 'count = int(input())\nrecords = []\nfor index in range(count):\n    parts = input().split(",")\n    records.append({"name": parts[0].strip(), "amount": float(parts[1])})\nfor record in records:\n    print(f"{record[\'name\']}: {record[\'amount\']:.2f}")\nprint("Records:", len(records))',
       stdout: "rope: 8.00\nRecords: 1",
       inputs: ["1", "rope,8"],
-      explanation:
-        "Follow the example in order. It reads 1, rope,8. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Parse several rows into a list of records.",
-      brief:
-        "Read count from 1 to 4, then that many valid NAME,AMOUNT rows. Store dictionaries in a list. Print each name and formatted amount as NAME: X.XX, then Records: count. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Collect a bounded batch\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 4 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Build the record list first so later output uses a consistent collection of parsed records.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Collect a bounded batch\n# Write your program below.\n",
-        stdout: "a: 1.00\nb: 2.00\nc: 3.00\nRecords: 3",
-        inputs: ["3", "a,1", "b,2", "c,3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1565,44 +1455,27 @@ export default [
     objective: "Keep accepted records and count rejected rows.",
     intro: [],
     what: "For a mixed batch, do not let malformed rows stop later rows from being examined. Check each row independently and only append records after successful conversion. Maintain a rejection count alongside the list of accepted records.",
-    task: "Read count from 1 to 4, then rows NAME,AMOUNT. Reject wrong field counts or nonnumeric amounts. Print Accepted:, Rejected:, and Total: with accepted amounts summed to two decimals.",
+    goal: "Sort good rows from bad ones.",
+    steps: [
+      "Read how many rows there are (a whole number), then read that many lines like `Map, 5`.",
+      "A row is bad if it does not have two parts or its amount is not a number.",
+      "Print `Accepted:` and `Rejected:` with the counts.",
+      "Print `Total:` and the sum of the good amounts with two decimals.",
+    ],
     starter:
       "# Keep accepted records and count rejected rows.\n# Write your solution below.\n",
-    criteria: [
-      "Read count from 1 to 4, then rows NAME,AMOUNT. Reject wrong field counts or nonnumeric amounts. Print Accepted:, Rejected:, and Total: with accepted amounts summed to two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "For a mixed batch, do not let malformed rows stop later rows from being examined. Check each row independently and only append records after successful conversion. Maintain a rejection count alongside the list of accepted records.",
-      "Check this likely mistake: The batch total includes every accepted amount.",
+      "Classify each row exactly once and total only the successfully accepted amounts.",
+      "A common mistake: The batch total includes every accepted amount.",
+      "The key line looks like this: `if len(parts) != 2:`",
     ],
     example: {
       code: 'count = int(input())\nrecords = []\nrejected = 0\nfor index in range(count):\n    parts = input().split(",")\n    if len(parts) != 2:\n        rejected += 1\n    else:\n        try:\n            amount = float(parts[1])\n            records.append({"name": parts[0].strip(), "amount": amount})\n        except ValueError:\n            rejected += 1\ntotal = 0\nfor record in records:\n    total += record[\'amount\']\nprint("Accepted:", len(records))\nprint("Rejected:", rejected)\nprint(f"Total: {total:.2f}")',
       stdout: "Accepted: 1\nRejected: 1\nTotal: 3.50",
       inputs: ["2", "water,x", "food,3.5"],
-      explanation:
-        "Follow the example in order. It reads 2, water,x, food,3.5. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Keep accepted records and count rejected rows.",
-      brief:
-        "Read count from 1 to 4, then rows NAME,AMOUNT. Reject wrong field counts or nonnumeric amounts. Print Accepted:, Rejected:, and Total: with accepted amounts summed to two decimals. Write the program yourself, then run it with the practice sample below.",
       starter: "# Practice: Audit a mixed batch\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 4 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Classify each row exactly once and total only the successfully accepted amounts.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Audit a mixed batch\n# Write your program below.\n",
-        stdout: "Accepted: 2\nRejected: 1\nTotal: 13.00",
-        inputs: ["3", "map,5", "bad", "rope,8"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1827,46 +1700,27 @@ export default [
     objective: "Accumulate separate totals for each dictionary key.",
     intro: [],
     what: "Grouping uses a dictionary of running totals. When a category first appears, initialise its total; on later rows, add to it. Normalising categories before this step prevents accidental duplicate groups. Report in first-seen order for deterministic output.",
-    task: "Read three valid CATEGORY,AMOUNT rows. Strip/lowercase categories and add amounts within each group. Print category: X.XX for each group in first-seen order.",
+    goal: "Add up the amounts in each category.",
+    steps: [
+      "Read three lines like `Food, 4`.",
+      "Remove the spaces around the category and make it lowercase. Add up the amounts for each one.",
+      "Print each category like `food: 10.00`, in the order they first appear.",
+    ],
     starter:
       "# Accumulate separate totals for each dictionary key.\n# Write your solution below.\n",
-    criteria: [
-      "Read three valid CATEGORY,AMOUNT rows. Strip/lowercase categories and add amounts within each group. Print category: X.XX for each group in first-seen order.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Grouping uses a dictionary of running totals. When a category first appears, initialise its total; on later rows, add to it. Normalising categories before this step prevents accidental duplicate groups. Report in first-seen order for deterministic output.",
-      "Check this likely mistake: Replacing a category total loses earlier rows in that group.",
+      "Create a total on the first category occurrence and add to it on later occurrences.",
+      "A common mistake: Replacing a category total loses earlier rows in that group.",
+      "The key line looks like this: `totals[category] = totals[category] + amount`",
     ],
     example: {
       code: 'totals = {}\nfor index in range(3):\n    parts = input().split(",")\n    category = parts[0].strip().lower()\n    amount = float(parts[1])\n    if category in totals:\n        totals[category] = totals[category] + amount\n    else:\n        totals[category] = amount\nfor category, total in totals.items():\n    print(f"{category}: {total:.2f}")',
       stdout: "a: 3.00\nb: 3.00",
       inputs: ["a,1", "a,2", "b,3"],
-      explanation:
-        "Follow the example in order. It reads a,1, a,2, b,3. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Accumulate separate totals for each dictionary key.",
-      brief:
-        "Read three valid CATEGORY,AMOUNT rows. Strip/lowercase categories and add amounts within each group. Print category: X.XX for each group in first-seen order. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Group amounts by category\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Create a total on the first category occurrence and add to it on later occurrences.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Group amounts by category\n# Write your program below.\n",
-        stdout: "food: 10.00\ngear: 10.00",
-        inputs: ["food,4", "gear,10", " FOOD ,6"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2086,46 +1940,33 @@ export default [
     objective: "Track the largest record while preserving its label.",
     intro: [],
     what: "To find a maximum without a new library, start with the first record and compare each later candidate with the current best. Update the whole record when a larger amount appears so its label stays attached. Use > to retain the first record in a tie.",
-    task: 'Use records=[{"name":"map","amount":5},{"name":"rope","amount":12},{"name":"water","amount":3}]. Find the greatest amount with a loop and print NAME: X.XX.',
+    goal: "Find the record with the largest amount.",
+    steps: [
+      "Make a list of dictionaries with `name` and `amount`: map `5`, rope `12`, water `3`.",
+      "Find the one with the largest amount.",
+      "Print it like `rope: 12.00`.",
+    ],
     starter:
       "# Track the largest record while preserving its label.\n# Write your solution below.\n",
-    criteria: [
-      'Use records=[{"name":"map","amount":5},{"name":"rope","amount":12},{"name":"water","amount":3}]. Find the greatest amount with a loop and print NAME: X.XX.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "To find a maximum without a new library, start with the first record and compare each later candidate with the current best. Update the whole record when a larger amount appears so its label stays attached. Use > to retain the first record in a tie.",
-      "Check this likely mistake: The comparison must select the greatest amount.",
+      "Start with a real candidate record and replace it only when a larger amount is found.",
+      "A common mistake: The comparison must select the greatest amount.",
+      'The key line looks like this: `if record["amount"] > largest["amount"]:`',
     ],
     example: {
       code: 'records = [{"name": "map", "amount": 20}, {"name": "rope", "amount": 7}, {"name": "water", "amount": 3}]\nbest = records[0]\nfor record in records:\n    if record[\'amount\'] > best[\'amount\']:\n        best = record\nprint(f"{best[\'name\']}: {best[\'amount\']:.2f}")',
       stdout: "map: 20.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Track the largest record while preserving its label.",
-      brief:
-        "Use three records with name and amount fields: map with 2, rope with 7, and water with 3. Find the largest amount with a loop. Display that record as NAME: X.XX. Write the program yourself, then run it with the practice sample below.",
+      goal: "Find the record with the largest amount.",
+      steps: [
+        "Make a list of dictionaries with `name` and `amount`: map `2`, rope `7`, water `3`.",
+        "Find the one with the largest amount.",
+        "Print it like `rope: 7.00`.",
+      ],
       starter:
         "# Practice: Select a record by value\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Start with a real candidate record and replace it only when a larger amount is found.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Select a record by value\n# Write your program below.\n",
-        stdout: "rope: 7.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2327,46 +2168,28 @@ export default [
       "Deduplicate records by a normalised key while preserving order.",
     intro: [],
     what: "Deduplication requires a clear identity rule. Here a stripped lowercase name identifies an item, and the first occurrence wins. A dictionary can record keys already seen while a list preserves the retained order. Do not replace a retained record when its key repeats.",
-    task: "Read three NAME,AMOUNT rows. Keep only the first record for each stripped lowercase name. Print retained name: X.XX rows in first-seen order.",
+    goal: "Keep only the first row for each name.",
+    steps: [
+      "Read three lines like `Map, 5`.",
+      "Remove the spaces around each name and make it lowercase.",
+      "If you have already seen a name, skip that row.",
+      "Print the rows you kept like `map: 5.00`.",
+    ],
     starter:
       "# Deduplicate records by a normalised key while preserving order.\n# Write your solution below.\n",
-    criteria: [
-      "Read three NAME,AMOUNT rows. Keep only the first record for each stripped lowercase name. Print retained name: X.XX rows in first-seen order.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Deduplication requires a clear identity rule. Here a stripped lowercase name identifies an item, and the first occurrence wins. A dictionary can record keys already seen while a list preserves the retained order. Do not replace a retained record when its key repeats.",
-      "Check this likely mistake: Only a first occurrence should be retained.",
+      "Record which normalized names have been seen so later duplicates can be ignored.",
+      "A common mistake: Only a first occurrence should be retained.",
+      "The key line looks like this: `if name not in seen:`",
     ],
     example: {
       code: 'seen = {}\nrecords = []\nfor index in range(3):\n    parts = input().split(",")\n    name = parts[0].strip().lower()\n    amount = float(parts[1])\n    if name not in seen:\n        seen[name] = True\n        records.append({"name": name, "amount": amount})\nfor record in records:\n    print(f"{record[\'name\']}: {record[\'amount\']:.2f}")',
       stdout: "a: 1.00\nb: 3.00",
       inputs: ["a,1", "a,2", "b,3"],
-      explanation:
-        "Follow the example in order. It reads a,1, a,2, b,3. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Deduplicate records by a normalised key while preserving order.",
-      brief:
-        "Read three NAME,AMOUNT rows. Keep only the first record for each stripped lowercase name. Print retained name: X.XX rows in first-seen order. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Keep the first occurrence\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Record which normalized names have been seen so later duplicates can be ignored.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep the first occurrence\n# Write your program below.\n",
-        stdout: "x: 1.00\ny: 2.00\nz: 3.00",
-        inputs: ["x,1", "y,2", "z,3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2586,48 +2409,33 @@ export default [
     objective: "Read simple delimited records from a seeded file.",
     intro: [],
     what: "A file row can use the same parser as keyboard input. Skip blank lines, split each remaining row, convert its amount, and retain its label. The source here has no header and no quoted commas; that format is part of the contract.",
-    task: "Read sales.txt with valid NAME,AMOUNT rows and optional blanks. Print each name: X.XX, then Total: X.XX for all accepted rows.",
+    goal: "Read sales from a file and total them.",
+    steps: [
+      "Read `sales.txt`. Each line looks like `Map,5`. Skip blank lines.",
+      "Print each one like `Map: 5.00`.",
+      "Print `Total:` and the sum with two decimals.",
+    ],
     starter:
       "# Read simple delimited records from a seeded file.\n# Write your solution below.\n",
-    criteria: [
-      "Read sales.txt with valid NAME,AMOUNT rows and optional blanks. Print each name: X.XX, then Total: X.XX for all accepted rows.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A file row can use the same parser as keyboard input. Skip blank lines, split each remaining row, convert its amount, and retain its label. The source here has no header and no quoted commas; that format is part of the contract.",
-      "Check this likely mistake: The final total must include all file rows.",
+      "Skip blank file lines before parsing their two fields.",
+      "A common mistake: The final total must include all file rows.",
+      'The key line looks like this: `parts = line.strip().split(",")`',
     ],
     example: {
       code: 'total = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        text = line.strip()\n        if text != "":\n            parts = text.split(",")\n            amount = float(parts[1])\n            total += amount\n            print(f"{parts[0]}: {amount:.2f}")\nprint(f"Total: {total:.2f}")',
       stdout: "coat: 12.00\nfood: 4.00\nTotal: 16.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Read simple delimited records from a seeded file.",
-      brief:
-        "Read valid NAME,AMOUNT rows from the supplied demo.txt and ignore blank lines. Display every name and decimal amount as NAME: X.XX. Finish with Total: X.XX for all the rows. Write the program yourself, then run it with the practice sample below.",
+      goal: "Read sales from a file and total them.",
+      steps: [
+        "Read `demo.txt`. Each line looks like `Map,5`. Skip blank lines.",
+        "Print each one like `Map: 5.00`.",
+        "Print `Total:` and the sum with two decimals.",
+      ],
       starter:
         "# Practice: Import structured text\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Skip blank file lines before parsing their two fields.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Import structured text\n# Write your program below.\n",
-        stdout: "coat: 12.00\nfood: 4.00\nTotal: 16.00",
-        inputs: [],
-        seedFiles: {
-          "sales.txt": "map,5\n\nrope,8.5\nwater,3\n",
-          "demo.txt": "coat,12\nfood,4\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2857,49 +2665,33 @@ export default [
     objective: "Write a formatted summary while preserving source data.",
     intro: [],
     what: "Automation should leave a predictable output file and keep the source intact. Read and compute first, then write a fresh summary in a separate file. Fixed labels, ordering and decimal places make the report easy to compare across runs.",
-    task: "Read valid CATEGORY,AMOUNT rows from sales.txt. Write exactly Lines: N then Total: X.XX to summary.txt, each ending in a newline. Print the same report.",
+    goal: "Write a short sales summary to a file.",
+    steps: [
+      "Read `sales.txt`. Each line looks like `food,4`.",
+      "Make two lines: `Lines:` with how many rows there are, and `Total:` with the sum (two decimals).",
+      "Save them in `summary.txt` and print them.",
+    ],
     starter:
       "# Write a formatted summary while preserving source data.\n# Write your solution below.\n",
-    criteria: [
-      "Read valid CATEGORY,AMOUNT rows from sales.txt. Write exactly Lines: N then Total: X.XX to summary.txt, each ending in a newline. Print the same report.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Automation should leave a predictable output file and keep the source intact. Read and compute first, then write a fresh summary in a separate file. Fixed labels, ordering and decimal places make the report easy to compare across runs.",
-      "Check this likely mistake: The line counter increases once per processed row.",
+      "Build one report string after processing all records, then reuse it for the file and display.",
+      "A common mistake: The line counter increases once per processed row.",
+      'The key line looks like this: `report = f"Lines: {count}\\nTotal: {total:.2f}\\n"`',
     ],
     example: {
       code: 'count = 0\ntotal = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        parts = line.strip().split(",")\n        total += float(parts[1])\n        count += 1\nreport = f"Lines: {count}\\nTotal: {total:.2f}\\n"\nwith open("summary.txt", "w") as file:\n    file.write(report)\nprint(report, end="")',
       stdout: "Lines: 2\nTotal: 10.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Write a formatted summary while preserving source data.",
-      brief:
-        "Read valid CATEGORY,AMOUNT rows from demo.txt. Count the rows and calculate their total. Write Lines: N and Total: X.XX to summary.txt on newline-terminated lines, then display the same report. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a short sales summary to a file.",
+      steps: [
+        "Read `demo.txt`. Each line looks like `food,4`.",
+        "Make two lines: `Lines:` with how many rows there are, and `Total:` with the sum (two decimals).",
+        "Save them in `summary.txt` and print them.",
+      ],
       starter:
         "# Practice: Export a deterministic report\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Build one report string after processing all records, then reuse it for the file and display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Export a deterministic report\n# Write your program below.\n",
-        stdout: "Lines: 2\nTotal: 10.00",
-        inputs: [],
-        seedFiles: {
-          "sales.txt": "food,4\ngear,12\nfood,6\n",
-          "demo.txt": "travel,3\ngear,7\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -3154,45 +2946,33 @@ export default [
     objective: "Use replacement output for deterministic reruns.",
     intro: [],
     what: "A derived report normally replaces its previous version. Appending on every run would duplicate the summary and make repeat executions disagree. Put the transformation inside a function and call it twice to prove the destination contains one current report.",
-    task: "Define write_total(values), summing its numeric list and replacing total.txt with Total: X.XX plus newline. Call with [2,3], then [4,6]. Read and print total.txt; it must contain only the second report.",
+    goal: "Save a report that replaces the old one each time.",
+    steps: [
+      "Define `write_total(values)`. It adds up the list and writes `Total: ` and the sum (two decimals) to `total.txt`.",
+      "Call it with `[2, 3]`, then with `[4, 6]`.",
+      "Print what is in `total.txt`. Only the second total should be there.",
+    ],
     starter:
       "# Use replacement output for deterministic reruns.\n# Write your solution below.\n",
-    criteria: [
-      "Define write_total(values), summing its numeric list and replacing total.txt with Total: X.XX plus newline. Call with [2,3], then [4,6]. Read and print total.txt; it must contain only the second report.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A derived report normally replaces its previous version. Appending on every run would duplicate the summary and make repeat executions disagree. Put the transformation inside a function and call it twice to prove the destination contains one current report.",
-      "Check this likely mistake: Appending duplicates report content across repeat runs.",
+      "Each call replaces the file contents; appending would preserve an obsolete earlier report.",
+      "A common mistake: Appending duplicates report content across repeat runs.",
+      'The key line looks like this: `with open("total.txt", "w") as file:`',
     ],
     example: {
       code: 'def write_total(values):\n    total = 0\n    for value in values:\n        total += value\n    with open("total.txt", "w") as file:\n        file.write(f"Total: {total:.2f}\\n")\nwrite_total([1, 2])\nwrite_total([5, 8])\nwith open("total.txt", "r") as file:\n    print(file.read(), end="")',
       stdout: "Total: 13.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use replacement output for deterministic reruns.",
-      brief:
-        "Define write_total(values) to calculate the list total and replace total.txt with Total: X.XX and a final newline. Call it first with [1, 2], then with [7, 9]. Read and display the file; only the second report should remain. Write the program yourself, then run it with the practice sample below.",
+      goal: "Save a report that replaces the old one each time.",
+      steps: [
+        "Define `write_total(values)`. It adds up the list and writes `Total: ` and the sum (two decimals) to `total.txt`.",
+        "Call it with `[1, 2]`, then with `[7, 9]`.",
+        "Print what is in `total.txt`. Only the second total should be there.",
+      ],
       starter:
         "# Practice: Make a report safe to rerun\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Each call replaces the file contents; appending would preserve an obsolete earlier report.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Make a report safe to rerun\n# Write your program below.\n",
-        stdout: "Total: 16.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -3444,48 +3224,35 @@ export default [
     objective: "Clean, validate, group and report a small dataset.",
     intro: [],
     what: "A complete import joins the earlier stages without hiding rejected data. Read each nonblank line, check its shape, normalise its category, attempt amount conversion, and group accepted values. Report rejection count first, then category totals in first-seen order.",
-    task: "Read expenses.txt. Ignore blanks; reject rows without exactly two fields or with bad numeric amounts. Group accepted amounts by stripped lowercase category. Print Rejected: N followed by category: X.XX lines.",
+    goal: "Clean up a file of expenses and total each category.",
+    steps: [
+      "Read `expenses.txt`. Each line looks like `Food, 4`. Skip blank lines.",
+      "Reject lines without exactly two parts or with an amount that is not a number.",
+      "Make categories lowercase without outer spaces, and add up each one.",
+      "Print `Rejected:` and the count, then each category like `food: 10.00`.",
+    ],
     starter:
       "# Clean, validate, group and report a small dataset.\n# Write your solution below.\n",
-    criteria: [
-      "Read expenses.txt. Ignore blanks; reject rows without exactly two fields or with bad numeric amounts. Group accepted amounts by stripped lowercase category. Print Rejected: N followed by category: X.XX lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A complete import joins the earlier stages without hiding rejected data. Read each nonblank line, check its shape, normalise its category, attempt amount conversion, and group accepted values. Report rejection count first, then category totals in first-seen order.",
-      "Check this likely mistake: Repeated categories must accumulate instead of replacing their total.",
+      "Normalize categories only for structurally valid numeric rows and preserve first-seen group order.",
+      "A common mistake: Repeated categories must accumulate instead of replacing their total.",
+      "The key line looks like this: `rejected = rejected + 1`",
     ],
     example: {
       code: 'totals = {}\nrejected = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        text = line.strip()\n        if text != "":\n            parts = text.split(",")\n            if len(parts) != 2:\n                rejected += 1\n            else:\n                try:\n                    category = parts[0].strip().lower()\n                    amount = float(parts[1])\n                    if category in totals:\n                        totals[category] = totals[category] + amount\n                    else:\n                        totals[category] = amount\n                except ValueError:\n                    rejected += 1\nprint("Rejected:", rejected)\nfor category, total in totals.items():\n    print(f"{category}: {total:.2f}")',
       stdout: "Rejected: 1\ntravel: 8.00\nfood: 2.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Clean, validate, group and report a small dataset.",
-      brief:
-        "Read demo.txt, ignoring blank lines. Reject rows with a field count other than two or a nonnumeric amount. Group accepted amounts by trimmed lowercase category. Display Rejected: N, then each category total as category: X.XX in first-seen order. Write the program yourself, then run it with the practice sample below.",
+      goal: "Clean up a file of expenses and total each category.",
+      steps: [
+        "Read `demo.txt`. Each line looks like `Food, 4`. Skip blank lines.",
+        "Reject lines without exactly two parts or with an amount that is not a number.",
+        "Make categories lowercase without outer spaces, and add up each one.",
+        "Print `Rejected:` and the count, then each category like `food: 10.00`.",
+      ],
       starter:
         "# Practice: Checkpoint: a complete import audit\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Normalize categories only for structurally valid numeric rows and preserve first-seen group order.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a complete import audit\n# Write your program below.\n",
-        stdout: "Rejected: 1\ntravel: 8.00\nfood: 2.00",
-        inputs: [],
-        seedFiles: {
-          "expenses.txt": "Food,4\ngear,12\n food ,6\nbroken\ntravel,no\n",
-          "demo.txt": "Travel,3\ntravel,5\nfood,2\nbad\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

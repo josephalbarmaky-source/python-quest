@@ -26,14 +26,9 @@ export function collectLearnerFields(level) {
     "lesson.example.explanation",
     level.lesson.example.explanation,
   );
-  addField(fields, "lesson.why", level.lesson.why);
-  addField(fields, "challenge.brief", level.challenge.brief);
+  addField(fields, "challenge.goal", level.challenge.goal);
+  addArray(fields, "challenge.steps", level.challenge.steps);
   addArray(fields, "challenge.allowedTools", level.challenge.allowedTools);
-  addArray(
-    fields,
-    "challenge.successCriteria",
-    level.challenge.successCriteria,
-  );
   addField(fields, "challenge.starter.code", level.challenge.starter.code);
   addField(fields, "challenge.starter.append", level.challenge.starter.append);
   addArray(fields, "challenge.hints", level.challenge.hints);

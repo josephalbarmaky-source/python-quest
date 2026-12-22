@@ -7,46 +7,28 @@ export default [
     objective: "Create a reusable amount parser with explicit validity.",
     intro: [],
     what: "The journal accepts nonnegative decimal amounts. Returning a validity flag alongside the number distinguishes a valid zero from rejected data. Handle conversion failure first, then reject negative values. For this project inputs are ordinary finite decimal text, not nan or infinity.",
-    task: "Define parse_amount(text): return (False,0) for bad numeric text or negative amounts, otherwise (True,float_amount). Read one text value and print its validity and amount on separate lines; amount uses two decimals.",
+    goal: "Project step 1: check that an amount is usable.",
+    steps: [
+      "Define `parse_amount(text)`. Return `(True, amount)` for a number that is 0 or more.",
+      "Return `(False, 0)` for a negative number or for text that is not a number.",
+      "Read some text and call the function.",
+      "Print the `True` or `False`, then the amount with two decimals.",
+    ],
     starter:
       "# Create a reusable amount parser with explicit validity.\n# Write your solution below.\n",
-    criteria: [
-      "Define parse_amount(text): return (False,0) for bad numeric text or negative amounts, otherwise (True,float_amount). Read one text value and print its validity and amount on separate lines; amount uses two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The journal accepts nonnegative decimal amounts. Returning a validity flag alongside the number distinguishes a valid zero from rejected data. Handle conversion failure first, then reject negative values. For this project inputs are ordinary finite decimal text, not nan or infinity.",
-      "Check this likely mistake: Zero is a valid nonnegative amount.",
+      "Handle conversion failure and negative amounts as separate rejection reasons; zero is valid.",
+      "A common mistake: Zero is a valid nonnegative amount.",
+      "The key line looks like this: `valid, amount = parse_amount(text)`",
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\nvalid, amount = parse_amount(input())\nprint(valid)\nprint(f"{amount:.2f}")',
       stdout: "False\n0.00",
       inputs: ["bad"],
-      explanation:
-        "Follow the example in order. It reads bad. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Create a reusable amount parser with explicit validity.",
-      brief:
-        "Define parse_amount(text): return (False,0) for bad numeric text or negative amounts, otherwise (True,float_amount). Read one text value and print its validity and amount on separate lines; amount uses two decimals. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Project 1: trustworthy amounts\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Handle conversion failure and negative amounts as separate rejection reasons; zero is valid.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 1: trustworthy amounts\n# Write your program below.\n",
-        stdout: "True\n0.00",
-        inputs: ["0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -64,6 +46,52 @@ export default [
           {
             type: "stdoutExact",
             value: "True\n12.50",
+          },
+          {
+            type: "inputsConsumed",
+            count: 1,
+          },
+          {
+            type: "callReturn",
+            function: "parse_amount",
+            args: ["0"],
+            value: [true, 0],
+          },
+          {
+            type: "callReturn",
+            function: "parse_amount",
+            args: ["-2.5"],
+            value: [false, 0],
+          },
+          {
+            type: "callReturn",
+            function: "parse_amount",
+            args: ["0"],
+            value: [true, 0],
+          },
+          {
+            type: "callReturn",
+            function: "parse_amount",
+            args: ["6.25"],
+            value: [true, 6.25],
+          },
+        ],
+      },
+      {
+        id: "check-0",
+        visibility: "hidden",
+        inputs: ["0"],
+        seedFiles: {},
+        setup: [],
+        assertions: [
+          {
+            type: "symbolExists",
+            symbol: "parse_amount",
+            symbolType: "function",
+          },
+          {
+            type: "stdoutExact",
+            value: "True\n0.00",
           },
           {
             type: "inputsConsumed",
@@ -386,45 +414,35 @@ export default [
     objective: "Build a row parser on the tested amount helper.",
     intro: [],
     what: "Reuse parse_amount instead of duplicating its validation rules. The row parser checks two fields, strips and lowercases the category, rejects an empty category, and returns a dictionary only when the amount is valid. One helper owns each responsibility.",
-    task: 'Keep parse_amount. Add parse_expense(text), returning {"category":clean_lowercase_category,"amount":number}, or {} for invalid shape, empty category or invalid amount. Replace the old demonstration: read one row, print Rejected or category: X.XX.',
+    goal: "Project step 2: turn one line into an expense.",
+    steps: [
+      "Keep your `parse_amount` function and remove the old printing.",
+      "Define `parse_expense(text)` for a line like `Food, 4`. Return a dictionary with `category` (lowercase, no outer spaces) and `amount`.",
+      "Return `{}` if there are not two parts, the category is empty or the amount is not usable.",
+      "Read one line. Print it like `food: 4.00`, or print `Rejected`.",
+    ],
     starter:
       "# Build a row parser on the tested amount helper.\n# Write your solution below.\n",
-    criteria: [
-      'Keep parse_amount. Add parse_expense(text), returning {"category":clean_lowercase_category,"amount":number}, or {} for invalid shape, empty category or invalid amount. Replace the old demonstration: read one row, print Rejected or category: X.XX.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Reuse parse_amount instead of duplicating its validation rules. The row parser checks two fields, strips and lowercases the category, rejects an empty category, and returns a dictionary only when the amount is valid. One helper owns each responsibility.",
-      "Check this likely mistake: Categories must be normalised before grouping.",
+      "Validate field count and category text before combining a cleaned category with the amount helper’s result.",
+      "A common mistake: Categories must be normalised before grouping.",
+      'The key line looks like this: `return {"category": category, "amount": amount}`',
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\nrecord = parse_expense(input())\nif len(record) == 0:\n    print("Rejected")\nelse:\n    print(f"{record[\'category\']}: {record[\'amount\']:.2f}")',
       stdout: "Rejected",
       inputs: ["gear,-2"],
-      explanation:
-        "Follow the example in order. It reads gear,-2. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Build a row parser on the tested amount helper.",
-      brief:
-        "Use your own parse_amount helper from the previous mission, or write it again. Define parse_expense(text) to return a record with category and amount, or an empty dictionary for invalid shape, an empty category, or an invalid amount. Trim and lowercase the category. Read one row and display Rejected or category: X.XX. This Practice editor starts empty so you decide which of your helpers to reuse. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 2: turn one line into an expense.",
+      steps: [
+        "Write or paste in your `parse_amount` function from step 1.",
+        "Define `parse_expense(text)` for a line like `Food, 4`. Return a dictionary with `category` (lowercase, no outer spaces) and `amount`.",
+        "Return `{}` if there are not two parts, the category is empty or the amount is not usable.",
+        "Read one line. Print it like `food: 4.00`, or print `Rejected`.",
+      ],
       starter:
         "# Practice: Project 2: a clean expense record\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Validate field count and category text before combining a cleaned category with the amount helper’s result.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 2: a clean expense record\n# Write your program below.\n",
-        stdout: "food: 8.50",
-        inputs: [" FOOD , 8.5 "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -807,46 +825,35 @@ export default [
     objective: "Collect accepted records and count rejected nonblank rows.",
     intro: [],
     what: "Reuse the row parser inside a batch function. Blank lines are ignored; nonblank rejected rows increase the rejection count. Return both the accepted-record list and the rejection count so later stages can report complete coverage without rereading the source.",
-    task: 'Keep both parsers. Add parse_batch(lines), returning (records,rejected), ignoring blank lines. Replace the demonstration with lines=["food,4","bad","gear,12"," "]. Print Accepted: count and Rejected: count.',
+    goal: "Project step 3: handle many lines at once.",
+    steps: [
+      "Keep your functions and remove the old printing.",
+      "Define `parse_batch(lines)`. Return the list of good expenses and how many lines were rejected. Skip blank lines.",
+      'Call it with `["food,4", "bad", "gear,12", " "]`.',
+      "Print `Accepted:` and `Rejected:` with the counts.",
+    ],
     starter:
       "# Collect accepted records and count rejected nonblank rows.\n# Write your solution below.\n",
-    criteria: [
-      'Keep both parsers. Add parse_batch(lines), returning (records,rejected), ignoring blank lines. Replace the demonstration with lines=["food,4","bad","gear,12"," "]. Print Accepted: count and Rejected: count.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Reuse the row parser inside a batch function. Blank lines are ignored; nonblank rejected rows increase the rejection count. Return both the accepted-record list and the rejection count so later stages can report complete coverage without rereading the source.",
-      "Check this likely mistake: Rejected nonblank rows must be counted.",
+      "Ignore blank rows without counting them as rejects. A nonblank invalid row increments the rejection count.",
+      "A common mistake: Rejected nonblank rows must be counted.",
+      "The key line looks like this: `records, rejected = parse_batch(lines)`",
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\nlines = ["travel,3", "food,2", "oops", "gear,-1"]\nrecords, rejected = parse_batch(lines)\nprint("Accepted:", len(records))\nprint("Rejected:", rejected)',
       stdout: "Accepted: 2\nRejected: 2",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Collect accepted records and count rejected nonblank rows.",
-      brief:
-        "Reuse or rewrite your own amount and expense parsers. Define parse_batch(lines) to return a tuple containing the accepted-record list and a rejected count, ignoring blank lines. Process these text rows in order: travel,3; food,2; oops; gear,5. Store each row as a separate string in a list. Display Accepted: with the record count, then Rejected: with the rejected count. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 3: handle many lines at once.",
+      steps: [
+        "Write or paste in your functions from the earlier steps.",
+        "Define `parse_batch(lines)`. Return the list of good expenses and how many lines were rejected. Skip blank lines.",
+        'Call it with `["travel,3", "food,2", "oops", "gear,5"]`.',
+        "Print `Accepted:` and `Rejected:` with the counts.",
+      ],
       starter:
         "# Practice: Project 3: an auditable batch\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Ignore blank rows without counting them as rejects. A nonblank invalid row increments the rejection count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 3: an auditable batch\n# Write your program below.\n",
-        stdout: "Accepted: 3\nRejected: 1",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1115,45 +1122,35 @@ export default [
     objective: "Summarise accepted records without changing them.",
     intro: [],
     what: "The grouping function accepts already-validated records, so it does not need to repeat parsing. Add each amount to its category total and return the totals dictionary. This clean boundary makes the function reusable and keeps rejected data out of arithmetic.",
-    task: 'Keep earlier helpers. Add group_totals(records), returning summed amounts by category in first-seen order. Parse ["food,4","gear,12","food,6"], then print category: X.XX for each total. Replace earlier demonstration prints.',
+    goal: "Project step 4: add up each category.",
+    steps: [
+      "Keep your functions and remove the old printing.",
+      "Define `group_totals(records)`. Return a dictionary with the total for each category.",
+      'Use it on the lines `["food,4", "gear,12", "food,6"]`.',
+      "Print each category like `food: 10.00`.",
+    ],
     starter:
       "# Summarise accepted records without changing them.\n# Write your solution below.\n",
-    criteria: [
-      'Keep earlier helpers. Add group_totals(records), returning summed amounts by category in first-seen order. Parse ["food,4","gear,12","food,6"], then print category: X.XX for each total. Replace earlier demonstration prints.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The grouping function accepts already-validated records, so it does not need to repeat parsing. Add each amount to its category total and return the totals dictionary. This clean boundary makes the function reusable and keeps rejected data out of arithmetic.",
-      "Check this likely mistake: A repeated category contributes to its existing total.",
+      "Group accepted records without changing their order; repeated categories share one accumulated total.",
+      "A common mistake: A repeated category contributes to its existing total.",
+      "The key line looks like this: `totals[category] = totals[category] + amount`",
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\ndef group_totals(records):\n    totals = {}\n    for record in records:\n        category = record[\'category\']\n        amount = record[\'amount\']\n        if category in totals:\n            totals[category] = totals[category] + amount\n        else:\n            totals[category] = amount\n    return totals\nrecords, rejected = parse_batch(["travel,3", "food,2", "travel,5"])\ntotals = group_totals(records)\nfor category, total in totals.items():\n    print(f"{category}: {total:.2f}")',
       stdout: "travel: 8.00\nfood: 2.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Summarise accepted records without changing them.",
-      brief:
-        "Reuse or rewrite your own parsers. Define group_totals(records) to return a dictionary of summed amounts by category in first-seen order. Parse the text rows travel,3; food,7; travel,5, stored as separate strings in a list. Display each category total as category: X.XX. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 4: add up each category.",
+      steps: [
+        "Write or paste in your functions from the earlier steps.",
+        "Define `group_totals(records)`. Return a dictionary with the total for each category.",
+        'Use it on the lines `["travel,3", "food,7", "travel,5"]`.',
+        "Print each category like `food: 10.00`.",
+      ],
       starter:
         "# Practice: Project 4: category totals\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Group accepted records without changing their order; repeated categories share one accumulated total.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 4: category totals\n# Write your program below.\n",
-        stdout: "travel: 8.00\nfood: 7.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1466,48 +1463,35 @@ export default [
     objective: "Connect the batch parser to virtual file input.",
     intro: [],
     what: "The reader has one job: return file lines. Parsing remains in parse_batch, and reporting stays in the main program. This separation lets the same parsers work with test lists or files and makes a file-loading problem distinct from a data-validation problem.",
-    task: "Keep earlier helpers. Add read_rows(path), returning file lines in order. Read expenses.txt, pass the lines to parse_batch, then print Accepted:, Rejected:, and the category totals. Replace the earlier demonstration.",
+    goal: "Project step 5: read the expenses from a file.",
+    steps: [
+      "Keep your functions and remove the old printing.",
+      "Define `read_rows(path)` so it returns the lines of a file as a list.",
+      "Read `expenses.txt` and pass its lines to `parse_batch`.",
+      "Print `Accepted:`, `Rejected:` and then each category like `food: 10.00`.",
+    ],
     starter:
       "# Connect the batch parser to virtual file input.\n# Write your solution below.\n",
-    criteria: [
-      "Keep earlier helpers. Add read_rows(path), returning file lines in order. Read expenses.txt, pass the lines to parse_batch, then print Accepted:, Rejected:, and the category totals. Replace the earlier demonstration.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The reader has one job: return file lines. Parsing remains in parse_batch, and reporting stays in the main program. This separation lets the same parsers work with test lists or files and makes a file-loading problem distinct from a data-validation problem.",
-      "Check this likely mistake: The reader must retain actual source lines.",
+      "Keep file reading separate from parsing so the same parsers work with lists and files.",
+      "A common mistake: The reader must retain actual source lines.",
+      'The key line looks like this: `records, rejected = parse_batch(read_rows("expenses.txt"))`',
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\ndef group_totals(records):\n    totals = {}\n    for record in records:\n        category = record[\'category\']\n        amount = record[\'amount\']\n        if category in totals:\n            totals[category] = totals[category] + amount\n        else:\n            totals[category] = amount\n    return totals\ndef read_rows(path):\n    lines = []\n    with open(path, "r") as file:\n        for line in file:\n            lines.append(line)\n    return lines\nrecords, rejected = parse_batch(read_rows("demo.txt"))\nprint("Accepted:", len(records))\nprint("Rejected:", rejected)\nfor category, total in group_totals(records).items():\n    print(f"{category}: {total:.2f}")',
       stdout: "Accepted: 3\nRejected: 0\ntravel: 8.00\nfood: 2.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Connect the batch parser to virtual file input.",
-      brief:
-        "Reuse or rewrite your own parsers and grouping helper. Define read_rows(path) to return the file’s lines in order. Read the supplied demo.txt, parse the rows, and display Accepted: and Rejected: counts, followed by category: X.XX totals in first-seen order. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 5: read the expenses from a file.",
+      steps: [
+        "Write or paste in your functions from the earlier steps.",
+        "Define `read_rows(path)` so it returns the lines of a file as a list.",
+        "Read `demo.txt` and pass its lines to `parse_batch`.",
+        "Print `Accepted:`, `Rejected:` and then each category like `food: 10.00`.",
+      ],
       starter:
         "# Practice: Project 5: read a source file\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Keep file reading separate from parsing so the same parsers work with lists and files.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 5: read a source file\n# Write your program below.\n",
-        stdout: "Accepted: 3\nRejected: 0\ntravel: 8.00\nfood: 2.00",
-        inputs: [],
-        seedFiles: {
-          "expenses.txt": "food,4\ngear,12\nfood,6\nbad\n\n",
-          "demo.txt": "travel,3\nfood,2\ntravel,5\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1834,46 +1818,35 @@ export default [
     objective: "Let an object own accepted records and calculate their total.",
     intro: [],
     what: "An object is useful when state and operations belong together. Each Journal owns its own record list, add(record) retains one accepted record, and total() calculates the sum of amounts. Parsing remains outside the object so its data contract stays clear.",
-    task: 'Keep earlier helpers. Add Journal with self.records=[], add(record), and total() returning the sum of amounts. Parse ["food,4","gear,12","food,6"], add accepted records to one Journal, then print Entries: and Total: to two decimals. Replace earlier demonstration.',
+    goal: "Project step 6: keep the expenses in an object.",
+    steps: [
+      "Keep your functions and remove the old printing.",
+      "Define a class `Journal` with an empty list in `self.records`. Add `add(self, record)` and `total(self)`, which returns the sum of the amounts.",
+      'Add the good expenses from `["food,4", "gear,12", "food,6"]` to one journal.',
+      "Print `Entries:` and the count, then `Total:` with two decimals.",
+    ],
     starter:
       "# Let an object own accepted records and calculate their total.\n# Write your solution below.\n",
-    criteria: [
-      'Keep earlier helpers. Add Journal with self.records=[], add(record), and total() returning the sum of amounts. Parse ["food,4","gear,12","food,6"], add accepted records to one Journal, then print Entries: and Total: to two decimals. Replace earlier demonstration.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An object is useful when state and operations belong together. Each Journal owns its own record list, add(record) retains one accepted record, and total() calculates the sum of amounts. Parsing remains outside the object so its data contract stays clear.",
-      "Check this likely mistake: The journal must retain earlier accepted records.",
+      "Keep each journal’s record list independent and calculate its total from the records currently stored.",
+      "A common mistake: The journal must retain earlier accepted records.",
+      "The key line looks like this: `journal.add(record)`",
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\ndef group_totals(records):\n    totals = {}\n    for record in records:\n        category = record[\'category\']\n        amount = record[\'amount\']\n        if category in totals:\n            totals[category] = totals[category] + amount\n        else:\n            totals[category] = amount\n    return totals\ndef read_rows(path):\n    lines = []\n    with open(path, "r") as file:\n        for line in file:\n            lines.append(line)\n    return lines\nclass Journal:\n    def __init__(self):\n        self.records = []\n    def add(self, record):\n        self.records.append(record)\n    def total(self):\n        total = 0\n        for record in self.records:\n            total += record[\'amount\']\n        return total\nrecords, rejected = parse_batch(["travel,3", "food,2"])\njournal = Journal()\nfor record in records:\n    journal.add(record)\nprint("Entries:", len(journal.records))\nprint(f"Total: {journal.total():.2f}")',
       stdout: "Entries: 2\nTotal: 5.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Let an object own accepted records and calculate their total.",
-      brief:
-        "Reuse or rewrite your own parsers. Create a Journal class that stores an independent records list, supports add(record), and calculates total(). Parse the rows travel,3 and food,8. Add the accepted records to one journal. Display Entries: with its record count and Total: with two decimals. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 6: keep the expenses in an object.",
+      steps: [
+        "Write or paste in your functions from the earlier steps.",
+        "Define a class `Journal` with an empty list in `self.records`. Add `add(self, record)` and `total(self)`, which returns the sum of the amounts.",
+        'Add the good expenses from `["travel,3", "food,8"]` to one journal.',
+        "Print `Entries:` and the count, then `Total:` with two decimals.",
+      ],
       starter:
         "# Practice: Project 6: a journal object\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Keep each journal’s record list independent and calculate its total from the records currently stored.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 6: a journal object\n# Write your program below.\n",
-        stdout: "Entries: 2\nTotal: 11.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2219,48 +2192,36 @@ export default [
     objective: "Return a report string that can be displayed or saved.",
     intro: [],
     what: "Build one report string from the validated data and rejection count. Returning the text lets display and file writing share the same exact content. Include accepted count, rejected count, grouped totals and grand total, with a newline after every line.",
-    task: 'Keep earlier helpers and Journal. Add make_report(records,rejected) returning Accepted: N, Rejected: N, each category: X.XX in first-seen order, and Total: X.XX, all newline-terminated. Parse ["food,4","gear,12","food,6","bad"] and print the returned report without an extra blank line.',
+    goal: "Project step 7: build the whole report as text.",
+    steps: [
+      "Keep your code and remove the old printing.",
+      "Define `make_report(records, rejected)`. Return one text with a line each for `Accepted:`, `Rejected:`, every category and `Total:`.",
+      'Use it on the lines `["food,4", "gear,12", "food,6", "bad"]`.',
+      "Print the report. Show totals with two decimals.",
+    ],
     starter:
       "# Return a report string that can be displayed or saved.\n# Write your solution below.\n",
-    criteria: [
-      'Keep earlier helpers and Journal. Add make_report(records,rejected) returning Accepted: N, Rejected: N, each category: X.XX in first-seen order, and Total: X.XX, all newline-terminated. Parse ["food,4","gear,12","food,6","bad"] and print the returned report without an extra blank line.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Build one report string from the validated data and rejection count. Returning the text lets display and file writing share the same exact content. Include accepted count, rejected count, grouped totals and grand total, with a newline after every line.",
-      "Check this likely mistake: The rejection count is distinct from accepted-record count.",
+      "Keep report construction separate from printing. A returned string can later be saved or displayed.",
+      "A common mistake: The rejection count is distinct from accepted-record count.",
+      'The key line looks like this: `report = report + f"{category}: {total:.2f}\\n"`',
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\ndef group_totals(records):\n    totals = {}\n    for record in records:\n        category = record[\'category\']\n        amount = record[\'amount\']\n        if category in totals:\n            totals[category] = totals[category] + amount\n        else:\n            totals[category] = amount\n    return totals\ndef read_rows(path):\n    lines = []\n    with open(path, "r") as file:\n        for line in file:\n            lines.append(line)\n    return lines\nclass Journal:\n    def __init__(self):\n        self.records = []\n    def add(self, record):\n        self.records.append(record)\n    def total(self):\n        total = 0\n        for record in self.records:\n            total += record[\'amount\']\n        return total\ndef make_report(records, rejected):\n    journal = Journal()\n    for record in records:\n        journal.add(record)\n    report = f"Accepted: {len(records)}\\nRejected: {rejected}\\n"\n    totals = group_totals(records)\n    for category, total in totals.items():\n        report = report + f"{category}: {total:.2f}\\n"\n    report = report + f"Total: {journal.total():.2f}\\n"\n    return report\nrecords, rejected = parse_batch(["travel,3", "food,2", "travel,5"])\nprint(make_report(records, rejected), end="")',
       stdout:
         "Accepted: 3\nRejected: 0\ntravel: 8.00\nfood: 2.00\nTotal: 10.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Return a report string that can be displayed or saved.",
-      brief:
-        "Reuse or rewrite your own parsers, grouping helper and Journal class. Define make_report(records, rejected) to return Accepted: N, Rejected: N, each category: X.XX, and Total: X.XX as newline-terminated lines. Parse the rows travel,3; food,7; travel,5 and display the returned report exactly once without an extra blank line. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 7: build the whole report as text.",
+      steps: [
+        "Write or paste in your code from the earlier steps.",
+        "Define `make_report(records, rejected)`. Return one text with a line each for `Accepted:`, `Rejected:`, every category and `Total:`.",
+        'Use it on the lines `["travel,3", "food,7", "travel,5"]`.',
+        "Print the report. Show totals with two decimals.",
+      ],
       starter:
         "# Practice: Project 7: a repeatable report\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Keep report construction separate from printing. A returned string can later be saved or displayed.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 7: a repeatable report\n# Write your program below.\n",
-        stdout:
-          "Accepted: 3\nRejected: 0\ntravel: 8.00\nfood: 7.00\nTotal: 15.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2666,51 +2627,36 @@ export default [
       "Deliver a validated file import and a saved, repeatable report.",
     intro: [],
     what: "The final workflow composes the tested pieces: read rows, parse the batch, build the report, replace the destination, then display it. Keep expenses.txt unchanged. Running again should produce the same report, which is why report.txt uses w mode rather than append.",
-    task: "Keep all helpers and Journal. Read expenses.txt, parse nonblank rows, normalise categories and reject bad/negative amounts. Write make_report output to report.txt in replacement mode and print it exactly once. Source data remains unchanged. The input format is unquoted CATEGORY,AMOUNT with finite decimal amounts.",
+    goal: "Project step 8: finish your expense journal.",
+    steps: [
+      "Keep your code and remove the old printing.",
+      "Read `expenses.txt`. Skip blank lines and reject bad or negative amounts.",
+      "Build the report with `make_report`.",
+      "Save it in `report.txt`, replacing any old one, and print it.",
+    ],
     starter:
       "# Deliver a validated file import and a saved, repeatable report.\n# Write your solution below.\n",
-    criteria: [
-      "Keep all helpers and Journal. Read expenses.txt, parse nonblank rows, normalise categories and reject bad/negative amounts. Write make_report output to report.txt in replacement mode and print it exactly once. Source data remains unchanged. The input format is unquoted CATEGORY,AMOUNT with finite decimal amounts.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The final workflow composes the tested pieces: read rows, parse the batch, build the report, replace the destination, then display it. Keep expenses.txt unchanged. Running again should produce the same report, which is why report.txt uses w mode rather than append.",
-      "Check this likely mistake: The requested destination is report.txt.",
+      "Connect the helpers in stages: read, parse, report, save. Use the same report for the file and final display.",
+      "A common mistake: The requested destination is report.txt.",
+      "The key line looks like this: `file.write(report)`",
     ],
     example: {
       code: 'def parse_amount(text):\n    try:\n        amount = float(text)\n    except ValueError:\n        return (False, 0)\n    if amount < 0:\n        return (False, 0)\n    return (True, amount)\ndef parse_expense(text):\n    parts = text.split(",")\n    if len(parts) != 2:\n        return {}\n    category = parts[0].strip().lower()\n    if category == "":\n        return {}\n    valid, amount = parse_amount(parts[1].strip())\n    if not valid:\n        return {}\n    return {"category": category, "amount": amount}\ndef parse_batch(lines):\n    records = []\n    rejected = 0\n    for line in lines:\n        if line.strip() != "":\n            record = parse_expense(line)\n            if len(record) == 0:\n                rejected += 1\n            else:\n                records.append(record)\n    return (records, rejected)\ndef group_totals(records):\n    totals = {}\n    for record in records:\n        category = record[\'category\']\n        amount = record[\'amount\']\n        if category in totals:\n            totals[category] = totals[category] + amount\n        else:\n            totals[category] = amount\n    return totals\ndef read_rows(path):\n    lines = []\n    with open(path, "r") as file:\n        for line in file:\n            lines.append(line)\n    return lines\nclass Journal:\n    def __init__(self):\n        self.records = []\n    def add(self, record):\n        self.records.append(record)\n    def total(self):\n        total = 0\n        for record in self.records:\n            total += record[\'amount\']\n        return total\ndef make_report(records, rejected):\n    journal = Journal()\n    for record in records:\n        journal.add(record)\n    report = f"Accepted: {len(records)}\\nRejected: {rejected}\\n"\n    totals = group_totals(records)\n    for category, total in totals.items():\n        report = report + f"{category}: {total:.2f}\\n"\n    report = report + f"Total: {journal.total():.2f}\\n"\n    return report\nrecords, rejected = parse_batch(read_rows("demo.txt"))\nreport = make_report(records, rejected)\nwith open("report.txt", "w") as file:\n    file.write(report)\nprint(report, end="")',
       stdout:
         "Accepted: 3\nRejected: 1\ntravel: 8.00\nfood: 2.00\nTotal: 10.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Deliver a validated file import and a saved, repeatable report.",
-      brief:
-        "Assemble your own parsers, grouping helper, file reader, Journal class and report builder. Read demo.txt, ignore blank rows, normalize categories, and reject malformed or negative amounts. Write the report to report.txt in replacement mode and display it once. Leave the input file unchanged. Reuse your own earlier helper code as needed; this Practice starts with comments only. Write the program yourself, then run it with the practice sample below.",
+      goal: "Project step 8: finish your expense journal.",
+      steps: [
+        "Write or paste in your code from the earlier steps.",
+        "Read `demo.txt`. Skip blank lines and reject bad or negative amounts.",
+        "Build the report with `make_report`.",
+        "Save it in `report.txt`, replacing any old one, and print it.",
+      ],
       starter:
         "# Practice: Project 8: the complete expense journal\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Connect the helpers in stages: read, parse, report, save. Use the same report for the file and final display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Project 8: the complete expense journal\n# Write your program below.\n",
-        stdout:
-          "Accepted: 3\nRejected: 1\ntravel: 8.00\nfood: 2.00\nTotal: 10.00",
-        inputs: [],
-        seedFiles: {
-          "expenses.txt": " Food ,4\ngear,12\nfood,6\nbad\ntravel,-3\n\n",
-          "demo.txt": "travel,3\nfood,2\ntravel,5\noops\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

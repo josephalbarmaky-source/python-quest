@@ -7,45 +7,27 @@ export default [
     objective: "Handle ValueError when text is not an integer.",
     intro: ["C_TRY_EXCEPT", "C_VALUE_ERROR"],
     what: "A conversion can fail before the next statement runs. Put that conversion in a try block and catch ValueError in an except block. The handler runs only when that specific failure occurs; a valid value follows the normal path.",
-    task: 'Read text. Try converting it to int. Print Number: and the value when valid; otherwise print "Invalid integer".',
+    goal: "Handle text that is not a number.",
+    steps: [
+      "Read some text and try to turn it into a whole number.",
+      "If it works, print `Number:` and the number.",
+      "If it fails, print `Invalid integer`.",
+    ],
     starter:
       "# Handle ValueError when text is not an integer.\n# Write your solution below.\n",
-    criteria: [
-      'Read text. Try converting it to int. Print Number: and the value when valid; otherwise print "Invalid integer".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A conversion can fail before the next statement runs. Put that conversion in a try block and catch ValueError in an except block. The handler runs only when that specific failure occurs; a valid value follows the normal path.",
-      "Check this likely mistake: A decimal string must not be accepted as an integer.",
+      "Limit the conversion to the protected operation and handle the matching conversion exception.",
+      "A common mistake: A decimal string must not be accepted as an integer.",
+      "The key line looks like this: `except ValueError:`",
     ],
     example: {
       code: 'text = input()\ntry:\n    number = int(text)\n    print("Number:", number)\nexcept ValueError:\n    print("Invalid integer")',
       stdout: "Invalid integer",
       inputs: ["word"],
-      explanation:
-        "Follow the example in order. It reads word. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Handle ValueError when text is not an integer.",
-      brief:
-        'Read text. Try converting it to int. Print Number: and the value when valid; otherwise print "Invalid integer". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Catch a failed conversion\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Limit the conversion to the protected operation and handle the matching conversion exception.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Catch a failed conversion\n# Write your program below.\n",
-        stdout: "Number: -3",
-        inputs: ["-3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -231,46 +213,27 @@ export default [
     objective: "Handle ZeroDivisionError separately from normal division.",
     intro: ["C_ZERO_DIVISION_ERROR"],
     what: "A division can raise ZeroDivisionError. Place the risky division in try and give that exception a specific handler. This is an alternative to checking the denominator first; both approaches can be useful when the failure is clearly defined.",
-    task: 'Read two valid floats. Divide the first by the second and print two decimals; if division by zero occurs, print "Cannot divide".',
+    goal: "Handle a division by zero.",
+    steps: [
+      "Read two decimals.",
+      "Try to divide the first by the second and print the answer with two decimals.",
+      "If the second is zero, print `Cannot divide`.",
+    ],
     starter:
       "# Handle ZeroDivisionError separately from normal division.\n# Write your solution below.\n",
-    criteria: [
-      'Read two valid floats. Divide the first by the second and print two decimals; if division by zero occurs, print "Cannot divide".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A division can raise ZeroDivisionError. Place the risky division in try and give that exception a specific handler. This is an alternative to checking the denominator first; both approaches can be useful when the failure is clearly defined.",
-      "Check this likely mistake: The input order defines the numerator and denominator.",
+      "Keep valid numeric input conversion separate from the operation that can divide by zero.",
+      "A common mistake: The input order defines the numerator and denominator.",
+      "The key line looks like this: `except ZeroDivisionError:`",
     ],
     example: {
       code: 'a = float(input())\nb = float(input())\ntry:\n    result = a / b\n    print(f"{result:.2f}")\nexcept ZeroDivisionError:\n    print("Cannot divide")',
       stdout: "Cannot divide",
       inputs: ["3", "0"],
-      explanation:
-        "Follow the example in order. It reads 3, 0. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Handle ZeroDivisionError separately from normal division.",
-      brief:
-        'Read two valid floats. Divide the first by the second and print two decimals; if division by zero occurs, print "Cannot divide". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Catch a zero denominator\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Keep valid numeric input conversion separate from the operation that can divide by zero.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Catch a zero denominator\n# Write your program below.\n",
-        stdout: "0.00",
-        inputs: ["0", "4"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -462,46 +425,26 @@ export default [
     objective: "Return a documented fallback from a safe conversion function.",
     intro: [],
     what: "A helper can centralise one expected failure. Catch ValueError around conversion and return a documented fallback. The caller should know that a fallback does not prove the input was valid; this mission chooses a nonnegative count and uses zero for invalid text.",
-    task: "Define safe_count(text) returning int(text) or 0 on ValueError. Read text and print Count: with the returned value.",
+    goal: "Write a function that never crashes on bad text.",
+    steps: [
+      "Define `safe_count(text)`. Return the text as a whole number, or `0` if that fails.",
+      "Read some text and print `Count:` and the function's result.",
+    ],
     starter:
       "# Return a documented fallback from a safe conversion function.\n# Write your solution below.\n",
-    criteria: [
-      "Define safe_count(text) returning int(text) or 0 on ValueError. Read text and print Count: with the returned value.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A helper can centralise one expected failure. Catch ValueError around conversion and return a documented fallback. The caller should know that a fallback does not prove the input was valid; this mission chooses a nonnegative count and uses zero for invalid text.",
-      "Check this likely mistake: The documented fallback is zero.",
+      "A fallback value lets both success and failure paths return a usable count.",
+      "A common mistake: The documented fallback is zero.",
+      "The key line looks like this: `return int(text)`",
     ],
     example: {
       code: 'def safe_count(text):\n    try:\n        return int(text)\n    except ValueError:\n        return 0\ntext = input()\nprint("Count:", safe_count(text))',
       stdout: "Count: 0",
       inputs: ["abc"],
-      explanation:
-        "Follow the example in order. It reads abc. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Return a documented fallback from a safe conversion function.",
-      brief:
-        "Define safe_count(text) returning int(text) or 0 on ValueError. Read text and print Count: with the returned value. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: A conversion helper with a fallback\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "A fallback value lets both success and failure paths return a usable count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A conversion helper with a fallback\n# Write your program below.\n",
-        stdout: "Count: 0",
-        inputs: ["abc"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -738,46 +681,27 @@ export default [
     objective: "Keep asking after a ValueError without losing a valid result.",
     intro: [],
     what: "A Boolean flag can control a retry loop. Start with valid=False, set it to True only after conversion succeeds, and keep it false in the handler. The accepted value remains available after the loop finishes.",
-    task: 'Read text attempts until one converts to int. Print "Try again" for each invalid attempt, then Accepted: and the accepted integer. A valid value arrives within six attempts.',
+    goal: "Keep asking until you get a whole number.",
+    steps: [
+      "Keep reading text until it can be turned into a whole number.",
+      "Print `Try again` for each bad one.",
+      "Then print `Accepted:` and the number.",
+    ],
     starter:
       "# Keep asking after a ValueError without losing a valid result.\n# Write your solution below.\n",
-    criteria: [
-      'Read text attempts until one converts to int. Print "Try again" for each invalid attempt, then Accepted: and the accepted integer. A valid value arrives within six attempts.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A Boolean flag can control a retry loop. Start with valid=False, set it to True only after conversion succeeds, and keep it false in the handler. The accepted value remains available after the loop finishes.",
-      "Check this likely mistake: Rejected attempts must receive the retry message.",
+      "Repeat until conversion succeeds. An invalid attempt must not mark the loop as finished.",
+      "A common mistake: Rejected attempts must receive the retry message.",
+      "The key line looks like this: `while not valid:`",
     ],
     example: {
       code: 'valid = False\nwhile not valid:\n    text = input()\n    try:\n        number = int(text)\n        valid = True\n    except ValueError:\n        print("Try again")\nprint("Accepted:", number)',
       stdout: "Accepted: 7",
       inputs: ["7"],
-      explanation:
-        "Follow the example in order. It reads 7. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Keep asking after a ValueError without losing a valid result.",
-      brief:
-        'Read text attempts until one converts to int. Print "Try again" for each invalid attempt, then Accepted: and the accepted integer. A valid value arrives within six attempts. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Retry until conversion succeeds\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Repeat until conversion succeeds. An invalid attempt must not mark the loop as finished.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Retry until conversion succeeds\n# Write your program below.\n",
-        stdout: "Try again\nTry again\nAccepted: 0",
-        inputs: ["x", "y", "0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -969,46 +893,28 @@ export default [
     objective: "Separate numeric conversion from the business rule.",
     intro: [],
     what: "A number can be syntactically valid yet outside the permitted range. First convert it, then test the range before marking the attempt valid. Keep a distinct message for a conversion failure and a numeric value that violates the rule.",
-    task: 'Read attempts until an integer from 1 through 5 appears. Print "Use an integer" for bad text and "Out of range" for other integers. Finally print Accepted: and the valid value.',
+    goal: "Keep asking until a number is valid and in range.",
+    steps: [
+      "Keep reading until you get a whole number from 1 to 5.",
+      "Print `Use an integer` for text that is not a whole number.",
+      "Print `Out of range` for a whole number that is too small or too big.",
+      "Then print `Accepted:` and the number.",
+    ],
     starter:
       "# Separate numeric conversion from the business rule.\n# Write your solution below.\n",
-    criteria: [
-      'Read attempts until an integer from 1 through 5 appears. Print "Use an integer" for bad text and "Out of range" for other integers. Finally print Accepted: and the valid value.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A number can be syntactically valid yet outside the permitted range. First convert it, then test the range before marking the attempt valid. Keep a distinct message for a conversion failure and a numeric value that violates the rule.",
-      "Check this likely mistake: The accepted range includes five.",
+      "Conversion and range are separate checks with different feedback messages.",
+      "A common mistake: The accepted range includes five.",
+      "The key line looks like this: `if 1 <= number <= 5:`",
     ],
     example: {
       code: 'valid = False\nwhile not valid:\n    text = input()\n    try:\n        number = int(text)\n        if number >= 1 and number <= 5:\n            valid = True\n        else:\n            print("Out of range")\n    except ValueError:\n        print("Use an integer")\nprint("Accepted:", number)',
       stdout: "Accepted: 1",
       inputs: ["1"],
-      explanation:
-        "Follow the example in order. It reads 1. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Separate numeric conversion from the business rule.",
-      brief:
-        'Read attempts until an integer from 1 through 5 appears. Print "Use an integer" for bad text and "Out of range" for other integers. Finally print Accepted: and the valid value. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Validate type and range\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Conversion and range are separate checks with different feedback messages.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Validate type and range\n# Write your program below.\n",
-        stdout: "Out of range\nAccepted: 5",
-        inputs: ["0", "5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1205,46 +1111,27 @@ export default [
     objective: "Use a tuple to distinguish failure from a valid zero.",
     intro: [],
     what: "Returning (valid, value) separates the success signal from the data. A valid zero and a failed conversion can then be distinguished. Unpack both values and choose the display based on the Boolean flag, not on the numeric value alone.",
-    task: 'Define parse_number(text) returning (True,float(text)) or (False,0) on ValueError. Read text. Print Value: with one decimal on success, otherwise "Invalid".',
+    goal: "Return whether it worked, along with the value.",
+    steps: [
+      "Define `parse_number(text)`. Return `(True, number)` if the text is a decimal, or `(False, 0)` if not.",
+      "Read some text and call the function.",
+      "Print `Value:` and the number with one decimal, or print `Invalid`.",
+    ],
     starter:
       "# Use a tuple to distinguish failure from a valid zero.\n# Write your solution below.\n",
-    criteria: [
-      'Define parse_number(text) returning (True,float(text)) or (False,0) on ValueError. Read text. Print Value: with one decimal on success, otherwise "Invalid".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Returning (valid, value) separates the success signal from the data. A valid zero and a failed conversion can then be distinguished. Unpack both values and choose the display based on the Boolean flag, not on the numeric value alone.",
-      "Check this likely mistake: Zero is a valid number even though its truth value is false.",
+      "Return an explicit validity flag so a valid numeric zero remains distinguishable from failure.",
+      "A common mistake: Zero is a valid number even though its truth value is false.",
+      "The key line looks like this: `valid, number = parse_number(text)`",
     ],
     example: {
       code: 'def parse_number(text):\n    try:\n        return (True, float(text))\n    except ValueError:\n        return (False, 0)\nvalid, value = parse_number(input())\nif valid:\n    print(f"Value: {value:.1f}")\nelse:\n    print("Invalid")',
       stdout: "Value: 3.5",
       inputs: ["3.5"],
-      explanation:
-        "Follow the example in order. It reads 3.5. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use a tuple to distinguish failure from a valid zero.",
-      brief:
-        'Define parse_number(text) returning (True,float(text)) or (False,0) on ValueError. Read text. Print Value: with one decimal on success, otherwise "Invalid". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Return validity alongside a value\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Return an explicit validity flag so a valid numeric zero remains distinguishable from failure.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return validity alongside a value\n# Write your program below.\n",
-        stdout: "Value: 0.0",
-        inputs: ["0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1463,46 +1350,27 @@ export default [
     objective: "Handle each invalid item without losing the rest of a batch.",
     intro: [],
     what: "Place try/except inside the loop when every item must be considered independently. A rejected conversion increases a reject counter; a successful conversion contributes to the total. Do not let one bad item abort processing of the remaining values.",
-    task: "Read a comma-separated line of integer text fields. Sum the valid integers and count invalid fields. Print Total: and Rejected: on separate lines.",
+    goal: "Add up the good numbers and count the bad ones.",
+    steps: [
+      "Read one line of values separated by commas.",
+      "Add up the values that are whole numbers. Count the ones that are not.",
+      "Print `Total:` and the sum, then `Rejected:` and the count.",
+    ],
     starter:
       "# Handle each invalid item without losing the rest of a batch.\n# Write your solution below.\n",
-    criteria: [
-      "Read a comma-separated line of integer text fields. Sum the valid integers and count invalid fields. Print Total: and Rejected: on separate lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Place try/except inside the loop when every item must be considered independently. A rejected conversion increases a reject counter; a successful conversion contributes to the total. Do not let one bad item abort processing of the remaining values.",
-      "Check this likely mistake: Every rejected field must be counted.",
+      "Handle conversion for each individual field so one bad value does not discard the other values.",
+      "A common mistake: Every rejected field must be counted.",
+      "The key line looks like this: `rejected = rejected + 1`",
     ],
     example: {
       code: 'fields = input().split(",")\ntotal = 0\nrejected = 0\nfor field in fields:\n    try:\n        total += int(field)\n    except ValueError:\n        rejected += 1\nprint("Total:", total)\nprint("Rejected:", rejected)',
       stdout: "Total: 6\nRejected: 2",
       inputs: ["bad,1,no,5"],
-      explanation:
-        "Follow the example in order. It reads bad,1,no,5. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Handle each invalid item without losing the rest of a batch.",
-      brief:
-        "Read a comma-separated line of integer text fields. Sum the valid integers and count invalid fields. Print Total: and Rejected: on separate lines. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Keep valid rows and count rejects\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Handle conversion for each individual field so one bad value does not discard the other values.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep valid rows and count rejects\n# Write your program below.\n",
-        stdout: "Total: 6\nRejected: 2",
-        inputs: ["bad,1,no,5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1699,46 +1567,27 @@ export default [
     objective: "Average valid numeric fields and handle an empty accepted set.",
     intro: [],
     what: "A reliable summary tracks a numeric total, accepted count and rejected count separately. Only successful conversions increase the accepted count. If that count stays zero, display a clear no-data message instead of dividing by zero or inventing an average.",
-    task: 'Read comma-separated float fields. Print Accepted: and Rejected: counts. Then print Average: with two decimals, or "No valid data" if no field converted.',
+    goal: "Average the good numbers in a messy line.",
+    steps: [
+      "Read one line of values separated by commas. Decimals are allowed.",
+      "Print `Accepted:` and `Rejected:` with how many were numbers and how many were not.",
+      "Print `Average:` with two decimals, or `No valid data` if nothing was a number.",
+    ],
     starter:
       "# Average valid numeric fields and handle an empty accepted set.\n# Write your solution below.\n",
-    criteria: [
-      'Read comma-separated float fields. Print Accepted: and Rejected: counts. Then print Average: with two decimals, or "No valid data" if no field converted.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A reliable summary tracks a numeric total, accepted count and rejected count separately. Only successful conversions increase the accepted count. If that count stays zero, display a clear no-data message instead of dividing by zero or inventing an average.",
-      "Check this likely mistake: Rejected fields do not belong in the average denominator.",
+      "Count successes and failures separately and avoid dividing when no value was accepted.",
+      "A common mistake: Rejected fields do not belong in the average denominator.",
+      "The key line looks like this: `if accepted == 0:`",
     ],
     example: {
       code: 'fields = input().split(",")\ntotal = 0\naccepted = 0\nrejected = 0\nfor field in fields:\n    try:\n        total += float(field)\n        accepted += 1\n    except ValueError:\n        rejected += 1\nprint("Accepted:", accepted)\nprint("Rejected:", rejected)\nif accepted == 0:\n    print("No valid data")\nelse:\n    print(f"Average: {total / accepted:.2f}")',
       stdout: "Accepted: 0\nRejected: 2\nNo valid data",
       inputs: ["x,y"],
-      explanation:
-        "Follow the example in order. It reads x,y. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Average valid numeric fields and handle an empty accepted set.",
-      brief:
-        'Read comma-separated float fields. Print Accepted: and Rejected: counts. Then print Average: with two decimals, or "No valid data" if no field converted. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Checkpoint: a reliable average\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Count successes and failures separately and avoid dividing when no value was accepted.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a reliable average\n# Write your program below.\n",
-        stdout: "Accepted: 3\nRejected: 1\nAverage: 4.00",
-        inputs: ["2,4,bad,6"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

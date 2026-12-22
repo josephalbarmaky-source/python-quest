@@ -3,17 +3,19 @@ import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
+  HighlightStyle,
   bracketMatching,
-  defaultHighlightStyle,
   indentUnit,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { python } from "@codemirror/lang-python";
+import { tags } from "@lezer/highlight";
 import {
   EditorView,
   drawSelection,
   lineNumbers,
   highlightActiveLine,
+  highlightActiveLineGutter,
   keymap,
 } from "@codemirror/view";
 import { CSP_NONCE } from "../app/security.js";
@@ -21,30 +23,88 @@ import { createEditorKeymap } from "./keymap.js";
 
 const editorTheme = EditorView.theme({
   "&": {
-    minHeight: "260px",
-    border: "1px solid var(--editor-border)",
-    backgroundColor: "var(--editor-surface)",
-    color: "var(--editor-content)",
+    height: "100%",
+    backgroundColor: "var(--editor)",
+    color: "var(--editor-text)",
+    fontSize: "var(--code-size)",
   },
-  ".cm-content": {
-    fontFamily: '"IBM Plex Mono", monospace',
-    padding: "12px 0",
-  },
-  ".cm-content span": {
-    color: "var(--editor-syntax)",
-  },
+  "&.cm-focused": { outline: "none" },
+  ".cm-scroller": { fontFamily: "var(--font-code)", lineHeight: "1.5" },
+  ".cm-content": { padding: "8px 0", caretColor: "var(--editor-cursor)" },
   ".cm-gutters": {
-    borderRight: "1px solid var(--editor-border)",
-    backgroundColor: "var(--editor-gutter)",
-    color: "var(--editor-gutter-text)",
+    border: "none",
+    backgroundColor: "var(--editor)",
+    color: "var(--editor-line-number)",
   },
-  ".cm-activeLine": { backgroundColor: "var(--editor-active-line)" },
-  ".cm-cursor": { borderLeftColor: "var(--editor-cursor)" },
+  ".cm-lineNumbers .cm-gutterElement": {
+    minWidth: "42px",
+    padding: "0 14px 0 8px",
+  },
+  ".cm-activeLineGutter": {
+    backgroundColor: "transparent",
+    color: "var(--editor-text)",
+  },
+  ".cm-activeLine": {
+    backgroundColor: "transparent",
+    boxShadow: "inset 0 0 0 1px var(--editor-line)",
+  },
+  ".cm-cursor": {
+    borderLeftColor: "var(--editor-cursor)",
+    borderLeftWidth: "2px",
+  },
+  "&.cm-focused .cm-matchingBracket": {
+    backgroundColor: "transparent",
+    outline: "1px solid var(--editor-line-number)",
+  },
   ".cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground":
-    {
-      backgroundColor: "var(--editor-selection)",
-    },
+    { backgroundColor: "var(--editor-selection)" },
+  ".cm-panels": {
+    backgroundColor: "var(--chrome)",
+    color: "var(--text)",
+    borderColor: "var(--border)",
+  },
 });
+
+// The token groups VS Code's Dark+ and Light+ themes colour in Python.
+const syntaxColors = HighlightStyle.define([
+  {
+    tag: [tags.controlKeyword, tags.moduleKeyword, tags.operatorKeyword],
+    color: "var(--syntax-control)",
+  },
+  {
+    tag: [
+      tags.definitionKeyword,
+      tags.keyword,
+      tags.bool,
+      tags.null,
+      tags.self,
+      tags.special(tags.brace),
+    ],
+    color: "var(--syntax-keyword)",
+  },
+  {
+    tag: [tags.string, tags.special(tags.string)],
+    color: "var(--syntax-string)",
+  },
+  { tag: tags.number, color: "var(--syntax-number)" },
+  { tag: tags.comment, color: "var(--syntax-comment)" },
+  {
+    tag: [
+      tags.function(tags.variableName),
+      tags.function(tags.definition(tags.variableName)),
+      tags.function(tags.propertyName),
+    ],
+    color: "var(--syntax-function)",
+  },
+  {
+    tag: [tags.className, tags.definition(tags.className)],
+    color: "var(--syntax-class)",
+  },
+  {
+    tag: [tags.variableName, tags.propertyName],
+    color: "var(--syntax-variable)",
+  },
+]);
 
 export function createEditor(
   parent,
@@ -111,8 +171,9 @@ export function createEditor(
       indentUnit.of("    "),
       closeBrackets(),
       bracketMatching(),
-      syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+      syntaxHighlighting(syntaxColors),
       highlightActiveLine(),
+      highlightActiveLineGutter(),
       editorTheme,
       EditorView.cspNonce.of(CSP_NONCE),
       EditorView.contentAttributes.of({

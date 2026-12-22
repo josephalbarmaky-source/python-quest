@@ -7,45 +7,27 @@ export default [
     objective: "Import math and call its sqrt function.",
     intro: ["C_IMPORT_MODULE", "C_MATH_SQRT"],
     what: "import math makes the module available under the name math. The dot selects a function from that module. math.sqrt(value) returns a square root; inputs here are nonnegative. Compare this explicit library operation with the earlier **0.5 formula.",
-    task: "Read a nonnegative float. Import math, calculate math.sqrt(value), and print Root: with three decimal places.",
+    goal: "Use Python's own square root tool.",
+    steps: [
+      "Import `math`.",
+      "Read a decimal and find its square root with `math.sqrt`.",
+      "Print `Root:` and the result with three decimals.",
+    ],
     starter:
       "# Import math and call its sqrt function.\n# Write your solution below.\n",
-    criteria: [
-      "Read a nonnegative float. Import math, calculate math.sqrt(value), and print Root: with three decimal places.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "import math makes the module available under the name math. The dot selects a function from that module. math.sqrt(value) returns a square root; inputs here are nonnegative. Compare this explicit library operation with the earlier **0.5 formula.",
-      "Check this likely mistake: A square root reverses squaring; it does not square again.",
+      "Import the module before using its square-root operation, then format the returned number.",
+      "A common mistake: A square root reverses squaring; it does not square again.",
+      "The key line looks like this: `root = math.sqrt(value)`",
     ],
     example: {
       code: 'import math\nvalue = float(input())\nroot = math.sqrt(value)\nprint(f"Root: {root:.3f}")',
       stdout: "Root: 1.414",
       inputs: ["2"],
-      explanation:
-        "Follow the example in order. It reads 2. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Import math and call its sqrt function.",
-      brief:
-        "Read a nonnegative float. Import math, calculate math.sqrt(value), and print Root: with three decimal places. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Use a library square root\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Import the module before using its square-root operation, then format the returned number.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Use a library square root\n# Write your program below.\n",
-        stdout: "Root: 9.000",
-        inputs: ["81"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -244,46 +226,27 @@ export default [
     objective: "Use math.ceil when partial capacity requires another unit.",
     intro: ["C_MATH_CEIL"],
     what: "Ordinary rounding and rounding up solve different problems. If containers hold a fixed capacity, any fractional remainder needs a whole additional container. Divide the amount by capacity and pass that ratio to math.ceil, which returns the smallest integer at least as large.",
-    task: "Read positive floats amount and capacity. Print Containers: and math.ceil(amount/capacity).",
+    goal: "Work out how many boxes you need.",
+    steps: [
+      "Read the amount, then how much one box holds (decimals).",
+      "Divide, then round up to a whole box with `math.ceil`.",
+      "Print `Containers:` and the number.",
+    ],
     starter:
       "# Use math.ceil when partial capacity requires another unit.\n# Write your solution below.\n",
-    criteria: [
-      "Read positive floats amount and capacity. Print Containers: and math.ceil(amount/capacity).",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Ordinary rounding and rounding up solve different problems. If containers hold a fixed capacity, any fractional remainder needs a whole additional container. Divide the amount by capacity and pass that ratio to math.ceil, which returns the smallest integer at least as large.",
-      "Check this likely mistake: Truncation misses a partly filled final container.",
+      "A partially filled final container still counts as one whole container.",
+      "A common mistake: Truncation misses a partly filled final container.",
+      "The key line looks like this: `boxes = math.ceil(amount / capacity)`",
     ],
     example: {
       code: 'import math\namount = float(input())\ncapacity = float(input())\ncontainers = math.ceil(amount / capacity)\nprint("Containers:", containers)',
       stdout: "Containers: 2",
       inputs: ["20", "10"],
-      explanation:
-        "Follow the example in order. It reads 20, 10. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use math.ceil when partial capacity requires another unit.",
-      brief:
-        "Read positive floats amount and capacity. Print Containers: and math.ceil(amount/capacity). Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Round up to whole containers\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "A partially filled final container still counts as one whole container.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Round up to whole containers\n# Write your program below.\n",
-        stdout: "Containers: 1",
-        inputs: ["1", "5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -483,45 +446,31 @@ export default [
     objective: "Seed a random generator and draw bounded integers.",
     intro: ["C_RANDOM_SEED", "C_RANDOM_RANDINT"],
     what: "A pseudo-random generator produces a repeatable sequence when given the same seed. random.randint(a,b) includes both endpoints. Seed once before drawing the sequence; reseeding inside the loop would restart it for every draw.",
-    task: "Import random, seed with 7, and print three random.randint(1,6) results on separate lines using a loop. This is a reproducible dice experiment.",
+    goal: "Roll a dice three times.",
+    steps: [
+      "Import `random` and call `random.seed(7)` once, so the rolls are the same every time.",
+      "Print three rolls from `random.randint(1, 6)`, one per line.",
+    ],
     starter:
       "# Seed a random generator and draw bounded integers.\n# Write your solution below.\n",
-    criteria: [
-      "Import random, seed with 7, and print three random.randint(1,6) results on separate lines using a loop. This is a reproducible dice experiment.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A pseudo-random generator produces a repeatable sequence when given the same seed. random.randint(a,b) includes both endpoints. Seed once before drawing the sequence; reseeding inside the loop would restart it for every draw.",
-      "Check this likely mistake: The requested experiment draws across all six possible faces.",
+      "Set the seed once before the loop, not again on every roll.",
+      "A common mistake: The requested experiment draws across all six possible faces.",
+      "The key line looks like this: `print(random.randint(1, 6))`",
     ],
     example: {
       code: "import random\nrandom.seed(11)\nfor index in range(3):\n    print(random.randint(1, 6))",
       stdout: "4\n5\n4",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Seed a random generator and draw bounded integers.",
-      brief:
-        "Import random and set its seed to 13. Use a loop to display three random whole numbers from 1 through 6 inclusive, one per line. The seed makes this dice experiment repeatable. Write the program yourself, then run it with the practice sample below.",
+      goal: "Roll a dice three times.",
+      steps: [
+        "Import `random` and call `random.seed(13)` once, so the rolls are the same every time.",
+        "Print three rolls from `random.randint(1, 6)`, one per line.",
+      ],
       starter:
         "# Practice: A repeatable random experiment\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Set the seed once before the loop, not again on every roll.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A repeatable random experiment\n# Write your program below.\n",
-        stdout: "3\n3\n6",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -684,45 +633,33 @@ export default [
     objective: "Use a selective import for statistics.mean.",
     intro: ["C_IMPORT_FROM_MEAN"],
     what: "from statistics import mean binds just the named function locally. Call mean(values) without a module prefix. It computes the arithmetic mean of a nonempty numeric collection. The input contract still matters: an empty list needs a deliberate guard.",
-    task: "Import mean from statistics. Use readings=[2,5,8,9] and print Mean: with two decimals using the imported function.",
+    goal: "Use Python's own average tool.",
+    steps: [
+      "Import `mean` from `statistics`.",
+      "Make a list of `2`, `5`, `8` and `9`.",
+      "Print `Mean:` and its average with two decimals.",
+    ],
     starter:
       "# Use a selective import for statistics.mean.\n# Write your solution below.\n",
-    criteria: [
-      "Import mean from statistics. Use readings=[2,5,8,9] and print Mean: with two decimals using the imported function.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "from statistics import mean binds just the named function locally. Call mean(values) without a module prefix. It computes the arithmetic mean of a nonempty numeric collection. The input contract still matters: an empty list needs a deliberate guard.",
-      "Check this likely mistake: Count and mean measure different properties of the collection.",
+      "Import the named function and pass it the complete list of readings.",
+      "A common mistake: Count and mean measure different properties of the collection.",
+      "The key line looks like this: `from statistics import mean`",
     ],
     example: {
       code: 'from statistics import mean\nreadings = [3, 6, 12]\nprint(f"Mean: {mean(readings):.2f}")',
       stdout: "Mean: 7.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a selective import for statistics.mean.",
-      brief:
-        "Import mean from statistics. Calculate the mean of a list containing 4 and 8 with that function. Display Mean: followed by the result with two decimals. Write the program yourself, then run it with the practice sample below.",
+      goal: "Use Python's own average tool.",
+      steps: [
+        "Import `mean` from `statistics`.",
+        "Make a list of `4` and `8`.",
+        "Print `Mean:` and its average with two decimals.",
+      ],
       starter:
         "# Practice: Import one useful function\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Import the named function and pass it the complete list of readings.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Import one useful function\n# Write your program below.\n",
-        stdout: "Mean: 6.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -882,45 +819,27 @@ export default [
     objective: "Use an import alias consistently.",
     intro: ["C_IMPORT_ALIAS"],
     what: "The as keyword chooses a local name for an imported function. An alias can make the role clearer in a program, but calls must use that local name. The original function behaviour is unchanged; only its name in this file differs.",
-    task: "Import mean from statistics as average. Read three floats into a list and print Average: with one decimal using average(values).",
+    goal: "Import a tool under a name you choose.",
+    steps: [
+      "Import `mean` from `statistics` and call it `average`.",
+      "Read three decimals into a list.",
+      "Print `Average:` and the result with one decimal.",
+    ],
     starter:
       "# Use an import alias consistently.\n# Write your solution below.\n",
-    criteria: [
-      "Import mean from statistics as average. Read three floats into a list and print Average: with one decimal using average(values).",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The as keyword chooses a local name for an imported function. An alias can make the role clearer in a program, but calls must use that local name. The original function behaviour is unchanged; only its name in this file differs.",
-      "Check this likely mistake: The alias refers to the mean calculation, not the list length.",
+      "Use the chosen import alias consistently when calling the function.",
+      "A common mistake: The alias refers to the mean calculation, not the list length.",
+      "The key line looks like this: `from statistics import mean as average`",
     ],
     example: {
       code: 'from statistics import mean as average\nvalues = []\nfor index in range(3):\n    values.append(float(input()))\nprint(f"Average: {average(values):.1f}")',
       stdout: "Average: 1.0",
       inputs: ["1", "1", "1"],
-      explanation:
-        "Follow the example in order. It reads 1, 1, 1. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use an import alias consistently.",
-      brief:
-        "Import mean from statistics as average. Read three floats into a list and print Average: with one decimal using average(values). Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Give an import a clear local name\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Use the chosen import alias consistently when calling the function.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Give an import a clear local name\n# Write your program below.\n",
-        stdout: "Average: 20.0",
-        inputs: ["10", "20", "30"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1131,46 +1050,33 @@ export default [
     objective: "Combine mean and ceiling in a reusable planning function.",
     intro: [],
     what: "Use the mean to estimate a typical daily demand and ceiling to buy a sufficient whole number of packs. Keep the supplied pack size positive. A function can combine imported tools while leaving the choice of input and formatting to the caller.",
-    task: "Define packs_needed(readings, pack_size), returning ceil(mean(readings)*3/pack_size). Use readings=[4,6,8], pack_size=5 and print Packs: with the returned integer.",
+    goal: "Work out how many packs to buy for three days.",
+    steps: [
+      "Define `packs_needed(readings, pack_size)`: average the readings, multiply by 3, divide by the pack size and round up.",
+      "Call it with `[4, 6, 8]` and a pack size of `5`.",
+      "Print `Packs:` and the answer.",
+    ],
     starter:
       "# Combine mean and ceiling in a reusable planning function.\n# Write your solution below.\n",
-    criteria: [
-      "Define packs_needed(readings, pack_size), returning ceil(mean(readings)*3/pack_size). Use readings=[4,6,8], pack_size=5 and print Packs: with the returned integer.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Use the mean to estimate a typical daily demand and ceiling to buy a sufficient whole number of packs. Keep the supplied pack size positive. A function can combine imported tools while leaving the choice of input and formatting to the caller.",
-      "Check this likely mistake: The plan covers three days of typical demand.",
+      "Convert typical daily demand into three days of demand before calculating and rounding the pack count.",
+      "A common mistake: The plan covers three days of typical demand.",
+      "The key line looks like this: `return math.ceil(mean(readings) * 3 / pack_size)`",
     ],
     example: {
       code: 'import math\nfrom statistics import mean\ndef packs_needed(readings, pack_size):\n    return math.ceil(mean(readings) * 3 / pack_size)\nprint("Packs:", packs_needed([2, 3, 4], 4))',
       stdout: "Packs: 3",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Combine mean and ceiling in a reusable planning function.",
-      brief:
-        "Define packs_needed(readings, pack_size). Use the mean reading as one day’s demand, plan for three days, and round the number of packs upward. Use readings [5, 7, 9] and a pack size of 6. Display Packs: with the returned whole number. Write the program yourself, then run it with the practice sample below.",
+      goal: "Work out how many packs to buy for three days.",
+      steps: [
+        "Define `packs_needed(readings, pack_size)`: average the readings, multiply by 3, divide by the pack size and round up.",
+        "Call it with `[5, 7, 9]` and a pack size of `6`.",
+        "Print `Packs:` and the answer.",
+      ],
       starter:
         "# Practice: Checkpoint: plan from measurements\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Convert typical daily demand into three days of demand before calculating and rounding the pack count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: plan from measurements\n# Write your program below.\n",
-        stdout: "Packs: 4",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

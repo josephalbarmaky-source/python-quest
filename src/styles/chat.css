@@ -1,0 +1,134 @@
+.chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+  background: var(--chrome);
+}
+.chat-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  height: 36px;
+  padding: 0 0.4rem 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.chat-model {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--muted);
+  background: none;
+}
+.chat-model:hover {
+  background: var(--hover);
+}
+.chat-model span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-header .panel-title {
+  margin-right: auto;
+}
+.chat-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0.8rem 0.9rem;
+  overflow: auto;
+}
+.chat-log,
+.chat-setup {
+  display: grid;
+  gap: 0.7rem;
+}
+.chat-setup h3 {
+  color: var(--text-strong);
+  font-size: 1.07rem;
+  font-weight: 600;
+}
+.chat-setup label {
+  display: grid;
+  gap: 0.2rem;
+}
+.chat-guide {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+}
+.chat-guide code {
+  padding: 0.35rem 0.5rem;
+  user-select: all;
+}
+.chat-problem {
+  padding: 0.5rem 0.6rem;
+  border-left: 3px solid var(--error);
+  background: var(--error-surface);
+}
+.chat-setup-actions,
+.chat-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chat-quick button {
+  text-align: left;
+  white-space: normal;
+}
+.chat-empty {
+  color: var(--muted);
+}
+.chat-author {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.chat-message.is-user .chat-text {
+  padding: 0.4rem 0.6rem;
+  border-radius: 6px;
+  background: var(--field);
+}
+.chat-message.is-failed .chat-text {
+  color: var(--error);
+}
+.chat-text {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.chat-text pre {
+  max-width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--editor);
+  overflow-x: auto;
+  white-space: pre;
+}
+.chat-waiting {
+  color: var(--muted);
+}
+.chat-composer {
+  position: relative;
+  flex: none;
+  padding: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+.chat-composer textarea {
+  display: block;
+  width: 100%;
+  padding-right: 2.4rem;
+  border-radius: 4px;
+}
+.chat-send {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+}

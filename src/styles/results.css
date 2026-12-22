@@ -1,0 +1,120 @@
+.result-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--border);
+  background: var(--chrome);
+}
+.feedback-host:empty {
+  display: none;
+}
+.feedback-host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 42px;
+  padding: 0.35rem 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+.feedback-host[data-status="passed"] {
+  background: var(--success-surface);
+}
+.feedback-host[data-status="passed"] > .icon {
+  color: var(--success);
+}
+.feedback-host[data-status="failed"] {
+  background: var(--error-surface);
+}
+.feedback-host[data-status="failed"] > .icon {
+  color: var(--error);
+}
+.feedback-copy {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  min-width: 0;
+  line-height: 1.35;
+}
+.feedback-copy strong {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.feedback-actions {
+  display: flex;
+  flex: none;
+  gap: 0.4rem;
+}
+.result-columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.result-column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.5rem 0.9rem;
+  overflow: auto;
+}
+.result-column + .result-column {
+  border-left: 1px solid var(--border);
+}
+.input-column {
+  flex: 0.7 1 0;
+}
+.result-heading {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+}
+.result-title {
+  color: var(--text-strong);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.result-help,
+.result-heading .text-link,
+.result-file {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.result-heading .text-link {
+  color: var(--link);
+}
+.result-text {
+  color: var(--editor-text);
+  font-size: var(--code-size);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.result-empty,
+.result-prompts {
+  color: var(--muted);
+}
+.result-prompts {
+  font-family: var(--font-code);
+  white-space: pre-wrap;
+}
+.result-error {
+  color: var(--error);
+  font-size: 0.93rem;
+}
+.is-different {
+  border-bottom: 1px dashed var(--error);
+  color: var(--error);
+}
+.program-input {
+  flex: 1;
+  min-height: 48px;
+  font-family: var(--font-code);
+  font-size: var(--code-size);
+  line-height: 1.5;
+}

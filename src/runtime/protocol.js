@@ -318,12 +318,38 @@ function assertGradingResult(grading, path) {
   assertOptionalString(grading.feedbackKey, `${path}.feedbackKey`);
 }
 
+function assertCheck(check, path) {
+  assertPlainRecord(check, path);
+  assertExactKeys(
+    check,
+    ["hidden", "inputs", "path", "expected", "actual", "error"],
+    [],
+    path,
+  );
+  assertBoolean(check.hidden, `${path}.hidden`);
+  if (
+    !Array.isArray(check.inputs) ||
+    check.inputs.some((value) => typeof value !== "string")
+  ) {
+    fail("must be an array of strings", `${path}.inputs`);
+  }
+  assertOptionalString(check.path, `${path}.path`);
+  assertOptionalString(check.expected, `${path}.expected`);
+  assertOptionalString(check.actual, `${path}.actual`);
+  if (check.error !== null) {
+    assertPlainRecord(check.error, `${path}.error`);
+    assertExactKeys(check.error, ["type", "message"], [], `${path}.error`);
+    assertString(check.error.type, `${path}.error.type`, { empty: false });
+    assertString(check.error.message, `${path}.error.message`);
+  }
+}
+
 function assertRunnerResult(result, outerRequestId) {
   assertPlainRecord(result, "message.result");
   assertExactKeys(
     result,
     ["requestId", "status", "visible", "grading"],
-    ["previewed"],
+    ["previewed", "check"],
     "message.result",
   );
   assertRequestId(result.requestId, "message.result.requestId");
@@ -340,6 +366,9 @@ function assertRunnerResult(result, outerRequestId) {
   assertGradingResult(result.grading, "message.result.grading");
   if (Object.prototype.hasOwnProperty.call(result, "previewed")) {
     assertBoolean(result.previewed, "message.result.previewed");
+  }
+  if (Object.prototype.hasOwnProperty.call(result, "check")) {
+    assertCheck(result.check, "message.result.check");
   }
 }
 

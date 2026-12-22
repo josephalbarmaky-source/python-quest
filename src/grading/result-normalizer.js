@@ -28,7 +28,7 @@ const RUNTIME_FAILURES = new Set([
 
 const UNAVAILABLE_MESSAGE = "Python engine is unavailable. Retry Python.";
 const VISIBLE_MISMATCH_MESSAGE =
-  "Your output does not match the visible example yet.";
+  "Your code runs, but the output is not right yet.";
 
 function protocolFailureCode(error) {
   return error?.code === "INVALID_PROTOCOL" &&
@@ -113,17 +113,36 @@ function messageFor({ category, level, levelId, result, error, failureCode }) {
     return level?.challenge?.success ?? "All checks passed.";
   }
   if (category === "visible-mismatch") {
-    return VISIBLE_MISMATCH_MESSAGE;
+    if (!result?.check?.path) return VISIBLE_MISMATCH_MESSAGE;
+    return result.check.actual === null
+      ? `Your code runs, but it did not create ${result.check.path}.`
+      : `Your code runs, but ${result.check.path} is not right yet.`;
   }
   if (category === "runtime-exception") {
     return (
+      // The harness words this one for the limit that was actually reached.
+      (errorType === "ImportError" ? result.visible.error.message : null) ??
       GENERIC_ERROR_FEEDBACK[errorType] ??
       result?.visible?.error?.message ??
       error?.message ??
       "Python stopped before this run could finish."
     );
   }
+  if (category === "unsafe" && result?.visible?.error?.message)
+    return result.visible.error.message;
   return resolveFeedback({ levelId, failureCode, errorType });
+}
+
+// The input, expected output and actual output of the test that failed.
+function failedCheck(result) {
+  const check = result?.check;
+  if (!check) return null;
+  return {
+    ...check,
+    message: check.error
+      ? (GENERIC_ERROR_FEEDBACK[check.error.type] ?? check.error.message)
+      : null,
+  };
 }
 
 function authoredDiagnostic(levelId, result, message) {
@@ -175,6 +194,8 @@ export function normalizeResult({
     expected: visibleMismatch ? visibleExpected(validation) : null,
     actual: visibleMismatch ? (result?.visible?.stdout ?? "") : null,
     failureCode,
+    check: failedCheck(result),
+    previewed: result?.previewed === true,
     visible: {
       stdout: result?.visible?.stdout ?? "",
       stderr: result?.visible?.stderr ?? "",

@@ -7,45 +7,31 @@ export default [
     objective: "Create and display one ordered list.",
     intro: ["C_LIST_LITERAL"],
     what: "Square brackets create a list. Commas separate its items, and the order is preserved. A list lets one name refer to several related values. Printing the list displays its brackets and quoted text items; printing each item separately is a later step.",
-    task: 'Store ["water", "map", "torch"] in a variable named supplies, then print the list.',
+    goal: "Make a list and print it.",
+    steps: [
+      'Store `"water"`, `"map"` and `"torch"` in a list called `supplies`.',
+      "Print the list.",
+    ],
     starter:
       "# Create and display one ordered list.\n# Write your solution below.\n",
-    criteria: [
-      'Store ["water", "map", "torch"] in a variable named supplies, then print the list.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Square brackets create a list. Commas separate its items, and the order is preserved. A list lets one name refer to several related values. Printing the list displays its brackets and quoted text items; printing each item separately is a later step.",
-      "Check this likely mistake: List order is part of the requested data.",
+      "A list stores ordered text values. Store the collection before displaying it.",
+      "A common mistake: List order is part of the requested data.",
+      'The key line looks like this: `supplies = ["water", "map", "torch"]`',
     ],
     example: {
       code: 'supplies = ["rope", "food", "coat"]\nprint(supplies)',
       stdout: "['rope', 'food', 'coat']",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Create and display one ordered list.",
-      brief:
-        "Create an ordered list containing tent, food and coat as text, in that order. Store it in supplies, then display the stored list. Write the program yourself, then run it with the practice sample below.",
+      goal: "Make a list and print it.",
+      steps: [
+        'Store `"tent"`, `"food"` and `"coat"` in a list called `supplies`.',
+        "Print the list.",
+      ],
       starter:
         "# Practice: Keep values together\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "A list stores ordered text values. Store the collection before displaying it.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep values together\n# Write your program below.\n",
-        stdout: "['tent', 'food', 'coat']",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -161,44 +147,30 @@ export default [
     objective: "Use len to count the items in a list.",
     intro: ["C_LEN"],
     what: "len(items) returns the number of items, not the largest index and not the length of the text inside each item. An empty list has length zero. Keep the count derived from the collection so it changes automatically when the data changes.",
-    task: 'Create ["rope", "map", "water", "coat"]. Print Count: followed by its length using len.',
+    goal: "Count the items in a list.",
+    steps: [
+      'Make a list of `"rope"`, `"map"`, `"water"` and `"coat"`.',
+      "Print `Count:` and how many items it has.",
+    ],
     starter:
       "# Use len to count the items in a list.\n# Write your solution below.\n",
-    criteria: [
-      'Create ["rope", "map", "water", "coat"]. Print Count: followed by its length using len.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "len(items) returns the number of items, not the largest index and not the length of the text inside each item. An empty list has length zero. Keep the count derived from the collection so it changes automatically when the data changes.",
-      "Check this likely mistake: Length counts all items rather than reporting the last index.",
+      "Ask the collection for its current size instead of typing a known count into the output.",
+      "A common mistake: Length counts all items rather than reporting the last index.",
+      'The key line looks like this: `print("Count:", len(items))`',
     ],
     example: {
       code: 'items = ["food", "tent", "lamp"]\nprint("Count:", len(items))',
       stdout: "Count: 3",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use len to count the items in a list.",
-      brief:
-        "Create a list containing food and tent. Use the list’s length to display Count: followed by the number of items. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: How many items?\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Ask the collection for its current size instead of typing a known count into the output.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Count the items in a list.",
+      steps: [
+        'Make a list of `"food"` and `"tent"`.',
+        "Print `Count:` and how many items it has.",
       ],
-      example: {
-        code: "# Practice: How many items?\n# Write your program below.\n",
-        stdout: "Count: 2",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: How many items?\n# Write your program below.\n",
     },
     cases: [
       {
@@ -315,45 +287,31 @@ export default [
     objective: "Read items using zero-based indexing.",
     intro: ["C_LIST_INDEX"],
     what: "items[0] selects the first item. For a list of four values, the valid nonnegative indices are 0, 1, 2, 3. Calculate len(items)-1 when you need the final valid index without fixing a particular list length.",
-    task: 'Create ["gate", "bridge", "forest", "summit"]. Print the first and last items on separate lines using indexing.',
+    goal: "Get the first and last items of a list.",
+    steps: [
+      'Make a list of `"gate"`, `"bridge"`, `"forest"` and `"summit"`.',
+      "Print the first item, then the last item, on separate lines.",
+    ],
     starter:
       "# Read items using zero-based indexing.\n# Write your solution below.\n",
-    criteria: [
-      'Create ["gate", "bridge", "forest", "summit"]. Print the first and last items on separate lines using indexing.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "items[0] selects the first item. For a list of four values, the valid nonnegative indices are 0, 1, 2, 3. Calculate len(items)-1 when you need the final valid index without fixing a particular list length.",
-      "Check this likely mistake: Index one selects the second item, not the first.",
+      "Indexing starts at zero. Work out the last valid position from the collection’s length.",
+      "A common mistake: Index one selects the second item, not the first.",
+      "The key line looks like this: `print(route[0])`",
     ],
     example: {
       code: 'route = ["start", "river", "hill", "camp"]\nprint(route[0])\nprint(route[len(route) - 1])',
       stdout: "start\ncamp",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Read items using zero-based indexing.",
-      brief:
-        "Create a route list containing home, river, hill and camp, in that order. Use indexing to display its first and last items on separate lines. Write the program yourself, then run it with the practice sample below.",
+      goal: "Get the first and last items of a list.",
+      steps: [
+        'Make a list of `"home"`, `"river"`, `"hill"` and `"camp"`.',
+        "Print the first item, then the last item, on separate lines.",
+      ],
       starter:
         "# Practice: Pick a list position\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Indexing starts at zero. Work out the last valid position from the collection’s length.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Pick a list position\n# Write your program below.\n",
-        stdout: "home\ncamp",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -471,45 +429,33 @@ export default [
     objective: "Assign a new value to one list position.",
     intro: ["C_LIST_UPDATE"],
     what: "A subscript can appear on the left of an assignment to replace a single item. Other positions keep their existing values. The index must already exist; replacing an item does not change the list length.",
-    task: 'Create ["water", "old map", "torch"]. Replace index 1 with "new map", then print the updated list and its length on separate lines.',
+    goal: "Swap an old item in a list for a new one.",
+    steps: [
+      'Make a list of `"water"`, `"old map"` and `"torch"`.',
+      'Change the second item to `"new map"`.',
+      "Print the list, then its length.",
+    ],
     starter:
       "# Assign a new value to one list position.\n# Write your solution below.\n",
-    criteria: [
-      'Create ["water", "old map", "torch"]. Replace index 1 with "new map", then print the updated list and its length on separate lines.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A subscript can appear on the left of an assignment to replace a single item. Other positions keep their existing values. The index must already exist; replacing an item does not change the list length.",
-      "Check this likely mistake: The map is at index one; replacing index zero changes the wrong item.",
+      "Change a single indexed element; the collection should keep the same number of items.",
+      "A common mistake: The map is at index one; replacing index zero changes the wrong item.",
+      'The key line looks like this: `items[1] = "new map"`',
     ],
     example: {
       code: 'items = ["food", "small coat", "torch"]\nitems[1] = "warm coat"\nprint(items)\nprint(len(items))',
       stdout: "['food', 'warm coat', 'torch']\n3",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Assign a new value to one list position.",
-      brief:
-        "Create a list containing rope, small coat and torch. Replace its second item with warm coat. Display the updated list, then its length on the next line. Write the program yourself, then run it with the practice sample below.",
+      goal: "Swap an old item in a list for a new one.",
+      steps: [
+        'Make a list of `"rope"`, `"small coat"` and `"torch"`.',
+        'Change the second item to `"warm coat"`.',
+        "Print the list, then its length.",
+      ],
       starter:
         "# Practice: Replace an item in place\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Change a single indexed element; the collection should keep the same number of items.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Replace an item in place\n# Write your program below.\n",
-        stdout: "['rope', 'warm coat', 'torch']\n3",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -633,45 +579,26 @@ export default [
     objective: "Append one new item without replacing existing data.",
     intro: ["C_LIST_APPEND"],
     what: "items.append(value) adds value after the current last item and changes the existing list. It does not return the updated list. Call append as a statement, then print the list separately. The length increases by one.",
-    task: 'Create ["map", "water"]. Read one text item, append it, then print the list and its new length on separate lines.',
+    goal: "Add an item to the end of a list.",
+    steps: [
+      'Make a list of `"map"` and `"water"`.',
+      "Read one item and add it to the end.",
+      "Print the list, then its length.",
+    ],
     starter:
       "# Append one new item without replacing existing data.\n# Write your solution below.\n",
-    criteria: [
-      'Create ["map", "water"]. Read one text item, append it, then print the list and its new length on separate lines.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "items.append(value) adds value after the current last item and changes the existing list. It does not return the updated list. Call append as a statement, then print the list separately. The length increases by one.",
-      "Check this likely mistake: Quote marks would append the word item instead of the entered value.",
+      "Read the new item before appending it, then inspect the changed collection.",
+      "A common mistake: Quote marks would append the word item instead of the entered value.",
+      "The key line looks like this: `items.append(new_item)`",
     ],
     example: {
       code: 'items = ["map", "water"]\nitem = input()\nitems.append(item)\nprint(items)\nprint(len(items))',
       stdout: "['map', 'water', 'rope']\n3",
       inputs: ["rope"],
-      explanation:
-        "Follow the example in order. It reads rope. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Append one new item without replacing existing data.",
-      brief:
-        'Create ["map", "water"]. Read one text item, append it, then print the list and its new length on separate lines. Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Add to the end\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Read the new item before appending it, then inspect the changed collection.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Add to the end\n# Write your program below.\n",
-        stdout: "['map', 'water', 'coat']\n3",
-        inputs: ["coat"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -840,45 +767,33 @@ export default [
     objective: "Loop directly over list values.",
     intro: ["F_LIST_ITERATION"],
     what: "for item in items assigns each list value to item in turn. This avoids indexing when you only need the values. The original ordering remains intact. Put the display inside the loop and the summary outside it.",
-    task: 'Create ["north", "east", "camp"]. Print each item on a separate line, then print Stops: and the list length.',
+    goal: "Go through a list one item at a time.",
+    steps: [
+      'Make a list of `"north"`, `"east"` and `"camp"`.',
+      "Print each item on its own line with a loop.",
+      "Print `Stops:` and how many there are.",
+    ],
     starter:
       "# Loop directly over list values.\n# Write your solution below.\n",
-    criteria: [
-      'Create ["north", "east", "camp"]. Print each item on a separate line, then print Stops: and the list length.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "for item in items assigns each list value to item in turn. This avoids indexing when you only need the values. The original ordering remains intact. Put the display inside the loop and the summary outside it.",
-      "Check this likely mistake: Inside the loop, display the current item rather than the entire list.",
+      "Inside the loop, display the current stop. The summary belongs after iteration finishes.",
+      "A common mistake: Inside the loop, display the current item rather than the entire list.",
+      "The key line looks like this: `for stop in stops:`",
     ],
     example: {
       code: 'route = ["gate", "bridge", "hill"]\nfor stop in route:\n    print(stop)\nprint("Stops:", len(route))',
       stdout: "gate\nbridge\nhill\nStops: 3",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Loop directly over list values.",
-      brief:
-        "Create a route list containing gate, bridge and lake. Use a loop to display each stop on a separate line. Finish with Stops: followed by the list length. Write the program yourself, then run it with the practice sample below.",
+      goal: "Go through a list one item at a time.",
+      steps: [
+        'Make a list of `"gate"`, `"bridge"` and `"lake"`.',
+        "Print each item on its own line with a loop.",
+        "Print `Stops:` and how many there are.",
+      ],
       starter:
         "# Practice: Visit the actual items\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Inside the loop, display the current stop. The summary belongs after iteration finishes.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Visit the actual items\n# Write your program below.\n",
-        stdout: "gate\nbridge\nlake\nStops: 3",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1009,45 +924,33 @@ export default [
     objective: "Add list values with an accumulator.",
     intro: [],
     what: "An accumulator works with a list just as it works with a range. Initialise total once, then add each item in the iteration. Derive the count with len so the summary stays tied to the actual data.",
-    task: "Use readings=[4,7,3,6]. Print Total: and their sum, then Average: with two decimals. Calculate the average from total and len(readings).",
+    goal: "Find the total and average of a list of numbers.",
+    steps: [
+      "Make a list of `4`, `7`, `3` and `6`.",
+      "Add up the numbers with a loop and print `Total:` and the sum.",
+      "Print `Average:` and the average with two decimals.",
+    ],
     starter:
       "# Add list values with an accumulator.\n# Write your solution below.\n",
-    criteria: [
-      "Use readings=[4,7,3,6]. Print Total: and their sum, then Average: with two decimals. Calculate the average from total and len(readings).",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An accumulator works with a list just as it works with a range. Initialise total once, then add each item in the iteration. Derive the count with len so the summary stays tied to the actual data.",
-      "Check this likely mistake: Assigning the latest reading loses the running sum.",
+      "Start a total before the loop and update it once per reading. Calculate the average afterwards.",
+      "A common mistake: Assigning the latest reading loses the running sum.",
+      "The key line looks like this: `total = total + reading`",
     ],
     example: {
       code: 'readings = [2, 8, 5]\ntotal = 0\nfor reading in readings:\n    total += reading\nprint("Total:", total)\nprint(f"Average: {total / len(readings):.2f}")',
       stdout: "Total: 15\nAverage: 5.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Add list values with an accumulator.",
-      brief:
-        "Use readings of 10 and 6 in a list. Accumulate their sum with a loop and display Total:. Calculate the average from that sum and the list length, then display Average: with two decimal places. Write the program yourself, then run it with the practice sample below.",
+      goal: "Find the total and average of a list of numbers.",
+      steps: [
+        "Make a list of `10` and `6`.",
+        "Add up the numbers with a loop and print `Total:` and the sum.",
+        "Print `Average:` and the average with two decimals.",
+      ],
       starter:
         "# Practice: Summarise numeric items\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Start a total before the loop and update it once per reading. Calculate the average afterwards.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Summarise numeric items\n# Write your program below.\n",
-        stdout: "Total: 16\nAverage: 8.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1178,45 +1081,33 @@ export default [
     objective: "Append selected values into a new list.",
     intro: [],
     what: "Begin with an empty result list. Visit every original value, test the selection rule, and append only the values that pass. Leave the original list intact so you can compare input and output. The result preserves encounter order.",
-    task: "From values=[3,8,1,10,5], build a new list containing values at least 5. Print the new list, then print the original list.",
+    goal: "Copy only the bigger numbers into a new list.",
+    steps: [
+      "Make a list of `3`, `8`, `1`, `10` and `5`.",
+      "Build a new list with only the numbers that are 5 or more.",
+      "Print the new list, then the original list.",
+    ],
     starter:
       "# Append selected values into a new list.\n# Write your solution below.\n",
-    criteria: [
-      "From values=[3,8,1,10,5], build a new list containing values at least 5. Print the new list, then print the original list.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Begin with an empty result list. Visit every original value, test the selection rule, and append only the values that pass. Leave the original list intact so you can compare input and output. The result preserves encounter order.",
-      "Check this likely mistake: The filter includes the boundary value five.",
+      "Create a new result list so selecting items does not overwrite the original data.",
+      "A common mistake: The filter includes the boundary value five.",
+      "The key line looks like this: `large.append(value)`",
     ],
     example: {
       code: "values = [2, 6, 9, 4]\nselected = []\nfor value in values:\n    if value >= 5:\n        selected.append(value)\nprint(selected)\nprint(values)",
       stdout: "[6, 9]\n[2, 6, 9, 4]",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Append selected values into a new list.",
-      brief:
-        "Begin with the list [5, 1, 7]. Build a separate list containing only values at least 5. Display the filtered list, then the unchanged original list. Write the program yourself, then run it with the practice sample below.",
+      goal: "Copy only the bigger numbers into a new list.",
+      steps: [
+        "Make a list of `5`, `1` and `7`.",
+        "Build a new list with only the numbers that are 5 or more.",
+        "Print the new list, then the original list.",
+      ],
       starter:
         "# Practice: Build a filtered list\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Create a new result list so selecting items does not overwrite the original data.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Build a filtered list\n# Write your program below.\n",
-        stdout: "[5, 7]\n[5, 1, 7]",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1347,45 +1238,27 @@ export default [
     objective: "Use a Boolean flag across a complete search.",
     intro: [],
     what: "Set found=False before searching. When a matching item appears, set found=True and keep it true. Do not reset it on later nonmatching items. This pattern records whether any item matched even without an early exit.",
-    task: 'Search ["rope", "map", "water"] for one entered text value using a loop and a Boolean flag. Print Found: followed by True or False.',
+    goal: "Check whether an item is in a list.",
+    steps: [
+      'Make a list of `"rope"`, `"map"` and `"water"`.',
+      "Read one item and look for it in the list.",
+      "Print `Found:` and `True` or `False`.",
+    ],
     starter:
       "# Use a Boolean flag across a complete search.\n# Write your solution below.\n",
-    criteria: [
-      'Search ["rope", "map", "water"] for one entered text value using a loop and a Boolean flag. Print Found: followed by True or False.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Set found=False before searching. When a matching item appears, set found=True and keep it true. Do not reset it on later nonmatching items. This pattern records whether any item matched even without an early exit.",
-      "Check this likely mistake: A successful comparison must record that a match was found.",
+      "Start with no match found; once a matching item appears, retain that knowledge.",
+      "A common mistake: A successful comparison must record that a match was found.",
+      "The key line looks like this: `found = True`",
     ],
     example: {
       code: 'items = ["rope", "map", "water"]\ntarget = input()\nfound = False\nfor item in items:\n    if item == target:\n        found = True\nprint("Found:", found)',
       stdout: "Found: True",
       inputs: ["rope"],
-      explanation:
-        "Follow the example in order. It reads rope. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a Boolean flag across a complete search.",
-      brief:
-        'Search ["rope", "map", "water"] for one entered text value using a loop and a Boolean flag. Print Found: followed by True or False. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Remember whether an item was found\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Start with no match found; once a matching item appears, retain that knowledge.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Remember whether an item was found\n# Write your program below.\n",
-        stdout: "Found: True",
-        inputs: ["map"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1555,46 +1428,27 @@ export default [
     objective: "Create a list from input and report its ordered contents.",
     intro: [],
     what: "A list can collect a bounded number of input lines before they are displayed. Read count first, append each item, then use a separate loop for the report. Separating collection from reporting makes both phases easier to check.",
-    task: "Read count from 1 to 5, then that many item names. Store them in a list. Print Packed: count, then every item on its own line in input order.",
+    goal: "Read a packing list and print it back.",
+    steps: [
+      "Read how many items there are (a whole number), then read each item.",
+      "Print `Packed:` and the number of items.",
+      "Print each item on its own line, in the same order.",
+    ],
     starter:
       "# Create a list from input and report its ordered contents.\n# Write your solution below.\n",
-    criteria: [
-      "Read count from 1 to 5, then that many item names. Store them in a list. Print Packed: count, then every item on its own line in input order.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A list can collect a bounded number of input lines before they are displayed. Read count first, append each item, then use a separate loop for the report. Separating collection from reporting makes both phases easier to check.",
-      "Check this likely mistake: Every entered item must be collected before the report.",
+      "First collect the requested number of entries, then report from the completed list.",
+      "A common mistake: Every entered item must be collected before the report.",
+      "The key line looks like this: `items.append(input())`",
     ],
     example: {
       code: 'count = int(input())\nitems = []\nfor index in range(count):\n    items.append(input())\nprint("Packed:", len(items))\nfor item in items:\n    print(item)',
       stdout: "Packed: 1\ncoat",
       inputs: ["1", "coat"],
-      explanation:
-        "Follow the example in order. It reads 1, coat. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Create a list from input and report its ordered contents.",
-      brief:
-        "Read count from 1 to 5, then that many item names. Store them in a list. Print Packed: count, then every item on its own line in input order. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Checkpoint: a packing report\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "First collect the requested number of entries, then report from the completed list.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a packing report\n# Write your program below.\n",
-        stdout: "Packed: 2\nfood\ntent",
-        inputs: ["2", "food", "tent"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

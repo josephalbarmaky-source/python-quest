@@ -7,45 +7,30 @@ export default [
     objective: "Write text to a virtual file using a context manager.",
     intro: ["C_WITH_OPEN", "C_FILE_WRITE"],
     what: 'with open(path,"w") opens a text file for writing and closes it when the indented block finishes. write(text) stores exactly the provided text; it does not add a newline. The course uses a virtual filesystem, so this file is separate from files on your computer.',
-    task: 'Write exactly "Trail ready" to note.txt using with open in w mode. After closing it, print "Saved note.txt".',
+    goal: "Save a note to a file.",
+    steps: [
+      "Write `Trail ready` to a file called `note.txt`.",
+      "Print `Saved note.txt`.",
+    ],
     starter:
       "# Write text to a virtual file using a context manager.\n# Write your solution below.\n",
-    criteria: [
-      'Write exactly "Trail ready" to note.txt using with open in w mode. After closing it, print "Saved note.txt".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'with open(path,"w") opens a text file for writing and closes it when the indented block finishes. write(text) stores exactly the provided text; it does not add a newline. The course uses a virtual filesystem, so this file is separate from files on your computer.',
-      "Check this likely mistake: The file must contain the complete required note.",
+      "Open the destination for replacement writing and close it before displaying the confirmation.",
+      "A common mistake: The file must contain the complete required note.",
+      'The key line looks like this: `with open("note.txt", "w") as file:`',
     ],
     example: {
       code: 'with open("note.txt", "w") as file:\n    file.write("Camp prepared")\nprint("Saved note.txt")',
       stdout: "Saved note.txt",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Write text to a virtual file using a context manager.",
-      brief:
-        "Use a context manager to write exactly Route checked to note.txt, with no added newline. After closing the file, display Saved note.txt. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Save a short note\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Open the destination for replacement writing and close it before displaying the confirmation.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Save a note to a file.",
+      steps: [
+        "Write `Route checked` to a file called `note.txt`.",
+        "Print `Saved note.txt`.",
       ],
-      example: {
-        code: "# Practice: Save a short note\n# Write your program below.\n",
-        stdout: "Saved note.txt",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Save a short note\n# Write your program below.\n",
     },
     cases: [
       {
@@ -210,44 +195,32 @@ export default [
     objective: "Insert explicit newline characters in a text file.",
     intro: [],
     what: "The escape \\n represents a line break inside a Python string. File.write stores it as part of the file. Building a two-line document means placing one newline between the lines and, when requested, another at the end. Displaying a confirmation is separate from writing content.",
-    task: 'Write "map\\nwater\\n" to packing.txt. This means map then water, each ending in a newline. Print "Saved 2 lines".',
+    goal: "Save two lines to a file.",
+    steps: [
+      "Write `map` and `water` to `packing.txt`, each on its own line.",
+      "End each line with a newline, `\\n`.",
+      "Print `Saved 2 lines`.",
+    ],
     starter:
       "# Insert explicit newline characters in a text file.\n# Write your solution below.\n",
-    criteria: [
-      'Write "map\\nwater\\n" to packing.txt. This means map then water, each ending in a newline. Print "Saved 2 lines".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The escape \\n represents a line break inside a Python string. File.write stores it as part of the file. Building a two-line document means placing one newline between the lines and, when requested, another at the end. Displaying a confirmation is separate from writing content.",
-      "Check this likely mistake: Without newline escapes the two items run together.",
+      "Each stored line needs its own newline, including the final line.",
+      "A common mistake: Without newline escapes the two items run together.",
+      'The key line looks like this: `file.write("map\\nwater\\n")`',
     ],
     example: {
       code: 'with open("packing.txt", "w") as file:\n    file.write("rope\\nfood\\n")\nprint("Saved 2 lines")',
       stdout: "Saved 2 lines",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Insert explicit newline characters in a text file.",
-      brief:
-        "Write coat and lamp to packing.txt on separate lines. End both lines with a newline. After saving, display Saved 2 lines. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Write several lines\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Each stored line needs its own newline, including the final line.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Save two lines to a file.",
+      steps: [
+        "Write `coat` and `lamp` to `packing.txt`, each on its own line.",
+        "End each line with a newline, `\\n`.",
+        "Print `Saved 2 lines`.",
       ],
-      example: {
-        code: "# Practice: Write several lines\n# Write your program below.\n",
-        stdout: "Saved 2 lines",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Write several lines\n# Write your program below.\n",
     },
     cases: [
       {
@@ -412,48 +385,31 @@ export default [
     objective: "Load text from a seeded file and display it.",
     intro: ["C_FILE_READ", "C_PRINT_OPTIONS"],
     what: 'Opening a file in r mode reads existing content. read() returns the entire text as one string. If the file already ends with a newline, print(text,end="") avoids adding another newline. The end keyword controls what print appends after its values.',
-    task: 'The seeded note.txt contains "Check water\\nCheck map\\n". Read its complete contents and print them exactly once, without an extra blank line. Use note.txt for the task; demo.txt is the Learn example.',
+    goal: "Read a file and print what it says.",
+    steps: [
+      "Open `note.txt`, which is already there.",
+      "Read all of it and print it once.",
+    ],
     starter:
       "# Load text from a seeded file and display it.\n# Write your solution below.\n",
-    criteria: [
-      'The seeded note.txt contains "Check water\\nCheck map\\n". Read its complete contents and print them exactly once, without an extra blank line. Use note.txt for the task; demo.txt is the Learn example.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'Opening a file in r mode reads existing content. read() returns the entire text as one string. If the file already ends with a newline, print(text,end="") avoids adding another newline. The end keyword controls what print appends after its values.',
-      "Check this likely mistake: Print the loaded value rather than its variable name.",
+      "The file may already end in a newline; avoid adding another one during display.",
+      "A common mistake: Print the loaded value rather than its variable name.",
+      "The key line looks like this: `text = file.read()`",
     ],
     example: {
       code: 'with open("demo.txt", "r") as file:\n    text = file.read()\nprint(text, end="")',
       stdout: "Pack coat\nPack food",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Load text from a seeded file and display it.",
-      brief:
-        "Read the complete contents of the supplied demo.txt file. Display them exactly once, preserving their existing line breaks without adding an extra blank line. Write the program yourself, then run it with the practice sample below.",
+      goal: "Read a file and print what it says.",
+      steps: [
+        "Open `demo.txt`, which is already there.",
+        "Read all of it and print it once.",
+      ],
       starter:
         "# Practice: Read a complete file\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "The file may already end in a newline; avoid adding another one during display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Read a complete file\n# Write your program below.\n",
-        stdout: "Pack coat\nPack food",
-        inputs: [],
-        seedFiles: {
-          "note.txt": "Check water\nCheck map\n",
-          "demo.txt": "Pack coat\nPack food\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -634,48 +590,33 @@ export default [
     objective: "Iterate through a text file and clean each line.",
     intro: ["C_FILE_ITERATION"],
     what: "A text file can be iterated directly in a for loop. Each line normally includes its newline character. strip() removes that edge whitespace before display, preventing doubled blank lines when print supplies its own newline.",
-    task: "Read the seeded items.txt one line at a time. Print each stripped line with prefix Item: and one space. The demo file is only a worked example.",
+    goal: "Read a file one line at a time.",
+    steps: [
+      "Open `items.txt` and loop through its lines.",
+      "Remove the spaces and newline around each line with `.strip()`.",
+      "Print each one after `Item:`.",
+    ],
     starter:
       "# Iterate through a text file and clean each line.\n# Write your solution below.\n",
-    criteria: [
-      "Read the seeded items.txt one line at a time. Print each stripped line with prefix Item: and one space. The demo file is only a worked example.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A text file can be iterated directly in a for loop. Each line normally includes its newline character. strip() removes that edge whitespace before display, preventing doubled blank lines when print supplies its own newline.",
-      "Check this likely mistake: Retained newline characters create unwanted blank lines in the report.",
+      "Iteration returns each line with any existing newline. Trim that whitespace before adding the label.",
+      "A common mistake: Retained newline characters create unwanted blank lines in the report.",
+      "The key line looks like this: `for line in file:`",
     ],
     example: {
       code: 'with open("demo.txt", "r") as file:\n    for line in file:\n        print("Item:", line.strip())',
       stdout: "Item: coat\nItem: food",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Iterate through a text file and clean each line.",
-      brief:
-        "Read the supplied demo.txt one line at a time. Remove edge whitespace from each line and display it with Item: followed by one space. Write the program yourself, then run it with the practice sample below.",
+      goal: "Read a file one line at a time.",
+      steps: [
+        "Open `demo.txt` and loop through its lines.",
+        "Remove the spaces and newline around each line with `.strip()`.",
+        "Print each one after `Item:`.",
+      ],
       starter:
         "# Practice: Visit one line at a time\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Iteration returns each line with any existing newline. Trim that whitespace before adding the label.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Visit one line at a time\n# Write your program below.\n",
-        stdout: "Item: coat\nItem: food",
-        inputs: [],
-        seedFiles: {
-          "items.txt": "map\nwater\nrope\n",
-          "demo.txt": "coat\nfood\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -862,48 +803,33 @@ export default [
     objective: "Ignore blank file lines while counting data rows.",
     intro: [],
     what: "A file may include empty or whitespace-only lines. Strip each line and compare with an empty string before counting it. The counter belongs outside the loop and increases only for data lines; blank separators should not become records.",
-    task: "Read items.txt, count lines whose stripped text is not empty, and print Items: followed by the count.",
+    goal: "Count the lines in a file, ignoring blank ones.",
+    steps: [
+      "Open `items.txt` and loop through its lines.",
+      "Count only the lines that have some text.",
+      "Print `Items:` and the count.",
+    ],
     starter:
       "# Ignore blank file lines while counting data rows.\n# Write your solution below.\n",
-    criteria: [
-      "Read items.txt, count lines whose stripped text is not empty, and print Items: followed by the count.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A file may include empty or whitespace-only lines. Strip each line and compare with an empty string before counting it. The counter belongs outside the loop and increases only for data lines; blank separators should not become records.",
-      "Check this likely mistake: Count data lines, not their blank separators.",
+      "Decide whether a trimmed line is empty before increasing the count.",
+      "A common mistake: Count data lines, not their blank separators.",
+      'The key line looks like this: `if line.strip() != "":`',
     ],
     example: {
       code: 'count = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        if line.strip() != "":\n            count += 1\nprint("Items:", count)',
       stdout: "Items: 2",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Ignore blank file lines while counting data rows.",
-      brief:
-        "Read the supplied demo.txt. Count only lines that contain text after trimming whitespace. Display Items: followed by the count. Write the program yourself, then run it with the practice sample below.",
+      goal: "Count the lines in a file, ignoring blank ones.",
+      steps: [
+        "Open `demo.txt` and loop through its lines.",
+        "Count only the lines that have some text.",
+        "Print `Items:` and the count.",
+      ],
       starter:
         "# Practice: Count nonblank lines\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Decide whether a trimmed line is empty before increasing the count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Count nonblank lines\n# Write your program below.\n",
-        stdout: "Items: 2",
-        inputs: [],
-        seedFiles: {
-          "items.txt": "map\n\nwater\n  \nrope\n",
-          "demo.txt": "coat\n\nfood\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1095,47 +1021,27 @@ export default [
     objective: "Append a new entry to an existing file.",
     intro: ["C_FILE_APPEND"],
     what: "Mode a opens a file for appending: new text is written after existing content. Mode w would erase that content first. Ensure an entry ends with a newline so the next entry will start on a new line. Read the result afterwards to verify preservation.",
-    task: 'log.txt initially contains "started\\n". Read one text event, append it plus a newline, then read and display the complete log without an extra blank line.',
+    goal: "Add a line to the end of a log file.",
+    steps: [
+      "Read one event (text).",
+      "Add it to the end of `log.txt`, followed by a newline. Keep what is already there.",
+      "Print the whole file.",
+    ],
     starter:
       "# Append a new entry to an existing file.\n# Write your solution below.\n",
-    criteria: [
-      'log.txt initially contains "started\\n". Read one text event, append it plus a newline, then read and display the complete log without an extra blank line.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Mode a opens a file for appending: new text is written after existing content. Mode w would erase that content first. Ensure an entry ends with a newline so the next entry will start on a new line. Read the result afterwards to verify preservation.",
-      "Check this likely mistake: Writing mode erases the earlier log entry.",
+      "Append the new event, close that write, then reopen the file to inspect the complete contents.",
+      "A common mistake: Writing mode erases the earlier log entry.",
+      'The key line looks like this: `with open("log.txt", "a") as file:`',
     ],
     example: {
       code: 'event = input()\nwith open("log.txt", "a") as file:\n    file.write(event + "\\n")\nwith open("log.txt", "r") as file:\n    print(file.read(), end="")',
       stdout: "started\npacked",
       inputs: ["packed"],
-      explanation:
-        "Follow the example in order. It reads packed. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Append a new entry to an existing file.",
-      brief:
-        'log.txt initially contains "started\\n". Read one text event, append it plus a newline, then read and display the complete log without an extra blank line. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Add without replacing\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Append the new event, close that write, then reopen the file to inspect the complete contents.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Add without replacing\n# Write your program below.\n",
-        stdout: "started\nfinished",
-        inputs: ["finished"],
-        seedFiles: {
-          "log.txt": "started\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1358,48 +1264,32 @@ export default [
     objective: "Convert clean file lines before accumulating values.",
     intro: [],
     what: "File contents arrive as text just like keyboard input. Strip each line, skip blanks, then convert its value before adding it. This mission supplies valid numeric rows, so error handling is not needed yet. Format the final total after the file is closed.",
-    task: "Read numbers.txt, ignore blank lines, convert other lines to floats and add them. Print Total: with two decimals.",
+    goal: "Add up the numbers in a file.",
+    steps: [
+      "Open `numbers.txt` and skip any blank lines.",
+      "Turn each line into a decimal and add it up.",
+      "Print `Total:` and the sum with two decimals.",
+    ],
     starter:
       "# Convert clean file lines before accumulating values.\n# Write your solution below.\n",
-    criteria: [
-      "Read numbers.txt, ignore blank lines, convert other lines to floats and add them. Print Total: with two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "File contents arrive as text just like keyboard input. Strip each line, skip blanks, then convert its value before adding it. This mission supplies valid numeric rows, so error handling is not needed yet. Format the final total after the file is closed.",
-      "Check this likely mistake: The report must include every numeric row.",
+      "Skip empty text before converting a line to a number.",
+      "A common mistake: The report must include every numeric row.",
+      "The key line looks like this: `total = total + float(line)`",
     ],
     example: {
       code: 'total = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        text = line.strip()\n        if text != "":\n            total += float(text)\nprint(f"Total: {total:.2f}")',
       stdout: "Total: 7.50",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Convert clean file lines before accumulating values.",
-      brief:
-        "Read the supplied demo.txt. Ignore blank lines, convert each remaining line to a decimal number, and accumulate the total. Display Total: with two decimal places. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Total numeric lines\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Skip empty text before converting a line to a number.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Add up the numbers in a file.",
+      steps: [
+        "Open `demo.txt` and skip any blank lines.",
+        "Turn each line into a decimal and add it up.",
+        "Print `Total:` and the sum with two decimals.",
       ],
-      example: {
-        code: "# Practice: Total numeric lines\n# Write your program below.\n",
-        stdout: "Total: 7.50",
-        inputs: [],
-        seedFiles: {
-          "numbers.txt": "2.5\n\n4.0\n3.25\n",
-          "demo.txt": "1.5\n6.0\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Total numeric lines\n# Write your program below.\n",
     },
     cases: [
       {
@@ -1592,48 +1482,33 @@ export default [
     objective: "Write a calculated result to a different file.",
     intro: [],
     what: "A derived report should have its own destination so the source remains available. First read and calculate, then open the output in w mode. This keeps the raw data and the result separate, and makes the transformation repeatable.",
-    task: 'Read numbers.txt containing 3, 5 and 7 on separate lines. Write exactly "Total: 15\\n" to report.txt after calculating the total. Print "Report saved".',
+    goal: "Add up a file and save the answer in another file.",
+    steps: [
+      "Add up the whole numbers in `numbers.txt`.",
+      "Write one line to `report.txt`: `Total: ` followed by the sum.",
+      "Print `Report saved`.",
+    ],
     starter:
       "# Write a calculated result to a different file.\n# Write your solution below.\n",
-    criteria: [
-      'Read numbers.txt containing 3, 5 and 7 on separate lines. Write exactly "Total: 15\\n" to report.txt after calculating the total. Print "Report saved".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A derived report should have its own destination so the source remains available. First read and calculate, then open the output in w mode. This keeps the raw data and the result separate, and makes the transformation repeatable.",
-      "Check this likely mistake: The saved report must contain the sum, not the final reading.",
+      "Finish calculating before writing the report, and include the required final newline.",
+      "A common mistake: The saved report must contain the sum, not the final reading.",
+      'The key line looks like this: `file.write(f"Total: {total}\\n")`',
     ],
     example: {
       code: 'total = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        total += int(line.strip())\nwith open("report.txt", "w") as file:\n    file.write(f"Total: {total}\\n")\nprint("Report saved")',
       stdout: "Report saved",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Write a calculated result to a different file.",
-      brief:
-        "Read the integer readings in demo.txt and calculate their total. Write one line to report.txt using Total: followed by the total and a final newline. Then display Report saved. Write the program yourself, then run it with the practice sample below.",
+      goal: "Add up a file and save the answer in another file.",
+      steps: [
+        "Add up the whole numbers in `demo.txt`.",
+        "Write one line to `report.txt`: `Total: ` followed by the sum.",
+        "Print `Report saved`.",
+      ],
       starter:
         "# Practice: Save a derived report\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Finish calculating before writing the report, and include the required final newline.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Save a derived report\n# Write your program below.\n",
-        stdout: "Report saved",
-        inputs: [],
-        seedFiles: {
-          "numbers.txt": "3\n5\n7\n",
-          "demo.txt": "2\n4\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1846,49 +1721,33 @@ export default [
     objective: "Normalise file rows while retaining their original order.",
     intro: [],
     what: "A cleaning copy reads the original and writes cleaned lines to a new file. Use an intermediate list so the source file is closed before the output file is opened. Skip blank lines, strip edge whitespace, and normalise case consistently.",
-    task: "Read names.txt. Ignore blank lines, strip and lowercase the remaining names. Write one cleaned name per line to clean.txt, preserving order and ending each line with a newline. Print the cleaned names too.",
+    goal: "Make a clean copy of a list of names.",
+    steps: [
+      "Read `names.txt` and skip any blank lines.",
+      "Remove the spaces around each name and make it lowercase.",
+      "Write each clean name on its own line in `clean.txt`, and print it too.",
+    ],
     starter:
       "# Normalise file rows while retaining their original order.\n# Write your solution below.\n",
-    criteria: [
-      "Read names.txt. Ignore blank lines, strip and lowercase the remaining names. Write one cleaned name per line to clean.txt, preserving order and ending each line with a newline. Print the cleaned names too.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A cleaning copy reads the original and writes cleaned lines to a new file. Use an intermediate list so the source file is closed before the output file is opened. Skip blank lines, strip edge whitespace, and normalise case consistently.",
-      "Check this likely mistake: Cleaning the report also requires lowercase normalisation.",
+      "Filter and clean the names before writing them so blank entries never become output lines.",
+      "A common mistake: Cleaning the report also requires lowercase normalisation.",
+      'The key line looks like this: `output.write(name + "\\n")`',
     ],
     example: {
       code: 'names = []\nwith open("demo.txt", "r") as file:\n    for line in file:\n        clean = line.strip().lower()\n        if clean != "":\n            names.append(clean)\nwith open("clean.txt", "w") as file:\n    for name in names:\n        file.write(name + "\\n")\nfor name in names:\n    print(name)',
       stdout: "bea\njo",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Normalise file rows while retaining their original order.",
-      brief:
-        "Read the names in demo.txt. Ignore blanks and trim and lowercase the remaining names. Write one cleaned name per newline-terminated line to clean.txt, preserving order. Display the cleaned names as well. Write the program yourself, then run it with the practice sample below.",
+      goal: "Make a clean copy of a list of names.",
+      steps: [
+        "Read `demo.txt` and skip any blank lines.",
+        "Remove the spaces around each name and make it lowercase.",
+        "Write each clean name on its own line in `clean.txt`, and print it too.",
+      ],
       starter:
         "# Practice: Create a clean text copy\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Filter and clean the names before writing them so blank entries never become output lines.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Create a clean text copy\n# Write your program below.\n",
-        stdout: "bea\njo",
-        inputs: [],
-        seedFiles: {
-          "names.txt": "  ARI\n\nMina  \n SOL \n",
-          "demo.txt": " BEA \nJO\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2101,49 +1960,35 @@ export default [
     objective: "Reject invalid file rows and save a reliable summary.",
     intro: [],
     what: "Combine line cleaning, conversion handling, counters and a separate report file. Ignore blank lines completely; count a nonblank conversion failure as rejected. Only valid numbers contribute to the total. A clear summary records both what was used and what was excluded.",
-    task: "Read readings.txt. Ignore blanks, add valid floats, count accepted and rejected nonblank rows. Write Accepted: N, Rejected: N, Total: X.XX to audit.txt on three newline-terminated lines and print the same report.",
+    goal: "Check a file of readings and write a short report.",
+    steps: [
+      "Read `readings.txt` and skip blank lines.",
+      "Count the lines that are numbers and the lines that are not. Add up the numbers.",
+      "Make three lines: `Accepted:`, `Rejected:` and `Total:` (two decimals).",
+      "Save them in `audit.txt` and print them.",
+    ],
     starter:
       "# Reject invalid file rows and save a reliable summary.\n# Write your solution below.\n",
-    criteria: [
-      "Read readings.txt. Ignore blanks, add valid floats, count accepted and rejected nonblank rows. Write Accepted: N, Rejected: N, Total: X.XX to audit.txt on three newline-terminated lines and print the same report.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Combine line cleaning, conversion handling, counters and a separate report file. Ignore blank lines completely; count a nonblank conversion failure as rejected. Only valid numbers contribute to the total. A clear summary records both what was used and what was excluded.",
-      "Check this likely mistake: Rejected rows must not increase the accepted count.",
+      "Classify each nonblank row, then build one report used for both the file and the display.",
+      "A common mistake: Rejected rows must not increase the accepted count.",
+      "The key line looks like this: `except ValueError:`",
     ],
     example: {
       code: 'accepted = 0\nrejected = 0\ntotal = 0\nwith open("demo.txt", "r") as file:\n    for line in file:\n        text = line.strip()\n        if text != "":\n            try:\n                total += float(text)\n                accepted += 1\n            except ValueError:\n                rejected += 1\nreport = f"Accepted: {accepted}\\nRejected: {rejected}\\nTotal: {total:.2f}\\n"\nwith open("audit.txt", "w") as file:\n    file.write(report)\nprint(report, end="")',
       stdout: "Accepted: 2\nRejected: 1\nTotal: 8.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Reject invalid file rows and save a reliable summary.",
-      brief:
-        "Read the supplied demo.txt. Ignore blanks, add valid decimal readings, and count accepted and rejected nonblank rows. Write Accepted: N, Rejected: N, and Total: X.XX to audit.txt on three newline-terminated lines. Display the same report without an extra blank line. Write the program yourself, then run it with the practice sample below.",
+      goal: "Check a file of readings and write a short report.",
+      steps: [
+        "Read `demo.txt` and skip blank lines.",
+        "Count the lines that are numbers and the lines that are not. Add up the numbers.",
+        "Make three lines: `Accepted:`, `Rejected:` and `Total:` (two decimals).",
+        "Save them in `audit.txt` and print them.",
+      ],
       starter:
         "# Practice: Checkpoint: audit a numeric file\n# Write your program below.\n",
-      hints: [
-        "Start with the input file named in this practice brief. Its initial contents are shown with the sample; create only the output files requested.",
-        "Classify each nonblank row, then build one report used for both the file and the display.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: audit a numeric file\n# Write your program below.\n",
-        stdout: "Accepted: 2\nRejected: 1\nTotal: 8.00",
-        inputs: [],
-        seedFiles: {
-          "readings.txt": "2.5\nbad\n\n4\n1.25\n",
-          "demo.txt": "3\noops\n5\n",
-        },
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

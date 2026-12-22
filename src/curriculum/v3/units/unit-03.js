@@ -8,19 +8,18 @@ export default [
       "Read four floats and display their mean with two decimal places.",
     intro: [],
     what: "Describe the algorithm before coding: read four numbers, add them, divide by four, display the result. Comments begin with # and are ignored during execution. Separating a total from an average makes each step easy to inspect.",
-    task: "Read four decimal numbers and calculate their arithmetic mean. Display Average: followed by the mean with exactly two decimal places. Include short comments describing your algorithm.",
+    goal: "Find the average of four numbers.",
+    steps: [
+      "Read four decimals.",
+      "Add them up and divide by 4.",
+      "Print `Average:` and the result with two decimal places.",
+    ],
     starter:
       "# Read four floats and display their mean with two decimal places.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read four decimal numbers and calculate their arithmetic mean. Display Average: followed by the mean with exactly two decimal places. Include short comments describing your algorithm.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Describe the algorithm before coding: read four numbers, add them, divide by four, display the result. Comments begin with # and are ignored during execution. Separating a total from an average makes each step easy to inspect.",
-      "Check this likely mistake: The count is four, even when some values are zero.",
+      "Track four separate readings, then calculate one mean after all four have been read.",
+      "A common mistake: The count is four, even when some values are zero.",
+      "The key line looks like this: `average = (a + b + c + d) / 4`",
     ],
     example: {
       code: '# Read four floats.\n# Divide their total by four.\n# Display two decimal places.\na = float(input())\nb = float(input())\nc = float(input())\nd = float(input())\naverage = (a + b + c + d) / 4\nprint(f"Average: {average:.2f}")',
@@ -30,25 +29,8 @@ export default [
         "The four example inputs total 100. Dividing the complete sum by four gives 25, displayed as 25.00. The algorithm comments describe the same read-calculate-display sequence as the code.",
     },
     practice: {
-      objective:
-        "Practice: Read four floats and display their mean with two decimal places.",
-      brief:
-        "Read four decimal numbers and calculate their arithmetic mean. Display Average: followed by the mean with exactly two decimal places. Include short comments describing your algorithm. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: An algorithm for an average\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 4 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Track four separate readings, then calculate one mean after all four have been read.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: An algorithm for an average\n# Write your program below.\n",
-        stdout: "Average: 1.00",
-        inputs: ["-2", "0", "2", "4"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -196,19 +178,19 @@ export default [
     objective: "Calculate the population standard deviation of five floats.",
     intro: [],
     what: "Mean = (a+b+c+d+e)/5. Variance = ((a-mean)**2 + (b-mean)**2 + (c-mean)**2 + (d-mean)**2 + (e-mean)**2)/5. Standard deviation = variance**0.5. Squaring removes the signs; the final square root restores the original units. This is population standard deviation.",
-    task: "Read five decimal numbers and calculate their population standard deviation using the mean, variance and square-root formulas in Learn. Display Standard deviation: with two decimal places. Include short algorithm comments and use the arithmetic tools taught so far.",
+    goal: "Measure how spread out five numbers are (the standard deviation).",
+    steps: [
+      "Read five decimals and find their mean.",
+      "Subtract the mean from each number and square it. The average of those squares is the variance.",
+      "Take the square root with `variance ** 0.5`.",
+      "Print `Standard deviation:` and the result with two decimals.",
+    ],
     starter:
       "# Calculate the population standard deviation of five floats.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read five decimal numbers and calculate their population standard deviation using the mean, variance and square-root formulas in Learn. Display Standard deviation: with two decimal places. Include short algorithm comments and use the arithmetic tools taught so far.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Mean = (a+b+c+d+e)/5. Variance = ((a-mean)**2 + (b-mean)**2 + (c-mean)**2 + (d-mean)**2 + (e-mean)**2)/5. Standard deviation = variance**0.5. Squaring removes the signs; the final square root restores the original units. This is population standard deviation.",
-      "Check this likely mistake: The final operation is a square root, not another square.",
+      "Build three intermediate results: mean, population variance, and standard deviation. Reuse each result in the next calculation.",
+      "A common mistake: The final operation is a square root, not another square.",
+      "The key line looks like this: `variance = ((a - mean) ** 2 + (b - mean) ** 2 + (c - mean) ** 2 + (d - mean) ** 2 + (e - mean) ** 2) / 5`",
     ],
     example: {
       code: '# Read five floats.\n# Find the mean, variance, and square root.\n# Display the population standard deviation.\na = float(input())\nb = float(input())\nc = float(input())\nd = float(input())\ne = float(input())\nmean = (a + b + c + d + e) / 5\nvariance = ((a-mean)**2 + (b-mean)**2 + (c-mean)**2 + (d-mean)**2 + (e-mean)**2) / 5\nspread = variance ** 0.5\nprint(f"Standard deviation: {spread:.2f}")',
@@ -218,25 +200,8 @@ export default [
         "The example values 1 through 5 have mean 3. Their squared deviations total 10, so population variance is 2. Raising that variance to 0.5 gives about 1.414, displayed as 1.41.",
     },
     practice: {
-      objective:
-        "Practice: Calculate the population standard deviation of five floats.",
-      brief:
-        "Read five decimal numbers and calculate their population standard deviation using the mean, variance and square-root formulas in Learn. Display Standard deviation: with two decimal places. Include short algorithm comments and use the arithmetic tools taught so far. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Spread around the mean\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 5 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Build three intermediate results: mean, population variance, and standard deviation. Reuse each result in the next calculation.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Spread around the mean\n# Write your program below.\n",
-        stdout: "Standard deviation: 0.98",
-        inputs: ["2", "4", "4", "4", "5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -390,19 +355,18 @@ export default [
       "Use coordinate differences and a square root to calculate distance.",
     intro: [],
     what: "Distance = ((x2-x1)**2 + (y2-y1)**2)**0.5. Keep each subtraction inside parentheses before squaring. The x and y differences can be negative, but the squared sum is nonnegative. Read coordinates in the stated order so the points are not mixed.",
-    task: "Read the first point’s x and y coordinates, then the second point’s x and y coordinates, as decimal numbers. Calculate their distance using the formula in Learn. Display Distance: with two decimal places and include short algorithm comments.",
+    goal: "Find the straight-line distance between two points.",
+    steps: [
+      "Read four decimals: `x1`, `y1`, `x2`, `y2`.",
+      "Square both differences, add them, then take the square root with `** 0.5`.",
+      "Print `Distance:` and the result with two decimals.",
+    ],
     starter:
       "# Use coordinate differences and a square root to calculate distance.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read the first point’s x and y coordinates, then the second point’s x and y coordinates, as decimal numbers. Calculate their distance using the formula in Learn. Display Distance: with two decimal places and include short algorithm comments.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Distance = ((x2-x1)**2 + (y2-y1)**2)**0.5. Keep each subtraction inside parentheses before squaring. The x and y differences can be negative, but the squared sum is nonnegative. Read coordinates in the stated order so the points are not mixed.",
-      "Check this likely mistake: Distance uses coordinate differences, not their sums.",
+      "Pair each x coordinate with the other x coordinate, and each y coordinate with the other y coordinate, before applying the distance formula.",
+      "A common mistake: Distance uses coordinate differences, not their sums.",
+      "The key line looks like this: `distance = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5`",
     ],
     example: {
       code: '# Read the two coordinates of each point.\n# Square the differences, add, then square-root.\n# Display the distance.\nx1 = float(input())\ny1 = float(input())\nx2 = float(input())\ny2 = float(input())\ndistance = ((x2-x1)**2 + (y2-y1)**2)**0.5\nprint(f"Distance: {distance:.2f}")',
@@ -412,25 +376,8 @@ export default [
         "The example points (1,2) and (7,10) differ by 6 horizontally and 8 vertically. Their squared differences total 100, whose square root is 10.00.",
     },
     practice: {
-      objective:
-        "Practice: Use coordinate differences and a square root to calculate distance.",
-      brief:
-        "Read the first point’s x and y coordinates, then the second point’s x and y coordinates, as decimal numbers. Calculate their distance using the formula in Learn. Display Distance: with two decimal places and include short algorithm comments. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Distance between two points\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 4 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Pair each x coordinate with the other x coordinate, and each y coordinate with the other y coordinate, before applying the distance formula.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Distance between two points\n# Write your program below.\n",
-        stdout: "Distance: 0.00",
-        inputs: ["-1", "-1", "-1", "-1"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -583,19 +530,18 @@ export default [
     objective: "Measure a change relative to its initial value.",
     intro: [],
     what: "Percentage increase = ((final-initial)/initial)*100. The initial amount is the reference denominator. A negative answer represents a decrease; keep it rather than removing its sign. Initial inputs in this mission are nonzero, so the formula is defined.",
-    task: "Read an initial amount and a final amount as decimal numbers. Calculate the percentage change relative to the initial amount using the formula in Learn. Display Percentage increase: followed by two decimals and a percent sign. Include short algorithm comments.",
+    goal: "Show how much a value grew, as a percentage.",
+    steps: [
+      "Read the starting amount, then the final amount (decimals).",
+      "Use `(final - initial) / initial * 100`. A drop gives a negative answer.",
+      "Print `Percentage increase:` and the result with two decimals and a `%`.",
+    ],
     starter:
       "# Measure a change relative to its initial value.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read an initial amount and a final amount as decimal numbers. Calculate the percentage change relative to the initial amount using the formula in Learn. Display Percentage increase: followed by two decimals and a percent sign. Include short algorithm comments.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Percentage increase = ((final-initial)/initial)*100. The initial amount is the reference denominator. A negative answer represents a decrease; keep it rather than removing its sign. Initial inputs in this mission are nonzero, so the formula is defined.",
-      "Check this likely mistake: Percentage change is relative to the starting amount.",
+      "Think about which amount represents the starting point when measuring a relative change.",
+      "A common mistake: Percentage change is relative to the starting amount.",
+      "The key line looks like this: `change = (final - initial) / initial * 100`",
     ],
     example: {
       code: '# Read initial and final values.\n# Divide the difference by the initial value and multiply by 100.\n# Display the percentage.\ninitial = float(input())\nfinal = float(input())\nchange = (final - initial) / initial * 100\nprint(f"Percentage increase: {change:.2f}%")',
@@ -605,23 +551,7 @@ export default [
         "The example falls from 200 to 150. The difference is -50, and dividing by the original 200 gives -0.25. Multiplying by 100 displays a decrease of -25.00%.",
     },
     practice: {
-      objective: "Practice: Measure a change relative to its initial value.",
-      brief:
-        "Read an initial amount and a final amount as decimal numbers. Calculate the percentage change relative to the initial amount using the formula in Learn. Display Percentage increase: followed by two decimals and a percent sign. Include short algorithm comments. Write the program yourself, then run it with the practice sample below.",
       starter: "# Practice: Percentage increase\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Think about which amount represents the starting point when measuring a relative change.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Percentage increase\n# Write your program below.\n",
-        stdout: "Percentage increase: 25.00%",
-        inputs: ["80", "100"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -770,19 +700,18 @@ export default [
       "Apply a radius-squared formula and display three decimal places.",
     intro: [],
     what: "Use volume = pi * radius**2 * height, with pi = 3.14159 supplied as a variable. Radius is squared; height is multiplied once. The .3f format requests three digits after the decimal point. All measurements use the same length unit.",
-    task: "Read a positive radius and height as decimal numbers. Use 3.14159 for pi and the cylinder formula in Learn to find the volume. Display Volume: with exactly three decimal places. Include short algorithm comments.",
+    goal: "Find the volume of a cylinder.",
+    steps: [
+      "Read the radius, then the height (decimals).",
+      "Use `3.14159 * radius ** 2 * height`.",
+      "Print `Volume:` and the result with three decimals.",
+    ],
     starter:
       "# Apply a radius-squared formula and display three decimal places.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read a positive radius and height as decimal numbers. Use 3.14159 for pi and the cylinder formula in Learn to find the volume. Display Volume: with exactly three decimal places. Include short algorithm comments.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Use volume = pi * radius**2 * height, with pi = 3.14159 supplied as a variable. Radius is squared; height is multiplied once. The .3f format requests three digits after the decimal point. All measurements use the same length unit.",
-      "Check this likely mistake: A squared radius differs from twice the radius.",
+      "Distinguish the circular base area from the height when translating the volume formula.",
+      "A common mistake: A squared radius differs from twice the radius.",
+      "The key line looks like this: `volume = 3.14159 * radius ** 2 * height`",
     ],
     example: {
       code: '# Read radius and height.\n# Multiply pi by radius squared and height.\n# Display three decimal places.\nradius = float(input())\nheight = float(input())\npi = 3.14159\nvolume = pi * radius ** 2 * height\nprint(f"Volume: {volume:.3f}")',
@@ -792,25 +721,8 @@ export default [
         "The example radius is 3 and height is 4. Squaring the radius gives 9; multiplying 3.14159 by 9 and 4 gives 113.09724, displayed as 113.097.",
     },
     practice: {
-      objective:
-        "Practice: Apply a radius-squared formula and display three decimal places.",
-      brief:
-        "Read a positive radius and height as decimal numbers. Use 3.14159 for pi and the cylinder formula in Learn to find the volume. Display Volume: with exactly three decimal places. Include short algorithm comments. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Volume of a cylinder\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Distinguish the circular base area from the height when translating the volume formula.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Volume of a cylinder\n# Write your program below.\n",
-        stdout: "Volume: 1.571",
-        inputs: ["0.5", "2"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -958,19 +870,18 @@ export default [
     objective: "Split an integer duration into a quotient and a remainder.",
     intro: [],
     what: "hours = minutes // 60 counts complete hours. remaining = minutes % 60 keeps the part left over. Together hours*60 + remaining reconstruct the original duration. The required wording stays hours and minutes even when a value is one; grammatical branching is not needed.",
-    task: "Read a nonnegative whole number of minutes. Find the number of complete hours and the minutes left over. Display them as X hours and Y minutes. Include short algorithm comments and use the quotient and remainder tools from Learn.",
+    goal: "Turn a number of minutes into hours and minutes.",
+    steps: [
+      "Read the total minutes (a whole number).",
+      "Use `// 60` for the full hours and `% 60` for the minutes left over.",
+      "Print them like `2 hours and 15 minutes`.",
+    ],
     starter:
       "# Split an integer duration into a quotient and a remainder.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read a nonnegative whole number of minutes. Find the number of complete hours and the minutes left over. Display them as X hours and Y minutes. Include short algorithm comments and use the quotient and remainder tools from Learn.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "hours = minutes // 60 counts complete hours. remaining = minutes % 60 keeps the part left over. Together hours*60 + remaining reconstruct the original duration. The required wording stays hours and minutes even when a value is one; grammatical branching is not needed.",
-      "Check this likely mistake: The leftover minutes are the remainder, not another quotient.",
+      "A complete hour uses 60 minutes. The leftover amount must be smaller than 60.",
+      "A common mistake: The leftover minutes are the remainder, not another quotient.",
+      'The key line looks like this: `print(f"{total // 60} hours and {total % 60} minutes")`',
     ],
     example: {
       code: '# Read total minutes.\n# Calculate full hours and the remaining minutes.\n# Display both values.\nminutes = int(input())\nhours = minutes // 60\nremaining = minutes % 60\nprint(f"{hours} hours and {remaining} minutes")',
@@ -980,25 +891,8 @@ export default [
         "For 135 minutes, integer division by 60 gives two full hours. The remainder is 15. The final sentence combines both integer results without introducing a decision.",
     },
     practice: {
-      objective:
-        "Practice: Split an integer duration into a quotient and a remainder.",
-      brief:
-        "Read a nonnegative whole number of minutes. Find the number of complete hours and the minutes left over. Display them as X hours and Y minutes. Include short algorithm comments and use the quotient and remainder tools from Learn. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Hours and leftover minutes\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "A complete hour uses 60 minutes. The leftover amount must be smaller than 60.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Hours and leftover minutes\n# Write your program below.\n",
-        stdout: "0 hours and 59 minutes",
-        inputs: ["59"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1150,48 +1044,29 @@ export default [
     title: "Small numbers in scientific notation",
     objective: "Display a float in scientific notation to two decimal places.",
     intro: [],
-    what: "Scientific notation represents a number as a coefficient times a power of ten. Python writes that power after e. The format .2e keeps two digits after the coefficient decimal point: a tiny magnitude remains visible instead of rounding to 0.00.",
-    task: "Read one decimal number. Display it in scientific notation with two digits after the coefficient’s decimal point and no label. For example, 0.00000456789 displays as 4.57e-06. Include short algorithm comments.",
+    what: "Scientific notation is a short way to write very small or very large numbers. `:.2e` shows a number this way with two decimals.",
+    goal: "Show a tiny number in scientific notation.",
+    steps: [
+      "Read one decimal number.",
+      "Print it in scientific notation with two decimals, like `4.57e-06`.",
+    ],
     starter:
       "# Display a float in scientific notation to two decimal places.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read one decimal number. Display it in scientific notation with two digits after the coefficient’s decimal point and no label. For example, 0.00000456789 displays as 4.57e-06. Include short algorithm comments.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Scientific notation represents a number as a coefficient times a power of ten. Python writes that power after e. The format .2e keeps two digits after the coefficient decimal point: a tiny magnitude remains visible instead of rounding to 0.00.",
-      "Check this likely mistake: Fixed decimal formatting can hide very small magnitudes.",
+      "Scientific notation changes how the number is displayed, not the number read from input.",
+      "A common mistake: Fixed decimal formatting can hide very small magnitudes.",
+      'The key line looks like this: `print(f"{number:.2e}")`',
     ],
     example: {
       code: '# Read a float.\n# Format it in scientific notation.\n# Display two coefficient decimal places.\nnumber = float(input())\nprint(f"{number:.2e}")',
       stdout: "1.23e-05",
       inputs: ["0.00001234"],
       explanation:
-        "The example input 0.00001234 is 1.234 times ten to the power -5. Formatting with .2e rounds the coefficient to 1.23 and displays the exponent as e-05.",
+        "0.00001234 is 1.234 times ten to the power of -5, so it prints as `1.23e-05`.",
     },
     practice: {
-      objective:
-        "Practice: Display a float in scientific notation to two decimal places.",
-      brief:
-        "Read one decimal number. Display it in scientific notation with two digits after the coefficient’s decimal point and no label. For example, 0.00000456789 displays as 4.57e-06. Include short algorithm comments. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Small numbers in scientific notation\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Scientific notation changes how the number is displayed, not the number read from input.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Small numbers in scientific notation\n# Write your program below.\n",
-        stdout: "9.88e+05",
-        inputs: ["987654"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1334,19 +1209,17 @@ export default [
     objective: "Multiply two floats and show six scientific decimal places.",
     intro: [],
     what: "Python accepts inputs such as 1e20 and 3e15 as floats. Multiply the numeric values first, then format the product with .6e. Six digits follow the coefficient decimal point. Formatting each input before multiplying would turn the values into text.",
-    task: "Read two decimal numbers and calculate their product. Display the product in scientific notation with six digits after the coefficient’s decimal point and no label. Preserve its sign and support very large and very small values. Include short algorithm comments.",
+    goal: "Multiply two numbers and show the answer in scientific notation.",
+    steps: [
+      "Read two decimal numbers and multiply them.",
+      "Print the answer in scientific notation with six decimals.",
+    ],
     starter:
       "# Multiply two floats and show six scientific decimal places.\n# Write your solution below.\n",
-    criteria: [
-      "Begin with short # algorithm comments describing input, calculation, and display.",
-      "Read two decimal numbers and calculate their product. Display the product in scientific notation with six digits after the coefficient’s decimal point and no label. Preserve its sign and support very large and very small values. Include short algorithm comments.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Python accepts inputs such as 1e20 and 3e15 as floats. Multiply the numeric values first, then format the product with .6e. Six digits follow the coefficient decimal point. Formatting each input before multiplying would turn the values into text.",
-      "Check this likely mistake: Scientific notation changes display, not the multiplication operation.",
+      "First calculate a numeric product; then choose the scientific display format.",
+      "A common mistake: Scientific notation changes display, not the multiplication operation.",
+      'The key line looks like this: `print(f"{product:.6e}")`',
     ],
     example: {
       code: '# Read two floats.\n# Multiply their numeric values.\n# Display the product with six scientific decimal places.\na = float(input())\nb = float(input())\nproduct = a * b\nprint(f"{product:.6e}")',
@@ -1356,25 +1229,8 @@ export default [
         "The example inputs 2e-10 and 4e-8 multiply to 8e-18. The .6e specification displays six digits after the coefficient decimal point: 8.000000e-18.",
     },
     practice: {
-      objective:
-        "Practice: Multiply two floats and show six scientific decimal places.",
-      brief:
-        "Read two decimal numbers and calculate their product. Display the product in scientific notation with six digits after the coefficient’s decimal point and no label. Preserve its sign and support very large and very small values. Include short algorithm comments. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Multiply across magnitudes\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "First calculate a numeric product; then choose the scientific display format.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Multiply across magnitudes\n# Write your program below.\n",
-        stdout: "-1.000000e+16",
-        inputs: ["-5e12", "2e3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

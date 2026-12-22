@@ -10,7 +10,52 @@ import { authoredMissions } from "./registry.js";
 import { assertCurriculumV3 } from "./schema.js";
 import { shelves } from "./shelves.js";
 import { symbolsFor, toolsFor } from "./syntax.js";
+const OUTPUT_TYPES = ["stdoutExact", "stdoutNumeric"];
+const CALL_TYPES = ["callReturn", "callStdout", "classScenario"];
 const validationsList = [];
+
+// Practice should never be the task again with the same numbers.
+function practiceCaseFor(m) {
+  const sample = m.cases.find((c) => c.visibility === "visible");
+  const other = m.cases.find((c) => c.visibility === "hidden");
+  const same =
+    JSON.stringify(sample.inputs) === JSON.stringify(m.practiceCase.inputs);
+  return !m.practice.steps && other && same && sample.inputs.length
+    ? { ...other, id: "visible", visibility: "visible" }
+    : m.practiceCase;
+}
+
+// What the learner sees before running: the inputs, the files that matter for
+// this exercise, the printed output, and any file the program has to create.
+function sampleFor(testCase, steps) {
+  const text = steps.join(" ");
+  const ownWrites = testCase.assertions.findIndex((a) =>
+    CALL_TYPES.includes(a.type),
+  );
+  const direct =
+    ownWrites === -1
+      ? testCase.assertions
+      : testCase.assertions.slice(0, ownWrites);
+  return {
+    inputs: testCase.inputs,
+    stdout: testCase.assertions.find((a) => OUTPUT_TYPES.includes(a.type))
+      .value,
+    seedFiles: Object.fromEntries(
+      Object.entries(testCase.seedFiles).filter(([path]) =>
+        text.includes(path),
+      ),
+    ),
+    outputFiles: Object.fromEntries(
+      direct
+        .filter(
+          (a) =>
+            a.type === "fileExact" && testCase.seedFiles[a.path] !== a.value,
+        )
+        .map((a) => [a.path, a.value]),
+    ),
+  };
+}
+
 const seenFeatures = new Set();
 export const levels = freezeDeep(
   authoredMissions.map((m, index) => {
@@ -28,7 +73,12 @@ export const levels = freezeDeep(
     if (m.sourceFeatures.includes("C_RANDOM_SEED")) imports.push("random");
     if (m.sourceFeatures.includes("C_IMPORT_FROM_MEAN"))
       imports.push("statistics");
+    const practiceCase = practiceCaseFor(m);
+    const practiceSteps = m.practice.steps ?? m.steps;
     const policy = {
+      // Any program that prints the right output passes. The technique data
+      // (sourceFeatures, require) still describes what each mission teaches.
+      grading: "output",
       permittedThroughLevel: m.id,
       sourceFeatures: m.sourceFeatures,
       allowedImports: imports,
@@ -36,7 +86,7 @@ export const levels = freezeDeep(
     };
     for (const [id, cases, require] of [
       [taskId, m.cases, m.require],
-      [practiceId, [m.practiceCase], m.practiceRequire],
+      [practiceId, [practiceCase], m.practiceRequire],
       [learnId, [m.teachingCase], []],
     ]) {
       validationsList.push({
@@ -62,17 +112,20 @@ export const levels = freezeDeep(
         what: m.what,
         symbols: symbolsFor({ ...m, intro: introduced }, unit),
         example: { ...m.example, seedFiles: m.teachingCase.seedFiles },
-        why: `You can now ${m.objective.charAt(0).toLowerCase() + m.objective.slice(1)} Use the same steps with another set of values to check that the idea transfers.`,
         validationId: learnId,
       },
-      practice: { ...m.practice, validationId: practiceId },
+      practice: {
+        goal: m.practice.goal ?? m.goal,
+        steps: practiceSteps,
+        starter: m.practice.starter,
+        hints: m.hints,
+        sample: sampleFor(practiceCase, practiceSteps),
+        validationId: practiceId,
+      },
       challenge: {
-        brief: m.task,
+        goal: m.goal,
+        steps: m.steps,
         allowedTools: toolsFor(m),
-        successCriteria: m.criteria,
-        constraints: [
-          "Use the techniques taught so far. Input prompts are optional and are not graded.",
-        ],
         starter: {
           kind: m.id > 153 ? "carry-forward" : "inline",
           code: m.starter,
@@ -85,20 +138,12 @@ export const levels = freezeDeep(
         visibleCaseId: "visible",
         validationId: taskId,
         hints: m.hints,
-        feedback: {
-          "Check your code":
-            "Compare the required calculation and sample output. Try a different input to check your reasoning.",
-        },
-        success: `${m.title} complete`,
-        samples: m.cases
-          .filter((c) => c.visibility === "visible")
-          .map((c) => ({
-            inputs: c.inputs,
-            stdout: c.assertions.find((assertion) =>
-              ["stdoutExact", "stdoutNumeric"].includes(assertion.type),
-            ).value,
-            seedFiles: c.seedFiles,
-          })),
+        feedback: {},
+        success: "Correct! Your program works.",
+        sample: sampleFor(
+          m.cases.find((c) => c.visibility === "visible"),
+          m.steps,
+        ),
       },
       reward: getLevelReward(m.id),
       estimatedMinutes: getLevelKind(m.id) === "lesson" ? 20 : 35,
@@ -116,8 +161,8 @@ export const manifest = freezeDeep({
     title: "Welcome to Trailcraft",
     steps: [
       "Write Python in the editor and select Run.",
-      "Start with Learn, complete Practice, then solve Your task.",
-      "Only passing Your task earns completion. Drafts save separately for each stage.",
+      "Read the Example, warm up with Practice, then solve the Task.",
+      "Any program that prints the right output passes the Task. Drafts save separately for each tab.",
       "Work for 1–2 hours per week; revisit a mission whenever you need more practice.",
     ],
   },

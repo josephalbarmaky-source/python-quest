@@ -1,7 +1,6 @@
 import { restoreCourse } from "../persistence/restore-course.js";
-import { getValidation, levels, getLevel } from "../curriculum/index.js";
+import { getValidation, getLevel } from "../curriculum/index.js";
 import { createEditor } from "../editor/create-editor.js";
-import { describeInputRequests } from "../editor/input-requests.js";
 import { normalizeResult } from "../grading/result-normalizer.js";
 import {
   serializeProgress,
@@ -17,23 +16,24 @@ import {
   selectRootAttributes,
   selectActivity,
 } from "../state/selectors.js";
-import { renderCelebration } from "../ui/celebration.js";
-import { renderConsole } from "../ui/console-view.js";
-import {
-  openDestructiveDialog,
-  openDialog,
-  openInputDialog,
-} from "../ui/dialog.js";
+import { createChat } from "../ui/chat-view.js";
+import { renderExpected, renderOutput } from "../ui/console-view.js";
+import { openDestructiveDialog, openDialog } from "../ui/dialog.js";
 import { renderEditorControls } from "../ui/editor-view.js";
 import { renderFeedback } from "../ui/feedback-view.js";
-import { renderLesson } from "../ui/lesson-view.js";
+import { renderLesson, renderMissionHeader } from "../ui/lesson-view.js";
 import { renderPage } from "../ui/page-views.js";
-import { el } from "../ui/dom.js";
+import { MAX_INPUT_VALUES } from "../runtime/protocol.js";
 import { TOTAL_LEVELS, UNITS } from "../curriculum/structure.js";
 
-const ONBOARDING_COPY =
-  "Learn Python by writing it. Build confidence with a worked example, guided practice, and a task of your own. Your code, notes, and progress stay in this browser.";
 const STORAGE_WARNING = "Progress cannot be saved in this browser session";
+const WIDE_LAYOUT = "(min-width: 1200px)";
+const NARROW_LAYOUT = "(max-width: 899px)";
+const STAGE_FILES = {
+  learn: "example.py",
+  practice: "practice.py",
+  task: "task.py",
+};
 function normalizeEditorCode(code) {
   return code.replace(/^[ \t\u00a0]+/gm, (indentation) =>
     indentation.replaceAll("\u00a0", " "),
@@ -56,58 +56,48 @@ const PERSISTED_ACTIONS = new Set([
   ACTIONS.RESET_ALL,
 ]);
 
-function renderOnboarding(elements) {
-  const document = elements.root.ownerDocument;
-  elements.onboardingHost.replaceChildren(
-    el(document, "p", "YOUR FIRST STEP STARTS HERE", "eyebrow"),
-    el(document, "h2", "A little Python. A world of possibilities."),
-    Object.assign(document.createElement("p"), {
-      textContent: ONBOARDING_COPY,
-    }),
-    Object.assign(document.createElement("ol"), {
-      innerHTML:
-        "<li>Learn: follow an example and understand the idea.</li><li>Practice: write a small program with guided hints.</li><li>Your task: put the idea to work and earn progress.</li>",
-    }),
-    el(
-      document,
-      "p",
-      `${TOTAL_LEVELS} missions · ${UNITS.length} units · 1–2 hours a week, at your pace.`,
+// One answer per line. A trailing line break does not add an empty answer.
+function readInputs(text) {
+  const lines = text.replace(/\r?\n$/, "").split(/\r?\n/);
+  return lines.slice(0, MAX_INPUT_VALUES);
+}
+
+function sampleFor(level, stage) {
+  if (stage === "practice") return level.practice.sample;
+  if (stage === "task") return level.challenge.sample;
+  const { example } = level.lesson;
+  return {
+    inputs: example.inputs ?? [],
+    stdout: example.stdout,
+    seedFiles: Object.fromEntries(
+      Object.entries(example.seedFiles ?? {}).filter(([path]) =>
+        example.code.includes(path),
+      ),
     ),
-    elements.startButton,
-    Object.assign(document.createElement("details"), {
-      innerHTML:
-        "<summary>How code running works</summary><p>Python runs in a Worker with a virtual filesystem, isolated from this page. This app is for your own learning code, not hostile code from strangers.</p>",
-    }),
-  );
+    outputFiles: {},
+  };
 }
 
 function runtimeMessage(state, restartingAfterInterruption = false) {
-  if (state.runtime.status === "failed") {
-    return "Python engine is unavailable. Retry Python.";
+  switch (state.runtime.status) {
+    case "failed":
+      return "Python did not start";
+    case "running":
+      return "Running your code…";
+    case "stopping":
+      return "Stopping…";
+    case "ready":
+      return "Python ready";
+    case "restarting":
+    case "loading":
+      return restartingAfterInterruption
+        ? "Stopped. Restarting Python…"
+        : "Loading Python…";
+    default:
+      return state.onboardingComplete
+        ? "Loading Python…"
+        : "Python starts with your first mission";
   }
-  if (state.runtime.status === "running") {
-    return "Python is running your code...";
-  }
-  if (state.runtime.status === "stopping") {
-    return "Stopping this run...";
-  }
-  if (
-    restartingAfterInterruption &&
-    (state.runtime.status === "restarting" ||
-      state.runtime.status === "loading")
-  ) {
-    return "That run was stopped. Rebuilding the Python workspace...";
-  }
-  if (state.runtime.status === "restarting") {
-    return "Rebuilding the Python workspace...";
-  }
-  if (state.runtime.status === "ready") {
-    return "Python ready";
-  }
-  if (state.onboardingComplete) {
-    return "Loading Python on this device...";
-  }
-  return "Python engine starts when your quest begins.";
 }
 
 export function createController({
@@ -127,7 +117,12 @@ export function createController({
   let currentCode = "";
   let navigate = null;
   let activeRun = null;
-  let checkpointCelebration = null;
+  // The Input box: null follows the sample, a string is the learner's own text.
+  let typedInput = null;
+  // The extra test that failed last, shown in place of the sample.
+  let failedTest = null;
+  let renderedInput = null;
+  let chat = null;
   let renderedLesson = "";
   let renderedPage = "";
   let runSequence = 0;
@@ -162,11 +157,48 @@ export function createController({
     }
   }
 
-  function scrollToTop() {
-    const d = elements.root.ownerDocument;
-    d.documentElement.scrollTop = 0;
-    d.body.scrollTop = 0;
-    elements.main.scrollTop = 0;
+  function matches(query) {
+    return (
+      elements.root.ownerDocument.defaultView.matchMedia?.(query).matches ===
+      true
+    );
+  }
+
+  function showPane(pane) {
+    elements.levelShell.dataset.pane = pane;
+    for (const b of elements.paneNav.querySelectorAll("[data-show-pane]"))
+      b.setAttribute("aria-pressed", String(b.dataset.showPane === pane));
+  }
+
+  function renderChatPanel() {
+    const open = chat.isOpen(matches(WIDE_LAYOUT));
+    elements.levelShell.dataset.chat = open ? "open" : "closed";
+    elements.chatToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function askChat(question) {
+    chat.setOpen(true);
+    if (matches(NARROW_LAYOUT)) showPane("chat");
+    void chat.ask(question);
+  }
+
+  function chatContext() {
+    const level = selectCurrentLevel(state);
+    const result = state.runtime.result;
+    const run = result && {
+      passed: result.status === "passed",
+      message: result.message,
+      input: result.check?.inputs ?? [],
+      expected: result.check?.expected ?? null,
+      output: result.check?.actual ?? result.visible?.stdout ?? "",
+      error: result.check?.error?.message ?? result.visible?.error?.traceback,
+    };
+    return { level, stage: state.currentStage, code: currentCode, run };
+  }
+
+  function resetInput() {
+    typedInput = null;
+    failedTest = null;
   }
 
   function goToLevel(levelId) {
@@ -177,8 +209,6 @@ export function createController({
         return;
       }
     }
-    if (!state.onboardingComplete) completeOnboarding();
-    scrollToTop();
     if (typeof navigate === "function") {
       navigate(levelId);
     } else {
@@ -188,10 +218,8 @@ export function createController({
   }
 
   function revealHint(event) {
-    const origin = event?.currentTarget;
-    const restoreLessonHintFocus =
-      origin?.matches?.(".lesson-section [data-action='show-hint']") &&
-      origin === origin.ownerDocument.activeElement;
+    const hadFocus =
+      event?.currentTarget === elements.root.ownerDocument.activeElement;
     const level = selectCurrentLevel(state);
     const levelId = state.currentLevelId;
     const hintIndex =
@@ -213,14 +241,10 @@ export function createController({
       hintIndex,
       stage: state.currentStage,
     });
-    if (restoreLessonHintFocus) {
-      const replacement = elements.lessonHost.querySelector(
-        ".lesson-section [data-action='show-hint']",
-      );
-      if (replacement && !replacement.disabled) {
-        replacement.focus();
-      }
-    }
+    if (matches(NARROW_LAYOUT)) showPane("mission");
+    const next = elements.lessonHost.querySelector("[data-action='show-hint']");
+    next?.scrollIntoView?.({ block: "nearest" });
+    if (hadFocus && next && !next.disabled) next.focus();
   }
 
   function saveDraft(code = editor?.getCode() ?? currentCode) {
@@ -243,10 +267,10 @@ export function createController({
       return;
     }
     openDialog(elements.dialogHost, {
-      title: "Reset starter?",
+      title: "Reset your code?",
       description:
-        "This replaces the current draft with the mission starter. Attempts, hints, Trail Tokens, completion, and unlocks stay unchanged.",
-      confirmLabel: "Reset starter",
+        "This replaces your code with the starter comments. Your progress and tokens stay the same.",
+      confirmLabel: "Reset code",
       destructive: true,
       trigger: elements.resetButton,
       onConfirm: () => {
@@ -268,10 +292,10 @@ export function createController({
       return;
     }
     openDialog(elements.dialogHost, {
-      title: "Use latest previous stage?",
+      title: "Use your newest code from the last step?",
       description:
-        "This replaces the entire current draft with the latest passing previous stage plus this mission's scaffold.",
-      confirmLabel: "Use latest previous stage",
+        "You changed the previous project step after starting this one. This replaces all the code here with that newer version.",
+      confirmLabel: "Use newest code",
       destructive: true,
       trigger: elements.controlsHost.querySelector(
         "[data-action='use-latest-stage']",
@@ -296,7 +320,7 @@ export function createController({
       button.type = "button";
       button.className = "secondary-button";
       button.dataset.action = "use-latest-stage";
-      button.textContent = "Use latest previous stage";
+      button.textContent = "Use newest previous step";
       elements.controlsHost.append(button);
     }
     return button;
@@ -313,7 +337,6 @@ export function createController({
     const restartActiveRuntime = ["running", "stopping"].includes(
       runtime?.status,
     );
-    checkpointCelebration = null;
     dispatch({ type: ACTIONS.RESET_ALL });
     syncEditor();
     render();
@@ -338,7 +361,6 @@ export function createController({
       headerQuery = "";
       elements.searchInput.value = "";
     }
-    scrollToTop();
     if (navigate) navigate({ page });
     else dispatch({ type: ACTIONS.SELECT_PAGE, page });
     const menuWasOpen = elements.root.dataset.menuOpen === "true";
@@ -457,9 +479,8 @@ export function createController({
   function renderCurrentPage() {
     const page = state.currentPage ?? "home";
     elements.pageHost.hidden = page === "learn";
-    elements.levelShell.hidden = page !== "learn" || !state.onboardingComplete;
-    elements.onboardingHost.hidden =
-      state.onboardingComplete || page !== "learn";
+    elements.levelShell.hidden = page !== "learn";
+    elements.root.dataset.page = page;
     for (const node of elements.platformNav.querySelectorAll("[data-page]")) {
       const active = node.dataset.page === page;
       node.classList.toggle("active", active);
@@ -530,11 +551,6 @@ export function createController({
     elements.main.focus();
   }
 
-  function focusFeedback() {
-    elements.feedbackHost.tabIndex = -1;
-    elements.feedbackHost.focus();
-  }
-
   function render() {
     const level = selectCurrentLevel(state);
     const progress = selectProgress(state);
@@ -543,8 +559,6 @@ export function createController({
       state.runtime.status === "running" || state.runtime.status === "stopping";
     const attributes = selectRootAttributes(state);
     const runResult = state.runtime.result;
-    const visible = runResult?.visible ?? {};
-    const hiddenChecking = state.runtime.progress?.stage === "hidden-checking";
 
     for (const [name, value] of Object.entries(attributes)) {
       elements.root.setAttribute(name, value);
@@ -563,15 +577,10 @@ export function createController({
     };
     elements.unitStatus.textContent =
       state.currentPage === "learn"
-        ? `Unit ${level.unitId} / Mission ${level.id}`
+        ? `Mission ${level.id} of ${TOTAL_LEVELS}`
         : (pageLabels[state.currentPage] ?? "Home");
-    elements.xpStatus.textContent = `${progress.trailTokens} Trail Tokens`;
-    elements.progressStatus.textContent = `${progress.completed} / ${TOTAL_LEVELS} complete`;
-    elements.progressRing.textContent = `${progress.percent}%`;
-    elements.progressRing.style.setProperty(
-      "--progress",
-      `${progress.percent}%`,
-    );
+    elements.xpStatus.textContent = `${progress.trailTokens} tokens`;
+    elements.progressStatus.textContent = `${progress.completed} / ${TOTAL_LEVELS} done`;
     elements.localStatus.textContent = storageWarning
       ? "Saving unavailable"
       : "Saved on this device";
@@ -587,8 +596,7 @@ export function createController({
     if (elements.runtimeDiagnostic.hidden) {
       elements.runtimeDiagnostic.open = false;
     }
-    elements.onboardingHost.hidden = state.onboardingComplete;
-    elements.levelShell.hidden = !state.onboardingComplete;
+    elements.root.dataset.runtime = state.runtime.status;
 
     const stage = state.currentStage ?? "task";
     const lessonSignature = JSON.stringify([
@@ -601,32 +609,14 @@ export function createController({
     ]);
     if (renderedLesson !== lessonSignature) {
       renderedLesson = lessonSignature;
-      const d = elements.root.ownerDocument;
-      const meta = el(d, "div", "", "lesson-meta");
-      meta.append(
-        el(d, "span", `${level.estimatedMinutes} min · take your time`),
-        el(
-          d,
-          "span",
-          `Unit ${level.unitId} · Mission ${level.id} of ${TOTAL_LEVELS}`,
-        ),
-      );
-      if (state.completed[level.id])
-        meta.append(el(d, "span", "✓ Completed", "complete-label"));
-      elements.lessonHeader.replaceChildren(
-        el(
-          d,
-          "p",
-          UNITS.find((u) => u.id === level.unitId)?.title.toUpperCase() ??
-            "PYTHON PATH",
-          "eyebrow",
-        ),
-        el(d, "h2", level.title),
-        el(d, "p", level.objective),
-        meta,
-      );
+      const completed = Boolean(state.completed[level.id]);
+      renderMissionHeader(elements.lessonHeader, level, {
+        unit: UNITS.find((unit) => unit.id === level.unitId),
+        completed,
+      });
       renderLesson(elements.lessonHost, level, {
         stage,
+        completed,
         revealedHints:
           (stage === "practice" ? state.practiceHints : state.revealedHints)?.[
             level.id
@@ -634,7 +624,6 @@ export function createController({
         onRevealHint: revealHint,
         hintDisabled: navigationDisabled,
         onStage: goToStage,
-        showExampleCode: false,
       });
     }
     for (const b of elements.stageNav.querySelectorAll("[data-stage]")) {
@@ -646,59 +635,7 @@ export function createController({
       b.disabled = navigationDisabled;
     }
     renderCurrentPage();
-    renderConsole(elements, {
-      inputs: visible.inputs,
-      stdout: visible.stdout,
-      stderr: visible.stderr,
-      error: visible.error,
-      hiddenChecking,
-    });
-    renderFeedback(elements.feedbackHost, {
-      status:
-        runResult?.status === "passed"
-          ? "passed"
-          : runResult
-            ? "failed"
-            : "idle",
-      message: runResult
-        ? [runResult.message, runResult.diagnostic].filter(Boolean).join(" ")
-        : "",
-      expected: runResult?.expected ?? null,
-      actual: runResult?.actual ?? null,
-      failureCode: runResult?.failureCode ?? null,
-      storageWarning,
-      firstPassXp: runResult?.firstPassXp ?? null,
-      canRunAgain: state.runtime.status === "ready",
-      canAdvance: state.currentStage === "task" && navigation.canAdvance,
-      codeChanged:
-        runResult?.sourceCode !== undefined &&
-        runResult.sourceCode !== currentCode,
-      onRunAgain: runCurrentLevel,
-      onShowHint: revealHint,
-      technicalError: visible.error,
-    });
-    if (checkpointCelebration?.levelId === level.id) {
-      const reducedMotion =
-        state.settings.motion === "reduced" ||
-        (state.settings.motion === "system" &&
-          elements.root.ownerDocument.defaultView.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-          ).matches);
-      renderCelebration(elements.feedbackHost, {
-        level,
-        firstPass: checkpointCelebration.firstPass,
-        reducedMotion,
-        nextLevelId: level.id < levels.length ? level.id + 1 : null,
-        onRest: () => {
-          checkpointCelebration = null;
-          render();
-        },
-        onContinue: () => {
-          checkpointCelebration = null;
-          goToLevel(level.id + 1);
-        },
-      });
-    }
+    renderResults(level, stage, runResult, navigation);
     renderEditorControls(elements, {
       runtimeStatus: state.runtime.status,
       canReset:
@@ -712,40 +649,11 @@ export function createController({
       onNext: () => goToLevel(navigation.next),
       onRetry: retryRuntime,
     });
-    const workedExample = stage === "learn";
-    elements.editorHost.classList.toggle("is-worked-example", workedExample);
-    elements.editorMount.hidden = workedExample;
-    elements.editorFooter.hidden = workedExample;
-    elements.exampleCode.hidden = !workedExample;
-    elements.exampleCode.textContent = workedExample
-      ? level.lesson.example.code
-      : "";
-    elements.editorTitle.textContent = workedExample
-      ? "Worked example · main.py"
-      : state.currentStage === "practice"
-        ? "Practice · main.py"
-        : "Your task · main.py";
-    elements.resetButton.hidden = workedExample;
-    const savedDraft =
-      stage === "practice"
-        ? state.practiceDrafts?.[level.id]
-        : state.drafts?.[level.id];
-    elements.editorContext.textContent = workedExample
-      ? "Read the example, predict its output, then run it. In Practice, you will write your own code."
-      : stage === "task" && level.challenge.starter.kind === "carry-forward"
-        ? "Your previous project work is here. Write the new milestone below it."
-        : savedDraft
-          ? "Your saved draft is here. Keep building, or use Reset starter for a fresh start."
-          : "Write your code below. The comments are a guide; the solution is yours to build.";
-    if (!navigationDisabled)
-      elements.runButton.textContent = workedExample
-        ? "Run example"
-        : "Run code";
-    const codeShortcut = elements.quickNav.querySelector(
-      '[data-shortcut="code"]',
-    );
-    if (codeShortcut)
-      codeShortcut.textContent = workedExample ? "Example" : "Code";
+    elements.resetButton.hidden = stage === "learn";
+    elements.editorContext.textContent =
+      stage === "learn"
+        ? `${STAGE_FILES.learn} — read it, guess what it prints, then select Run`
+        : `${STAGE_FILES[stage]} — write your code below, then select Run`;
     elements.levelShell.dataset.stage = stage;
     const lineageButton = ensureLineageButton();
     const lineage = selectLineageStatus(state, level);
@@ -758,6 +666,117 @@ export function createController({
         state.runtime.status === "running" ||
         state.runtime.status === "stopping",
     );
+    chat?.setMission(`${level.key}|${stage}`);
+  }
+
+  function renderResults(level, stage, result, navigation) {
+    const base = sampleFor(level, stage);
+    const shownFor =
+      typedInput !== null ? "typed" : failedTest ? "test" : "sample";
+    const sample = failedTest
+      ? {
+          ...base,
+          inputs: failedTest.inputs,
+          stdout: failedTest.expected ?? base.stdout,
+        }
+      : base;
+    const inputText = typedInput ?? sample.inputs.join("\n");
+    elements.inputColumn.hidden = base.inputs.length === 0;
+    if (renderedInput !== inputText) {
+      renderedInput = inputText;
+      if (elements.programInput.value !== inputText)
+        elements.programInput.value = inputText;
+    }
+    elements.inputLabel.textContent =
+      shownFor === "test" ? "Input that failed" : "Input";
+    elements.sampleButton.hidden = shownFor === "sample";
+    elements.inputHelp.hidden = shownFor !== "sample";
+    renderExpected(elements, {
+      sample,
+      forInput: shownFor === "typed" ? "For the sample input" : "",
+    });
+    const running = ["running", "stopping"].includes(state.runtime.status);
+    const check = result?.check;
+    const stdout = check?.hidden
+      ? (check.actual ?? "")
+      : (result?.visible?.stdout ?? "");
+    const error = check?.hidden ? check.error : result?.visible?.error;
+    const sameCase = result?.shownFor === shownFor;
+    const codeChanged =
+      result?.sourceCode !== undefined && result.sourceCode !== currentCode;
+    renderOutput(elements, {
+      stdout,
+      prompts: (result?.visible?.inputs ?? [])
+        .filter(({ prompt }) => prompt?.trim())
+        .map(({ prompt, answer }) => `${prompt}${answer}`),
+      error,
+      expected:
+        result && sameCase && shownFor !== "typed" ? sample.stdout : null,
+      file: check?.path ? { path: check.path, contents: check.actual } : null,
+      running,
+      hasRun: Boolean(result),
+      stale: codeChanged || !sameCase,
+    });
+    const passed = result?.status === "passed";
+    const exercise = stage === "practice" ? level.practice : level.challenge;
+    const hintsLeft =
+      stage !== "learn" &&
+      ((stage === "practice" ? state.practiceHints : state.revealedHints)?.[
+        level.id
+      ] ?? 0) < exercise.hints.length;
+    const next = {
+      learn: ["Start practice", () => goToStage("practice")],
+      practice: ["Go to the task", () => goToStage("task")],
+      task: navigation.canAdvance
+        ? ["Next mission", () => goToLevel(navigation.next)]
+        : [],
+    }[stage];
+    renderFeedback(elements.feedbackHost, {
+      status: running
+        ? "running"
+        : storageWarning && !result
+          ? "info"
+          : passed
+            ? "passed"
+            : result
+              ? "failed"
+              : "idle",
+      message: running
+        ? "Running your code…"
+        : (result?.message ?? storageWarning ?? ""),
+      detail: running ? "" : (result?.detail ?? ""),
+      failureCode: running ? null : (result?.failureCode ?? null),
+      firstPassXp: result?.firstPassXp ?? null,
+      badge: result?.badge ?? null,
+      codeChanged: !running && codeChanged,
+      nextLabel: passed && !running ? next[0] : null,
+      onNext: next[1],
+      onShowHint:
+        result && !passed && !running && hintsLeft ? revealHint : null,
+      onAskChat:
+        result && !passed && !running && chat?.isConnected()
+          ? () => askChat("Why did my code not pass?")
+          : null,
+    });
+  }
+
+  // Say where to look, using only facts from the run itself.
+  function describeResult(normalized, { stage, previewed }) {
+    if (normalized.verified) return "";
+    if (normalized.check?.hidden)
+      return normalized.check.message
+        ? `${normalized.check.message} The input that failed is below.`
+        : "The input that failed is below.";
+    if (normalized.category === "visible-mismatch") {
+      if (previewed)
+        return "The check uses the sample input. Switch back to it to compare.";
+      return normalized.check?.path || stage === "learn"
+        ? ""
+        : "Compare your output with the expected output.";
+    }
+    const trace = normalized.visible.error?.traceback ?? "";
+    const line = [...trace.matchAll(/line (\d+)/gi)].at(-1)?.[1];
+    return line ? `Look at line ${line}.` : "";
   }
 
   function dispatch(action) {
@@ -786,6 +805,7 @@ export function createController({
     }
     const nextState = reduce(state, action);
     if (nextState === state) {
+      beginCourse(action);
       return state;
     }
     state = nextState;
@@ -800,10 +820,9 @@ export function createController({
       activeRun = null;
     }
     if (levelChanged) {
-      checkpointCelebration = null;
-      elements.main.scrollTop = 0;
-      elements.workspace.scrollTop = 0;
+      showPane("mission");
     }
+    if (levelChanged || stageChanged) resetInput();
     const draftReset =
       action.type === ACTIONS.RESET_DRAFT ||
       action.type === ACTIONS.PROJECT_USE_LATEST;
@@ -814,7 +833,18 @@ export function createController({
       persist();
     }
     render();
+    beginCourse(action);
     return state;
+  }
+
+  // Opening a lesson is all it takes to begin the course.
+  function beginCourse(action) {
+    if (
+      action.type === ACTIONS.SELECT_PAGE &&
+      state.currentPage === "learn" &&
+      !state.onboardingComplete
+    )
+      completeOnboarding();
   }
 
   function completeOnboarding() {
@@ -891,13 +921,6 @@ export function createController({
     }
   }
 
-  function visibleInputCount(validation) {
-    const visibleCase = validation.cases.find(
-      (testCase) => testCase.visibility === "visible",
-    );
-    return visibleCase?.inputs?.length ?? 0;
-  }
-
   function runCurrentLevel() {
     if (!runtime || state.runtime.status !== "ready") {
       return;
@@ -911,22 +934,10 @@ export function createController({
           ? level.practice.validationId
           : level.challenge.validationId,
     );
-    const inputCount = visibleInputCount(validation);
-    if (inputCount > 0) {
-      openInputDialog(elements.dialogHost, {
-        count: inputCount,
-        requests: describeInputRequests(
-          editor?.getCode() ?? currentCode,
-          inputCount,
-        ),
-        trigger: elements.runButton,
-        onSubmit: (previewInputs) => {
-          void runPreparedLevel({ level, validation, previewInputs, stage });
-        },
-      });
-      return;
-    }
-    void runPreparedLevel({ level, validation, stage });
+    const previewInputs =
+      typedInput !== null ? readInputs(typedInput) : failedTest?.inputs;
+    if (matches(NARROW_LAYOUT)) showPane("output");
+    void runPreparedLevel({ level, validation, previewInputs, stage });
   }
 
   async function runPreparedLevel({ level, validation, previewInputs, stage }) {
@@ -946,6 +957,8 @@ export function createController({
     dispatch({ type: ACTIONS.RUN_STARTED, levelId: level.id, stage, runId });
     persist();
     const ownership = Symbol("run");
+    const shownFor =
+      typedInput !== null ? "typed" : failedTest ? "test" : "sample";
     activeRun = Object.freeze({
       ownership,
       stage,
@@ -982,16 +995,26 @@ export function createController({
         runtimeStatus: "ready",
         result,
       });
+      const passedMessage = {
+        learn: "The example ran. Now try it yourself.",
+        practice: "Practice done. You are ready for the task.",
+        task: normalized.message,
+      }[stage];
+      if (normalized.check?.hidden) {
+        failedTest = normalized.check;
+        typedInput = null;
+      }
       const presented = {
         ...normalized,
         sourceCode: code,
-        message:
-          normalized.verified && stage !== "task"
-            ? stage === "practice"
-              ? "Practice complete. Ready to try the independent task?"
-              : "Example ran successfully. Try the guided practice next."
-            : normalized.message,
+        shownFor: normalized.check?.hidden ? "test" : shownFor,
+        message: normalized.verified ? passedMessage : normalized.message,
+        detail: describeResult(normalized, {
+          stage,
+          previewed: normalized.previewed,
+        }),
         firstPassXp: normalized.verified && firstPass ? level.reward.xp : null,
+        badge: normalized.verified && firstPass ? level.reward.badgeId : null,
       };
       const beforeFinished = state;
       const finished = dispatch({
@@ -1017,16 +1040,6 @@ export function createController({
             passedAt: now(),
           },
         });
-        if (level.kind === "checkpoint" || level.kind === "final") {
-          checkpointCelebration = {
-            levelId: level.id,
-            firstPass,
-          };
-          render();
-        }
-      }
-      if (activeRun?.ownership === ownership) {
-        focusFeedback();
       }
     } catch (error) {
       if (
@@ -1050,17 +1063,14 @@ export function createController({
               stage,
               runId,
               levelId: level.id,
-              result: { ...normalized, sourceCode: code },
+              result: { ...normalized, sourceCode: code, shownFor },
             })
           : dispatch({
               type: ACTIONS.RUNTIME_STATUS_CHANGED,
               status: state.runtime.status,
-              result: { ...normalized, sourceCode: code },
+              result: { ...normalized, sourceCode: code, shownFor },
             });
-      if (finished === beforeFinished || activeRun?.ownership !== ownership) {
-        return;
-      }
-      focusFeedback();
+      if (finished === beforeFinished) return;
     } finally {
       if (activeRun?.ownership === ownership) {
         activeRun = null;
@@ -1155,7 +1165,35 @@ export function createController({
       return;
     }
     started = true;
-    renderOnboarding(elements);
+    chat = createChat({
+      host: elements.chatHost,
+      storage,
+      getContext: chatContext,
+      onOpenChange: renderChatPanel,
+      onClose: () => {
+        chat.setOpen(false);
+        elements.chatToggle.focus();
+      },
+    });
+    renderChatPanel();
+    showPane("mission");
+    elements.chatToggle.onclick = () =>
+      chat.setOpen(elements.levelShell.dataset.chat !== "open");
+    for (const b of elements.paneNav.querySelectorAll("[data-show-pane]"))
+      b.onclick = () => showPane(b.dataset.showPane);
+    elements.programInput.oninput = () => {
+      const { value } = elements.programInput;
+      failedTest = null;
+      const sample = sampleFor(selectCurrentLevel(state), state.currentStage);
+      typedInput = value === sample.inputs.join("\n") ? null : value;
+      renderedInput = value;
+      render();
+    };
+    elements.sampleButton.onclick = () => {
+      resetInput();
+      render();
+      elements.programInput.focus();
+    };
     const initialLevel = selectCurrentLevel(state);
     currentCode = selectResolvedStarter(state, initialLevel).code;
     editor = createEditor(elements.editorMount, {
@@ -1175,8 +1213,8 @@ export function createController({
       },
       onTabFocusModeChange: (enabled) => {
         elements.editorTabModeStatus.textContent = enabled
-          ? "Tab focus mode is on. Press Tab to move focus out of the editor."
-          : "Tab focus mode is off. Tab inserts four spaces in the editor.";
+          ? "Tab now moves out of the editor (Ctrl+M to change)"
+          : "";
       },
       onTabFocusExit: () => {
         const retryButton = elements.controlsHost.querySelector(
@@ -1192,19 +1230,11 @@ export function createController({
         return destination !== null;
       },
     });
-    elements.startButton.addEventListener("click", completeOnboarding);
     for (const b of elements.platformNav.querySelectorAll("[data-page]"))
       b.onclick = () => goToPage(b.dataset.page);
     for (const b of elements.stageNav.querySelectorAll("[data-stage]"))
       b.onclick = () => goToStage(b.dataset.stage);
-    elements.viewMap.onclick = () => goToPage("trail");
     elements.brand.onclick = () => goToPage("home");
-    elements.brand.onkeydown = (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        goToPage("home");
-      }
-    };
     elements.headerSearch.onsubmit = (event) => {
       event.preventDefault();
       headerQuery = elements.searchInput.value.trim();
@@ -1247,7 +1277,8 @@ export function createController({
     editor?.flush();
     editor?.destroy();
     editor = null;
-    elements.startButton.removeEventListener("click", completeOnboarding);
+    chat?.destroy();
+    chat = null;
     elements.root.removeEventListener("keydown", handleMenuKeys);
     elements.skipLink.removeEventListener("click", skipToMission);
     runtime?.destroy?.();

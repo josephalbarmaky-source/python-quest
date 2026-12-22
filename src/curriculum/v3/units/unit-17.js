@@ -7,45 +7,31 @@ export default [
     objective: "Define a class with a simple class attribute.",
     intro: ["C_CLASS_DEF"],
     what: "class introduces a named type. Its indented body describes attributes or methods shared by that type. A simple class attribute is useful for a common label. ClassName.attribute reads a value stored on the class. Here Trail.category reads the shared category label.",
-    task: 'Define class Trail with class attribute category="walking". Print Trail.category.',
+    goal: "Make your first class.",
+    steps: [
+      'Define a class `Trail` with `category = "walking"` inside it.',
+      "Print `Trail.category`.",
+    ],
     starter:
       "# Define a class with a simple class attribute.\n# Write your solution below.\n",
-    criteria: [
-      'Define class Trail with class attribute category="walking". Print Trail.category.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "class introduces a named type. Its indented body describes attributes or methods shared by that type. A simple class attribute is useful for a common label. Read Trail.category to access the category value stored on the class.",
-      "Check this likely mistake: The required category is walking.",
+      "A class attribute belongs to the class definition and can be read through the class name.",
+      "A common mistake: The required category is walking.",
+      "The key line looks like this: `class Trail:`",
     ],
     example: {
       code: 'class Trail:\n    category = "cycling"\nprint(Trail.category)',
       stdout: "cycling",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Define a class with a simple class attribute.",
-      brief:
-        "Define a class named Trail with a class attribute named category containing running. Read that attribute from the class and display it. Write the program yourself, then run it with the practice sample below.",
+      goal: "Make your first class.",
+      steps: [
+        'Define a class `Trail` with `category = "running"` inside it.',
+        "Print `Trail.category`.",
+      ],
       starter:
         "# Practice: Describe a kind of object\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "A class attribute belongs to the class definition and can be read through the class name.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Describe a kind of object\n# Write your program below.\n",
-        stdout: "running",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -217,44 +203,32 @@ export default [
     objective: "Instantiate a class and read its shared label.",
     intro: ["C_CLASS_INSTANTIATION", "F_ATTRIBUTE_READ"],
     what: "Calling a class name creates an instance. Two calls produce two objects even when their class attributes have the same values. Store each object under its own variable; attribute access uses a dot after the instance name.",
-    task: 'Define Trail with category="walking". Create first and second instances, then print each instance category on its own line.',
+    goal: "Make two objects from one class.",
+    steps: [
+      'Define a class `Trail` with `category = "walking"` inside it.',
+      "Create two objects with `Trail()`.",
+      "Print the category of each one.",
+    ],
     starter:
       "# Instantiate a class and read its shared label.\n# Write your solution below.\n",
-    criteria: [
-      'Define Trail with category="walking". Create first and second instances, then print each instance category on its own line.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Calling a class name creates an instance. Two calls produce two objects even when their class attributes have the same values. Store each object under its own variable; attribute access uses a dot after the instance name.",
-      "Check this likely mistake: An attribute lookup must not be quoted as literal text.",
+      "Create two objects before reading their attributes; each read uses the relevant instance.",
+      "A common mistake: An attribute lookup must not be quoted as literal text.",
+      "The key line looks like this: `first = Trail()`",
     ],
     example: {
       code: 'class Trail:\n    category = "cycling"\nfirst = Trail()\nsecond = Trail()\nprint(first.category)\nprint(second.category)',
       stdout: "cycling\ncycling",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Instantiate a class and read its shared label.",
-      brief:
-        "Define Trail with a class attribute category containing running. Create two separate instances. Display the category through each instance on its own line. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Make two objects\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Create two objects before reading their attributes; each read uses the relevant instance.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Make two objects from one class.",
+      steps: [
+        'Define a class `Trail` with `category = "running"` inside it.',
+        "Create two objects with `Trail()`.",
+        "Print the category of each one.",
       ],
-      example: {
-        code: "# Practice: Make two objects\n# Write your program below.\n",
-        stdout: "running\nrunning",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Make two objects\n# Write your program below.\n",
     },
     cases: [
       {
@@ -433,46 +407,31 @@ export default [
     objective: "Use __init__ to perform setup for every new instance.",
     intro: ["C_INIT", "C_SELF"],
     what: "Python calls __init__ when an instance is created. Its first parameter is self, which refers to that instance. This introductory example shows the timing with a setup message; later missions will store values on self instead of printing during initialisation.",
-    task: 'Define Explorer with __init__(self) printing "Explorer created". Create two instances so the setup message appears twice.',
+    goal: "Run some code whenever an object is created.",
+    steps: [
+      "Define a class `Explorer` with an `__init__` that prints `Explorer created`.",
+      "Create two explorers. The message should appear twice.",
+    ],
     starter:
       "# Use __init__ to perform setup for every new instance.\n# Write your solution below.\n",
-    criteria: [
-      'Define Explorer with __init__(self) printing "Explorer created". Create two instances so the setup message appears twice.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Python calls __init__ when an instance is created. Its first parameter is self, which refers to that instance. This introductory example shows the timing with a setup message; later missions will store values on self instead of printing during initialisation.",
-      "Check this likely mistake: Assigning the existing object does not create another instance.",
+      "The initializer runs automatically when an object is created; no separate manual initializer call is needed.",
+      "A common mistake: Assigning the existing object does not create another instance.",
+      "The key line looks like this: `def __init__(self):`",
     ],
     example: {
       code: 'class Explorer:\n    def __init__(self):\n        print("Scout created")\nfirst = Explorer()\nsecond = Explorer()',
       stdout: "Scout created\nScout created",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use __init__ to perform setup for every new instance.",
-      brief:
-        "Define Explorer so its initializer displays Guide created. Create two instances and let their initialization produce the two output lines. Write the program yourself, then run it with the practice sample below.",
+      goal: "Run some code whenever an object is created.",
+      steps: [
+        "Define a class `Explorer` with an `__init__` that prints `Guide created`.",
+        "Create two explorers. The message should appear twice.",
+      ],
       starter:
         "# Practice: Initialise new objects\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "The initializer runs automatically when an object is created; no separate manual initializer call is needed.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Initialise new objects\n# Write your program below.\n",
-        stdout: "Guide created\nGuide created",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -633,45 +592,33 @@ export default [
     objective: "Store constructor input as an instance attribute.",
     intro: ["C_PUBLIC_ATTRIBUTE"],
     what: "An assignment to self.name stores a value on the current instance. The constructor parameter is local, while the attribute remains available after __init__ finishes. Different instances can therefore retain different values even though they use the same definition.",
-    task: 'Define Explorer(name) with self.name=name. Create Explorer("Ari") and Explorer("Mina"); print their names on separate lines.',
+    goal: "Give each object its own name.",
+    steps: [
+      "Define a class `Explorer` that takes a name and stores it in `self.name`.",
+      'Create one called `"Ari"` and one called `"Mina"`.',
+      "Print each explorer's name.",
+    ],
     starter:
       "# Store constructor input as an instance attribute.\n# Write your solution below.\n",
-    criteria: [
-      'Define Explorer(name) with self.name=name. Create Explorer("Ari") and Explorer("Mina"); print their names on separate lines.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An assignment to self.name stores a value on the current instance. The constructor parameter is local, while the attribute remains available after __init__ finishes. Different instances can therefore retain different values even though they use the same definition.",
-      "Check this likely mistake: The attribute must use each constructor argument.",
+      "Store the constructor argument on the instance so it remains available after initialization.",
+      "A common mistake: The attribute must use each constructor argument.",
+      "The key line looks like this: `self.name = name`",
     ],
     example: {
       code: 'class Explorer:\n    def __init__(self, name):\n        self.name = name\nfirst = Explorer("Sol")\nsecond = Explorer("Bea")\nprint(first.name)\nprint(second.name)',
       stdout: "Sol\nBea",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Store constructor input as an instance attribute.",
-      brief:
-        "Define Explorer with a constructor that accepts a name and stores it as an instance attribute. Create explorers named Jo and Bea. Display their stored names on separate lines. Write the program yourself, then run it with the practice sample below.",
+      goal: "Give each object its own name.",
+      steps: [
+        "Define a class `Explorer` that takes a name and stores it in `self.name`.",
+        'Create one called `"Jo"` and one called `"Bea"`.',
+        "Print each explorer's name.",
+      ],
       starter:
         "# Practice: Give each object its own name\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Store the constructor argument on the instance so it remains available after initialization.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Give each object its own name\n# Write your program below.\n",
-        stdout: "Jo\nBea",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -838,45 +785,33 @@ export default [
     objective: "Store and read two related instance attributes.",
     intro: [],
     what: "An object can keep several named fields. Assign each constructor parameter to a matching self attribute. The caller can read those attributes later without maintaining a separate dictionary of fields; the class defines the object shape.",
-    task: 'Define Explorer(name,role). Store both as instance attributes. Create Explorer("Mina","guide") and print Mina: guide using its attributes.',
+    goal: "Store two facts in one object.",
+    steps: [
+      "Define a class `Explorer` that stores a name and a role.",
+      'Create `"Mina"` with the role `"guide"`.',
+      "Print them from the object, like `Mina: guide`.",
+    ],
     starter:
       "# Store and read two related instance attributes.\n# Write your solution below.\n",
-    criteria: [
-      'Define Explorer(name,role). Store both as instance attributes. Create Explorer("Mina","guide") and print Mina: guide using its attributes.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An object can keep several named fields. Assign each constructor parameter to a matching self attribute. The caller can read those attributes later without maintaining a separate dictionary of fields; the class defines the object shape.",
-      "Check this likely mistake: Each field stores its corresponding parameter.",
+      "Retain both constructor arguments as attributes before building the name card.",
+      "A common mistake: Each field stores its corresponding parameter.",
+      'The key line looks like this: `print(f"{explorer.name}: {explorer.role}")`',
     ],
     example: {
       code: 'class Explorer:\n    def __init__(self, name, role):\n        self.name = name\n        self.role = role\nscout = Explorer("Bea", "scout")\nprint(f"{scout.name}: {scout.role}")',
       stdout: "Bea: scout",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Store and read two related instance attributes.",
-      brief:
-        "Define Explorer with name and role instance attributes supplied at creation. Create Sol with role scout. Display a name card from those stored attributes as Sol: scout. Write the program yourself, then run it with the practice sample below.",
+      goal: "Store two facts in one object.",
+      steps: [
+        "Define a class `Explorer` that stores a name and a role.",
+        'Create `"Sol"` with the role `"scout"`.',
+        "Print them from the object, like `Sol: scout`.",
+      ],
       starter:
         "# Practice: Keep a pair of object fields\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Retain both constructor arguments as attributes before building the name card.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep a pair of object fields\n# Write your program below.\n",
-        stdout: "Sol: scout",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1043,45 +978,31 @@ export default [
     objective: "Define and call an instance method.",
     intro: ["C_INSTANCE_METHOD", "F_INSTANCE_METHOD_RETURN"],
     what: "An instance method is a function inside a class whose first parameter is self. Call it on an object using object.method(). Python supplies self automatically. The method can return a result so the caller controls its display.",
-    task: 'Define Explorer with signal(self) returning "Ready". Create an instance and print the return value of its signal method.',
+    goal: "Give an object something it can do.",
+    steps: [
+      "Define a class `Explorer` with a method `signal` that returns `Ready`.",
+      "Create an explorer, call `signal` and print the result.",
+    ],
     starter:
       "# Define and call an instance method.\n# Write your solution below.\n",
-    criteria: [
-      'Define Explorer with signal(self) returning "Ready". Create an instance and print the return value of its signal method.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An instance method is a function inside a class whose first parameter is self. Call it on an object using object.method(). Python supplies self automatically. The method can return a result so the caller controls its display.",
-      "Check this likely mistake: The method must return the specified signal.",
+      "Return the message from the instance method and display the returned value at the call site.",
+      "A common mistake: The method must return the specified signal.",
+      "The key line looks like this: `def signal(self):`",
     ],
     example: {
       code: 'class Explorer:\n    def signal(self):\n        return "Prepared"\nscout = Explorer()\nprint(scout.signal())',
       stdout: "Prepared",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Define and call an instance method.",
-      brief:
-        "Define Explorer with a signal method returning Equipped. Create an instance, call its method, and display the returned text. Write the program yourself, then run it with the practice sample below.",
+      goal: "Give an object something it can do.",
+      steps: [
+        "Define a class `Explorer` with a method `signal` that returns `Equipped`.",
+        "Create an explorer, call `signal` and print the result.",
+      ],
       starter:
         "# Practice: Ask an object to do something\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Return the message from the instance method and display the returned value at the call site.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Ask an object to do something\n# Write your program below.\n",
-        stdout: "Equipped",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1255,45 +1176,33 @@ export default [
     objective: "Use explicit method parameters alongside self.",
     intro: ["F_INSTANCE_METHOD_PARAMETERS"],
     what: "The caller supplies only the parameters after self. A method can combine object behaviour with a supplied value and return the result. Count the caller arguments separately from self when reading the method signature.",
-    task: 'Define Messenger.greet(self,name) returning "Hello, " plus name. Create one Messenger and print greet("Ari") then greet("Mina") on it.',
+    goal: "Write a method that takes a value.",
+    steps: [
+      "Define a class `Messenger` with a method `greet(self, name)` that returns `Hello, ` and the name.",
+      "Create one messenger.",
+      'Print its greeting for `"Ari"`, then for `"Mina"`.',
+    ],
     starter:
       "# Use explicit method parameters alongside self.\n# Write your solution below.\n",
-    criteria: [
-      'Define Messenger.greet(self,name) returning "Hello, " plus name. Create one Messenger and print greet("Ari") then greet("Mina") on it.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "The caller supplies only the parameters after self. A method can combine object behaviour with a supplied value and return the result. Count the caller arguments separately from self when reading the method signature.",
-      "Check this likely mistake: A method parameter must affect each call independently.",
+      "The method uses its name argument for the greeting, allowing one object to greet multiple people.",
+      "A common mistake: A method parameter must affect each call independently.",
+      "The key line looks like this: `def greet(self, name):`",
     ],
     example: {
       code: 'class Messenger:\n    def greet(self, name):\n        return "Hello, " + name\nmessenger = Messenger()\nprint(messenger.greet("Jo"))\nprint(messenger.greet("Sol"))',
       stdout: "Hello, Jo\nHello, Sol",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use explicit method parameters alongside self.",
-      brief:
-        "Define Messenger with a greet method that accepts a name and returns Hello, followed by a space and that name. Create one messenger and display greetings for Bea and Sol in that order. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a method that takes a value.",
+      steps: [
+        "Define a class `Messenger` with a method `greet(self, name)` that returns `Hello, ` and the name.",
+        "Create one messenger.",
+        'Print its greeting for `"Bea"`, then for `"Sol"`.',
+      ],
       starter:
         "# Practice: A method with another argument\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "The method uses its name argument for the greeting, allowing one object to greet multiple people.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A method with another argument\n# Write your program below.\n",
-        stdout: "Hello, Bea\nHello, Sol",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1468,45 +1377,33 @@ export default [
     objective: "Read instance attributes inside a method.",
     intro: [],
     what: "A method uses self.attribute to access the values stored on the same object. It can create a label without duplicating those values elsewhere. This keeps the presentation close to the data while leaving printing to the caller.",
-    task: 'Define Explorer(name,role) and label(self) returning NAME: ROLE from its attributes. Print Explorer("Ari","scout").label().',
+    goal: "Let an object describe itself.",
+    steps: [
+      "Define a class `Explorer` that stores a name and a role.",
+      "Add a method `label` that returns text like `Ari: scout`.",
+      'Create `"Ari"` with the role `"scout"` and print the label.',
+    ],
     starter:
       "# Read instance attributes inside a method.\n# Write your solution below.\n",
-    criteria: [
-      'Define Explorer(name,role) and label(self) returning NAME: ROLE from its attributes. Print Explorer("Ari","scout").label().',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A method uses self.attribute to access the values stored on the same object. It can create a label without duplicating those values elsewhere. This keeps the presentation close to the data while leaving printing to the caller.",
-      "Check this likely mistake: The name belongs before the role in the label.",
+      "Read the object’s stored attributes inside the method so the label reflects that object.",
+      "A common mistake: The name belongs before the role in the label.",
+      'The key line looks like this: `return f"{self.name}: {self.role}"`',
     ],
     example: {
       code: 'class Explorer:\n    def __init__(self, name, role):\n        self.name = name\n        self.role = role\n    def label(self):\n        return f"{self.name}: {self.role}"\nscout = Explorer("Mina", "guide")\nprint(scout.label())',
       stdout: "Mina: guide",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Read instance attributes inside a method.",
-      brief:
-        "Define Explorer with stored name and role attributes and a label method returning NAME: ROLE. Create Sol with role helper and display the value returned by its label method. Write the program yourself, then run it with the practice sample below.",
+      goal: "Let an object describe itself.",
+      steps: [
+        "Define a class `Explorer` that stores a name and a role.",
+        "Add a method `label` that returns text like `Ari: scout`.",
+        'Create `"Sol"` with the role `"helper"` and print the label.',
+      ],
       starter:
         "# Practice: Derive a label from stored state\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Read the object’s stored attributes inside the method so the label reflects that object.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Derive a label from stored state\n# Write your program below.\n",
-        stdout: "Sol: helper",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1681,46 +1578,33 @@ export default [
     objective: "Change instance state and read it after several calls.",
     intro: ["C_ATTRIBUTE_AUG_ASSIGN"],
     what: "An object can remember changes between method calls. Initialise an attribute once in __init__, then update it in a method using self.count += amount. Do not reset the attribute inside the update method or earlier calls would be lost.",
-    task: "Define Counter starting count at 0, with add(self,amount) increasing count. Add 3 then 5 to one counter and print its final count.",
+    goal: "Make a counter object that adds up.",
+    steps: [
+      "Define a class `Counter` whose `count` starts at 0.",
+      "Add a method `add(self, amount)` that increases `count`.",
+      "Add `3`, then `5`, to one counter and print its count.",
+    ],
     starter:
       "# Change instance state and read it after several calls.\n# Write your solution below.\n",
-    criteria: [
-      "Define Counter starting count at 0, with add(self,amount) increasing count. Add 3 then 5 to one counter and print its final count.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An object can remember changes between method calls. Initialise an attribute once in __init__, then update it in a method using self.count += amount. Do not reset the attribute inside the update method or earlier calls would be lost.",
-      "Check this likely mistake: The second call must retain the first addition.",
+      "Initialize count once per instance and let later calls update that stored state.",
+      "A common mistake: The second call must retain the first addition.",
+      "The key line looks like this: `self.count = self.count + amount`",
     ],
     example: {
       code: "class Counter:\n    def __init__(self):\n        self.count = 0\n    def add(self, amount):\n        self.count += amount\ncounter = Counter()\ncounter.add(2)\ncounter.add(4)\nprint(counter.count)",
       stdout: "6",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Change instance state and read it after several calls.",
-      brief:
-        "Define Counter with an initial count of zero and an add method that increases the stored count by the given amount. Add 1 and then 4 to one instance. Display its final count. Write the program yourself, then run it with the practice sample below.",
+      goal: "Make a counter object that adds up.",
+      steps: [
+        "Define a class `Counter` whose `count` starts at 0.",
+        "Add a method `add(self, amount)` that increases `count`.",
+        "Add `1`, then `4`, to one counter and print its count.",
+      ],
       starter:
         "# Practice: Update an object through a method\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Initialize count once per instance and let later calls update that stored state.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Update an object through a method\n# Write your program below.\n",
-        stdout: "5",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1896,46 +1780,35 @@ export default [
     objective: "Verify that changing one object does not change another.",
     intro: [],
     what: "Each instance gets its own attributes when __init__ runs. Updating the first counter should not alter the second. Testing two instances is a practical way to notice accidental shared state or reusing one object under two names.",
-    task: "Define Counter(count) and add(amount). Create first=Counter(2), second=Counter(10). Add 4 only to first. Print their counts, first then second.",
+    goal: "Show that two objects do not affect each other.",
+    steps: [
+      "Define a class `Counter` that takes a starting count and has an `add(self, amount)` method.",
+      "Create one counter at `2` and another at `10`.",
+      "Add `4` to the first one only.",
+      "Print both counts, the first one first.",
+    ],
     starter:
       "# Verify that changing one object does not change another.\n# Write your solution below.\n",
-    criteria: [
-      "Define Counter(count) and add(amount). Create first=Counter(2), second=Counter(10). Add 4 only to first. Print their counts, first then second.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Each instance gets its own attributes when __init__ runs. Updating the first counter should not alter the second. Testing two instances is a practical way to notice accidental shared state or reusing one object under two names.",
-      "Check this likely mistake: Two variable names for one object do not create independent state.",
+      "An update to one instance must not change the other instance’s stored count.",
+      "A common mistake: Two variable names for one object do not create independent state.",
+      "The key line looks like this: `first.add(4)`",
     ],
     example: {
       code: "class Counter:\n    def __init__(self, count):\n        self.count = count\n    def add(self, amount):\n        self.count += amount\nfirst = Counter(3)\nsecond = Counter(7)\nfirst.add(5)\nprint(first.count)\nprint(second.count)",
       stdout: "8\n7",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Verify that changing one object does not change another.",
-      brief:
-        "Define Counter with an initial count supplied at creation and an add method. Create one counter at 1 and another at 7. Add 5 only to the first, then display their counts in creation order. Write the program yourself, then run it with the practice sample below.",
+      goal: "Show that two objects do not affect each other.",
+      steps: [
+        "Define a class `Counter` that takes a starting count and has an `add(self, amount)` method.",
+        "Create one counter at `1` and another at `7`.",
+        "Add `5` to the first one only.",
+        "Print both counts, the first one first.",
+      ],
       starter:
         "# Practice: Keep instances independent\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "An update to one instance must not change the other instance’s stored count.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep instances independent\n# Write your program below.\n",
-        stdout: "6\n7",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2111,45 +1984,35 @@ export default [
     objective: "Create a mutable collection inside __init__.",
     intro: [],
     what: "A list created inside __init__ belongs to that instance. Methods can append to it and report its length. Creating separate objects and adding different items confirms that the collections are independent, which is essential for a useful object model.",
-    task: "Define Pack with self.items=[] in __init__, add(item) appending an item, and total() returning len(self.items). Create two packs; add map and water to first, coat to second; print each total.",
+    goal: "Give each backpack its own list of items.",
+    steps: [
+      "Define a class `Pack` that starts with an empty list in `self.items`.",
+      "Add a method `add(self, item)` and a method `total(self)` that returns how many items there are.",
+      'Create two packs. Add `"map"` and `"water"` to the first and `"coat"` to the second.',
+      "Print each pack's total.",
+    ],
     starter:
       "# Create a mutable collection inside __init__.\n# Write your solution below.\n",
-    criteria: [
-      "Define Pack with self.items=[] in __init__, add(item) appending an item, and total() returning len(self.items). Create two packs; add map and water to first, coat to second; print each total.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A list created inside __init__ belongs to that instance. Methods can append to it and report its length. Creating separate objects and adding different items confirms that the collections are independent, which is essential for a useful object model.",
-      "Check this likely mistake: Replacing the list discards previously packed items.",
+      "Create the items list during initialization so each pack owns a separate list.",
+      "A common mistake: Replacing the list discards previously packed items.",
+      "The key line looks like this: `self.items.append(item)`",
     ],
     example: {
       code: 'class Pack:\n    def __init__(self):\n        self.items = []\n    def add(self, item):\n        self.items.append(item)\n    def total(self):\n        return len(self.items)\nfirst = Pack()\nsecond = Pack()\nfirst.add("map")\nsecond.add("coat")\nsecond.add("food")\nprint(first.total())\nprint(second.total())',
       stdout: "1\n2",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Create a mutable collection inside __init__.",
-      brief:
-        "Define Pack with its own initially empty items list, an add method, and a total method returning its item count. Create two packs. Add rope to the first; add coat and food to the second. Display each pack’s total in creation order. Write the program yourself, then run it with the practice sample below.",
+      goal: "Give each backpack its own list of items.",
+      steps: [
+        "Define a class `Pack` that starts with an empty list in `self.items`.",
+        "Add a method `add(self, item)` and a method `total(self)` that returns how many items there are.",
+        'Create two packs. Add `"rope"` to the first, and `"coat"` and `"food"` to the second.',
+        "Print each pack's total.",
+      ],
       starter:
         "# Practice: Give every object its own list\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Create the items list during initialization so each pack owns a separate list.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Give every object its own list\n# Write your program below.\n",
-        stdout: "1\n2",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2330,46 +2193,35 @@ export default [
     objective: "Encapsulate a balance and guarded spending operation.",
     intro: [],
     what: "A small class can own one piece of state and the rules for changing it. A spend method should update the balance only when the amount is affordable, and return a Boolean so the caller knows what happened. Keep the failed operation from changing state.",
-    task: "Define Budget(balance) and spend(amount), which returns True and subtracts affordable nonnegative spending, otherwise False without changing balance. Start at 30, spend 12 then 25; print each return value, then Balance: with two decimals.",
+    goal: "Make a budget that refuses to overspend.",
+    steps: [
+      "Define a class `Budget` that takes a starting balance.",
+      "Add `spend(self, amount)`. If the balance covers it, subtract it and return `True`. Otherwise return `False`.",
+      "Start with `30`. Spend `12`, then `25`, and print each result.",
+      "Print `Balance:` and what is left with two decimals.",
+    ],
     starter:
       "# Encapsulate a balance and guarded spending operation.\n# Write your solution below.\n",
-    criteria: [
-      "Define Budget(balance) and spend(amount), which returns True and subtracts affordable nonnegative spending, otherwise False without changing balance. Start at 30, spend 12 then 25; print each return value, then Balance: with two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A small class can own one piece of state and the rules for changing it. A spend method should update the balance only when the amount is affordable, and return a Boolean so the caller knows what happened. Keep the failed operation from changing state.",
-      "Check this likely mistake: Successful spending reduces the balance.",
+      "Validate both nonnegativity and affordability before changing the balance.",
+      "A common mistake: Successful spending reduces the balance.",
+      "The key line looks like this: `if 0 <= amount <= self.balance:`",
     ],
     example: {
       code: 'class Budget:\n    def __init__(self, balance):\n        self.balance = balance\n    def spend(self, amount):\n        if amount >= 0 and amount <= self.balance:\n            self.balance -= amount\n            return True\n        return False\nbudget = Budget(20)\nprint(budget.spend(7))\nprint(budget.spend(18))\nprint(f"Balance: {budget.balance:.2f}")',
       stdout: "True\nFalse\nBalance: 13.00",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Encapsulate a balance and guarded spending operation.",
-      brief:
-        "Define Budget with a stored balance and a spend method. Affordable nonnegative spending reduces the balance and returns True; other spending returns False without changing it. Start at 25, spend 7, then spend 18. Display both returned Booleans and Balance: with the remaining amount to two decimals. Write the program yourself, then run it with the practice sample below.",
+      goal: "Make a budget that refuses to overspend.",
+      steps: [
+        "Define a class `Budget` that takes a starting balance.",
+        "Add `spend(self, amount)`. If the balance covers it, subtract it and return `True`. Otherwise return `False`.",
+        "Start with `25`. Spend `7`, then `18`, and print each result.",
+        "Print `Balance:` and what is left with two decimals.",
+      ],
       starter:
         "# Practice: Checkpoint: a small budget object\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Validate both nonnegativity and affordability before changing the balance.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a small budget object\n# Write your program below.\n",
-        stdout: "True\nTrue\nBalance: 0.00",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

@@ -7,44 +7,26 @@ export default [
     objective: "Run a statement only when a condition is true.",
     intro: ["C_IF_ELSE"],
     what: "An if statement ends with a colon. The following indented statements belong to it and run only when its condition is true. Code after the block runs either way. Four spaces make the block easy to see.",
-    task: 'Read integer score. Print "Badge earned" only when score>=80. Always print "Checked" afterwards.',
+    goal: "Give a badge for a high score.",
+    steps: [
+      "Read the score (a whole number).",
+      "If it is 80 or more, print `Badge earned`.",
+      "Always print `Checked` at the end.",
+    ],
     starter:
       "# Run a statement only when a condition is true.\n# Write your solution below.\n",
-    criteria: [
-      'Read integer score. Print "Badge earned" only when score>=80. Always print "Checked" afterwards.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An if statement ends with a colon. The following indented statements belong to it and run only when its condition is true. Code after the block runs either way. Four spaces make the block easy to see.",
-      "Check this likely mistake: The boundary score of eighty also earns the badge.",
+      "Only the award message is conditional. The completion message belongs after the conditional block.",
+      "A common mistake: The boundary score of eighty also earns the badge.",
+      "The key line looks like this: `if score >= 80:`",
     ],
     example: {
       code: 'score = int(input())\nif score >= 80:\n    print("Badge earned")\nprint("Checked")',
       stdout: "Checked",
       inputs: ["79"],
-      explanation:
-        "Follow the example in order. It reads 79. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Run a statement only when a condition is true.",
-      brief:
-        'Read integer score. Print "Badge earned" only when score>=80. Always print "Checked" afterwards. Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: An optional message\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Only the award message is conditional. The completion message belongs after the conditional block.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: An optional message\n# Write your program below.\n",
-        stdout: "Badge earned\nChecked",
-        inputs: ["80"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -197,45 +179,26 @@ export default [
     objective: "Use if and else for complementary outcomes.",
     intro: [],
     what: "else has no condition: it handles every case where the if condition was false. Align else with if. Exactly one branch runs, so the program produces one classification even at a boundary.",
-    task: 'Read integer age. Print "adult" for age>=18, otherwise "junior".',
+    goal: "Say whether someone is an adult or a junior.",
+    steps: [
+      "Read the age (a whole number).",
+      "Print `adult` if it is 18 or more. Otherwise print `junior`.",
+    ],
     starter:
       "# Use if and else for complementary outcomes.\n# Write your solution below.\n",
-    criteria: [
-      'Read integer age. Print "adult" for age>=18, otherwise "junior".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "else has no condition: it handles every case where the if condition was false. Align else with if. Exactly one branch runs, so the program produces one classification even at a boundary.",
-      "Check this likely mistake: The adult branch begins at eighteen.",
+      "Choose one branch for the adult threshold and a second branch for every remaining age.",
+      "A common mistake: The adult branch begins at eighteen.",
+      "The key line looks like this: `if age >= 18:`",
     ],
     example: {
       code: 'age = int(input())\nif age >= 18:\n    print("adult")\nelse:\n    print("junior")',
       stdout: "junior",
       inputs: ["17"],
-      explanation:
-        "Follow the example in order. It reads 17. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use if and else for complementary outcomes.",
-      brief:
-        'Read integer age. Print "adult" for age>=18, otherwise "junior". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Choose one of two paths\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Choose one branch for the adult threshold and a second branch for every remaining age.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Choose one of two paths\n# Write your program below.\n",
-        stdout: "adult",
-        inputs: ["18"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -388,46 +351,26 @@ export default [
     objective: "Use elif to test a second condition only when needed.",
     intro: ["C_ELIF"],
     what: "An if/elif/else chain is checked from top to bottom. Once a condition succeeds, later branches are skipped. Put the highest threshold first when categories overlap, or high values may be captured by a lower category.",
-    task: 'Read integer score. Print "excellent" for >=90, "pass" for >=60, otherwise "retry".',
+    goal: "Turn a score into a word.",
+    steps: [
+      "Read the score (a whole number).",
+      "Print `excellent` for 90 or more, `pass` for 60 or more, or `retry` for anything lower.",
+    ],
     starter:
       "# Use elif to test a second condition only when needed.\n# Write your solution below.\n",
-    criteria: [
-      'Read integer score. Print "excellent" for >=90, "pass" for >=60, otherwise "retry".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An if/elif/else chain is checked from top to bottom. Once a condition succeeds, later branches are skipped. Put the highest threshold first when categories overlap, or high values may be captured by a lower category.",
-      "Check this likely mistake: The top branch must not swallow the middle category.",
+      "Order the thresholds from highest to lowest so a high score cannot be captured by a lower band first.",
+      "A common mistake: The top branch must not swallow the middle category.",
+      "The key line looks like this: `elif score >= 60:`",
     ],
     example: {
       code: 'score = int(input())\nif score >= 90:\n    print("excellent")\nelif score >= 60:\n    print("pass")\nelse:\n    print("retry")',
       stdout: "pass",
       inputs: ["60"],
-      explanation:
-        "Follow the example in order. It reads 60. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use elif to test a second condition only when needed.",
-      brief:
-        'Read integer score. Print "excellent" for >=90, "pass" for >=60, otherwise "retry". Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Ordered score categories\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Order the thresholds from highest to lowest so a high score cannot be captured by a lower band first.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Ordered score categories\n# Write your program below.\n",
-        stdout: "pass",
-        inputs: ["60"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -581,45 +524,27 @@ export default [
     objective: "Calculate a price using a branch-specific rate.",
     intro: [],
     what: "A decision can assign a value that later code uses. Set discount in both branches, then calculate the payable amount once after the decision. This avoids repeating shared output and makes it clear that every path provides a value.",
-    task: "Read float subtotal. Apply a 10% discount when subtotal>=100, otherwise zero discount. Print Pay: with two decimals.",
+    goal: "Give 10% off big orders.",
+    steps: [
+      "Read the order total (a decimal).",
+      "Take 10% off if it is 100 or more.",
+      "Print `Pay:` and the amount with two decimals.",
+    ],
     starter:
       "# Calculate a price using a branch-specific rate.\n# Write your solution below.\n",
-    criteria: [
-      "Read float subtotal. Apply a 10% discount when subtotal>=100, otherwise zero discount. Print Pay: with two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A decision can assign a value that later code uses. Set discount in both branches, then calculate the payable amount once after the decision. This avoids repeating shared output and makes it clear that every path provides a value.",
-      "Check this likely mistake: A discount reduces the amount due.",
+      "Decide the discount from the subtotal, then calculate one final payment outside the branch.",
+      "A common mistake: A discount reduces the amount due.",
+      "The key line looks like this: `pay = subtotal * 0.9`",
     ],
     example: {
       code: 'subtotal = float(input())\nif subtotal >= 100:\n    discount = subtotal * 0.10\nelse:\n    discount = 0\npay = subtotal - discount\nprint(f"Pay: {pay:.2f}")',
       stdout: "Pay: 80.00",
       inputs: ["80"],
-      explanation:
-        "Follow the example in order. It reads 80. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Calculate a price using a branch-specific rate.",
-      brief:
-        "Read float subtotal. Apply a 10% discount when subtotal>=100, otherwise zero discount. Print Pay: with two decimals. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: A conditional discount\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Decide the discount from the subtotal, then calculate one final payment outside the branch.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A conditional discount\n# Write your program below.\n",
-        stdout: "Pay: 112.50",
-        inputs: ["125"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -773,45 +698,27 @@ export default [
     objective: "Nest one decision inside another.",
     intro: [],
     what: "Indentation can place a decision inside another branch. The inner condition is checked only after the outer condition succeeds. Use nesting when a second question matters only for a particular first answer.",
-    task: 'Read membership text and integer points. If membership is not "yes", print "join". Otherwise print "reward" for points>=50 or "collect" below 50.',
+    goal: "Decide what to show a club member.",
+    steps: [
+      "Read the membership answer, then the points (a whole number).",
+      "If membership is not `yes`, print `join`.",
+      "Otherwise print `reward` for 50 points or more, or `collect` for fewer.",
+    ],
     starter:
       "# Nest one decision inside another.\n# Write your solution below.\n",
-    criteria: [
-      'Read membership text and integer points. If membership is not "yes", print "join". Otherwise print "reward" for points>=50 or "collect" below 50.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Indentation can place a decision inside another branch. The inner condition is checked only after the outer condition succeeds. Use nesting when a second question matters only for a particular first answer.",
-      "Check this likely mistake: The inner reward boundary includes fifty points.",
+      "Check membership before examining points; points only matter for members.",
+      "A common mistake: The inner reward boundary includes fifty points.",
+      'The key line looks like this: `if membership != "yes":`',
     ],
     example: {
       code: 'member = input()\npoints = int(input())\nif member == "yes":\n    if points >= 50:\n        print("reward")\n    else:\n        print("collect")\nelse:\n    print("join")',
       stdout: "collect",
       inputs: ["yes", "20"],
-      explanation:
-        "Follow the example in order. It reads yes, 20. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Nest one decision inside another.",
-      brief:
-        'Read membership text and integer points. If membership is not "yes", print "join". Otherwise print "reward" for points>=50 or "collect" below 50. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Check the outer rule first\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Check membership before examining points; points only matter for members.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Check the outer rule first\n# Write your program below.\n",
-        stdout: "reward",
-        inputs: ["yes", "50"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -960,44 +867,25 @@ export default [
     objective: "Use a remainder inside a decision.",
     intro: [],
     what: "For an integer, number % 2 is zero exactly when it is even. Combine the remainder expression with == 0. This also handles zero and negative integers because evenness depends on divisibility, not magnitude.",
-    task: 'Read an integer. Print "even" when its remainder after division by 2 is zero; otherwise print "odd".',
+    goal: "Say whether a number is even or odd.",
+    steps: [
+      "Read a whole number.",
+      "Print `even` if dividing by 2 leaves nothing over. Otherwise print `odd`.",
+    ],
     starter:
       "# Use a remainder inside a decision.\n# Write your solution below.\n",
-    criteria: [
-      'Read an integer. Print "even" when its remainder after division by 2 is zero; otherwise print "odd".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "For an integer, number % 2 is zero exactly when it is even. Combine the remainder expression with == 0. This also handles zero and negative integers because evenness depends on divisibility, not magnitude.",
-      "Check this likely mistake: That condition swaps the classifications.",
+      "A whole number’s remainder after division by two distinguishes the two categories.",
+      "A common mistake: That condition swaps the classifications.",
+      "The key line looks like this: `if number % 2 == 0:`",
     ],
     example: {
       code: 'number = int(input())\nif number % 2 == 0:\n    print("even")\nelse:\n    print("odd")',
       stdout: "odd",
       inputs: ["7"],
-      explanation:
-        "Follow the example in order. It reads 7. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use a remainder inside a decision.",
-      brief:
-        'Read an integer. Print "even" when its remainder after division by 2 is zero; otherwise print "odd". Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Even or odd\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "A whole number’s remainder after division by two distinguishes the two categories.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Even or odd\n# Write your program below.\n",
-        stdout: "even",
-        inputs: ["0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1151,45 +1039,27 @@ export default [
     objective: "Compare two values and preserve ties.",
     intro: [],
     what: "A two-way choice can store one of two values. Use the same output step after the branch. When the values tie, either input has the same numeric result, so no extra tie branch is required here.",
-    task: "Read two floats. Select the larger one using if/else and print Larger: with one decimal place.",
+    goal: "Find the larger of two numbers.",
+    steps: [
+      "Read two decimals.",
+      "Pick the larger one. If they are equal, either is fine.",
+      "Print `Larger:` and the number with one decimal.",
+    ],
     starter:
       "# Compare two values and preserve ties.\n# Write your solution below.\n",
-    criteria: [
-      "Read two floats. Select the larger one using if/else and print Larger: with one decimal place.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A two-way choice can store one of two values. Use the same output step after the branch. When the values tie, either input has the same numeric result, so no extra tie branch is required here.",
-      "Check this likely mistake: Reversing the comparison selects the smaller value.",
+      "Choose and store one of the two entered values before formatting the result.",
+      "A common mistake: Reversing the comparison selects the smaller value.",
+      "The key line looks like this: `if a >= b:`",
     ],
     example: {
       code: 'a = float(input())\nb = float(input())\nif a >= b:\n    larger = a\nelse:\n    larger = b\nprint(f"Larger: {larger:.1f}")',
       stdout: "Larger: 9.0",
       inputs: ["9", "4"],
-      explanation:
-        "Follow the example in order. It reads 9, 4. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Compare two values and preserve ties.",
-      brief:
-        "Read two floats. Select the larger one using if/else and print Larger: with one decimal place. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Choose the larger measurement\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Choose and store one of the two entered values before formatting the result.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Choose the larger measurement\n# Write your program below.\n",
-        stdout: "Larger: 8.0",
-        inputs: ["3.5", "8.0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1343,44 +1213,26 @@ export default [
     objective: "Avoid division by zero with an explicit branch.",
     intro: [],
     what: "Check a denominator before dividing. If it is zero, display a clear message and skip the division. Otherwise calculate normally. Put the risky operation inside the safe branch so it cannot execute on the zero path.",
-    task: 'Read float numerator and denominator. If denominator is zero print "Cannot divide"; otherwise print the quotient with two decimals and no label.',
+    goal: "Divide two numbers safely.",
+    steps: [
+      "Read two decimals: the top, then the bottom.",
+      "If the bottom is 0, print `Cannot divide`.",
+      "Otherwise print the answer with two decimals.",
+    ],
     starter:
       "# Avoid division by zero with an explicit branch.\n# Write your solution below.\n",
-    criteria: [
-      'Read float numerator and denominator. If denominator is zero print "Cannot divide"; otherwise print the quotient with two decimals and no label.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Check a denominator before dividing. If it is zero, display a clear message and skip the division. Otherwise calculate normally. Put the risky operation inside the safe branch so it cannot execute on the zero path.",
-      "Check this likely mistake: The denominator determines whether division is defined.",
+      "Check the denominator before performing a division that could fail.",
+      "A common mistake: The denominator determines whether division is defined.",
+      "The key line looks like this: `if bottom == 0:`",
     ],
     example: {
       code: 'numerator = float(input())\ndenominator = float(input())\nif denominator == 0:\n    print("Cannot divide")\nelse:\n    print(f"{numerator / denominator:.2f}")',
       stdout: "4.50",
       inputs: ["9", "2"],
-      explanation:
-        "Follow the example in order. It reads 9, 2. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Avoid division by zero with an explicit branch.",
-      brief:
-        'Read float numerator and denominator. If denominator is zero print "Cannot divide"; otherwise print the quotient with two decimals and no label. Write the program yourself, then run it with the practice sample below.',
       starter: "# Practice: Guard a calculation\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Check the denominator before performing a division that could fail.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Guard a calculation\n# Write your program below.\n",
-        stdout: "0.00",
-        inputs: ["0", "4"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1535,46 +1387,27 @@ export default [
       "Combine categories, a free-delivery threshold and formatted totals.",
     intro: [],
     what: "Start by classifying the destination, then apply an override for a sufficiently large order. The order matters: compute the normal fee first, then replace it with zero when the free-delivery rule applies. Finally add the selected fee to the subtotal.",
-    task: 'Read destination ("local" or "remote") and float subtotal. Base delivery is 5 local, 12 remote. Orders >=100 have free delivery. Print Delivery: and Total: on separate lines with two decimals.',
+    goal: "Work out the delivery cost of an order.",
+    steps: [
+      "Read the destination (`local` or `remote`), then the order total (a decimal).",
+      "Delivery is `5` for local and `12` for remote. It is free when the order is 100 or more.",
+      "Print `Delivery:` and `Total:` (order plus delivery) with two decimals.",
+    ],
     starter:
       "# Combine categories, a free-delivery threshold and formatted totals.\n# Write your solution below.\n",
-    criteria: [
-      'Read destination ("local" or "remote") and float subtotal. Base delivery is 5 local, 12 remote. Orders >=100 have free delivery. Print Delivery: and Total: on separate lines with two decimals.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Start by classifying the destination, then apply an override for a sufficiently large order. The order matters: compute the normal fee first, then replace it with zero when the free-delivery rule applies. Finally add the selected fee to the subtotal.",
-      "Check this likely mistake: Exactly one hundred qualifies for free delivery.",
+      "Choose a destination charge, then consider whether the order qualifies for free delivery.",
+      "A common mistake: Exactly one hundred qualifies for free delivery.",
+      "The key line looks like this: `if subtotal >= 100:`",
     ],
     example: {
       code: 'destination = input()\nsubtotal = float(input())\nif destination == "local":\n    delivery = 5\nelse:\n    delivery = 12\nif subtotal >= 100:\n    delivery = 0\nprint(f"Delivery: {delivery:.2f}")\nprint(f"Total: {subtotal + delivery:.2f}")',
       stdout: "Delivery: 5.00\nTotal: 45.00",
       inputs: ["local", "40"],
-      explanation:
-        "Follow the example in order. It reads local, 40. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Combine categories, a free-delivery threshold and formatted totals.",
-      brief:
-        'Read destination ("local" or "remote") and float subtotal. Base delivery is 5 local, 12 remote. Orders >=100 have free delivery. Print Delivery: and Total: on separate lines with two decimals. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Checkpoint: a delivery quote\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Choose a destination charge, then consider whether the order qualifies for free delivery.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a delivery quote\n# Write your program below.\n",
-        stdout: "Delivery: 0.00\nTotal: 100.00",
-        inputs: ["remote", "100"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

@@ -1,108 +1,51 @@
-function appendText(document, parent, tagName, text, className = "") {
-  const element = document.createElement(tagName);
-  if (className) {
-    element.className = className;
-  }
-  element.textContent = text;
-  parent.append(element);
-  return element;
-}
+import { el, button, icon } from "./dom.js";
 
+// One line above the results: what happened, and the one thing to do next.
 export function renderFeedback(
   host,
   {
     status = "idle",
     message = "",
-    expected = null,
-    actual = null,
+    detail = "",
     failureCode = null,
-    storageWarning = null,
     firstPassXp = null,
-    canRunAgain = true,
-    canAdvance = true,
+    badge = null,
     codeChanged = false,
-    onRunAgain = null,
+    nextLabel = null,
+    onNext = null,
     onShowHint = null,
-    technicalError = null,
+    onAskChat = null,
   } = {},
 ) {
-  const { document } = host.ownerDocument.defaultView;
-  const fragment = document.createDocumentFragment();
-  if (codeChanged)
-    appendText(
-      document,
-      fragment,
-      "p",
-      "These results are from your last run. Your code has changed; run it again to check the changes.",
-      "run-state-note",
-    );
-  if (storageWarning) {
-    appendText(document, fragment, "p", storageWarning, "storage-warning");
+  const d = host.ownerDocument;
+  host.dataset.status = status;
+  if (failureCode) host.dataset.failureCode = failureCode;
+  else delete host.dataset.failureCode;
+  if (status === "idle") {
+    host.replaceChildren();
+    return;
   }
-  if (status === "passed") {
-    const success = document.createElement("section");
-    success.className = "feedback-card success-feedback";
-    appendText(document, success, "p", message || "All checks passed.");
-    if (firstPassXp !== null) {
-      appendText(
-        document,
-        success,
-        "p",
-        `${firstPassXp} Trail Tokens earned on this first completion.`,
-      );
-    }
-    if (canAdvance)
-      appendText(document, success, "p", "Choose Next when you are ready.");
-    fragment.append(success);
+  const copy = el(d, "div", "", "feedback-copy");
+  copy.append(el(d, "strong", message));
+  const notes = [
+    detail,
+    firstPassXp === null ? "" : `You earned ${firstPassXp} tokens.`,
+    badge ? `New badge: ${badge}!` : "",
+    codeChanged ? "Your code has changed since this run." : "",
+  ].filter(Boolean);
+  if (notes.length) copy.append(el(d, "span", notes.join(" ")));
+  const actions = el(d, "div", "", "feedback-actions");
+  if (onShowHint) actions.append(button(d, "Show a hint", onShowHint));
+  if (onAskChat) actions.append(button(d, "Ask the chat", onAskChat));
+  if (nextLabel && onNext) {
+    const next = button(d, "", onNext, "primary-button");
+    next.dataset.action = "feedback-next";
+    next.append(el(d, "span", nextLabel), icon(d, "next"));
+    actions.append(next);
   }
-  if (status === "failed") {
-    const failure = document.createElement("section");
-    failure.className = "feedback-card failure-feedback";
-    if (typeof failureCode === "string" && failureCode) {
-      failure.dataset.failureCode = failureCode;
-    }
-    appendText(
-      document,
-      failure,
-      "p",
-      message || "This run needs one more change.",
-    );
-    if (expected !== null) {
-      appendText(document, failure, "p", `Expected: ${expected}`);
-    }
-    if (actual !== null) {
-      appendText(document, failure, "p", `Actual: ${actual}`);
-    }
-    const actions = document.createElement("div");
-    const again = document.createElement("button");
-    again.type = "button";
-    again.className = "secondary-button";
-    again.textContent = "Run again";
-    again.disabled = !canRunAgain;
-    again.onclick = onRunAgain;
-    const hint = document.createElement("button");
-    hint.type = "button";
-    hint.className = "secondary-button";
-    hint.textContent = "Show hint";
-    hint.onclick = onShowHint;
-    actions.append(again, hint);
-    failure.append(actions);
-    if (technicalError) {
-      const details = document.createElement("details");
-      const summary = document.createElement("summary");
-      summary.textContent = "Technical details";
-      const detailText = [
-        `${technicalError.type}: ${technicalError.message}`,
-        technicalError.traceback,
-      ]
-        .filter(Boolean)
-        .join("\n");
-      const detail = document.createElement("pre");
-      detail.textContent = detailText;
-      details.append(summary, detail);
-      failure.append(details);
-    }
-    fragment.append(failure);
-  }
-  host.replaceChildren(fragment);
+  host.replaceChildren(
+    icon(d, { passed: "pass", failed: "error" }[status] ?? "info"),
+    copy,
+    actions,
+  );
 }

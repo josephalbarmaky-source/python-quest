@@ -7,45 +7,35 @@ export default [
     objective: "Trace a balance through three updates.",
     intro: [],
     what: "An assignment evaluates its right side using the current values before replacing the name on the left. Keeping a running balance means each later statement sees the balance left by the earlier statement. Print each stage to make the sequence visible.",
-    task: "Start balance at 40. Add 15, print it; subtract 8, print it; double the remaining balance, print it.",
+    goal: "Change a balance three times and show it after each change.",
+    steps: [
+      "Start `balance` at `40`.",
+      "Add `15` and print it.",
+      "Subtract `8` and print it.",
+      "Double it and print it.",
+    ],
     starter:
       "# Trace a balance through three updates.\n# Write your solution below.\n",
-    criteria: [
-      "Start balance at 40. Add 15, print it; subtract 8, print it; double the remaining balance, print it.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "An assignment evaluates its right side using the current values before replacing the name on the left. Keeping a running balance means each later statement sees the balance left by the earlier statement. Print each stage to make the sequence visible.",
-      "Check this likely mistake: The withdrawal uses the current balance, not the original balance.",
+      "Trace the balance after each update. Every later operation uses the most recently stored value.",
+      "A common mistake: The withdrawal uses the current balance, not the original balance.",
+      "The key line looks like this: `balance = balance + 15`",
     ],
     example: {
       code: "balance = 30\nbalance = balance + 10\nprint(balance)\nbalance = balance - 5\nprint(balance)\nbalance = balance * 2\nprint(balance)",
       stdout: "40\n35\n70",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Trace a balance through three updates.",
-      brief:
-        "Begin with a balance of 50. Increase it by 10 and display the balance; decrease it by 5 and display it; then double the remaining balance and display it. Update the same variable at each stage. Write the program yourself, then run it with the practice sample below.",
+      goal: "Change a balance three times and show it after each change.",
+      steps: [
+        "Start `balance` at `50`.",
+        "Add `10` and print it.",
+        "Subtract `5` and print it.",
+        "Double it and print it.",
+      ],
       starter:
         "# Practice: Follow a changing value\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Trace the balance after each update. Every later operation uses the most recently stored value.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Follow a changing value\n# Write your program below.\n",
-        stdout: "60\n55\n110",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -96,7 +86,13 @@ export default [
         },
       ],
     },
-    practiceRequire: [{ kind: "node", node: "Store", min: 4 }],
+    practiceRequire: [
+      {
+        kind: "node",
+        node: "Store",
+        min: 4,
+      },
+    ],
     require: [
       {
         kind: "node",
@@ -133,45 +129,27 @@ export default [
     objective: "Combine a text label and a calculated value.",
     intro: ["C_STR", "C_NEWLINE_ESCAPE"],
     what: "Text in quotes is copied literally. A variable name outside quotes supplies its stored value. str(value) creates text from a number; print can also receive a label and value separately. A newline escape \\n inside a string starts a new output line.",
-    task: "Read an integer count. Calculate total=count*6. Print Tickets: count on one line and Total: total on the next, with one space after each colon.",
+    goal: "Show how many tickets were bought and what they cost.",
+    steps: [
+      "Read the number of tickets (a whole number).",
+      "Each ticket costs `6`. Work out the total.",
+      "Print a `Tickets:` line, then a `Total:` line.",
+    ],
     starter:
       "# Combine a text label and a calculated value.\n# Write your solution below.\n",
-    criteria: [
-      "Read an integer count. Calculate total=count*6. Print Tickets: count on one line and Total: total on the next, with one space after each colon.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Text in quotes is copied literally. A variable name outside quotes supplies its stored value. str(value) creates text from a number; print can also receive a label and value separately. A newline escape \\n inside a string starts a new output line.",
-      "Check this likely mistake: A quoted name is literal text, so its value is never displayed.",
+      "Keep the ticket count and calculated cost separate so each label reports the right quantity.",
+      "A common mistake: A quoted name is literal text, so its value is never displayed.",
+      'The key line looks like this: `print("Total:", count * 6)`',
     ],
     example: {
       code: 'count = int(input())\ntotal = count * 6\nprint("Tickets:", count)\nprint("Total:", total)',
       stdout: "Tickets: 3\nTotal: 18",
       inputs: ["3"],
-      explanation:
-        "Follow the example in order. It reads 3. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Combine a text label and a calculated value.",
-      brief:
-        "Read a whole-number ticket count. Each ticket costs 6. Calculate the total and display Tickets: with the count, then Total: with the cost, using one space after each colon. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Labels without quoted variables\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Keep the ticket count and calculated cost separate so each label reports the right quantity.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Labels without quoted variables\n# Write your program below.\n",
-        stdout: "Tickets: 0\nTotal: 0",
-        inputs: ["0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -311,46 +289,27 @@ export default [
     objective: "Correct an expression by grouping the intended sum.",
     intro: [],
     what: "Multiplication and division happen before addition and subtraction. To average two values, divide their entire sum by two. Trace the ungrouped expression on paper, then add parentheses around the sum. Parentheses express the intended calculation, not just decoration.",
-    task: "Read two decimal numbers and calculate their arithmetic mean, giving each number equal weight. Display Mean: followed by the result with two decimal places.",
+    goal: "Find the number halfway between two numbers.",
+    steps: [
+      "Read two decimals.",
+      "Add them first, then divide by 2. You need brackets for this.",
+      "Print `Mean:` and the result with two decimals.",
+    ],
     starter:
       "# Calculate the mean of two entered numbers.\n# Write your program below.\n",
-    criteria: [
-      "Read two decimal numbers and calculate their arithmetic mean, giving each number equal weight. Display Mean: followed by the result with two decimal places.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Multiplication and division happen before addition and subtraction. To average two values, divide their entire sum by two. Trace the ungrouped expression on paper, then add parentheses around the sum. Parentheses express the intended calculation, not just decoration.",
-      "Check this likely mistake: Only the second value is halved when the sum is not grouped.",
+      "The two values must contribute equally; group the sum before dividing.",
+      "A common mistake: Only the second value is halved when the sum is not grouped.",
+      "The key line looks like this: `mean = (a + b) / 2`",
     ],
     example: {
       code: 'a = float(input())\nb = float(input())\nmean = (a + b) / 2\nprint(f"Mean: {mean:.2f}")',
       stdout: "Mean: 4.00",
       inputs: ["2", "6"],
-      explanation:
-        "Follow the example in order. It reads 2, 6. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Correct an expression by grouping the intended sum.",
-      brief:
-        "Read two decimal numbers and calculate their arithmetic mean, giving each number equal weight. Display Mean: followed by the result with two decimal places. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: A carefully grouped average\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "The two values must contribute equally; group the sum before dividing.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A carefully grouped average\n# Write your program below.\n",
-        stdout: "Mean: 0.00",
-        inputs: ["-5", "5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -490,45 +449,27 @@ export default [
     objective: "Convert entered digits before adding a fee.",
     intro: ["C_TYPE"],
     what: 'The text "12" and the integer 12 are different values. input() always returns text. Convert at the boundary, then keep the calculation numeric until the display step. type(value) can help inspect a value while debugging; remove diagnostic output from the final answer.',
-    task: "Read an integer price. Add a fixed fee of 7 and print Pay: followed by the total as an integer.",
+    goal: "Add a fixed fee to a price.",
+    steps: [
+      "Read the price as a whole number.",
+      "Add a fee of `7`.",
+      "Print `Pay:` and the total.",
+    ],
     starter:
       "# Convert entered digits before adding a fee.\n# Write your solution below.\n",
-    criteria: [
-      "Read an integer price. Add a fixed fee of 7 and print Pay: followed by the total as an integer.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      'The text "12" and the integer 12 are different values. input() always returns text. Convert at the boundary, then keep the calculation numeric until the display step. type(value) can help inspect a value while debugging; remove diagnostic output from the final answer.',
-      "Check this likely mistake: The fee increases the payment.",
+      "Convert the entered price before adding the fixed fee so the operation is numeric.",
+      "A common mistake: The fee increases the payment.",
+      "The key line looks like this: `price = int(input())`",
     ],
     example: {
       code: 'price = int(input())\npay = price + 7\nprint("Pay:", pay)',
       stdout: "Pay: 37",
       inputs: ["30"],
-      explanation:
-        "Follow the example in order. It reads 30. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Convert entered digits before adding a fee.",
-      brief:
-        "Read an integer price. Add a fixed fee of 7 and print Pay: followed by the total as an integer. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Trace text and numeric values\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Convert the entered price before adding the fixed fee so the operation is numeric.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Trace text and numeric values\n# Write your program below.\n",
-        stdout: "Pay: 7",
-        inputs: ["0"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -669,45 +610,27 @@ export default [
     objective: "Swap two stored values using a temporary variable.",
     intro: [],
     what: "Reassigning a name loses its previous value unless another name still stores it. Save the first value in a temporary variable, move the second into the first, then restore the saved value into the second. This three-step sequence avoids tuples, which come later.",
-    task: "Read two text values into first and second. Swap their stored values using a temporary variable, then print first and second on separate lines.",
+    goal: "Swap the values of two variables.",
+    steps: [
+      "Read text into `first`, then into `second`.",
+      "Swap them. A third variable can hold one value while you do it.",
+      "Print `first`, then `second`.",
+    ],
     starter:
       "# Swap two stored values using a temporary variable.\n# Write your solution below.\n",
-    criteria: [
-      "Read two text values into first and second. Swap their stored values using a temporary variable, then print first and second on separate lines.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Reassigning a name loses its previous value unless another name still stores it. Save the first value in a temporary variable, move the second into the first, then restore the saved value into the second. This three-step sequence avoids tuples, which come later.",
-      "Check this likely mistake: Overwriting both names with the same current value loses the original first value.",
+      "Save one original value before overwriting it. The temporary name prevents losing that value.",
+      "A common mistake: Overwriting both names with the same current value loses the original first value.",
+      "The key line looks like this: `temp = first`",
     ],
     example: {
       code: "first = input()\nsecond = input()\ntemporary = first\nfirst = second\nsecond = temporary\nprint(first)\nprint(second)",
       stdout: "blue\nred",
       inputs: ["red", "blue"],
-      explanation:
-        "Follow the example in order. It reads red, blue. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Swap two stored values using a temporary variable.",
-      brief:
-        "Read two text values into first and second. Swap their stored values using a temporary variable, then print first and second on separate lines. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Preserve a value before replacing it\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Save one original value before overwriting it. The temporary name prevents losing that value.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Preserve a value before replacing it\n# Write your program below.\n",
-        stdout: "right\nleft",
-        inputs: ["left", "right"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -843,46 +766,27 @@ export default [
     objective: "Combine typed input, a percentage fee, and a precise receipt.",
     intro: [],
     what: "A receipt is a sequence of small calculations: subtotal = quantity*unit_price, fee = subtotal*fee_percent/100, total = subtotal+fee. Keep each intermediate value so you can compare it with a hand calculation. Format money only at display time.",
-    task: "Read integer quantity, float unit_price, float fee_percent. Print Items: quantity, Subtotal: amount, Fee: amount, Total: amount on four lines; money uses two decimals.",
+    goal: "Print a small receipt with a fee added.",
+    steps: [
+      "Read the quantity (whole number), the unit price (decimal) and the fee percent (decimal).",
+      "The subtotal is quantity times price. The fee is `subtotal * percent / 100`.",
+      "Print `Items:`, `Subtotal:`, `Fee:` and `Total:` on four lines. Show money with two decimals.",
+    ],
     starter:
       "# Combine typed input, a percentage fee, and a precise receipt.\n# Write your solution below.\n",
-    criteria: [
-      "Read integer quantity, float unit_price, float fee_percent. Print Items: quantity, Subtotal: amount, Fee: amount, Total: amount on four lines; money uses two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A receipt is a sequence of small calculations: subtotal = quantity*unit_price, fee = subtotal*fee_percent/100, total = subtotal+fee. Keep each intermediate value so you can compare it with a hand calculation. Format money only at display time.",
-      "Check this likely mistake: The displayed total must include the fee.",
+      "Compute the item subtotal before calculating a percentage fee on it.",
+      "A common mistake: The displayed total must include the fee.",
+      "The key line looks like this: `fee = subtotal * fee_percent / 100`",
     ],
     example: {
       code: 'quantity = int(input())\nunit_price = float(input())\nfee_percent = float(input())\nsubtotal = quantity * unit_price\nfee = subtotal * fee_percent / 100\ntotal = subtotal + fee\nprint("Items:", quantity)\nprint(f"Subtotal: {subtotal:.2f}")\nprint(f"Fee: {fee:.2f}")\nprint(f"Total: {total:.2f}")',
       stdout: "Items: 2\nSubtotal: 24.00\nFee: 1.20\nTotal: 25.20",
       inputs: ["2", "12", "5"],
-      explanation:
-        "Follow the example in order. It reads 2, 12, 5. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Combine typed input, a percentage fee, and a precise receipt.",
-      brief:
-        "Read integer quantity, float unit_price, float fee_percent. Print Items: quantity, Subtotal: amount, Fee: amount, Total: amount on four lines; money uses two decimals. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Checkpoint: a small receipt\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 3 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Compute the item subtotal before calculating a percentage fee on it.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a small receipt\n# Write your program below.\n",
-        stdout: "Items: 3\nSubtotal: 25.50\nFee: 2.55\nTotal: 28.05",
-        inputs: ["3", "8.5", "10"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {

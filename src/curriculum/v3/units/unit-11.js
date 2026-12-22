@@ -7,45 +7,31 @@ export default [
     objective: "Define and call a function without parameters.",
     intro: ["C_FUNCTION", "C_NO_ARGUMENT_CALL"],
     what: "def introduces a function definition, followed by its name, parentheses and a colon. Its indented body runs only when called. A call uses the same name followed by parentheses. Calling twice executes the body twice.",
-    task: 'Define signal() to print "Trail ready". Call signal twice.',
+    goal: "Write a function and use it twice.",
+    steps: [
+      "Define a function `signal()` that prints `Trail ready`.",
+      "Call it twice.",
+    ],
     starter:
       "# Define and call a function without parameters.\n# Write your solution below.\n",
-    criteria: [
-      'Define signal() to print "Trail ready". Call signal twice.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "def introduces a function definition, followed by its name, parentheses and a colon. Its indented body runs only when called. A call uses the same name followed by parentheses. Calling twice executes the body twice.",
-      "Check this likely mistake: The task asks for two calls.",
+      "A definition stores reusable behavior; only calling the function runs that behavior.",
+      "A common mistake: The task asks for two calls.",
+      "The key line looks like this: `def signal():`",
     ],
     example: {
       code: 'def signal():\n    print("Camp ready")\nsignal()\nsignal()',
       stdout: "Camp ready\nCamp ready",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Define and call a function without parameters.",
-      brief:
-        "Define a function named signal that displays Route ready. Call your function twice so the message appears on two lines. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a function and use it twice.",
+      steps: [
+        "Define a function `signal()` that prints `Route ready`.",
+        "Call it twice.",
+      ],
       starter:
         "# Practice: Name a reusable action\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "A definition stores reusable behavior; only calling the function runs that behavior.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Name a reusable action\n# Write your program below.\n",
-        stdout: "Route ready\nRoute ready",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -199,45 +185,31 @@ export default [
     objective: "Pass a value through one parameter.",
     intro: ["C_FUNCTION_PARAMETERS", "C_POSITIONAL_ARGUMENTS"],
     what: "A parameter is a local name that receives a value when the function is called. The same body can therefore work with different values. Use the parameter inside the output instead of a particular name written into the function.",
-    task: 'Define greet(name) to print Hello, NAME with one space after the comma. Call it for "Ari" and "Mina" in that order.',
+    goal: "Write a function that greets someone by name.",
+    steps: [
+      "Define `greet(name)` so it prints `Hello, ` and the name.",
+      'Call it with `"Ari"`, then with `"Mina"`.',
+    ],
     starter:
       "# Pass a value through one parameter.\n# Write your solution below.\n",
-    criteria: [
-      'Define greet(name) to print Hello, NAME with one space after the comma. Call it for "Ari" and "Mina" in that order.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A parameter is a local name that receives a value when the function is called. The same body can therefore work with different values. Use the parameter inside the output instead of a particular name written into the function.",
-      "Check this likely mistake: A hardcoded name prevents reuse for the second caller.",
+      "Keep the varying name in the parameter, so one function can produce both greetings.",
+      "A common mistake: A hardcoded name prevents reuse for the second caller.",
+      "The key line looks like this: `def greet(name):`",
     ],
     example: {
       code: 'def greet(name):\n    print(f"Hello, {name}")\ngreet("Bea")\ngreet("Sol")',
       stdout: "Hello, Bea\nHello, Sol",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Pass a value through one parameter.",
-      brief:
-        "Define greet(name) to display Hello, followed by the supplied name, with one space after the comma. Call it for Lea and then Sol. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a function that greets someone by name.",
+      steps: [
+        "Define `greet(name)` so it prints `Hello, ` and the name.",
+        'Call it with `"Lea"`, then with `"Sol"`.',
+      ],
       starter:
         "# Practice: One definition, different names\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Keep the varying name in the parameter, so one function can produce both greetings.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: One definition, different names\n# Write your program below.\n",
-        stdout: "Hello, Lea\nHello, Sol",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -393,44 +365,30 @@ export default [
     objective: "Use two positional parameters with distinct roles.",
     intro: [],
     what: "Arguments match positional parameters from left to right. A function that describes an item and quantity should use each parameter in the correct place. Clear parameter names reduce accidental reversal; a call must provide the needed number of values.",
-    task: 'Define label(item, quantity) to print QUANTITY x ITEM. Call label("map",2) and label("bottle",4).',
+    goal: "Write a function that takes two values.",
+    steps: [
+      "Define `label(item, quantity)` so it prints a line like `2 x map`.",
+      'Call it with `"map", 2`, then with `"bottle", 4`.',
+    ],
     starter:
       "# Use two positional parameters with distinct roles.\n# Write your solution below.\n",
-    criteria: [
-      'Define label(item, quantity) to print QUANTITY x ITEM. Call label("map",2) and label("bottle",4).',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Arguments match positional parameters from left to right. A function that describes an item and quantity should use each parameter in the correct place. Clear parameter names reduce accidental reversal; a call must provide the needed number of values.",
-      "Check this likely mistake: The output order differs from the parameter order.",
+      "Use both parameters in their display order; parameter order and display order need not be the same.",
+      "A common mistake: The output order differs from the parameter order.",
+      'The key line looks like this: `print(f"{quantity} x {item}")`',
     ],
     example: {
       code: 'def label(item, quantity):\n    print(f"{quantity} x {item}")\nlabel("rope", 3)\nlabel("coat", 1)',
       stdout: "3 x rope\n1 x coat",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use two positional parameters with distinct roles.",
-      brief:
-        "Define label(item, quantity) to display the quantity, an x, and the item, separated by spaces. Use it for 5 lamps with item text lamp, then 1 coat with item text coat. Write the program yourself, then run it with the practice sample below.",
-      starter: "# Practice: Order the arguments\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Use both parameters in their display order; parameter order and display order need not be the same.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
+      goal: "Write a function that takes two values.",
+      steps: [
+        "Define `label(item, quantity)` so it prints a line like `2 x map`.",
+        'Call it with `"lamp", 5`, then with `"coat", 1`.',
       ],
-      example: {
-        code: "# Practice: Order the arguments\n# Write your program below.\n",
-        stdout: "5 x lamp\n1 x coat",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
+      starter: "# Practice: Order the arguments\n# Write your program below.\n",
     },
     cases: [
       {
@@ -586,18 +544,17 @@ export default [
     objective: "Return a result instead of printing inside a function.",
     intro: ["C_RETURN"],
     what: "return ends the function call and supplies a value to its caller. The caller can store that value, print it, or use it in another expression. This separates the computation from how its result is displayed.",
-    task: "Define double(number) to return twice its argument. Read an integer and print double(value). The function must also work for other integers.",
+    goal: "Write a function that gives back an answer.",
+    steps: [
+      "Define `double(number)` so it returns the number times 2.",
+      "Read a whole number and print the result of calling `double` with it.",
+    ],
     starter:
       "# Return a result instead of printing inside a function.\n# Write your solution below.\n",
-    criteria: [
-      "Define double(number) to return twice its argument. Read an integer and print double(value). The function must also work for other integers.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "return ends the function call and supplies a value to its caller. The caller can store that value, print it, or use it in another expression. This separates the computation from how its result is displayed.",
-      "Check this likely mistake: Doubling multiplies the input; it does not add a fixed amount.",
+      "Return the calculation from the function. Let the caller decide when to display it.",
+      "A common mistake: Doubling multiplies the input; it does not add a fixed amount.",
+      "The key line looks like this: `return number * 2`",
     ],
     example: {
       code: "def double(number):\n    return number * 2\nvalue = int(input())\nprint(double(value))",
@@ -607,25 +564,8 @@ export default [
         "The caller passes four into number. return sends the doubled result eight back to the caller; the print outside the function displays that return value.",
     },
     practice: {
-      objective:
-        "Practice: Return a result instead of printing inside a function.",
-      brief:
-        "Define double(number) to return twice its argument. Read an integer and print double(value). The function must also work for other integers. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Return a calculated value\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Return the calculation from the function. Let the caller decide when to display it.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return a calculated value\n# Write your program below.\n",
-        stdout: "-6",
-        inputs: ["-3"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -844,46 +784,26 @@ export default [
     objective: "Write a conversion function and format the returned result.",
     intro: [],
     what: "A formula function should accept the values it needs and return the computed number. Keep formatting in the caller so another caller can still use the numeric result. Reuse the Fahrenheit conversion formula from the early labs.",
-    task: "Define celsius(fahrenheit) returning (fahrenheit-32)*5/9. Read one float and print the returned value to one decimal place.",
+    goal: "Put the temperature formula inside a function.",
+    steps: [
+      "Define `celsius(fahrenheit)` so it returns `(fahrenheit - 32) * 5 / 9`.",
+      "Read a decimal and print the function's result with one decimal place.",
+    ],
     starter:
       "# Write a conversion function and format the returned result.\n# Write your solution below.\n",
-    criteria: [
-      "Define celsius(fahrenheit) returning (fahrenheit-32)*5/9. Read one float and print the returned value to one decimal place.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A formula function should accept the values it needs and return the computed number. Keep formatting in the caller so another caller can still use the numeric result. Reuse the Fahrenheit conversion formula from the early labs.",
-      "Check this likely mistake: The conversion first subtracts the freezing-point offset.",
+      "Keep the reusable conversion independent of input and display formatting.",
+      "A common mistake: The conversion first subtracts the freezing-point offset.",
+      "The key line looks like this: `return (fahrenheit - 32) * 5 / 9`",
     ],
     example: {
       code: 'def celsius(fahrenheit):\n    return (fahrenheit - 32) * 5 / 9\nvalue = float(input())\nprint(f"{celsius(value):.1f}")',
       stdout: "0.0",
       inputs: ["32"],
-      explanation:
-        "Follow the example in order. It reads 32. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Write a conversion function and format the returned result.",
-      brief:
-        "Define celsius(fahrenheit) returning (fahrenheit-32)*5/9. Read one float and print the returned value to one decimal place. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Package a familiar formula\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Keep the reusable conversion independent of input and display formatting.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Package a familiar formula\n# Write your program below.\n",
-        stdout: "-10.0",
-        inputs: ["14"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1102,45 +1022,31 @@ export default [
     objective: "Give an optional parameter a default value.",
     intro: ["C_DEFAULT_PARAMETERS"],
     what: "A default is written in the function definition after =. When a caller omits that argument, the default value is used. A caller can still supply a replacement. Required parameters appear before parameters with defaults.",
-    task: 'Define badge(name, role="learner") returning NAME: ROLE. Print badge("Ari"), then badge("Mina","guide").',
+    goal: "Give a function a value to use when none is given.",
+    steps: [
+      'Define `badge(name, role="learner")` so it returns text like `Ari: learner`.',
+      'Print `badge("Ari")`, then print `badge("Mina", "guide")`.',
+    ],
     starter:
       "# Give an optional parameter a default value.\n# Write your solution below.\n",
-    criteria: [
-      'Define badge(name, role="learner") returning NAME: ROLE. Print badge("Ari"), then badge("Mina","guide").',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A default is written in the function definition after =. When a caller omits that argument, the default value is used. A caller can still supply a replacement. Required parameters appear before parameters with defaults.",
-      "Check this likely mistake: A provided role must override the default.",
+      "Give the role a default so a call that supplies only a name still returns a complete badge.",
+      "A common mistake: A provided role must override the default.",
+      'The key line looks like this: `def badge(name, role="learner"):`',
     ],
     example: {
       code: 'def badge(name, role="learner"):\n    return f"{name}: {role}"\nprint(badge("Sol"))\nprint(badge("Bea", "guide"))',
       stdout: "Sol: learner\nBea: guide",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Give an optional parameter a default value.",
-      brief:
-        "Define badge(name, role) to return a name and role separated by a colon and space. Its default role is learner. Display the badge for Lea using that default, then for Bea with role guide. Write the program yourself, then run it with the practice sample below.",
+      goal: "Give a function a value to use when none is given.",
+      steps: [
+        'Define `badge(name, role="learner")` so it returns text like `Ari: learner`.',
+        'Print `badge("Lea")`, then print `badge("Bea", "guide")`.',
+      ],
       starter:
         "# Practice: Provide a sensible default\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Give the role a default so a call that supplies only a name still returns a complete badge.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Provide a sensible default\n# Write your program below.\n",
-        stdout: "Lea: learner\nBea: guide",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1299,46 +1205,31 @@ export default [
     objective: "Use local variables without retaining earlier call data.",
     intro: [],
     what: "A local variable is created for a particular function call. Initialising total inside the function ensures that each call starts fresh. This is different from initialising an accumulator inside the loop, where it would reset too frequently.",
-    task: "Define list_total(values) using a local total and a loop. Print its return value for [2,3,5], then for [7].",
+    goal: "Write a function that adds up a list.",
+    steps: [
+      "Define `list_total(values)` so it returns the sum of the list. Start a new total inside the function.",
+      "Print the result for `[2, 3, 5]`, then for `[7]`.",
+    ],
     starter:
       "# Use local variables without retaining earlier call data.\n# Write your solution below.\n",
-    criteria: [
-      "Define list_total(values) using a local total and a loop. Print its return value for [2,3,5], then for [7].",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A local variable is created for a particular function call. Initialising total inside the function ensures that each call starts fresh. This is different from initialising an accumulator inside the loop, where it would reset too frequently.",
-      "Check this likely mistake: The local total must accumulate all items within each call.",
+      "Initialize the accumulator inside the function so each call begins independently.",
+      "A common mistake: The local total must accumulate all items within each call.",
+      "The key line looks like this: `total = total + value`",
     ],
     example: {
       code: "def list_total(values):\n    total = 0\n    for value in values:\n        total += value\n    return total\nprint(list_total([1, 4, 6]))\nprint(list_total([9]))",
       stdout: "11\n9",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Use local variables without retaining earlier call data.",
-      brief:
-        "Define list_total(values) to calculate and return a total using a local accumulator and a loop. Display its result for [1, 4, 6], then for [8], on separate lines. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a function that adds up a list.",
+      steps: [
+        "Define `list_total(values)` so it returns the sum of the list. Start a new total inside the function.",
+        "Print the result for `[1, 4, 6]`, then for `[8]`.",
+      ],
       starter:
         "# Practice: Keep each call independent\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Initialize the accumulator inside the function so each call begins independently.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Keep each call independent\n# Write your program below.\n",
-        stdout: "11\n8",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1502,45 +1393,31 @@ export default [
     objective: "Guard a calculation inside a function.",
     intro: [],
     what: "A return in an if branch ends that call immediately. Use it to handle an empty collection before calculating an average. The remaining code can then assume the collection has at least one value and the division is safe.",
-    task: "Define average(values), returning 0 for an empty list or the arithmetic mean otherwise. Print its result for [3,6,9] and [] with one decimal place each.",
+    goal: "Write an average function that copes with an empty list.",
+    steps: [
+      "Define `average(values)`. Return `0` if the list is empty. Otherwise return the average.",
+      "Print the result for `[3, 6, 9]`, then for `[]`, with one decimal each.",
+    ],
     starter:
       "# Guard a calculation inside a function.\n# Write your solution below.\n",
-    criteria: [
-      "Define average(values), returning 0 for an empty list or the arithmetic mean otherwise. Print its result for [3,6,9] and [] with one decimal place each.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A return in an if branch ends that call immediately. Use it to handle an empty collection before calculating an average. The remaining code can then assume the collection has at least one value and the division is safe.",
-      "Check this likely mistake: The specified empty-list result is zero.",
+      "An empty list must be handled before any division by its length.",
+      "A common mistake: The specified empty-list result is zero.",
+      "The key line looks like this: `if len(values) == 0:`",
     ],
     example: {
       code: 'def average(values):\n    if len(values) == 0:\n        return 0\n    total = 0\n    for value in values:\n        total += value\n    return total / len(values)\nprint(f"{average([2, 4, 8]):.1f}")\nprint(f"{average([]):.1f}")',
       stdout: "4.7\n0.0",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Guard a calculation inside a function.",
-      brief:
-        "Define average(values) to return zero for an empty list and the arithmetic mean otherwise. Display its results for [10, 20] and an empty list, in that order, with one decimal place each. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write an average function that copes with an empty list.",
+      steps: [
+        "Define `average(values)`. Return `0` if the list is empty. Otherwise return the average.",
+        "Print the result for `[10, 20]`, then for `[]`, with one decimal each.",
+      ],
       starter:
         "# Practice: Return early for an empty case\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "An empty list must be handled before any division by its length.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return early for an empty case\n# Write your program below.\n",
-        stdout: "15.0\n0.0",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1709,45 +1586,31 @@ export default [
     objective: "Return a Boolean condition for a caller to use.",
     intro: [],
     what: "A predicate is simply a function that returns True or False. Returning a comparison is enough; an extra if/else that returns True and False separately is optional. The caller can use the returned Boolean in its own decision.",
-    task: 'Define in_range(value) to return whether 1<=value<=5. Read an integer and print "accepted" when the function returns True, otherwise "retry".',
+    goal: "Write a function that answers yes or no.",
+    steps: [
+      "Define `in_range(value)` so it returns whether the value is from 1 to 5.",
+      "Read a whole number. Print `accepted` if the function returns `True`. Otherwise print `retry`.",
+    ],
     starter:
       "# Return a Boolean condition for a caller to use.\n# Write your solution below.\n",
-    criteria: [
-      'Define in_range(value) to return whether 1<=value<=5. Read an integer and print "accepted" when the function returns True, otherwise "retry".',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A predicate is simply a function that returns True or False. Returning a comparison is enough; an extra if/else that returns True and False separately is optional. The caller can use the returned Boolean in its own decision.",
-      "Check this likely mistake: The upper endpoint is included.",
+      "Have the function return a Boolean and let the caller choose the displayed message.",
+      "A common mistake: The upper endpoint is included.",
+      "The key line looks like this: `return 1 <= value <= 5`",
     ],
     example: {
       code: 'def in_range(value):\n    return value >= 1 and value <= 5\nvalue = int(input())\nif in_range(value):\n    print("accepted")\nelse:\n    print("retry")',
       stdout: "retry",
       inputs: ["0"],
-      explanation:
-        "Follow the example in order. It reads 0. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Return a Boolean condition for a caller to use.",
-      brief:
-        "Define in_range(value) to return whether a number is between 1 and 5, including both boundaries. Read an integer and use the returned Boolean to display accepted or retry. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a function that answers yes or no.",
+      steps: [
+        "Define `in_range(value)` so it returns whether the value is from 1 to 5.",
+        "Read a whole number. Print `accepted` if the function returns `True`. Otherwise print `retry`.",
+      ],
       starter:
         "# Practice: A function that answers yes or no\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Have the function return a Boolean and let the caller choose the displayed message.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: A function that answers yes or no\n# Write your program below.\n",
-        stdout: "accepted",
-        inputs: ["5"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -1973,45 +1836,27 @@ export default [
     objective: "Use one function result as another function input.",
     intro: [],
     what: "Small functions become useful building blocks when their outputs have clear types. One function can clean text and another can format the cleaned result. Keep the order visible in the caller so each stage can be tested independently.",
-    task: 'Define clean_name(text) returning stripped lowercase text and make_label(name) returning "Guide: " plus name. Read text, clean it, pass the result to make_label, and print the label.',
+    goal: "Pass the result of one function to another.",
+    steps: [
+      "Define `clean_name(text)`: return the text without outer spaces, in lowercase.",
+      "Define `make_label(name)`: return `Guide: ` followed by the name.",
+      "Read a name, clean it, make the label and print it.",
+    ],
     starter:
       "# Use one function result as another function input.\n# Write your solution below.\n",
-    criteria: [
-      'Define clean_name(text) returning stripped lowercase text and make_label(name) returning "Guide: " plus name. Read text, clean it, pass the result to make_label, and print the label.',
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Small functions become useful building blocks when their outputs have clear types. One function can clean text and another can format the cleaned result. Keep the order visible in the caller so each stage can be tested independently.",
-      "Check this likely mistake: The cleaning function must remove edge whitespace.",
+      "Pass the cleaned result into the labeling function rather than processing the original text twice.",
+      "A common mistake: The cleaning function must remove edge whitespace.",
+      "The key line looks like this: `print(make_label(clean_name(text)))`",
     ],
     example: {
       code: 'def clean_name(text):\n    return text.strip().lower()\ndef make_label(name):\n    return "Guide: " + name\nraw = input()\nclean = clean_name(raw)\nprint(make_label(clean))',
       stdout: "Guide: mina",
       inputs: ["MiNa"],
-      explanation:
-        "Follow the example in order. It reads MiNa. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective: "Practice: Use one function result as another function input.",
-      brief:
-        'Define clean_name(text) returning stripped lowercase text and make_label(name) returning "Guide: " plus name. Read text, clean it, pass the result to make_label, and print the label. Write the program yourself, then run it with the practice sample below.',
       starter:
         "# Practice: Connect two small functions\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the value to read. The sample supplies 1 input line in order; choose text, integer or decimal storage to match the brief.",
-        "Pass the cleaned result into the labeling function rather than processing the original text twice.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Connect two small functions\n# Write your program below.\n",
-        stdout: "Guide: sol",
-        inputs: [" sol "],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2246,46 +2091,33 @@ export default [
     objective: "Build a transformed list without changing its input.",
     intro: [],
     what: "Create a new list inside the function and append each transformed value. Return that list after the loop. Keeping the input unchanged lets callers use both the raw values and the transformed results without unexpected side effects.",
-    task: "Define doubled(values) returning a new list of doubled numbers. Use original=[2,5,8]. Print doubled(original), then original unchanged.",
+    goal: "Write a function that makes a new list of doubled numbers.",
+    steps: [
+      "Define `doubled(values)` so it returns a new list with every number times 2.",
+      "Start with the list `[2, 5, 8]`.",
+      "Print the doubled list, then the original list, which should not change.",
+    ],
     starter:
       "# Build a transformed list without changing its input.\n# Write your solution below.\n",
-    criteria: [
-      "Define doubled(values) returning a new list of doubled numbers. Use original=[2,5,8]. Print doubled(original), then original unchanged.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "Create a new list inside the function and append each transformed value. Return that list after the loop. Keeping the input unchanged lets callers use both the raw values and the transformed results without unexpected side effects.",
-      "Check this likely mistake: The function must double every element.",
+      "Append transformed values into a new list; do not assign over the original elements.",
+      "A common mistake: The function must double every element.",
+      "The key line looks like this: `result.append(value * 2)`",
     ],
     example: {
       code: "def doubled(values):\n    result = []\n    for value in values:\n        result.append(value * 2)\n    return result\noriginal = [1, 3, 6]\nprint(doubled(original))\nprint(original)",
       stdout: "[2, 6, 12]\n[1, 3, 6]",
       inputs: [],
-      explanation:
-        "Follow the example in order. Its starting values differ from the independent task. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Build a transformed list without changing its input.",
-      brief:
-        "Define doubled(values) to create and return a new list with every number doubled. Use an original list containing 4 and 7. Display the returned list, then the original list to show it was preserved. Write the program yourself, then run it with the practice sample below.",
+      goal: "Write a function that makes a new list of doubled numbers.",
+      steps: [
+        "Define `doubled(values)` so it returns a new list with every number times 2.",
+        "Start with the list `[4, 7]`.",
+        "Print the doubled list, then the original list, which should not change.",
+      ],
       starter:
         "# Practice: Return a new collection\n# Write your program below.\n",
-      hints: [
-        "Start by storing the practice data from the brief. Decide which values are fixed and which results your program must calculate.",
-        "Append transformed values into a new list; do not assign over the original elements.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Return a new collection\n# Write your program below.\n",
-        stdout: "[8, 14]\n[4, 7]",
-        inputs: [],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
@@ -2448,46 +2280,27 @@ export default [
     objective: "Separate an order calculation from its input and output.",
     intro: [],
     what: "A useful function takes plain values and returns a result without asking for input itself. That makes it testable with several cases. Keep input and display in the main program, and put the subtotal and conditional discount calculation inside the function.",
-    task: "Define quote(quantity, price) returning quantity*price with a 10% discount when quantity>=5. Read integer quantity and float price; print Quote: with two decimals.",
+    goal: "Quote a price, with a discount for bigger orders.",
+    steps: [
+      "Define `quote(quantity, price)` so it returns quantity times price. Take 10% off for 5 or more items.",
+      "Read the quantity (whole number) and price (decimal).",
+      "Print `Quote:` and the result with two decimals.",
+    ],
     starter:
       "# Separate an order calculation from its input and output.\n# Write your solution below.\n",
-    criteria: [
-      "Define quote(quantity, price) returning quantity*price with a 10% discount when quantity>=5. Read integer quantity and float price; print Quote: with two decimals.",
-      "Match the sample labels, line order, and decimal places exactly.",
-      "Use the mission technique; calculate or process the data rather than printing a copied answer.",
-    ],
     hints: [
-      "Identify the input or starting data and the one result this mission needs.",
-      "A useful function takes plain values and returns a result without asking for input itself. That makes it testable with several cases. Keep input and display in the main program, and put the subtotal and conditional discount calculation inside the function.",
-      "Check this likely mistake: The discount starts at exactly five items.",
+      "Calculate the ordinary subtotal before deciding whether the quantity earns a discount.",
+      "A common mistake: The discount starts at exactly five items.",
+      "The key line looks like this: `if quantity >= 5:`",
     ],
     example: {
       code: 'def quote(quantity, price):\n    subtotal = quantity * price\n    if quantity >= 5:\n        return subtotal * 0.9\n    return subtotal\nquantity = int(input())\nprice = float(input())\nprint(f"Quote: {quote(quantity, price):.2f}")',
       stdout: "Quote: 40.00",
       inputs: ["4", "10"],
-      explanation:
-        "Follow the example in order. It reads 4, 10. Trace each updated value before the next statement uses it; the output below shows the result of those exact example values.",
     },
     practice: {
-      objective:
-        "Practice: Separate an order calculation from its input and output.",
-      brief:
-        "Define quote(quantity, price) returning quantity*price with a 10% discount when quantity>=5. Read integer quantity and float price; print Quote: with two decimals. Write the program yourself, then run it with the practice sample below.",
       starter:
         "# Practice: Checkpoint: a reusable quote\n# Write your program below.\n",
-      hints: [
-        "Start by identifying the values to read. The sample supplies 2 input lines in order; choose text, integer or decimal storage to match the brief.",
-        "Calculate the ordinary subtotal before deciding whether the quantity earns a discount.",
-        "Trace your own program with the sample data. Check the displayed labels, line order and precision, and any required file contents.",
-      ],
-      example: {
-        code: "# Practice: Checkpoint: a reusable quote\n# Write your program below.\n",
-        stdout: "Quote: 45.00",
-        inputs: ["5", "10"],
-        seedFiles: {},
-        explanation:
-          "Use these inputs and expected results to check the program you write. This sample does not supply exercise code.",
-      },
     },
     cases: [
       {
