@@ -24,6 +24,17 @@ Each mission has three tabs: **Example**, **Practice** and **Task**. Any code th
 
 The page can only reach addresses on this computer (`127.0.0.1` and `localhost`). LM Studio needs **Enable CORS** switched on in its server settings. The chat never decides whether a mission passes. Its settings are saved apart from course progress and are not part of an export.
 
+## Use it on a phone or in a browser
+
+The course also runs as a private page on claude.ai, with no launcher. Open the artifact named **Trailcraft** from the Claude app or a browser while signed in to the owner's account.
+
+- Progress is saved to that Claude account and opens on every device. It is separate from the progress of the course on this computer. To move it, use **Settings → Export saved work** here, then **Import saved work** on the page before starting a mission there.
+- Claude answers in the chat, after asking permission, and it uses the owner's Claude plan. A page on claude.ai cannot reach a local model.
+- The practice RPG needs its own local server, so it is not on the page.
+- A page left open does not show work from another device until it is opened again. Nothing is lost: the newer work wins for each mission.
+
+To update the page, run `npm run build:claude` and publish the files in `dist-claude/` to the same artifact. The build leaves this computer's version alone.
+
 ## Start editing
 
 Open this folder in your editor. For automatic preview during course edits, stop the launcher and run `npm run dev -- --strictPort`. The separate RPG can run from `practice/` with `python3 run.py`. For the complete experience use the launcher. After changes run `npm run verify`. For RPG changes also run `(cd practice && bash scripts/check.sh)`. Use the [architecture map](ARCHITECTURE.md) for code locations.

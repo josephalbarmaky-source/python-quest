@@ -1,7 +1,9 @@
 import { loadPyodide } from "pyodide";
 
+import { IN_CLAUDE } from "../app/edition.js";
 import PYTHON_HARNESS_SOURCE from "./harness.py?raw";
 import { assertMainToWorkerMessage } from "./protocol.js";
+import { loadStandardLibrary } from "./standard-library.js";
 
 const REMOVED_CAPABILITIES = Object.freeze([
   "fetch",
@@ -56,6 +58,15 @@ function describeCheck(testCase, caseResult, hidden) {
     actual: mismatch ? mismatch.actual : caseResult.visible.stdout,
     error: error ? { type: error.type, message: error.message } : null,
   };
+}
+
+async function loadWithTextLibrary(options) {
+  const stdLibURL = await loadStandardLibrary(options.indexURL);
+  try {
+    return await loadPyodide({ ...options, stdLibURL });
+  } finally {
+    URL.revokeObjectURL(stdLibURL);
+  }
 }
 
 export function createWorkerBootstrap({
@@ -540,6 +551,7 @@ if (isWorkerScope) {
   const bootstrap = createWorkerBootstrap({
     scope: workerScope,
     sendMessage,
+    ...(IN_CLAUDE ? { loadRuntime: loadWithTextLibrary } : {}),
   });
   workerScope.addEventListener("message", (event) => {
     bootstrap.handleMessage(event.data);

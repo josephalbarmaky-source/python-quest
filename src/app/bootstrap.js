@@ -17,6 +17,7 @@ export function bootstrap({
   root,
   storage,
   runtime = null,
+  host = null,
   window = globalThis.window,
 } = {}) {
   const appRoot = root ?? window?.document?.querySelector("#app");
@@ -33,6 +34,7 @@ export function bootstrap({
     initialState,
     storage: progressStorage,
     runtime,
+    host,
   });
   const router = window
     ? createHashRouter({

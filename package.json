@@ -11,6 +11,7 @@
     "memory:refresh": "python3 tools/memory/memory.py refresh",
     "dev": "vite --host 127.0.0.1 --port 14173",
     "build": "vite build",
+    "build:claude": "node scripts/build-claude.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 14173",
     "lint": "eslint .",
     "format": "prettier --write .",

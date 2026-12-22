@@ -5,6 +5,7 @@ export default [
   {
     ignores: [
       "dist/**",
+      "dist-claude/**",
       "practice/**",
       "Recovery/**",
       ".trailcraft/**",

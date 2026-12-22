@@ -33,6 +33,8 @@
   .chat-toggle,
   .brand span,
   .local-status,
+  #app:not([data-page="learn"]) .unit-status,
+  #app[data-runtime="failed"] :is(.unit-status, .status-right),
   .editor-only {
     display: none;
   }

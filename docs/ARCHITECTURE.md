@@ -19,6 +19,7 @@ index.html
        ├─ src/runtime/              Python harness + Worker client
        ├─ src/grading/              result normalization + feedback
        ├─ src/assistant/            local model chat: client, prompt, settings
+       ├─ src/host/                 claude.ai edition: account sync, chat, backups
        ├─ src/curriculum/           content (v3 is canonical)
        └─ src/ui/                   DOM views
 ```
@@ -33,6 +34,7 @@ index.html
 | `src/runtime` | `harness.py` (Python executed inside Pyodide), Worker client, protocol. |
 | `src/grading` | Normalizes runtime results and produces learner feedback. |
 | `src/assistant` | Talks to a model server on this computer only. Has no role in grading. |
+| `src/host` | Used only by the claude.ai edition: saves progress to the account and connects the chat. |
 | `src/curriculum` | `structure.js` (units), `v3/` (canonical content + projection). |
 | `src/ui` | Views and DOM helpers. No business logic. |
 | `src/qa` | Development-only audit harness. Excluded from production builds. |

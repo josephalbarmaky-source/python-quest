@@ -27,6 +27,8 @@ can be run. Practice and Task start with one comment; the learner writes the cod
 **Any code that runs and prints the expected output passes.** Existing saved drafts,
 including empty ones, remain intact. Final-project tasks retain the learner's own
 passing helpers. The chat can use a [small model on your own computer](docs/CURRENT.md#connect-a-local-model-to-the-chat).
+The course also runs [on a phone, as a private page on claude.ai](docs/CURRENT.md#use-it-on-a-phone-or-in-a-browser).
+
 Only a passing independent task completes a mission or awards Trail Tokens.
 Practice drafts, task drafts, hints, and run counts are separate. The shared
 editor stays mounted while navigating all eight pages. Themes, large text,

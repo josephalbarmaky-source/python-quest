@@ -32,3 +32,6 @@ The course uses a VS Code style workbench with Dark Modern, Light Modern and a b
 
 ## 2026-12-22 · Local model chat
 The chat talks to an OpenAI-style server on the learner's own computer. The address check in `src/assistant/client.js` and the page's `connect-src` rule both refuse other hosts, so code never leaves the machine through the chat. Settings use their own storage key, `trailcraft:assistant:v1`, apart from course progress.
+
+## 2026-12-22 · A second edition for claude.ai
+The owner asked to use the course on a phone. `npm run build:claude` builds the same source as a private claude.ai artifact, and `IN_CLAUDE` in `src/app/edition.js` marks the few differences. Progress is stored in the artifact's per-person area, one document per mission, and merged by `src/host/course-sync.js` so two devices cannot erase each other's work. The storage key and save format did not change. claude.ai does not serve zip files, so Python's standard library ships as text and `src/runtime/standard-library.js` packs it again in the browser. Import now asks in the app's own dialog in both editions, because claude.ai blocks browser prompts.

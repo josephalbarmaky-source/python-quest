@@ -1,9 +1,10 @@
 import { bootstrap } from "./app/bootstrap.js";
+import { IN_CLAUDE } from "./app/edition.js";
 import { createRunnerClient } from "./runtime/runner-client.js";
 
 const indexURL = new URL(
   import.meta.env.BASE_URL + "assets/pyodide/",
-  location.origin,
+  document.baseURI,
 ).href;
 let app = null;
 const runtime = createRunnerClient({
@@ -28,7 +29,10 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has("qa")) {
     const { prepareWalkthrough } = await import("./qa/scenarios.js");
     storage = prepareWalkthrough(scenario, window);
   }
-  app = bootstrap({ runtime, storage });
+  const host = IN_CLAUDE
+    ? await (await import("./host/claude.js")).connectClaude(window)
+    : null;
+  app = bootstrap({ runtime, storage: host?.storage ?? storage, host });
   if (scenario) {
     const banner = document.createElement("p");
     banner.className = "qa-workspace-banner";
@@ -37,7 +41,7 @@ if (import.meta.env.DEV && new URLSearchParams(location.search).has("qa")) {
   }
 }
 
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+if (import.meta.env.PROD && !IN_CLAUDE && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`)

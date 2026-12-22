@@ -1,3 +1,4 @@
+import { IN_CLAUDE } from "../app/edition.js";
 import { levels, getLevel } from "../curriculum/index.js";
 import { UNITS } from "../curriculum/structure.js";
 import {
@@ -22,7 +23,10 @@ import {
 const PAGE_COPY = {
   trail: ["Trail Map", "Choose a mission to see what it asks."],
   shelf: ["Study Shelf", "Python you can look up at any time."],
-  notes: ["Notes", "Your own reminders, saved on this device."],
+  notes: [
+    "Notes",
+    `Your own reminders, saved ${IN_CLAUDE ? "to your Claude account" : "on this device"}.`,
+  ],
   mastery: ["Mastery", "What you have done so far."],
   portfolio: ["Portfolio", "The project code you finished."],
   settings: ["Settings", "Changes apply right away."],
@@ -416,7 +420,9 @@ function settingsPage(
     el(
       d,
       "p",
-      "Your code and progress stay in this browser. Export a copy now and then, so you have a backup.",
+      IN_CLAUDE
+        ? "Your code and progress are saved to your Claude account, so they follow you to your other devices."
+        : "Your code and progress stay in this browser. Export a copy now and then, so you have a backup.",
     ),
     saveActions,
     picker,
@@ -424,7 +430,9 @@ function settingsPage(
     el(
       d,
       "p",
-      "Import works in an empty browser profile, before you start a mission.",
+      IN_CLAUDE
+        ? "To bring your progress from your computer, export it there and import that file here before you start a mission."
+        : "Import works in an empty browser profile, before you start a mission.",
       "muted",
     ),
     el(d, "h3", "Start over"),
@@ -447,11 +455,13 @@ function settingsPage(
     list.append(el(d, "dt", key), el(d, "dd", text));
   keys.append(
     list,
-    el(d, "h3", "Local model"),
+    el(d, "h3", IN_CLAUDE ? "Chat" : "Local model"),
     el(
       d,
       "p",
-      "Connect one from the Chat panel in any mission. The chat only talks to a model on this computer.",
+      IN_CLAUDE
+        ? "Claude answers in the chat. It uses your own Claude plan, and asks you first."
+        : "Connect one from the Chat panel in any mission. The chat only talks to a model on this computer.",
     ),
     el(d, "h3", "Python"),
     el(

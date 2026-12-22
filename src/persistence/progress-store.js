@@ -29,7 +29,7 @@ export const LEGACY_BACKUP_STORAGE_KEY = `${PROGRESS_STORAGE_KEY}:legacy-origina
 // recoverable work, but a completed mission already stores its passing code.
 export const DRAFT_STORAGE_BUDGET_BYTES = 1_500_000;
 const REPAIRED_TIMESTAMP = "1970-01-01T00:00:00.000Z";
-const RECORD_FIELDS = [
+export const RECORD_FIELDS = [
   "completed",
   "drafts",
   "practiceDrafts",

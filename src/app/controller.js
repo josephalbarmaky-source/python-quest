@@ -105,6 +105,7 @@ export function createController({
   initialState,
   storage,
   runtime = null,
+  host = null,
   now = () => new Date().toISOString(),
 }) {
   let state = initialState;
@@ -433,23 +434,58 @@ export function createController({
         throw new Error(
           "Import into an empty browser profile before starting the course.",
         );
-      if (
-        !restoreCourse(storage, text, (message) =>
-          doc.defaultView.confirm(message),
-        )
-      ) {
+      // The first pass checks the file and asks. Only the second one saves.
+      let question = "";
+      restoreCourse(storage, text, (message) => {
+        question = message;
+        return false;
+      });
+      const agreed = await new Promise((resolve) => {
+        openDialog(elements.dialogHost, {
+          title: "Import saved work?",
+          description: question,
+          confirmLabel: "Import",
+          onConfirm: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      });
+      if (!agreed || !restoreCourse(storage, text, () => true)) {
         status.textContent = "Import cancelled.";
         return;
       }
       status.textContent = "Saved work imported. Reloading…";
+      await storage.flush?.();
       doc.defaultView.location.reload();
     } catch (error) {
       status.textContent =
         error.message || "Import failed. Keep the original backup.";
     }
   }
+  async function exportToHost(status) {
+    const show = (text) => {
+      if (!status) return;
+      status.hidden = false;
+      status.textContent = text;
+    };
+    try {
+      editor?.flush();
+      const saved = await host.saveFile(
+        "trailcraft-backup.json",
+        JSON.stringify(serializeProgress(state), null, 2),
+      );
+      show(saved ? "Backup saved." : "Backup cancelled.");
+    } catch {
+      show(
+        "This app could not save the file. Your work is still here. Try a web browser on a computer.",
+      );
+    }
+  }
   function exportWork() {
     const status = elements.pageHost.querySelector("#export-status");
+    if (host?.saveFile) {
+      void exportToHost(status);
+      return;
+    }
     const document = elements.root.ownerDocument;
     let link = null;
     try {
@@ -597,9 +633,11 @@ export function createController({
     elements.progressStatus.textContent = `${progress.completed} / ${TOTAL_LEVELS} done`;
     elements.localStatus.textContent = storageWarning
       ? "Saving unavailable"
-      : "Saved on this device";
-    elements.storageStatus.hidden = !storageWarning;
-    elements.storageStatus.textContent = storageWarning ?? "";
+      : (storage?.describe?.() ?? "Saved on this device");
+    const warning = storageWarning ?? storage?.warning?.() ?? "";
+    elements.storageStatus.hidden = !warning;
+    if (elements.storageStatus.textContent !== warning)
+      elements.storageStatus.textContent = warning;
     elements.runtimeStatus.textContent = runtimeMessage(
       state,
       restartingAfterInterruption,
@@ -1179,6 +1217,7 @@ export function createController({
       host: elements.chatHost,
       storage,
       getContext: chatContext,
+      assistant: host?.assistant ?? null,
       onChange: () => {
         renderChatPanel();
         render();
@@ -1188,6 +1227,7 @@ export function createController({
         elements.chatToggle.focus();
       },
     });
+    storage?.subscribe?.(() => started && render());
     renderChatPanel();
     showPane("mission");
     elements.chatToggle.onclick = () =>

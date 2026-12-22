@@ -44,13 +44,16 @@ export function createChat({
   host,
   storage,
   getContext,
+  // A model that is already connected, so there is nothing to set up.
+  assistant = null,
   onChange = () => {},
   onClose = () => {},
   fetch: fetchImpl = (...args) => globalThis.fetch(...args),
 }) {
   const d = host.ownerDocument;
   let settings = loadAssistantSettings(storage);
-  let configuring = !settings.model;
+  const isReady = () => Boolean(assistant || settings.model);
+  let configuring = !isReady();
   let missionKey = null;
   let messages = [];
   let reply = null;
@@ -140,7 +143,7 @@ export function createChat({
   }
 
   async function ask(question) {
-    if (!settings.model) {
+    if (!isReady()) {
       configuring = true;
       render();
       return;
@@ -154,12 +157,18 @@ export function createChat({
     reply = turn;
     render();
     try {
-      current.text = await streamChat({
-        address: settings.address,
-        model: settings.model,
+      const answer = assistant
+        ? assistant.ask
+        : (request) =>
+            streamChat({
+              address: settings.address,
+              model: settings.model,
+              fetch: fetchImpl,
+              ...request,
+            });
+      current.text = await answer({
         messages: buildMessages({ context: getContext(), history, question }),
         signal: turn.abort.signal,
-        fetch: fetchImpl,
         onText: (text) => {
           current.text = text;
           if (reply !== turn || !turn.node) return;
@@ -284,7 +293,7 @@ export function createChat({
         el(
           d,
           "p",
-          "The chat can see this mission, your code and your last run. It can be wrong, so use Run to check.",
+          `${assistant?.name ?? "The chat"} can see this mission, your code and your last run. It can be wrong, so use Run to check.`,
         ),
       );
       log.append(empty);
@@ -297,7 +306,12 @@ export function createChat({
         `chat-message is-${message.role}${message.failed ? " is-failed" : ""}`,
       );
       node.append(
-        el(d, "p", message.role === "user" ? "You" : "Model", "chat-author"),
+        el(
+          d,
+          "p",
+          message.role === "user" ? "You" : (assistant?.name ?? "Model"),
+          "chat-author",
+        ),
       );
       const text = message.text
         ? renderReply(d, message.text)
@@ -327,7 +341,7 @@ export function createChat({
       ),
       icon(d, "settings"),
     );
-    modelButton.hidden = !settings.model;
+    modelButton.hidden = Boolean(assistant) || !settings.model;
     modelButton.setAttribute("aria-label", "Change the model");
     modelButton.title = settings.model
       ? `${settings.model}. Select to change it.`
@@ -342,7 +356,7 @@ export function createChat({
 
   return {
     ask,
-    isConnected: () => Boolean(settings.model),
+    isConnected: isReady,
     isOpen: (defaultOpen) => settings.open ?? defaultOpen,
     setOpen(open) {
       save({ open });

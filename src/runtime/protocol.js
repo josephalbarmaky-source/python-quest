@@ -1,6 +1,8 @@
+import { IN_CLAUDE } from "../app/edition.js";
 export const MAX_SOURCE_BYTES = 20 * 1024;
 export const MAX_INPUT_VALUES = 16;
-export const STARTUP_TIMEOUT_MS = 30_000;
+// The first visit on claude.ai downloads Python over the network.
+export const STARTUP_TIMEOUT_MS = IN_CLAUDE ? 180_000 : 30_000;
 export const REGULAR_TIMEOUT_MS = 3_000;
 export const EXTENDED_TIMEOUT_MS = 5_000;
 export const HARD_TIMEOUT_GRACE_MS = 1_000;
