@@ -163,6 +163,10 @@
 #app[data-runtime="ready"] .runtime-status::before {
   opacity: 1;
 }
+.editor-only {
+  user-select: none;
+}
+
 #app:not([data-page="learn"]) .editor-only {
   display: none;
 }

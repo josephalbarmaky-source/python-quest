@@ -264,11 +264,27 @@ progress::-moz-progress-bar {
   gap: 0.5rem;
 }
 
+html[data-motion="full"] :is(button, .start-link, input) {
+  transition:
+    background-color 0.1s,
+    border-color 0.1s;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="reduced"]) :is(button, .start-link, input) {
+  html[data-motion="system"] :is(button, .start-link, input) {
     transition:
       background-color 0.1s,
       border-color 0.1s;
+  }
+}
+
+html[data-motion="reduced"] .cm-cursorLayer {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="system"] .cm-cursorLayer {
+    animation: none !important;
   }
 }
 @media (forced-colors: active) {

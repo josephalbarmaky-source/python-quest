@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { getLevel, getValidation, levels } from "../../src/curriculum/index.js";
+import { getLevel, levels } from "../../src/curriculum/index.js";
 import { fixtures } from "../fixtures/v3/index.js";
 import { AppDriver } from "./helpers/app-driver.js";
 import { buildProgressThrough } from "./helpers/curriculum-test-utils.js";
@@ -9,112 +9,63 @@ const referenceSolutions = new Map(
   fixtures.map((fixture) => [fixture.levelId, fixture.reference]),
 );
 
-function visibleCase(levelId) {
-  return getValidation(levels[levelId - 1].challenge.validationId).cases.find(
-    (testCase) => testCase.visibility === "visible",
-  );
-}
-
-function answersFor(levelId) {
-  return visibleCase(levelId).inputs ?? [];
-}
-
-function stdoutFor(levelId) {
-  return visibleCase(levelId).assertions.find((assertion) =>
-    assertion.type.startsWith("stdout"),
-  )?.value;
-}
-
-async function openAt(app, levelId) {
+async function openAt(page, levelId) {
+  const app = new AppDriver(page);
   await app.open({
     seedState: buildProgressThrough(levelId, referenceSolutions),
-    clearStorage: true,
   });
+  await app.waitForPython();
   await app.goToLevel(levelId);
-  await app.setEditorCode(referenceSolutions.get(levelId));
+  return app;
 }
 
-test("runs learner-entered answers while grading Level 11", async ({
+test("the sample input is filled in, and can be changed and put back", async ({
   page,
 }) => {
-  const app = new AppDriver(page);
-  const answers = answersFor(11);
-  await openAt(app, 11);
+  const app = await openAt(page, 11);
+  const { sample } = getLevel(11).challenge;
+  await expect(app.programInput).toHaveValue(sample.inputs.join("\n"));
 
-  const result = await app.runCode({ inputAnswers: answers });
+  await app.setEditorCode('text = input("Say something: ")\nprint(text * 2)');
+  const typed = await app.runCode({ inputAnswers: ["ab"] });
+  expect(typed.stdout).toBe("abab");
+  // The prompt is shown, but it is not part of the graded output.
+  await expect(page.locator(".result-prompts")).toHaveText("Say something: ab");
+  await expect(page.locator(".expected-column")).toContainText(
+    "For the sample input",
+  );
 
-  const rows = page.locator(".input-row");
-  await expect(rows).toHaveCount(answers.length);
-  for (const [index, answer] of answers.entries()) {
-    await expect(rows.nth(index)).toContainText(`Answer: ${answer}`);
-  }
-  await expect(app.consoleStdout).toHaveText(stdoutFor(11));
-  expect(result.status).toBe("passed");
+  await page.getByRole("button", { name: "Use the sample" }).click();
+  await expect(app.programInput).toHaveValue(sample.inputs.join("\n"));
 });
 
-test("collects Level 18 answers in order without moving navigation", async ({
+test("a right answer passes with the learner's own input too", async ({
   page,
 }) => {
-  const app = new AppDriver(page);
-  const answers = answersFor(18);
+  const app = await openAt(page, 18);
+  await app.setEditorCode(referenceSolutions.get(18));
+  const answers = getLevel(18).challenge.sample.inputs;
   expect(answers).toHaveLength(2);
-  await openAt(app, 18);
-
-  const result = await app.runCode({ inputAnswers: answers });
-
-  const rows = page.locator(".input-row");
-  await expect(rows).toHaveCount(2);
-  for (const [index, answer] of answers.entries()) {
-    await expect(rows.nth(index)).toContainText(`Answer: ${answer}`);
-  }
-  await expect(app.consoleStdout).toHaveText(stdoutFor(18));
-  await expect(page.getByRole("button", { name: "Previous" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
-  expect(result.status).toBe("passed");
-  expect(getLevel(18).kind).toBe("checkpoint");
-});
-
-test("labels Level 18 inputs and keeps focus, cancellation, and transcript", async ({
-  page,
-}) => {
-  const app = new AppDriver(page);
-  await openAt(app, 18);
-
-  await app.runButton.click();
-  const dialog = page.getByRole("dialog", {
-    name: "Your program is waiting for input",
-  });
-  const fields = dialog.getByRole("textbox");
-  await expect(fields).toHaveCount(2);
-  await expect(fields.first()).toBeFocused();
-  await expect(fields.nth(1)).toBeVisible();
-
-  await page.keyboard.press("Escape");
-  await expect(dialog).toHaveCount(0);
-  await expect(app.runButton).toBeFocused();
-
-  const result = await app.runCode({ inputAnswers: answersFor(18) });
-  await expect(page.locator(".input-row")).toHaveCount(2);
+  const result = await app.runCode({ inputAnswers: [...answers].reverse() });
   expect(result.status).toBe("passed");
 });
 
-test("every input lesson preview matches its authored visible case", async ({
+test("asking for too much input is explained in plain words", async ({
   page,
 }) => {
-  test.setTimeout(180_000);
-  const scenarios = levels
-    .filter((level) => (visibleCase(level.id).inputs ?? []).length > 0)
-    .slice(0, 8);
+  const app = await openAt(page, 11);
+  await app.setEditorCode("while True:\n    input()");
+  const result = await app.runCode();
+  expect(result.status).toBe("failed");
+  expect(result.feedback).toContain("Count your input() calls.");
+  expect(result.error).toContain("EOFError");
+});
 
-  for (const level of scenarios) {
-    const app = new AppDriver(page);
-    await openAt(app, level.id);
-    const answers = answersFor(level.id);
-
-    const result = await app.runCode({ inputAnswers: answers });
-
-    await expect(page.locator(".input-row")).toHaveCount(answers.length);
-    await expect(app.consoleStdout).toHaveText(stdoutFor(level.id));
-    expect(result.status, `level ${level.id}`).toBe("passed");
-  }
+test("missions without input() do not show an input box", async ({ page }) => {
+  const app = await openAt(page, 5);
+  const without = levels.find(
+    ({ id, challenge }) => id <= 5 && !challenge.sample.inputs.length,
+  );
+  await app.goToLevel(without.id);
+  await expect(app.programInput).toBeHidden();
 });

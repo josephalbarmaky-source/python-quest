@@ -29,6 +29,8 @@ const BLOCKED_STARTER_FAILURES = new Set([
   "unknown",
 ]);
 
+test.describe.configure({ mode: "parallel" });
+
 test("all declared examples execute in real Pyodide and produce exact output", async ({
   page,
 }) => {
@@ -37,12 +39,9 @@ test("all declared examples execute in real Pyodide and produce exact output", a
     seedState: buildProgressThrough(levels.length, referenceSolutions),
     clearStorage: true,
   });
-  await expect(app.runtimeStatus).toHaveText("Python ready", {
-    timeout: 60_000,
-  });
+  await app.waitForPython();
 
   for (const level of levels) {
-    await app.goToLevel(level.id);
     const result = await runCodeWithPolicy(page, {
       levelId: level.id,
       code: level.lesson.example.code,
@@ -84,7 +83,7 @@ test("all declared examples execute in real Pyodide and produce exact output", a
   }
 });
 
-test("resolved starters fail with authored challenge feedback and do not unlock from failure", async ({
+test("an empty starter never passes and never unlocks anything", async ({
   page,
 }) => {
   const app = new AppDriver(page);
@@ -92,9 +91,7 @@ test("resolved starters fail with authored challenge feedback and do not unlock 
     seedState: buildProgressThrough(levels.length, referenceSolutions),
     clearStorage: true,
   });
-  await expect(app.runtimeStatus).toHaveText("Python ready", {
-    timeout: 60_000,
-  });
+  await app.waitForPython();
 
   for (const level of levels) {
     // Project stages intentionally carry the previous demo, including its

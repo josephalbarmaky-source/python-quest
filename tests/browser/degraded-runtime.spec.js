@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
+
+import { fixtures } from "../fixtures/v3/index.js";
 
 import { getLevel } from "../../src/curriculum/index.js";
 import { AppDriver } from "./helpers/app-driver.js";
@@ -11,7 +11,8 @@ const EXPECTED_CSP_DIRECTIVES = {
   "default-src": ["'self'"],
   "script-src": ["'self'", "'wasm-unsafe-eval'"],
   "worker-src": ["'self'"],
-  "connect-src": ["'self'"],
+  // The chat may only reach a model server on the learner's own computer.
+  "connect-src": ["'self'", "http://127.0.0.1:*", "http://localhost:*"],
   "style-src": ["'self'", `'nonce-${CSP_NONCE}'`],
   "font-src": ["'self'"],
   "img-src": ["'self'", "data:"],
@@ -20,10 +21,9 @@ const EXPECTED_CSP_DIRECTIVES = {
   "frame-ancestors": ["'none'"],
   "form-action": ["'none'"],
 };
-const referenceLevelOne = await readFile(
-  new URL("../fixtures/reference-solutions/level-01.py", import.meta.url),
-  "utf8",
-);
+const referenceLevelOne = fixtures.find(
+  ({ levelId }) => levelId === 1,
+).reference;
 
 function parseCsp(value) {
   return Object.fromEntries(
@@ -94,14 +94,11 @@ async function verifySameOriginRuntime({
   expect(headers["x-content-type-options"]).toBe("nosniff");
   expect(headers["referrer-policy"]).toBe("no-referrer");
 
-  await page.getByRole("button", { name: "Start level 1" }).click();
-  await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
-    timeout: 45_000,
-  });
   const app = new AppDriver(page);
-  await app.editor.click();
-  await app.editor.press("ControlOrMeta+A");
-  await app.editor.pressSequentially(referenceLevelOne);
+  await app.startCourse();
+  await app.waitForPython();
+  await app.goToStage("task");
+  await app.setEditorCode(referenceLevelOne);
   expect(await app.runCode()).toMatchObject({ status: "passed" });
 
   expect(blockedRequests).toEqual([]);
@@ -155,35 +152,28 @@ test("blocked runtime stays readable and editable, persists work, and retries cl
   const blockedAsset = "**/assets/pyodide/pyodide.asm.wasm";
   await page.route(blockedAsset, (route) => route.abort("failed"));
 
-  await page.goto("/");
-  await page.getByRole("button", { name: "Start level 1" }).click();
-  await expect(page.locator(".runtime-status")).toHaveText(
-    "Python engine is unavailable. Retry Python.",
-    { timeout: 45_000 },
-  );
-
-  const draft = 'print("kept while Python is unavailable")\n';
-  const editor = page.locator(".cm-content");
   const app = new AppDriver(page);
-  await expect(page.getByRole("heading", { name: /Level 1:/ })).toBeVisible();
-  await expect(editor).toBeEditable();
+  await app.open();
+  await app.startCourse();
+  await expect(app.runtimeStatus).toHaveText("Python did not start", {
+    timeout: 45_000,
+  });
+  const draft = 'print("kept while Python is unavailable")\n';
+  const hint = page.locator(".hint-card");
+  await app.goToStage("task");
+  await expect(app.missionTitle).toHaveText(getLevel(1).title);
+  await expect(app.editor).toBeEditable();
   await app.setEditorCode(draft);
-  await page.locator("[data-action='show-hint']").click();
-  await expect(
-    page.locator(".lesson-anatomy").getByText(getLevel(1).challenge.hints[0]),
-  ).toBeVisible();
+  await app.showHint();
+  await expect(hint).toBeVisible();
 
-  await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByLabel("Reduced motion", { exact: true }).check();
-  await page.getByRole("button", { name: "Close" }).click();
+  await app.openPage("Settings");
+  await page.getByLabel("Less motion", { exact: true }).check();
+  await app.openPage("Learn");
   await page.waitForTimeout(450);
 
-  await expect(
-    page.getByRole("button", { name: "Run", exact: true }),
-  ).toBeDisabled();
-  await expect(
-    page.getByRole("button", { name: "Retry Python" }),
-  ).toBeVisible();
+  const retry = page.getByRole("button", { name: "Retry Python" });
+  await expect(retry).toBeVisible();
   const diagnostic = page.locator(".runtime-diagnostic");
   await expect(diagnostic).toBeVisible();
   await diagnostic.getByText("Technical diagnostic").click();
@@ -203,7 +193,7 @@ test("blocked runtime stays readable and editable, persists work, and retries cl
     const saved = JSON.parse(localStorage.getItem(key));
     return {
       completed: saved.completed,
-      draft: saved.drafts["1"].code,
+      draft: saved.drafts["variables-input/profit"].code,
       hints: saved.revealedHints,
       settings: saved.settings,
     };
@@ -211,27 +201,22 @@ test("blocked runtime stays readable and editable, persists work, and retries cl
   expect(blockedProgress).toEqual({
     completed: {},
     draft,
-    hints: { 1: 1 },
+    hints: { "variables-input/profit": 1 },
     settings: { motion: "reduced", fontScale: "normal", theme: "dark" },
   });
 
   await page.reload();
-  await expect(page.locator(".runtime-status")).toHaveText(
-    "Python engine is unavailable. Retry Python.",
-    { timeout: 45_000 },
-  );
-  await expect(editor).toContainText("kept while Python is unavailable");
-  await expect(
-    page.locator(".lesson-anatomy").getByText(getLevel(1).challenge.hints[0]),
-  ).toBeVisible();
+  await expect(app.runtimeStatus).toHaveText("Python did not start", {
+    timeout: 45_000,
+  });
+  await expect(app.editor).toContainText("kept while Python is unavailable");
+  await expect(hint).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
 
   await page.unroute(blockedAsset);
-  await page.getByRole("button", { name: "Retry Python" }).click();
-  await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
-    timeout: 45_000,
-  });
-  await expect(editor).toContainText("kept while Python is unavailable");
+  await retry.click();
+  await app.waitForPython();
+  await expect(app.editor).toContainText("kept while Python is unavailable");
 
   await app.setEditorCode(referenceLevelOne);
   expect(await app.runCode()).toMatchObject({ status: "passed" });

@@ -20,3 +20,15 @@ The older course UI could export a JSON file but had no matching restore action.
 
 ## 2026-12-17 · Shared source on GitHub
 The consolidated 160-mission course and practice game now share one line of development with GitHub main. The import uses the previously published main as its parent to preserve the public history and keep personal archival records local. Track changes with normal commits and fast-forward updates. Check the current branch and upstream before pushing. A GitHub sync does not update the separately hosted site or copy learner saves.
+
+## 2026-12-22 · Output decides whether a mission passes
+The owner asked that any code passes when it runs and prints the required output. Validation policies now use `grading: "output"`, so the taught-so-far rules and required techniques no longer block a run. Blocked modules, private attributes, file limits and time limits still apply, because they protect the page. Hidden cases still run, so a copied answer fails wherever a mission reads input. Missions without input can be passed by printing the answer; this is accepted. The technique data stays in the curriculum as a description of what each mission teaches. See `src/runtime/harness.py` and `tests/unit/output-grading.test.js`.
+
+## 2026-12-22 · Mission instructions
+Every mission has one goal sentence, short numbered steps and the exact expected output beside the learner's own output. Starters are a single comment. Hints open one at a time. Practice always uses different data from the task. Mission keys and saved work did not change, so no migration is needed.
+
+## 2026-12-22 · VS Code layout
+The course uses a VS Code style workbench with Dark Modern, Light Modern and a blue-green theme. A mission and every page must fit on one screen at 1280×720 and 1440×900. `tests/browser/responsive.spec.js` checks all 160 missions. Styles live in `src/styles/`, with one file per area.
+
+## 2026-12-22 · Local model chat
+The chat talks to an OpenAI-style server on the learner's own computer. The address check in `src/assistant/client.js` and the page's `connect-src` rule both refuse other hosts, so code never leaves the machine through the chat. Settings use their own storage key, `trailcraft:assistant:v1`, apart from course progress.

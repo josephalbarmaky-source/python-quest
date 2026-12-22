@@ -2,188 +2,76 @@ import { expect, test } from "@playwright/test";
 
 import { AppDriver } from "./helpers/app-driver.js";
 
-async function boxesDoNotOverlap(page, selectors) {
-  const boxes = await Promise.all(
-    selectors.map((selector) => page.locator(selector).boundingBox()),
-  );
-  for (let leftIndex = 0; leftIndex < boxes.length; leftIndex += 1) {
-    for (
-      let rightIndex = leftIndex + 1;
-      rightIndex < boxes.length;
-      rightIndex += 1
-    ) {
-      const left = boxes[leftIndex];
-      const right = boxes[rightIndex];
-      expect(left).not.toBeNull();
-      expect(right).not.toBeNull();
-      const overlaps =
-        left.x < right.x + right.width &&
-        left.x + left.width > right.x &&
-        left.y < right.y + right.height &&
-        left.y + left.height > right.y;
-      expect(overlaps).toBe(false);
-    }
-  }
-}
-
-test("Trailcraft shell keeps Learn intact and local Notes survive reload", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+test("the sections open, and a note survives a reload", async ({ page }) => {
   const app = new AppDriver(page);
-  await app.open({ clearStorage: false });
+  await app.open();
   await expect(page).toHaveTitle("Trailcraft");
   await expect(
     page.getByRole("heading", { name: "Trailcraft", exact: true }),
   ).toBeVisible();
-  await app.completeOnboarding();
-
-  await expect(
-    page.getByRole("navigation", { name: "Trailcraft sections" }),
-  ).toBeVisible();
-  await boxesDoNotOverlap(page, [".app-sidebar", ".main-content"]);
-  await boxesDoNotOverlap(page, [".instruction-card", ".workspace"]);
-
-  await page.getByRole("button", { name: "Study Shelf" }).click();
-  await expect(page.locator(".page-host")).toContainText(
-    "Store meaningful values",
-  );
-  await page.getByRole("button", { name: "Learn" }).click();
-
-  await page.getByRole("button", { name: "Notes" }).click();
-  const note = page.getByLabel("Lesson note");
-  await note.fill("print() shows one value in the console.");
+  await app.startCourse();
+  await app.openPage("Study Shelf");
+  await expect(page.locator(".page-shelf .explorer-row")).toHaveCount(19);
+  await app.openPage("Notes");
+  await page.getByLabel("Lesson note").fill("print() shows one value.");
   await page.getByRole("button", { name: "Save note" }).click();
   await page.reload();
-  await expect(page.locator(".app-body")).toBeVisible();
-  await page.getByRole("button", { name: "Notes" }).click();
   await expect(page.getByLabel("Lesson note")).toHaveValue(
-    "print() shows one value in the console.",
+    "print() shows one value.",
   );
-});
-
-test("dark Foundation theme and three-column workspace remain usable at short desktop height", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 640 });
-  const app = new AppDriver(page);
-  await app.open();
-  await app.completeOnboarding();
-
-  const colors = await page.evaluate(() => ({
-    body: getComputedStyle(document.body).backgroundColor,
-    card: getComputedStyle(document.querySelector(".instruction-card"))
-      .backgroundColor,
-    accent: getComputedStyle(document.querySelector(".platform-button")).color,
-  }));
-  const bodyChannels = colors.body.match(/\d+/g).map(Number);
-  expect(Math.max(...bodyChannels)).toBeLessThan(60);
-  expect(colors.card).not.toBe(colors.body);
-  expect(colors.accent).not.toBe("");
-  await boxesDoNotOverlap(page, [".app-sidebar", ".main-content"]);
-  await boxesDoNotOverlap(page, [".instruction-card", ".workspace"]);
-
-  await expect(page.getByRole("button", { name: "Run" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Previous" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
-  await expect(page.locator(".workspace")).toBeVisible();
-});
-
-test("CodeMirror fills its allocated desktop editor panel", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const app = new AppDriver(page);
-  await app.open();
-  await app.completeOnboarding();
-  await app.goToStage("task");
-  await expect(page.locator(".cm-editor")).toBeVisible();
-
-  const layout = await page.evaluate(() => {
-    const editorRegion = document.querySelector("#editor-region");
-    const editorMount = document.querySelector(".editor-mount");
-    const editorSurface = document.querySelector(".cm-editor");
-    const tabModeStatus = document.querySelector(".editor-tab-mode-status");
-    const regionBounds = editorRegion.getBoundingClientRect();
-    const regionStyles = getComputedStyle(editorRegion);
-
-    return {
-      regionContentBottom:
-        regionBounds.bottom -
-        Number.parseFloat(regionStyles.paddingBottom) -
-        Number.parseFloat(regionStyles.borderBottomWidth),
-      tabModeStatusBottom: tabModeStatus.getBoundingClientRect().bottom,
-      editorMountHeight: editorMount.getBoundingClientRect().height,
-      editorSurfaceHeight: editorSurface.getBoundingClientRect().height,
-    };
-  });
-
-  expect(layout.tabModeStatusBottom).toBeLessThanOrEqual(
-    layout.regionContentBottom,
-  );
-  expect(layout.editorSurfaceHeight).toBeCloseTo(layout.editorMountHeight, 0);
 });
 
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1440, height: 640 },
-]) {
-  test(`editor header controls align above the editor at ${viewport.width}x${viewport.height}`, async ({
+])
+  test(`the parts of the mission sit side by side at ${viewport.width}x${viewport.height}`, async ({
     page,
-  }) => {
+  }, testInfo) => {
+    test.skip(testInfo.project.name.startsWith("mobile"), "Desktop sizes");
     await page.setViewportSize(viewport);
     const app = new AppDriver(page);
     await app.open();
-    await app.completeOnboarding();
+    await app.startCourse();
     await app.goToStage("task");
-
-    const editorRegion = page.locator("#editor-region");
-    const heading = editorRegion.getByRole("heading", {
-      name: /main\.py/,
-      exact: true,
+    await app.setEditorCode("print(1)");
+    const boxes = [];
+    for (const selector of [
+      ".title-bar",
+      ".mission-panel",
+      ".editor-group",
+      ".result-panel",
+      ".chat-panel",
+      ".status-bar",
+    ]) {
+      const box = await page.locator(selector).boundingBox();
+      expect(box, selector).not.toBeNull();
+      expect(box.height, selector).toBeGreaterThan(15);
+      expect(box.y + box.height).toBeLessThanOrEqual(viewport.height + 1);
+      boxes.push(box);
+    }
+    boxes.forEach((left, index) => {
+      for (const right of boxes.slice(index + 1)) {
+        const overlap =
+          left.x + 1 < right.x + right.width &&
+          left.x + left.width > right.x + 1 &&
+          left.y + 1 < right.y + right.height &&
+          left.y + left.height > right.y + 1;
+        expect(overlap).toBe(false);
+      }
     });
-    const runControls = editorRegion.locator(".run-controls");
-    const runButton = runControls.getByRole("button", {
-      name: /^Run( example| code)?$/,
-    });
-    const resetButton = runControls.getByRole("button", {
-      name: "Reset starter",
-      exact: true,
-    });
-    const editor = editorRegion.locator(".cm-editor");
-
-    await expect(editorRegion).toHaveCount(1);
-    await expect(runControls).toHaveCount(1);
-    await expect(heading).toBeVisible();
-    await expect(runButton).toBeVisible();
-    await expect(resetButton).toBeVisible();
-    await expect(editor).toBeVisible();
-
-    const [headingBox, runBox, resetBox, editorBox] = await Promise.all([
-      heading.boundingBox(),
-      runButton.boundingBox(),
-      resetButton.boundingBox(),
-      editor.boundingBox(),
-    ]);
-    expect(headingBox).not.toBeNull();
-    expect(runBox).not.toBeNull();
-    expect(resetBox).not.toBeNull();
-    expect(editorBox).not.toBeNull();
-
-    const headingCenter = headingBox.y + headingBox.height / 2;
-    const runCenter = runBox.y + runBox.height / 2;
-    const resetCenter = resetBox.y + resetBox.height / 2;
-    expect(Math.abs(headingCenter - runCenter)).toBeLessThan(1);
-    expect(Math.abs(headingCenter - resetCenter)).toBeLessThan(1);
-
-    const controlsBottom = Math.max(
-      runBox.y + runBox.height,
-      resetBox.y + resetBox.height,
+    const [editor, mount] = await Promise.all(
+      [".cm-editor", ".editor-mount"].map((selector) =>
+        page.locator(selector).boundingBox(),
+      ),
     );
-    const editorGap = editorBox.y - controlsBottom;
+    expect(editor.height).toBeCloseTo(mount.height, 0);
+    const [run, reset] = await Promise.all([
+      app.runButton.boundingBox(),
+      app.resetButton.boundingBox(),
+    ]);
     expect(
-      editorGap,
-      `${viewport.width}x${viewport.height} editor header control gap`,
-    ).toBeGreaterThanOrEqual(8);
+      Math.abs(run.y + run.height / 2 - reset.y - reset.height / 2),
+    ).toBeLessThan(1);
+    expect(run.y + run.height).toBeLessThanOrEqual(editor.y);
   });
-}

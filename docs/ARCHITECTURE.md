@@ -18,6 +18,7 @@ index.html
        ├─ src/persistence/          localStorage, migrations, export/import
        ├─ src/runtime/              Python harness + Worker client
        ├─ src/grading/              result normalization + feedback
+       ├─ src/assistant/            local model chat: client, prompt, settings
        ├─ src/curriculum/           content (v3 is canonical)
        └─ src/ui/                   DOM views
 ```
@@ -31,6 +32,7 @@ index.html
 | `src/persistence` | Save schema, migrations, legacy catalog, export/import. |
 | `src/runtime` | `harness.py` (Python executed inside Pyodide), Worker client, protocol. |
 | `src/grading` | Normalizes runtime results and produces learner feedback. |
+| `src/assistant` | Talks to a model server on this computer only. Has no role in grading. |
 | `src/curriculum` | `structure.js` (units), `v3/` (canonical content + projection). |
 | `src/ui` | Views and DOM helpers. No business logic. |
 | `src/qa` | Development-only audit harness. Excluded from production builds. |
@@ -40,8 +42,8 @@ index.html
 `src/curriculum/structure.js` defines units from `v3/manifest.js`
 (`UNIT_PLAN`). `v3/registry.js` imports one module per unit; each module
 exports authored missions. `v3/index.js` projects them into learner-facing
-levels and stage validations. The runtime enforces each mission's cumulative
-`sourceFeatures` policy, so a learner cannot use a concept before it is taught.
+levels and stage validations. Missions are graded by output:
+any technique is accepted. `sourceFeatures` describes what a mission teaches.
 
 ## Runtime safety
 

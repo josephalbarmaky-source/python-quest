@@ -1,154 +1,62 @@
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
 
+import { fixtures } from "../fixtures/v3/index.js";
+
 import { getLevel } from "../../src/curriculum/index.js";
+import { AppDriver } from "./helpers/app-driver.js";
+import { buildProgressThrough } from "./helpers/curriculum-test-utils.js";
 
-const STORAGE_KEY = "teaching-myself:python-quest:v1";
 const FIXED_TIME = "2026-07-28T10:00:00.000Z";
-const referenceLevelOne = await readFile(
-  new URL("../fixtures/reference-solutions/level-01.py", import.meta.url),
-  "utf8",
-);
+const referenceLevelOne = fixtures.find(
+  ({ levelId }) => levelId === 1,
+).reference;
 
-function completion(levelId, code = `# completed ${levelId}\n`) {
-  const level = getLevel(levelId);
-  return {
-    passedAt: FIXED_TIME,
-    attemptsAtPass: 1,
-    hintsUsed: 0,
-    xpAwarded: level.reward.xp,
-    passingCode: code,
-    projectRevision: null,
-  };
-}
-
-function storedState(overrides = {}) {
-  return {
-    schemaVersion: 1,
-    onboardingComplete: false,
-    currentLevelId: 1,
-    highestUnlockedLevelId: 1,
-    completed: {},
-    drafts: {},
-    attempts: {},
-    revealedHints: {},
-    projectSnapshots: {},
-    xp: 0,
-    badges: [],
-    settings: { motion: "system", fontScale: "normal", theme: "dark" },
-    ...overrides,
-  };
-}
-
-async function seedStorage(page, state, extras = {}) {
-  await page.addInitScript(
-    ({ key, value, extraEntries }) => {
-      if (localStorage.getItem(key) === null) {
-        localStorage.setItem(key, JSON.stringify(value));
-        for (const [extraKey, extraValue] of Object.entries(extraEntries)) {
-          localStorage.setItem(extraKey, extraValue);
-        }
-      }
-    },
-    { key: STORAGE_KEY, value: state, extraEntries: extras },
-  );
-}
-
-async function waitForRuntime(page) {
-  await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
-    timeout: 30_000,
-  });
-}
-
-async function setEditorCode(page, code) {
-  const editor = page.locator(".cm-content");
-  await expect(editor).toBeVisible();
-  await editor.fill(code);
-}
-
-async function openSettings(page) {
-  await page.getByRole("button", { name: "Settings" }).click();
-  await expect(page.getByRole("dialog", { name: "Settings" })).toBeVisible();
-}
-
-test("first visit delays Python and reload restores the complete public session", async ({
+test("Python loads only when the course starts, and a reload keeps all work", async ({
   page,
 }) => {
   const runtimeRequests = [];
   page.on("request", (request) => {
-    if (request.url().includes("/assets/pyodide/")) {
+    if (request.url().includes("/assets/pyodide/"))
       runtimeRequests.push(request.url());
-    }
   });
-
-  await page.goto("/#level=1");
-  await expect(page.locator(".runtime-status")).toHaveText(
-    "Python engine starts when your quest begins.",
+  const app = new AppDriver(page);
+  await app.open();
+  await expect(app.runtimeStatus).toHaveText(
+    "Python starts with your first mission",
   );
-  await expect(page.getByText("Read one tiny lesson.")).toBeVisible();
   await page.waitForTimeout(100);
   expect(runtimeRequests).toEqual([]);
 
-  await page.getByRole("button", { name: "Start level 1" }).click();
-  await waitForRuntime(page);
+  await app.startCourse();
+  await app.waitForPython();
   expect(runtimeRequests.length).toBeGreaterThan(0);
-
-  await page.locator("[data-action='show-hint']").click();
-  await setEditorCode(page, referenceLevelOne);
-  await page.getByRole("button", { name: "Run", exact: true }).click();
-  await expect(page.locator(".success-feedback")).toBeVisible();
-  await page.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("heading", { name: /Level 2:/ })).toBeVisible();
-
-  const levelTwoDraft = 'print("saved level two draft")\n';
-  await setEditorCode(page, levelTwoDraft);
-  await page.locator("[data-action='show-hint']").click();
+  await app.goToStage("task");
+  await app.showHint();
+  await app.setEditorCode(referenceLevelOne);
+  expect((await app.runCode()).status).toBe("passed");
+  await app.goToNextMission();
+  await expect(app.missionTitle).toHaveText(getLevel(2).title);
+  await app.goToStage("task");
+  await app.setEditorCode('print("saved mission two code")\n');
   await page.waitForTimeout(450);
-  await expect(page).toHaveURL(/#level=2$/);
 
+  await app.goToLevel(1);
   await page.goBack();
-  await expect(page.getByRole("heading", { name: /Level 1:/ })).toBeVisible();
-  await page.goForward();
-  await expect(page.getByRole("heading", { name: /Level 2:/ })).toBeVisible();
-  await expect(page.locator(".cm-content")).toContainText(
-    "saved level two draft",
-  );
+  await expect(app.missionTitle).toHaveText(getLevel(2).title);
+  await expect(app.editor).toContainText("saved mission two code");
 
-  await openSettings(page);
-  await page.getByLabel("Reduced motion", { exact: true }).check();
-  await page.getByRole("button", { name: "Close" }).click();
   await page.reload();
-  await waitForRuntime(page);
-
-  await expect(page.getByRole("heading", { name: /Level 2:/ })).toBeVisible();
-  await expect(page.locator(".cm-content")).toContainText(
-    "saved level two draft",
-  );
-  await expect(
-    page.locator(".lesson-anatomy").getByText(getLevel(2).challenge.hints[0]),
-  ).toBeVisible();
-  await expect(page.locator(".xp-status")).toHaveText("10 Trail Tokens");
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
-
-  const persisted = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
-  expect(persisted.currentLevelId).toBe(2);
-  expect(persisted.highestUnlockedLevelId).toBe(2);
-  expect(persisted.completed["1"].passingCode).toBe(referenceLevelOne);
-  expect(persisted.drafts["2"].code).toBe(levelTwoDraft);
-  expect(persisted.attempts["1"]).toBe(1);
-  expect(persisted.revealedHints).toEqual({ 1: 1, 2: 1 });
-  expect(persisted.xp).toBe(10);
-  expect(persisted.settings).toEqual({
-    motion: "reduced",
-    fontScale: "normal",
-    theme: "dark",
-  });
+  await app.waitForPython();
+  await expect(app.missionTitle).toHaveText(getLevel(2).title);
+  await expect(app.editor).toContainText("saved mission two code");
+  await expect(page.locator(".xp-status")).toHaveText("10 tokens");
+  const saved = await app.readNumberedProgress();
+  expect(saved.completed[1].passingCode).toBe(referenceLevelOne);
+  expect(saved.attempts[1]).toBe(1);
+  expect(saved.revealedHints).toEqual({ 1: 1 });
 });
 
-test("storage failure keeps the in-memory session usable with a persistent warning", async ({
+test("the course still works, with a clear warning, when nothing can be saved", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -156,213 +64,120 @@ test("storage failure keeps the in-memory session usable with a persistent warni
       throw new DOMException("quota unavailable", "QuotaExceededError");
     };
   });
-
   await page.goto("/");
-  await page.getByRole("button", { name: "Start level 1" }).click();
-  await expect(
-    page.getByText("Progress cannot be saved in this browser session", {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(page.locator(".app-layout")).toBeVisible();
-  await page.locator("[data-action='show-hint']").click();
-  await expect(
-    page.locator(".lesson-anatomy").getByText(getLevel(1).challenge.hints[0]),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Progress cannot be saved in this browser session", {
-      exact: true,
-    }),
-  ).toBeVisible();
+  const app = new AppDriver(page);
+  await app.startCourse();
+  const warning = page.getByRole("alert").filter({
+    hasText: "Progress cannot be saved in this browser session",
+  });
+  await expect(warning).toBeVisible();
+  await expect(page.locator(".local-status")).toHaveText("Saving unavailable");
+  await app.goToStage("task");
+  await app.showHint();
+  await expect(page.locator(".hint-card")).toBeVisible();
+  await app.waitForPython();
+  await app.setEditorCode(referenceLevelOne);
+  expect((await app.runCode()).status).toBe("passed");
+  await expect(warning).toBeVisible();
 });
 
-test("public settings repair, apply, persist, and honor explicit motion control", async ({
+test("settings repair bad values, apply at once and survive a reload", async ({
   page,
 }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await seedStorage(
-    page,
-    storedState({
+  const app = new AppDriver(page);
+  await app.open({
+    seedState: {
+      ...buildProgressThrough(1),
       settings: { motion: "warp", fontScale: "giant", theme: "sepia" },
-    }),
-  );
-  await page.goto("/");
-  await openSettings(page);
+    },
+  });
+  await app.openPage("Settings");
+  const option = (label) => page.getByLabel(label, { exact: true });
+  for (const label of ["Dark Modern", "Standard", "Same as my computer"])
+    await expect(option(label)).toBeChecked();
+  const textSize = () =>
+    page
+      .locator(".settings-option")
+      .first()
+      .evaluate((node) => Number.parseFloat(getComputedStyle(node).fontSize));
+  const standard = await textSize();
 
-  for (const label of [
-    "Follow system",
-    "Full motion",
-    "Reduced motion",
-    "Normal",
-    "Large (115%)",
-  ]) {
-    await expect(page.getByLabel(label, { exact: true })).toBeVisible();
-  }
-  await expect(
-    page.getByRole("button", { name: "Save", exact: true }),
-  ).toHaveCount(0);
-  await expect(page.getByLabel("Follow system", { exact: true })).toBeChecked();
-  await expect(page.getByLabel("Normal", { exact: true })).toBeChecked();
-  await expect(page.getByRole("group", { name: "Theme" })).toBeVisible();
-  await expect(page.getByLabel("Dark", { exact: true })).toBeChecked();
+  await option("Full motion").check();
+  await option("Large (115%)").check();
+  await option("Light Modern").check();
+  const root = page.locator("html");
+  await expect(root).toHaveAttribute("data-theme", "light");
+  await expect(root).toHaveAttribute("data-motion", "full");
+  expect((await textSize()) / standard).toBeCloseTo(1.15, 1);
+  await option("Blue-green dark").check();
 
-  const normalSizes = await page.evaluate(() => ({
-    ui: Number.parseFloat(
-      getComputedStyle(document.querySelector(".onboarding-card p")).fontSize,
-    ),
-    code: Number.parseFloat(
-      getComputedStyle(document.querySelector(".cm-editor")).fontSize,
-    ),
-    animation: Number.parseFloat(
-      getComputedStyle(document.querySelector(".field-card")).animationDuration,
-    ),
-  }));
-  expect(normalSizes.animation).toBeLessThan(0.01);
-
-  await page.getByLabel("Full motion", { exact: true }).check();
-  await page.getByLabel("Large (115%)", { exact: true }).check();
-  await page.getByLabel("Light", { exact: true }).check();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "full");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-font-scale",
-    "large",
-  );
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.locator("#app")).toHaveAttribute("data-theme", "light");
-
-  const largeSizes = await page.evaluate(() => ({
-    ui: Number.parseFloat(
-      getComputedStyle(document.querySelector(".onboarding-card p")).fontSize,
-    ),
-    code: Number.parseFloat(
-      getComputedStyle(document.querySelector(".cm-editor")).fontSize,
-    ),
-    animation: Number.parseFloat(
-      getComputedStyle(document.querySelector(".field-card")).animationDuration,
-    ),
-  }));
-  expect(largeSizes.ui / normalSizes.ui).toBeCloseTo(1.15, 2);
-  expect(largeSizes.code).toBeCloseTo(normalSizes.code, 5);
-  expect(largeSizes.animation).toBeGreaterThan(0.1);
-
-  await page.getByLabel("Blue-green", { exact: true }).check();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "decoder");
-  await expect(page.locator("#app")).toHaveAttribute("data-theme", "decoder");
-
-  const saved = await page.evaluate((key) => {
-    const keys = Object.keys(localStorage);
-    return {
-      keys,
-      settings: JSON.parse(localStorage.getItem(key)).settings,
-    };
-  }, STORAGE_KEY);
-  expect(saved.keys).toEqual([STORAGE_KEY]);
-  expect(saved.settings).toEqual({
+  await page.reload();
+  await expect(option("Blue-green dark")).toBeChecked();
+  await expect(option("Large (115%)")).toBeChecked();
+  await expect(option("Full motion")).toBeChecked();
+  await expect(root).toHaveAttribute("data-theme", "decoder");
+  expect((await app.readProgress()).settings).toEqual({
     motion: "full",
     fontScale: "large",
     theme: "decoder",
   });
-
-  await page.getByRole("button", { name: "Close" }).click();
-  await page.reload();
-  await openSettings(page);
-  await expect(page.getByLabel("Full motion", { exact: true })).toBeChecked();
-  await expect(page.getByLabel("Large (115%)", { exact: true })).toBeChecked();
-  await expect(page.getByLabel("Blue-green", { exact: true })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "decoder");
-  await expect(page.locator("#app")).toHaveAttribute("data-theme", "decoder");
-
-  await page.getByLabel("Follow system", { exact: true }).check();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "system");
-  const systemAnimation = await page.evaluate(() =>
-    Number.parseFloat(
-      getComputedStyle(document.querySelector(".field-card")).animationDuration,
-    ),
-  );
-  expect(systemAnimation).toBeLessThan(0.01);
 });
 
-test("starter and full resets preserve the exact declared boundaries", async ({
+test("Reset replaces only the code; clearing the course leaves other data alone", async ({
   page,
 }) => {
-  const modified = 'print("editable replay")\n';
-  await seedStorage(
-    page,
-    storedState({
-      onboardingComplete: true,
-      currentLevelId: 1,
-      highestUnlockedLevelId: 2,
-      completed: { 1: completion(1, referenceLevelOne) },
+  const app = new AppDriver(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("unrelated:key", "keep me");
+    localStorage.setItem("trailcraft:assistant:v1", '{"model":"small"}');
+  });
+  await app.open({
+    seedState: {
+      ...buildProgressThrough(2, new Map([[1, referenceLevelOne]])),
       drafts: {
         1: {
-          code: modified,
+          code: 'print("my own code")\n',
           updatedAt: FIXED_TIME,
           baseSnapshot: null,
         },
       },
       attempts: { 1: 3 },
       revealedHints: { 1: 2 },
-      xp: 10,
-    }),
-    { "unrelated:key": "keep me" },
-  );
-  await page.goto("/#level=1");
-  await expect(page.locator(".cm-content")).toContainText("editable replay");
-
-  await page.getByRole("button", { name: "Reset starter" }).click();
-  const resetDialog = page.getByRole("dialog", {
-    name: "Reset starter?",
+    },
   });
-  await expect(resetDialog).toBeVisible();
-  await expect(
-    resetDialog.getByRole("button", { name: "Cancel" }),
-  ).toBeFocused();
-  await resetDialog.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.locator(".cm-content")).toContainText("editable replay");
+  await app.goToLevel(1);
+  await expect(app.editor).toContainText("my own code");
+  await app.showPane("code");
+  await app.resetButton.click();
+  const reset = page.getByRole("dialog", { name: "Reset your code?" });
+  await expect(reset.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await reset.getByRole("button", { name: "Cancel" }).click();
+  await expect(app.editor).toContainText("my own code");
+  await app.resetButton.click();
+  await reset.getByRole("button", { name: "Reset code" }).click();
+  await expect(app.editor).toContainText("Write your code here.");
+  await expect(app.resetButton).toBeHidden();
+  const kept = await app.readNumberedProgress();
+  expect(kept.completed[1].passingCode).toBe(referenceLevelOne);
+  expect(kept.attempts[1]).toBe(3);
+  expect(kept.revealedHints[1]).toBe(2);
+  expect(kept.xp).toBe(10);
 
-  await page.getByRole("button", { name: "Reset starter" }).click();
-  await resetDialog.getByRole("button", { name: "Reset starter" }).click();
-  await expect(page.locator(".cm-content")).toContainText(
-    getLevel(1).challenge.starter.code,
-  );
-  await expect(
-    page.getByRole("button", { name: "Reset starter" }),
-  ).toBeDisabled();
-
-  const afterDraftReset = await page.evaluate((key) => {
-    return JSON.parse(localStorage.getItem(key));
-  }, STORAGE_KEY);
-  expect(afterDraftReset.completed["1"].passingCode).toBe(referenceLevelOne);
-  expect(afterDraftReset.attempts["1"]).toBe(3);
-  expect(afterDraftReset.revealedHints["1"]).toBe(2);
-  expect(afterDraftReset.xp).toBe(10);
-  expect(afterDraftReset.highestUnlockedLevelId).toBe(2);
-
-  await openSettings(page);
-  await page.getByRole("button", { name: "Reset all progress" }).click();
-  const fullReset = page.getByRole("dialog", {
-    name: "Reset all progress?",
+  await app.openPage("Settings");
+  await page.getByRole("button", { name: "Clear new-course work" }).click();
+  const clear = page.getByRole("dialog", {
+    name: "Clear new-course progress and work?",
   });
-  await expect(fullReset.getByRole("button", { name: "Cancel" })).toBeFocused();
-  await fullReset.getByRole("button", { name: "Reset all progress" }).click();
-
-  await expect(
-    page.getByRole("button", { name: "Start level 1" }),
-  ).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-motion", "system");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-font-scale",
-    "normal",
-  );
-  const storageAfterFullReset = await page.evaluate(
-    (key) => ({
-      app: localStorage.getItem(key),
-      unrelated: localStorage.getItem("unrelated:key"),
-    }),
-    STORAGE_KEY,
-  );
-  expect(storageAfterFullReset).toEqual({
-    app: null,
-    unrelated: "keep me",
-  });
+  await expect(clear.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await clear.getByRole("button", { name: "Clear new-course work" }).click();
+  await expect(app.startButton).toBeVisible();
+  const after = await app.readNumberedProgress();
+  expect(after.completed).toEqual({});
+  expect(after.drafts).toEqual({});
+  expect(
+    await page.evaluate(() => [
+      localStorage.getItem("unrelated:key"),
+      localStorage.getItem("trailcraft:assistant:v1"),
+    ]),
+  ).toEqual(["keep me", '{"model":"small"}']);
 });

@@ -546,6 +546,10 @@ export function renderPage(host, page, state, handlers) {
   )?.dataset.item;
   handlers = { ...handlers, openItem };
   const body = el(d, "div", "", `page-content page-${page}`);
+  // Small windows scroll here, and that has to work from the keyboard too.
+  body.tabIndex = 0;
+  body.setAttribute("role", "region");
+  body.setAttribute("aria-label", "Page content");
   if (page !== "home") body.append(heading(d, page));
   (
     ({

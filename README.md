@@ -17,14 +17,16 @@ The whole course is about **60 hours of estimated work** (3,590 minutes: 20
 minutes per lesson, 35 per checkpoint or project stage). At 1–2 hours a week
 that is roughly 7–15 months; at 5 hours a week, about 3 months.
 
-Home provides a resume point, real activity calendar, and a dedicated learning
-streak. Trail Map presents all 160 missions across four illustrated chapters and
-a searchable curriculum. Mastery brings unit progress, badges, and projects together.
+The course looks and works like VS Code: instructions, code, results and a chat share
+one screen. Home provides a resume point, a real activity calendar and a learning
+streak. Trail Map shows all 160 missions with a search. Mastery brings unit progress
+and badges together, and Portfolio keeps project code.
 
-Each mission has **Learn**, **Practice**, and **Your task**. Learn has a read-only,
-runnable worked example. Fresh Practice and task drafts start with short comments;
-the learner writes the executable code. Existing saved drafts, including empty
-ones, remain intact. Final-project tasks retain the learner's own passing helpers.
+Each mission has **Example**, **Practice** and **Task**. The example is read-only and
+can be run. Practice and Task start with one comment; the learner writes the code.
+**Any code that runs and prints the expected output passes.** Existing saved drafts,
+including empty ones, remain intact. Final-project tasks retain the learner's own
+passing helpers. The chat can use a [small model on your own computer](docs/CURRENT.md#connect-a-local-model-to-the-chat).
 Only a passing independent task completes a mission or awards Trail Tokens.
 Practice drafts, task drafts, hints, and run counts are separate. The shared
 editor stays mounted while navigating all eight pages. Themes, large text,
@@ -98,7 +100,7 @@ latest in-memory drafts even when saving fails; export before leaving the page.
 A failed initial storage read requires recovering/reloading that saved work before
 new changes can overwrite it. Clearing browser site data also deletes its backups.
 
-**Reset starter** replaces only the current stage's draft after confirmation.
+**Reset** replaces only the current stage's draft after confirmation.
 Resetting current-course work clears new-course progress, drafts, and activity
 history/streaks while keeping
 imported completion credits, previous-course history, and legacy tokens/badges.
@@ -128,9 +130,10 @@ and policy errors quickly; the real Pyodide Worker must also be checked in a
 browser. The app-shell JavaScript limit remains 220 KiB gzip and CSS remains
 80 KiB uncompressed. All emitted artwork together is limited to 512 KiB.
 
-The older `test:browser`, `test:browser:chromium`, and `test:offline` package scripts
-are retained as legacy Playwright entry points. They are not invoked by the
-current verification gate or the browser-control acceptance workflow.
+The Playwright browser tests are not part of that gate. Run them after interface or
+runtime changes with `npm run test:browser:chromium -- --workers=4`. They complete all
+160 missions, check that nothing needs scrolling, and check accessibility in every theme.
+`npm run test:offline` checks the production build.
 
 ## Browser-control QA and walkthroughs
 

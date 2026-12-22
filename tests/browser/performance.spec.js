@@ -1,12 +1,12 @@
-import { readFile } from "node:fs/promises";
-
 import { expect, test } from "@playwright/test";
 
+import { AppDriver } from "./helpers/app-driver.js";
+import { fixtures } from "../fixtures/v3/index.js";
+
 const STORAGE_KEY = "teaching-myself:python-quest:v1";
-const referenceLevelOne = await readFile(
-  new URL("../fixtures/reference-solutions/level-01.py", import.meta.url),
-  "utf8",
-);
+const referenceLevelOne = fixtures.find(
+  ({ levelId }) => levelId === 1,
+).reference;
 
 function median(samples) {
   const sorted = [...samples].sort((left, right) => left - right);
@@ -92,14 +92,14 @@ test("desktop Chromium records cold starts, warm attempts, and authored long tas
     watchErrors(page, errors, sampleIndex);
     await page.goto("/");
     await expect(
-      page.getByRole("button", { name: "Start level 1" }),
+      page.locator("[data-action='continue-learning']"),
     ).toBeVisible();
     const startedAt = await page.evaluate(() => {
       const now = performance.now();
       globalThis.__pythonQuestPerformance.shellReadyAt = now;
       return now;
     });
-    await page.getByRole("button", { name: "Start level 1" }).click();
+    await page.locator("[data-action='continue-learning']").click();
     await expect(page.locator(".runtime-status")).toHaveText("Python ready", {
       timeout: 45_000,
     });
@@ -125,10 +125,8 @@ test("desktop Chromium records cold starts, warm attempts, and authored long tas
     }
   }
 
-  const editor = warmPage.locator(".cm-content");
-  await editor.click();
-  await editor.press("ControlOrMeta+A");
-  await editor.pressSequentially(referenceLevelOne);
+  await warmPage.locator("button[data-stage='task']").click();
+  await new AppDriver(warmPage).setEditorCode(referenceLevelOne);
   const runButton = warmPage.getByRole("button", {
     name: "Run",
     exact: true,
@@ -136,7 +134,7 @@ test("desktop Chromium records cold starts, warm attempts, and authored long tas
   for (let sampleIndex = 0; sampleIndex < 5; sampleIndex += 1) {
     const attemptsBefore = await warmPage.evaluate((key) => {
       const saved = JSON.parse(localStorage.getItem(key));
-      return saved.attempts["1"] ?? 0;
+      return saved?.attempts?.["variables-input/profit"] ?? 0;
     }, STORAGE_KEY);
     const startedAt = await warmPage.evaluate(() => performance.now());
     await runButton.click();
@@ -144,10 +142,10 @@ test("desktop Chromium records cold starts, warm attempts, and authored long tas
       ({ key, expectedAttempts }) => {
         const saved = JSON.parse(localStorage.getItem(key));
         return (
-          saved.attempts["1"] === expectedAttempts &&
+          saved.attempts["variables-input/profit"] === expectedAttempts &&
           document.querySelector(".runtime-status")?.textContent ===
             "Python ready" &&
-          document.querySelector(".success-feedback") !== null
+          document.querySelector(".feedback-host").dataset.status === "passed"
         );
       },
       {

@@ -20,6 +20,7 @@ export default defineConfig({
   },
   use: {
     baseURL,
+    actionTimeout: 10_000,
     trace: "on-first-retry",
   },
   webServer: {

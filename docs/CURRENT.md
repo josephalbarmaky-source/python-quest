@@ -6,9 +6,23 @@
 
 ## Start learning
 
-Double-click **Start Trailcraft.command**. It builds the latest local code and opens http://127.0.0.1:14173/ in your browser. Leave the Terminal window running. Select **Start learning** or **Continue learning** for the next mission. **Explore your trail** shows the course map. Stop with Control+C in Terminal before starting a fresh build or running development mode.
+Double-click **Start Trailcraft.command**. It builds the latest local code and opens http://127.0.0.1:14173/ in your browser. Leave the Terminal window running. On Home, select the large mission card to start or continue. **Trail Map** shows all 160 missions on one screen. Stop with Control+C in Terminal before starting a fresh build or running development mode.
 
 **Open practice RPG** on Home opens the optional Python Quest adventure. It has 320 quests in six regions, with a target of 400. **Back to Trailcraft** returns to the course. Course progress stays in your browser. The adventure keeps different saves under `practice/saves/` and gives separate XP.
+
+## How a mission works
+
+The screen is laid out like VS Code: instructions on the left, code in the middle, results below the code and a chat on the right. On a desktop window of 1280×720 or larger at the standard text size, nothing needs scrolling to read a mission. Smaller windows and phones show the parts one at a time.
+
+Each mission has three tabs: **Example**, **Practice** and **Task**. Any code that runs and prints the expected output passes. It does not have to follow the steps or use a certain tool. Missions with input are also checked with other input, so a copied answer does not pass there. A mission without input can be passed by printing the answer.
+
+## Connect a local model to the chat
+
+1. Install and open a model app on the same computer: Ollama, LM Studio or llama.cpp. For Ollama, run `ollama pull qwen2.5-coder:3b`.
+2. In a mission, choose the app in the Chat panel and select **Find models**. Then select **Connect**.
+3. Ask a question. The chat sends the mission, your current code and your last result to the model.
+
+The page can only reach addresses on this computer (`127.0.0.1` and `localhost`). LM Studio needs **Enable CORS** switched on in its server settings. The chat never decides whether a mission passes. Its settings are saved apart from course progress and are not part of an export.
 
 ## Start editing
 
@@ -37,4 +51,4 @@ Use the same browser profile, address and port. In Settings, export saved work b
 
 ## Open work
 
-The last 80 planned RPG quests are missing. Five belong in Async Archipelago and 75 in Algorithms Abyss. The October course has UI polish on a separate branch. Port selected improvements with tests if needed. Browser progress from earlier origins is left in place.
+The last 80 planned RPG quests are missing. Five belong in Async Archipelago and 75 in Algorithms Abyss. The chat was tested with a stand-in model server, not yet with a real model app. The practice RPG keeps its own look. `src/ui/platform-view.js`, `src/ui/trail-map.js` and `tests/fixtures/trailcraft-foundation-harness.html` are unused leftovers from an older design. The October course has UI polish on a separate branch. Port selected improvements with tests if needed. Browser progress from earlier origins is left in place.

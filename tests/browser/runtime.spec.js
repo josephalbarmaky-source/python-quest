@@ -31,10 +31,15 @@ async function checkSource(
   page,
   levelId,
   code,
-  { sourceRequirements = false } = {},
+  { sourceRequirements = false, techniqueGrading = false } = {},
 ) {
   return page.evaluate(
-    async ({ requestedLevelId, requestedCode, useSourceRequirements }) => {
+    async ({
+      requestedLevelId,
+      requestedCode,
+      useSourceRequirements,
+      useTechniqueGrading,
+    }) => {
       const { getLevel, validations } =
         await import("/src/curriculum/index.js");
       const level = structuredClone(getLevel(requestedLevelId));
@@ -44,6 +49,8 @@ async function checkSource(
       if (!useSourceRequirements) {
         validation.source = { require: [], forbid: [] };
       }
+      // The course grades by output. The stricter mode is still supported.
+      if (useTechniqueGrading) delete validation.policy.grading;
       try {
         return await globalThis.__pythonQuestPolicyClient.run({
           level,
@@ -64,6 +71,7 @@ async function checkSource(
       requestedLevelId: levelId,
       requestedCode: code,
       useSourceRequirements: sourceRequirements,
+      useTechniqueGrading: techniqueGrading,
     },
   );
 }
@@ -318,9 +326,6 @@ async function exerciseInfiniteRecovery(page, { isolated, passingCode }) {
       const ui = {
         copy: elements.runtimeStatus.textContent,
         runDisabled: elements.runButton.disabled,
-        runAgainDisabled: [
-          ...elements.feedbackHost.querySelectorAll("button"),
-        ].find((button) => button.textContent === "Run again")?.disabled,
       };
       controller.destroy();
       root.remove();
@@ -345,6 +350,8 @@ async function exerciseInfiniteRecovery(page, { isolated, passingCode }) {
   );
 }
 
+test.describe.configure({ mode: "parallel" });
+
 test("loads self-hosted Pyodide after onboarding", async ({
   page,
   baseURL,
@@ -357,16 +364,14 @@ test("loads self-hosted Pyodide after onboarding", async ({
 
   await app.open();
   await expect(app.runtimeStatus).toHaveText(
-    "Python engine starts when your quest begins.",
+    "Python starts with your first mission",
   );
   expect(
     requests.some((requestURL) => requestURL.includes("/assets/pyodide/")),
   ).toBe(false);
 
-  await app.completeOnboarding();
-  await expect(app.runtimeStatus).toHaveText(
-    "Loading Python on this device...",
-  );
+  await app.startCourse();
+  await expect(app.runtimeStatus).toHaveText("Loading Python…");
   await expect
     .poll(
       () =>
@@ -431,9 +436,8 @@ test("SAB Stop signals the exact infinite fixture, rebuilds, and passes a normal
   expect(recovery.workerCountAfterRecovery).toBe(2);
   expect(recovery.normalStatus).toBe("passed");
   expect(recovery.ui).toEqual({
-    copy: "That run was stopped. Rebuilding the Python workspace...",
+    copy: "Stopped. Restarting Python…",
     runDisabled: true,
-    runAgainDisabled: true,
   });
 });
 
@@ -1057,8 +1061,13 @@ test("source policy enforces exact cumulative concept boundaries", async ({
   ];
 
   for (const boundary of boundaries) {
-    const rejected = await checkSource(page, boundary.before, boundary.code);
-    const accepted = await checkSource(page, boundary.after, boundary.code);
+    const rejected = await checkSource(page, boundary.before, boundary.code, {
+      techniqueGrading: true,
+    });
+    const accepted = await checkSource(page, boundary.after, boundary.code, {
+      techniqueGrading: true,
+    });
+    const byOutput = await checkSource(page, boundary.before, boundary.code);
     expect(
       rejected.grading,
       `${boundary.label} must be rejected before its unlock`,
@@ -1074,6 +1083,10 @@ test("source policy enforces exact cumulative concept boundaries", async ({
     expect(
       accepted.grading.sourcePassed,
       `${boundary.label} must be accepted at its unlock`,
+    ).toBe(true);
+    expect(
+      byOutput.grading.sourcePassed,
+      `${boundary.label} is allowed at any time in the course`,
     ).toBe(true);
   }
 });
@@ -1130,7 +1143,9 @@ test("denies global capabilities without scanning comments or strings", async ({
     expect(result.grading).toMatchObject({
       sourcePassed: false,
       failureCode: "unsafe_capability",
-      feedbackKey: "unsafe_capability",
+      feedbackKey: expect.stringMatching(
+        /^(import_unavailable|tool_unavailable)$/,
+      ),
     });
   }
 
@@ -1140,7 +1155,11 @@ test("denies global capabilities without scanning comments or strings", async ({
     'with open("folder\\\\escape.txt", "w") as file:\n    file.write("x")\n',
   ]) {
     const result = await checkSource(page, 49, code);
-    expect(result.grading.failureCode).toBe("unsafe_capability");
+    // Refused when the program tries to open the file.
+    expect(result.status).not.toBe("passed");
+    expect(result.visible.error).toMatchObject({
+      message: expect.stringContaining("inside the mission workspace"),
+    });
   }
 
   const prose = await checkSource(
@@ -1929,6 +1948,7 @@ test("current source contracts reject structural decoys", async ({ page }) => {
   for (const nearMiss of reviewContracts) {
     const result = await checkSource(page, nearMiss.levelId, nearMiss.code, {
       sourceRequirements: true,
+      techniqueGrading: true,
     });
     expect(
       result.grading.sourcePassed,
@@ -1941,7 +1961,7 @@ test("current source contracts reject structural decoys", async ({ page }) => {
   }
 });
 
-test("isolation executes all 100 reference solutions against real cases", async ({
+test("isolation executes all 160 reference solutions against real cases", async ({
   page,
 }) => {
   const app = new AppDriver(page);

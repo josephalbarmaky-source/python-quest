@@ -1,6 +1,6 @@
 import { TOTAL_LEVELS, UNITS } from "../curriculum/structure.js";
 import { selectActivity, selectProgress } from "../state/selectors.js";
-import { el, button, icon } from "./dom.js";
+import { el, button, icon, richText } from "./dom.js";
 import {
   createHeatmapPanel,
   createRecentPanel,
@@ -49,7 +49,7 @@ export function renderHomePage(d, body, state, handlers) {
       "resume-label",
     ),
     el(d, "strong", next.title),
-    el(d, "span", next.challenge.goal, "muted"),
+    richText(d, "span", next.challenge.goal, "muted"),
   );
   resume.append(icon(d, "play"), resumeCopy);
   const trail = startLink(
