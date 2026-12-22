@@ -16,9 +16,6 @@
   border-bottom: 1px solid var(--border);
   background: var(--chrome);
 }
-.menu-button {
-  display: none;
-}
 .brand {
   display: inline-flex;
   align-items: center;
@@ -89,6 +86,9 @@
   border-left: 2px solid transparent;
   color: var(--muted);
   background: none;
+}
+.platform-button.menu-button {
+  display: none;
 }
 .platform-button .icon {
   width: 22px;
@@ -201,7 +201,12 @@
 .workbench[data-chat="closed"] .chat-panel {
   display: none;
 }
-.pane-nav {
+.phone-only,
+.home-link,
+.done-button,
+.tool-button,
+.close-results,
+.key-bar {
   display: none;
 }
 .editor-column {

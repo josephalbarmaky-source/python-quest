@@ -91,8 +91,20 @@ test("a first visit and the phone menu pass the accessibility check", async ({
   const app = new AppDriver(page);
   await app.open();
   await expectAccessible(page, "first visit");
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  const more = page.getByRole("button", { name: "More", exact: true });
+  await more.click();
   await expectAccessible(page, "menu");
+  await more.click();
+  await app.startCourse();
+  await app.waitForPython();
+  await expectAccessible(page, "phone example");
+  await app.goToStage("task");
+  await expectAccessible(page, "phone task");
+  await app.setEditorCode("print(1)");
+  await expectAccessible(page, "phone typing");
+  await app.runButton.click();
+  await expect(app.feedbackHost).toHaveAttribute("data-status", "failed");
+  await expectAccessible(page, "phone result");
 });
 
 test("a mission has one main heading and plain wording", async ({ page }) => {
@@ -108,7 +120,10 @@ test("hints open one at a time from the keyboard and are remembered", async ({
   page,
 }) => {
   const app = await openTask(page);
-  const reveal = page.locator("[data-action='show-hint']");
+  const phone = await app.isPhone();
+  const reveal = phone
+    ? page.locator(".tool-button", { hasText: "Hint" })
+    : page.locator("[data-action='show-hint']");
   const card = page.locator(".hint-card");
   await expect(card).toHaveCount(0);
   await reveal.focus();
@@ -118,7 +133,7 @@ test("hints open one at a time from the keyboard and are remembered", async ({
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await expect(card).toContainText("Hint 3 of 3");
-  await expect(reveal).toBeHidden();
+  if (!phone) await expect(reveal).toBeHidden();
   await page.reload();
   await app.goToLevel(1);
   await expect(card).toContainText("Hint 3 of 3");
@@ -168,8 +183,10 @@ test("the whole mission can be done from the keyboard", async ({
 
 test("the phone menu keeps focus inside until it closes", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await openTask(page);
-  const menu = page.getByRole("button", { name: "Open navigation" });
+  const app = await openTask(page);
+  await app.showPane("mission");
+  await page.locator(".home-link").click();
+  const menu = page.getByRole("button", { name: "More", exact: true });
   await menu.focus();
   await page.keyboard.press("Enter");
   for (let i = 0; i < 12; i += 1) await page.keyboard.press("Tab");

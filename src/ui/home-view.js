@@ -15,6 +15,8 @@ function startLink(d, kind, title, description, onClick) {
   const link = button(d, "", onClick, "start-link");
   const copy = el(d, "span");
   copy.append(el(d, "strong", title), el(d, "span", description, "muted"));
+  // The bottom bar has these on a phone.
+  link.dataset.pageLink = "";
   link.append(icon(d, kind), copy);
   return link;
 }

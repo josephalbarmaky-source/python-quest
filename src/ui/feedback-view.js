@@ -15,6 +15,7 @@ export function renderFeedback(
     onNext = null,
     onShowHint = null,
     onAskChat = null,
+    onBack = null,
   } = {},
 ) {
   const d = host.ownerDocument;
@@ -37,6 +38,10 @@ export function renderFeedback(
   const actions = el(d, "div", "", "feedback-actions");
   if (onShowHint) actions.append(button(d, "Show a hint", onShowHint));
   if (onAskChat) actions.append(button(d, "Ask the chat", onAskChat));
+  if (onBack)
+    actions.append(
+      button(d, "Back to my code", onBack, "primary-button phone-only"),
+    );
   if (nextLabel && onNext) {
     const next = button(d, "", onNext, "primary-button");
     next.dataset.action = "feedback-next";

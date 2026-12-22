@@ -68,6 +68,7 @@ describe("Trailcraft Foundation shell", () => {
       "Mastery",
       "Portfolio",
       "Settings",
+      "More",
     ]);
   });
 

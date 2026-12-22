@@ -28,6 +28,7 @@ The page can only reach addresses on this computer (`127.0.0.1` and `localhost`)
 
 The course also runs as a private page on claude.ai, with no launcher. Open the artifact named **Trailcraft** from the Claude app or a browser while signed in to the owner's account.
 
+- On a phone or a window under 900px, one screen holds the instructions, the expected output, the code and a Run button. The result and the chat open over it. While typing, tap keys for symbols and the mission's own words appear above the code.
 - Progress is saved to that Claude account and opens on every device. It is separate from the progress of the course on this computer. To move it, use **Settings → Export saved work** here, then **Import saved work** on the page before starting a mission there.
 - Claude answers in the chat, after asking permission, and it uses the owner's Claude plan. A page on claude.ai cannot reach a local model.
 - The practice RPG needs its own local server, so it is not on the page.

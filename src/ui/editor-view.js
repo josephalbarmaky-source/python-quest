@@ -40,7 +40,13 @@ export function renderEditorControls(
   const { ownerDocument } = elements.runButton;
   elements.runButton.replaceChildren(
     icon(ownerDocument, running ? "stop" : "play"),
-    ownerDocument.createTextNode(running ? "Stop" : "Run"),
+    ownerDocument.createTextNode(
+      running
+        ? "Stop"
+        : ["loading", "restarting"].includes(runtimeStatus)
+          ? "Starting Python…"
+          : "Run",
+    ),
   );
   elements.runButton.title = running ? "Stop this run" : "Run (Ctrl+Enter)";
   elements.runButton.disabled = !running && !ready;

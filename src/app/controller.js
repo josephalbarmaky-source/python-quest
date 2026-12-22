@@ -1,6 +1,8 @@
 import { restoreCourse } from "../persistence/restore-course.js";
 import { getValidation, getLevel } from "../curriculum/index.js";
 import { createEditor } from "../editor/create-editor.js";
+import { wordKeys } from "../editor/code-keys.js";
+import { createKeyBar } from "../ui/key-bar.js";
 import { normalizeResult } from "../grading/result-normalizer.js";
 import {
   serializeProgress,
@@ -160,6 +162,8 @@ export function createController({
 
   let chatOverEditor = false;
   let wideLayout = null;
+  let narrowLayout = null;
+  let keyBar = null;
 
   function matches(query) {
     return (
@@ -170,8 +174,41 @@ export function createController({
 
   function showPane(pane) {
     elements.levelShell.dataset.pane = pane;
-    for (const b of elements.paneNav.querySelectorAll("[data-show-pane]"))
-      b.setAttribute("aria-pressed", String(b.dataset.showPane === pane));
+  }
+
+  // While typing on a phone, the keyboard covers the lower half of the screen,
+  // so the layout moves the code and its keys to the top.
+  function setTyping(typing) {
+    elements.levelShell.dataset.typing = String(typing);
+    if (!typing || !matches(NARROW_LAYOUT)) return;
+    showPane("mission");
+    if (currentCode === starterCode(selectCurrentLevel(state)))
+      elements.root.ownerDocument.defaultView.setTimeout(
+        () => editor?.moveToEnd(),
+        0,
+      );
+  }
+
+  function stopTyping() {
+    const focused = elements.root.ownerDocument.activeElement;
+    if (elements.editorMount.contains(focused)) focused.blur();
+    setTyping(false);
+  }
+
+  function applyNarrowLayout() {
+    editor?.setWrapping(matches(NARROW_LAYOUT));
+    render();
+  }
+
+  function openHints() {
+    stopTyping();
+    showPane("mission");
+    const hint = elements.lessonHost.querySelector("[data-action='show-hint']");
+    if (hint && !hint.hidden) hint.click();
+    else
+      elements.lessonHost
+        .querySelector(".mission-hints")
+        ?.scrollIntoView?.({ block: "nearest" });
   }
 
   function renderChatPanel() {
@@ -191,8 +228,8 @@ export function createController({
   }
 
   function askChat(question) {
-    setChatOpen(true);
     if (matches(NARROW_LAYOUT)) showPane("chat");
+    else setChatOpen(true);
     void chat.ask(question);
   }
 
@@ -257,7 +294,9 @@ export function createController({
     });
     if (matches(NARROW_LAYOUT)) showPane("mission");
     const next = elements.lessonHost.querySelector("[data-action='show-hint']");
-    next?.scrollIntoView?.({ block: "nearest" });
+    elements.lessonHost
+      .querySelector(".mission-hints")
+      ?.scrollIntoView?.({ block: "nearest" });
     if (hadFocus && next && !next.disabled) next.focus();
   }
 
@@ -399,12 +438,11 @@ export function createController({
     elements.menuButton.setAttribute("aria-expanded", String(open));
     elements.navBackdrop.hidden = !open;
     elements.main.inert = open;
-    if (open) elements.learnButton.focus();
+    if (open) elements.notesButton.focus();
   }
   function handleMenuKeys(event) {
     if (event.key === "Tab" && elements.root.dataset.menuOpen === "true") {
       const controls = [
-        elements.menuButton,
         ...elements.sidebar.querySelectorAll("button:not([disabled]),a[href]"),
       ];
       const focused = elements.root.ownerDocument.activeElement;
@@ -658,6 +696,7 @@ export function createController({
       state.practiceHints?.[level.id],
       navigationDisabled,
       Boolean(state.completed[level.id]),
+      matches(NARROW_LAYOUT),
     ]);
     if (renderedLesson !== lessonSignature) {
       renderedLesson = lessonSignature;
@@ -676,6 +715,7 @@ export function createController({
         onRevealHint: revealHint,
         hintDisabled: navigationDisabled,
         onStage: goToStage,
+        compact: matches(NARROW_LAYOUT),
       });
     }
     for (const b of elements.stageNav.querySelectorAll("[data-stage]")) {
@@ -702,8 +742,21 @@ export function createController({
       onRetry: retryRuntime,
     });
     elements.resetButton.hidden = stage === "learn";
-    elements.editorContext.textContent =
-      stage === "learn"
+    const narrow = matches(NARROW_LAYOUT);
+    elements.hintTool.hidden = stage === "learn";
+    elements.hintTool.disabled = navigationDisabled;
+    // The same sheet holds the program's input, which can be changed first.
+    const takesInput = sampleFor(level, stage).inputs.length > 0;
+    elements.resultTool.hidden = !runResult && !takesInput;
+    elements.resultTool.lastElementChild.textContent = runResult
+      ? "Result"
+      : "Input";
+    if (stage !== "learn") keyBar?.setWords(wordKeys(level, stage));
+    elements.editorContext.textContent = narrow
+      ? stage === "learn"
+        ? "Example code. Guess what it prints, then tap Run."
+        : "Tap below and write your code."
+      : stage === "learn"
         ? `${STAGE_FILES.learn} — read it, guess what it prints, then select Run`
         : `${STAGE_FILES[stage]} — write your code below, then select Run`;
     elements.levelShell.dataset.stage = stage;
@@ -799,6 +852,7 @@ export function createController({
       codeChanged: !running && codeChanged,
       nextLabel: passed && !running ? next[0] : null,
       onNext: next[1],
+      onBack: result && !passed && !running ? () => showPane("mission") : null,
       onShowHint:
         result && !passed && !running && hintsLeft ? revealHint : null,
       onAskChat:
@@ -867,7 +921,7 @@ export function createController({
     ) {
       activeRun = null;
     }
-    if (levelChanged) {
+    if (levelChanged || stageChanged) {
       showPane("mission");
     }
     if (levelChanged || stageChanged) resetInput();
@@ -984,7 +1038,10 @@ export function createController({
     );
     const previewInputs =
       typedInput !== null ? readInputs(typedInput) : failedTest?.inputs;
-    if (matches(NARROW_LAYOUT)) showPane("output");
+    if (matches(NARROW_LAYOUT)) {
+      stopTyping();
+      showPane("output");
+    }
     void runPreparedLevel({ level, validation, previewInputs, stage });
   }
 
@@ -1224,7 +1281,10 @@ export function createController({
       },
       onClose: () => {
         setChatOpen(false);
-        elements.chatToggle.focus();
+        if (matches(NARROW_LAYOUT)) {
+          showPane("mission");
+          elements.askTool.focus();
+        } else elements.chatToggle.focus();
       },
     });
     storage?.subscribe?.(() => started && render());
@@ -1235,8 +1295,28 @@ export function createController({
     wideLayout =
       elements.root.ownerDocument.defaultView.matchMedia?.(WIDE_LAYOUT);
     wideLayout?.addEventListener?.("change", renderChatPanel);
-    for (const b of elements.paneNav.querySelectorAll("[data-show-pane]"))
-      b.onclick = () => showPane(b.dataset.showPane);
+    narrowLayout =
+      elements.root.ownerDocument.defaultView.matchMedia?.(NARROW_LAYOUT);
+    narrowLayout?.addEventListener?.("change", applyNarrowLayout);
+    elements.homeLink.onclick = () => goToPage("home");
+    elements.doneButton.onclick = stopTyping;
+    elements.hintTool.onclick = openHints;
+    elements.askTool.onclick = () => showPane("chat");
+    elements.resultTool.onclick = () => showPane("output");
+    elements.closeResults.onclick = () => {
+      showPane("mission");
+      elements.resultTool.focus();
+    };
+    keyBar = createKeyBar(elements.keyBarHost, {
+      onInsert: (text) => editor?.insert(text),
+      onUndo: () => editor?.undo(),
+    });
+    elements.editorMount.addEventListener("focusin", () => {
+      if (state.currentStage !== "learn") setTyping(true);
+    });
+    elements.editorMount.addEventListener("focusout", (event) => {
+      if (!elements.editorHost.contains(event.relatedTarget)) setTyping(false);
+    });
     elements.programInput.oninput = () => {
       const { value } = elements.programInput;
       failedTest = null;
@@ -1286,6 +1366,7 @@ export function createController({
         return destination !== null;
       },
     });
+    editor.setWrapping(matches(NARROW_LAYOUT));
     for (const b of elements.platformNav.querySelectorAll("[data-page]"))
       b.onclick = () => goToPage(b.dataset.page);
     for (const b of elements.stageNav.querySelectorAll("[data-stage]"))
@@ -1334,6 +1415,7 @@ export function createController({
     editor?.destroy();
     editor = null;
     chat?.destroy();
+    narrowLayout?.removeEventListener?.("change", applyNarrowLayout);
     wideLayout?.removeEventListener?.("change", renderChatPanel);
     chat = null;
     elements.root.removeEventListener("keydown", handleMenuKeys);

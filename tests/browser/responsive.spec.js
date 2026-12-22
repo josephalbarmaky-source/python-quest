@@ -108,24 +108,63 @@ for (const viewport of [
     }
   });
 
-test("a phone shows one part of the mission at a time", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("a phone keeps the task, the code and Run on one screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 712 });
   const app = new AppDriver(page);
   await app.open({ seedState: buildProgressThrough(3) });
-  await app.goToLevel(2);
-  const parts = {
-    mission: ".mission-panel",
-    code: ".editor-group",
-    output: ".result-panel",
-    chat: ".chat-panel",
+  await app.goToLevel(1);
+  await expect(page.locator(".mission-goal")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".mission-facts")).toContainText("53456");
+  await expect(page.locator(".mission-facts")).toBeInViewport({ ratio: 1 });
+  await expect(app.editor).toBeInViewport();
+  await expect(app.runButton).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".result-panel")).toBeHidden();
+  await expect(page.locator(".chat-panel")).toBeHidden();
+});
+
+test("a beginner can finish a mission on a phone by tapping", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 712 });
+  const app = new AppDriver(page);
+  await app.open();
+  await app.startCourse();
+  await app.waitForPython();
+  await app.runButton.click();
+  await page.getByRole("button", { name: "Start practice" }).click();
+  await expect(page.locator(".workbench")).toHaveAttribute(
+    "data-stage",
+    "practice",
+  );
+  await page.locator("button[data-stage='task']").click();
+
+  // The first tap lands on the comment, and code still goes below it.
+  await page.locator(".cm-line").first().click();
+  await expect(page.locator(".key-bar")).toBeVisible();
+  const box = await page.locator(".cm-line").nth(1).boundingBox();
+  expect(box.y, "the code stays above a phone keyboard").toBeLessThan(712 / 2);
+  const tap = async (...keys) => {
+    for (const key of keys)
+      await page
+        .getByRole("button", { name: `Insert ${key}`, exact: true })
+        .click();
   };
-  for (const [name, selector] of Object.entries(parts)) {
-    await app.showPane(name);
-    await expect(page.locator(selector)).toBeVisible();
-    for (const [other, otherSelector] of Object.entries(parts))
-      if (other !== name)
-        await expect(page.locator(otherSelector)).toBeHidden();
-  }
+  await tap("print()", "98456", "+", "45000");
+  await app.runButton.click();
+  await expect(page.locator(".key-bar")).toBeHidden();
+  await expect(app.feedbackHost).toHaveAttribute("data-status", "failed");
+  await expect(app.output).toHaveText("143456");
+  await page.getByRole("button", { name: "Back to my code" }).click();
+
+  await app.setEditorCode("");
+  await tap("print()", "98456", "-", "45000");
+  await expect(app.editor).toHaveText("print(98456 - 45000)");
+  await app.runButton.click();
+  await expect(app.feedbackHost).toHaveAttribute("data-status", "passed");
+  await page.getByRole("button", { name: "Next mission" }).last().click();
+  await expect(app.missionTitle).toHaveText(levels[1].title);
 });
 
 test("the chat never covers the Run button after the window gets smaller", async ({

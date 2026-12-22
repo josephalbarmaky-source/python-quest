@@ -21,47 +21,81 @@
   }
 }
 
-/* Narrow windows and phones: one part of the mission at a time. */
+/* Narrow windows and phones: one guided screen instead of side-by-side panels. */
 @media (max-width: 899px) {
-  .title-bar {
-    grid-template-columns: auto auto minmax(0, 1fr);
-    height: 48px;
+  html {
+    font-size: calc(100% * var(--type-scale, 1));
   }
-  .menu-button {
-    display: inline-grid;
+  .phone-only {
+    display: revert;
   }
-  .chat-toggle,
-  .brand span,
+  .title-bar,
+  #app:not([data-runtime="failed"]) .status-bar,
+  .status-right,
+  .unit-status,
   .local-status,
-  #app:not([data-page="learn"]) .unit-status,
-  #app[data-runtime="failed"] :is(.unit-status, .status-right),
   .editor-only {
     display: none;
   }
+
+  /* Sections: a bar along the bottom. */
+  .app-body {
+    flex-direction: column-reverse;
+  }
   .activity-bar {
-    position: fixed;
+    position: relative;
     z-index: 40;
-    top: 48px;
-    bottom: 0;
-    left: 0;
-    width: 230px;
-    visibility: hidden;
-    transform: translateX(-100%);
+    width: auto;
+    border-top: 1px solid var(--border);
+    border-right: 0;
   }
-  .nav-backdrop {
-    top: 48px;
+  #app[data-page="learn"] .activity-bar {
+    display: none;
   }
-  #app[data-menu-open="true"] .activity-bar {
-    visibility: visible;
-    transform: none;
+  .platform-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: auto;
   }
-  .platform-button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 0.8rem;
-    width: 100%;
-    padding: 0 1rem;
+  .platform-button,
+  .platform-button.menu-button {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.15rem;
+    width: auto;
+    height: 56px;
+    border: 0;
+    font-size: 0.75rem;
+  }
+  .platform-button.active {
+    color: var(--link);
+  }
+  .platform-button[data-page="settings"] {
+    margin: 0;
+  }
+  .platform-button:is(
+    [data-page="notes"],
+    [data-page="mastery"],
+    [data-page="portfolio"],
+    [data-page="settings"]
+  ) {
+    display: none;
+  }
+  #app[data-menu-open="true"] .platform-button {
+    display: grid;
+  }
+  #app[data-menu-open="true"]
+    .platform-button:is(
+      [data-page="notes"],
+      [data-page="mastery"],
+      [data-page="portfolio"],
+      [data-page="settings"]
+    ) {
+    order: -1;
+  }
+  #app[data-menu-open="true"] .platform-button[data-page="home"] {
+    grid-column-start: 1;
   }
   .platform-label {
     position: static;
@@ -69,67 +103,359 @@
     height: auto;
     clip-path: none;
   }
+  .nav-backdrop {
+    inset: 0;
+  }
+
+  /* A mission: title, steps, instructions, code, and Run at the bottom. */
   .workbench,
   .workbench[data-chat="open"] {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "home title previous next"
+      "stages stages stages stages"
+      "text text text text"
+      "context context context context"
+      "code code code code"
+      "actions actions actions actions";
+    grid-template-rows: auto auto minmax(0, auto) auto minmax(120px, 1fr) auto;
+    grid-template-columns: 48px minmax(0, 1fr) 44px 48px;
   }
-  .pane-nav {
-    display: flex;
-    border-bottom: 1px solid var(--border);
-    background: var(--chrome);
+  .mission-panel,
+  .mission-navigation,
+  .editor-column,
+  .editor-group,
+  .editor-header {
+    display: contents;
   }
-  .pane-button {
-    flex: 1;
-    min-height: 44px;
+  .home-link,
+  .mission-navigation button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
     border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--muted);
     background: none;
   }
-  .pane-button[aria-pressed="true"] {
-    border-bottom-color: var(--accent);
-    color: var(--text-strong);
+  .home-link {
+    grid-area: home;
   }
-  .workbench > .mission-panel,
-  .workbench > .editor-column,
-  .workbench[data-chat] > .chat-panel,
-  .editor-column > .editor-group,
-  .editor-column > .result-panel {
+  .mission-navigation button:first-child {
+    grid-area: previous;
+  }
+  .mission-navigation button:last-child {
+    grid-area: next;
+  }
+  .mission-navigation button span {
     display: none;
   }
-  .workbench[data-pane="mission"] > .mission-panel,
-  .workbench[data-pane="chat"] > .chat-panel,
-  .workbench[data-pane="code"] .editor-group,
+  .mission-header {
+    grid-area: title;
+    align-self: center;
+    min-width: 0;
+    padding: 0.25rem 0;
+  }
+  .mission-header h1 {
+    overflow: hidden;
+    font-size: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mission-place {
+    justify-content: start;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    line-height: 1.3;
+  }
+  .editor-tabs {
+    display: grid;
+    grid-area: stages;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .editor-tab {
+    justify-content: center;
+    height: 44px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+  }
+  .editor-tab.active {
+    margin: 0;
+    border-bottom-color: var(--accent);
+    background: none;
+  }
+  .tab-number {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    color: var(--text);
+    background: var(--field);
+    font-size: 0.8rem;
+  }
+  .editor-tab.active .tab-number {
+    color: var(--on-accent);
+    background: var(--accent-button);
+  }
+  .mission-body {
+    grid-area: text;
+    max-height: 56dvh;
+    padding: 0.7rem 1rem;
+  }
+  .lesson-anatomy {
+    gap: 0.6rem;
+  }
+  .lesson-anatomy > h2:first-child,
+  .mission-goal + h2,
+  .mission-actions,
+  .mission-note,
+  .mission-hints > [data-action="show-hint"] {
+    display: none;
+  }
+  .mission-hints:empty,
+  .mission-hints:not(:has(.hint-card)) {
+    display: none;
+  }
+  .mission-goal {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 600;
+  }
+  .symbol-details summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--link);
+  }
+  .symbol-details summary::before {
+    width: 1.2rem;
+    content: "+";
+  }
+  .symbol-details[open] summary::before {
+    content: "−";
+  }
+  .symbol-list {
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
+    gap: 0.35rem 0.8rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+  .symbol-list dd {
+    margin: 0;
+  }
+  .mission-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .mission-fact {
+    flex: 1 1 40%;
+    min-width: 0;
+    padding: 0.4rem 0.7rem;
+    border-radius: 6px;
+    background: var(--editor);
+  }
+  .lesson-anatomy .mission-fact h2 {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  .breadcrumbs {
+    grid-area: context;
+    padding: 0.4rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--editor);
+  }
+  .editor-mount {
+    grid-area: code;
+    overflow: hidden;
+    background: var(--editor);
+  }
+  /* Phones zoom the page in when text being typed is smaller than 16px. */
+  .workbench:not([data-stage="learn"]) .cm-editor,
+  .program-input,
+  .chat-composer textarea,
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+  .cm-editor .cm-lineNumbers .cm-gutterElement {
+    min-width: 30px;
+    padding: 0 8px 0 4px;
+  }
+  .run-controls {
+    z-index: 3;
+    grid-area: actions;
+    gap: 0.3rem;
+    padding: 0.5rem 0.7rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border);
+    background: var(--chrome);
+  }
+  .run-controls .run-button {
+    flex: 1;
+    min-height: 48px;
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .run-controls > button:disabled:not(.run-button) {
+    display: none;
+  }
+  .tool-button,
+  .run-controls > .quiet-button:not(.done-button) {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.1rem;
+    min-width: 50px;
+    min-height: 48px;
+    padding: 0 0.3rem;
+    border: 0;
+    color: var(--text);
+    background: none;
+    font-size: 0.8rem;
+  }
+  .run-controls > [hidden] {
+    display: none;
+  }
+
+  /* Typing: the keyboard hides the lower half, so everything moves up. */
+  .workbench[data-typing="true"] {
+    grid-template-areas:
+      "actions actions actions actions"
+      "text text text text"
+      "keys keys keys keys"
+      "code code code code";
+    grid-template-rows: auto minmax(0, auto) auto minmax(0, 1fr);
+  }
+  .workbench[data-typing="true"]
+    :is(
+      .home-link,
+      .mission-header,
+      .mission-navigation button,
+      .editor-tabs,
+      .breadcrumbs,
+      .tool-button,
+      .run-controls > .quiet-button:not(.done-button),
+      .mission-goal,
+      .mission-hints
+    ) {
+    display: none;
+  }
+  .workbench[data-typing="true"] .mission-body {
+    max-height: 96px;
+    padding-block: 0.4rem;
+  }
+  .workbench[data-typing="true"] .run-controls {
+    padding-block: 0.3rem;
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .workbench[data-typing="true"] .run-button {
+    min-height: 44px;
+  }
+  .workbench[data-typing="true"] .done-button {
+    display: block;
+    color: var(--link);
+    min-height: 44px;
+  }
+  .workbench[data-typing="true"] .key-bar {
+    display: grid;
+    grid-area: keys;
+    gap: 0.3rem;
+    min-width: 0;
+    padding: 0.35rem 0;
+    border-block: 1px solid var(--border);
+    background: var(--chrome);
+  }
+  .key-row {
+    display: flex;
+    gap: 0.35rem;
+    padding: 0 0.6rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .code-key {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 0.6rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-strong);
+    background: var(--field);
+    font-family: var(--font-code);
+    font-size: 1rem;
+  }
+  .code-key.is-word {
+    color: var(--link);
+  }
+
+  /* The result slides over the mission. Run stays in reach below it. */
+  .result-panel {
+    position: relative;
+    z-index: 2;
+    display: none;
+    grid-row: 1 / -2;
+    grid-column: 1 / -1;
+    align-self: end;
+    max-height: 88%;
+    border-top: 1px solid var(--border-strong);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 30px var(--shadow);
+    overflow: hidden;
+  }
   .workbench[data-pane="output"] .result-panel {
     display: flex;
   }
-  .workbench[data-pane="code"] > .editor-column,
-  .workbench[data-pane="output"] > .editor-column {
+  .close-results {
+    position: absolute;
+    z-index: 1;
+    top: 0.4rem;
+    right: 0.4rem;
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
-  }
-  .mission-panel,
-  .chat-panel {
-    position: static;
-    width: auto;
-    border: 0;
-    box-shadow: none;
-  }
-  .chat-close {
-    display: none;
-  }
-  .editor-header {
-    height: 46px;
-  }
-  .editor-tab {
-    padding: 0 0.6rem;
-  }
-  .tab-number {
-    display: none;
   }
   .feedback-host {
     flex-wrap: wrap;
+    align-items: start;
+    padding: 0.9rem 3.2rem 0.9rem 1rem;
+  }
+  .feedback-host > .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .feedback-copy {
+    display: grid;
+    gap: 0.2rem;
+  }
+  .feedback-copy strong {
+    font-size: 1.1rem;
+  }
+  .feedback-actions {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-right: -2.2rem;
+  }
+  .feedback-actions:empty {
+    display: none;
+  }
+  .feedback-actions button {
+    flex: 1 1 40%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  .feedback-actions .primary-button {
+    flex-basis: 100%;
+    order: -1;
+    min-height: 48px;
+    font-size: 1.05rem;
   }
   .result-columns {
     flex-direction: column;
@@ -137,14 +463,48 @@
   }
   .result-column {
     flex: none;
+    padding: 0.6rem 1rem;
     overflow: visible;
   }
   .result-column + .result-column {
     border-top: 1px solid var(--border);
     border-left: 0;
   }
+  .output-column {
+    order: -2;
+  }
+  .expected-column {
+    order: -1;
+  }
+  .files-column {
+    display: none;
+  }
   .program-input {
-    min-height: 90px;
+    min-height: 72px;
+  }
+
+  /* The chat covers the mission until it is closed. */
+  .workbench[data-chat] > .chat-panel {
+    position: relative;
+    z-index: 5;
+    display: none;
+    grid-row: 1 / -1;
+    grid-column: 1 / -1;
+    width: auto;
+    border: 0;
+    box-shadow: none;
+  }
+  .workbench[data-pane="chat"] > .chat-panel {
+    display: flex;
+  }
+  .chat-header {
+    height: 48px;
+  }
+
+  /* The bottom bar and Mastery have these, so Home fits on one screen. */
+  .start-link[data-page-link],
+  .page-home :is(.heatmap-panel, .recent-panel) {
+    display: none;
   }
   .page-content {
     padding: 0.8rem 1rem;
@@ -185,6 +545,28 @@
   }
 }
 
+/* Small phones: keep room for the instructions. */
+@media (max-width: 899px) and (max-height: 660px) {
+  .workbench,
+  .workbench[data-chat="open"] {
+    grid-template-rows: auto auto minmax(0, auto) auto minmax(84px, 1fr) auto;
+  }
+  .workbench:not([data-stage="learn"]) .breadcrumbs {
+    display: none;
+  }
+  .workbench .editor-mount {
+    border-top: 1px solid var(--border);
+  }
+  .mission-body {
+    padding-block: 0.4rem;
+    font-size: 0.94rem;
+  }
+  .lesson-anatomy,
+  .mission-steps {
+    gap: 0.3rem;
+  }
+}
+
 /* Fingers need bigger targets than a mouse pointer. */
 @media (pointer: coarse) {
   .primary-button,
@@ -201,19 +583,9 @@
   input:not([type="radio"], [type="file"]) {
     min-height: 44px;
   }
-  .icon-button,
-  .brand {
+  .icon-button {
     min-width: 44px;
     min-height: 44px;
-  }
-  .brand {
-    justify-content: center;
-  }
-  .command-center input {
-    height: 44px;
-  }
-  .platform-button {
-    height: 48px;
   }
   .trail-squares {
     flex-wrap: wrap;

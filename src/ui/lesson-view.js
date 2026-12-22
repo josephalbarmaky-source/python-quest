@@ -22,7 +22,7 @@ export function renderMissionHeader(host, level, { unit, completed }) {
   host.replaceChildren(place, el(d, "h1", level.title));
 }
 
-function renderExample(d, article, level, onStage) {
+function renderExample(d, article, level, onStage, compact) {
   const { lesson } = level;
   article.append(el(d, "h2", "The idea"), richText(d, "p", lesson.what));
   if (lesson.example.explanation)
@@ -34,7 +34,12 @@ function renderExample(d, article, level, onStage) {
     const list = el(d, "dl", "", "symbol-list");
     for (const symbol of lesson.symbols)
       list.append(el(d, "dt", symbol.code), richText(d, "dd", symbol.meaning));
-    article.append(el(d, "h2", "New Python"), list);
+    if (compact) {
+      // Closed at first, so the idea, the code and Run fit on a phone.
+      const more = el(d, "details", "", "symbol-details");
+      more.append(el(d, "summary", "What each part means"), list);
+      article.append(more);
+    } else article.append(el(d, "h2", "New Python"), list);
   }
   const actions = el(d, "div", "", "mission-actions");
   actions.append(
@@ -42,6 +47,21 @@ function renderExample(d, article, level, onStage) {
     button(d, "Skip to the task", () => onStage?.("task"), "text-link"),
   );
   article.append(actions);
+}
+
+// On a wide window the results panel shows these. A phone has no room for that
+// panel, so they sit with the instructions.
+function renderFacts(d, { inputs = [], stdout, seedFiles = {} }) {
+  const facts = el(d, "div", "", "mission-facts phone-only");
+  const add = (label, text) => {
+    const fact = el(d, "div", "", "mission-fact");
+    fact.append(el(d, "h2", label), el(d, "pre", text, "result-text"));
+    facts.append(fact);
+  };
+  for (const [path, contents] of Object.entries(seedFiles)) add(path, contents);
+  if (inputs.length) add("Input it will get", inputs.join("\n"));
+  add("It should print", stdout);
+  return facts;
 }
 
 function renderExercise(
@@ -56,6 +76,7 @@ function renderExercise(
   article.append(
     el(d, "h2", "What to do"),
     steps,
+    renderFacts(d, exercise.sample),
     el(
       d,
       "p",
@@ -118,11 +139,12 @@ export function renderLesson(
     hintDisabled = false,
     onStage = null,
     completed = false,
+    compact = false,
   } = {},
 ) {
   const d = host.ownerDocument;
   const article = el(d, "article", "", "lesson-anatomy");
-  if (stage === "learn") renderExample(d, article, level, onStage);
+  if (stage === "learn") renderExample(d, article, level, onStage, compact);
   else
     renderExercise(
       d,

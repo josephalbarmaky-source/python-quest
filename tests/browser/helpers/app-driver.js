@@ -51,14 +51,40 @@ export class AppDriver {
     await expect(this.missionTitle).toBeVisible();
   }
 
-  // On a phone the mission, code, output and chat are separate tabs.
+  // On a phone the result and the chat open over the mission and its code.
+  async isPhone() {
+    return this.page.evaluate(
+      () => window.matchMedia("(max-width: 899px)").matches,
+    );
+  }
+
   async showPane(pane) {
-    const tab = this.page.locator(`[data-show-pane='${pane}']`);
-    if (await tab.isVisible()) await tab.click();
+    if (!(await this.isPhone())) return;
+    const workbench = this.page.locator(".workbench");
+    const shown = pane === "code" ? "mission" : pane;
+    if (pane !== "code") {
+      const done = this.page.locator(".done-button");
+      if (await done.isVisible()) await done.click();
+    }
+    if ((await workbench.getAttribute("data-pane")) === shown) return;
+    for (const close of [".chat-close", ".close-results"]) {
+      const node = this.page.locator(close);
+      if (await node.isVisible()) await node.click();
+    }
+    if (shown === "mission") return;
+    await this.page
+      .locator(".tool-button")
+      .filter({ hasText: shown === "chat" ? "Ask" : /Result|Input/ })
+      .click();
   }
 
   async openPage(name) {
-    const menu = this.page.getByRole("button", { name: "Open navigation" });
+    const home = this.page.locator(".home-link");
+    if (await home.isVisible()) {
+      await this.showPane("mission");
+      await home.click();
+    }
+    const menu = this.page.getByRole("button", { name: "More", exact: true });
     if (await menu.isVisible()) await menu.click();
     await this.page
       .getByRole("navigation", { name: "Trailcraft sections" })
@@ -137,7 +163,11 @@ export class AppDriver {
 
   async showHint() {
     await this.showPane("mission");
-    await this.page.locator("[data-action='show-hint']").click();
+    await (
+      (await this.isPhone())
+        ? this.page.locator(".tool-button", { hasText: "Hint" })
+        : this.page.locator("[data-action='show-hint']")
+    ).click();
   }
 
   async goToNextMission() {

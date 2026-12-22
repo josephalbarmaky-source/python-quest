@@ -1,5 +1,14 @@
-import { history, historyKeymap, defaultKeymap } from "@codemirror/commands";
-import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
+import {
+  history,
+  historyKeymap,
+  defaultKeymap,
+  undo,
+} from "@codemirror/commands";
+import {
+  closeBrackets,
+  closeBracketsKeymap,
+  insertBracket,
+} from "@codemirror/autocomplete";
 import { search, searchKeymap } from "@codemirror/search";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
@@ -19,6 +28,7 @@ import {
   keymap,
 } from "@codemirror/view";
 import { CSP_NONCE } from "../app/security.js";
+import { spacedKey } from "./code-keys.js";
 import { createEditorKeymap } from "./keymap.js";
 
 const editorTheme = EditorView.theme({
@@ -106,6 +116,36 @@ const syntaxColors = HighlightStyle.define([
   },
 ]);
 
+// Phone keyboards turn straight quotes and dashes into typographic ones, which
+// Python cannot read. They are put back as they are typed.
+const TYPED = {
+  "“": '"',
+  "”": '"',
+  "„": '"',
+  "‘": "'",
+  "’": "'",
+  "—": "--",
+  "–": "-",
+  "…": "...",
+};
+const plainTyping = EditorView.inputHandler.of((view, from, to, text) => {
+  const plain = TYPED[text];
+  if (!plain || view.state.readOnly) return false;
+  const { main } = view.state.selection;
+  const paired =
+    from === main.from && to === main.to
+      ? insertBracket(view.state, plain)
+      : null;
+  view.dispatch(
+    paired ?? {
+      changes: { from, to, insert: plain },
+      selection: { anchor: from + plain.length },
+      userEvent: "input.type",
+    },
+  );
+  return true;
+});
+
 export function createEditor(
   parent,
   {
@@ -121,6 +161,7 @@ export function createEditor(
 ) {
   const readOnly = new Compartment();
   const editable = new Compartment();
+  const wrapping = new Compartment();
   let suppressChanges = false;
   let pendingCode = null;
   let timer = null;
@@ -170,6 +211,8 @@ export function createEditor(
       python(),
       indentUnit.of("    "),
       closeBrackets(),
+      plainTyping,
+      wrapping.of([]),
       bracketMatching(),
       syntaxHighlighting(syntaxColors),
       highlightActiveLine(),
@@ -248,6 +291,46 @@ export function createEditor(
         changes: { from: 0, to: view.state.doc.length, insert: nextCode },
       });
       suppressChanges = false;
+    },
+    // Typed as if from a keyboard, with the cursor left inside a pair.
+    insert(key) {
+      if (view.state.readOnly) return;
+      const { main } = view.state.selection;
+      const line = view.state.doc.lineAt(main.from);
+      const { insert: text, remove } = spacedKey(
+        view.state.sliceDoc(line.from, main.from),
+        key,
+      );
+      const from = main.from - remove;
+      const { to } = main;
+      const pair = /(\(\)|""|\[\]|\{\})$/.test(text);
+      const inside = view.state.sliceDoc(main.from, to);
+      const split = pair ? text.length - 1 : text.length;
+      view.dispatch({
+        changes: {
+          from,
+          to,
+          insert:
+            text.slice(0, split) + (pair ? inside : "") + text.slice(split),
+        },
+        selection: { anchor: from + split + (pair ? inside.length : 0) },
+        scrollIntoView: true,
+        userEvent: "input.type",
+      });
+      view.focus();
+    },
+    undo() {
+      undo(view);
+      view.focus();
+    },
+    // Below the starter comment, where the first line of code belongs.
+    moveToEnd() {
+      view.dispatch({ selection: { anchor: view.state.doc.length } });
+    },
+    setWrapping(value) {
+      view.dispatch({
+        effects: wrapping.reconfigure(value ? EditorView.lineWrapping : []),
+      });
     },
     setReadOnly(value) {
       const readOnlyValue = value === true;

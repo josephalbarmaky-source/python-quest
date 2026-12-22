@@ -33,8 +33,9 @@ export function createAppShell(root) {
   skipLink.href = "#main-content";
 
   const header = el(d, "header", "", "title-bar app-header");
-  const menuButton = iconButton(d, "menu", "Open navigation", null);
-  menuButton.classList.add("menu-button");
+  // On a phone the sections are a bar along the bottom, and this opens the rest.
+  const menuButton = button(d, "", null, "platform-button menu-button");
+  menuButton.append(icon(d, "menu"), el(d, "span", "More", "platform-label"));
   menuButton.setAttribute("aria-expanded", "false");
   menuButton.setAttribute("aria-controls", "app-sidebar");
   const brand = button(d, "", null, "brand");
@@ -50,7 +51,7 @@ export function createAppShell(root) {
   const chatToggle = iconButton(d, "chat", "Show or hide the chat", null);
   chatToggle.classList.add("chat-toggle");
   chatToggle.setAttribute("aria-controls", "chat-panel");
-  header.append(menuButton, brand, headerSearch, chatToggle);
+  header.append(brand, headerSearch, chatToggle);
 
   const sidebar = el(d, "aside", "", "activity-bar");
   sidebar.id = "app-sidebar";
@@ -65,6 +66,7 @@ export function createAppShell(root) {
     platformNav.append(b);
     navButtons[page] = b;
   }
+  platformNav.append(menuButton);
   sidebar.append(platformNav);
   const navBackdrop = button(d, "", null, "nav-backdrop");
   navBackdrop.hidden = true;
@@ -76,20 +78,6 @@ export function createAppShell(root) {
   const pageHost = el(d, "div", "", "page-host");
   const levelShell = el(d, "div", "", "workbench");
   levelShell.hidden = true;
-
-  // Narrow screens show one of these panes at a time.
-  const paneNav = el(d, "nav", "", "pane-nav");
-  paneNav.setAttribute("aria-label", "Show part of the mission");
-  for (const [pane, label] of [
-    ["mission", "Task"],
-    ["code", "Code"],
-    ["output", "Output"],
-    ["chat", "Chat"],
-  ]) {
-    const b = button(d, label, null, "pane-button");
-    b.dataset.showPane = pane;
-    paneNav.append(b);
-  }
 
   const missionPanel = region(
     d,
@@ -111,7 +99,8 @@ export function createAppShell(root) {
   const navigationHost = el(d, "nav", "", "mission-navigation");
   navigationHost.setAttribute("aria-label", "Level navigation");
   navigationHost.append(previousButton, nextButton);
-  missionPanel.append(lessonHeader, lessonHost, navigationHost);
+  const homeLink = iconButton(d, "home", "Back to Home", null, "home-link");
+  missionPanel.append(homeLink, lessonHeader, lessonHost, navigationHost);
 
   const workspace = el(d, "div", "", "editor-column");
   const editorHost = region(
@@ -138,12 +127,32 @@ export function createAppShell(root) {
   const controlsHost = el(d, "div", "", "run-controls");
   controlsHost.setAttribute("role", "group");
   controlsHost.setAttribute("aria-label", "Run controls");
-  controlsHost.append(resetButton, runButton);
+  // The phone's action bar: Run is always there, with help beside it.
+  const tool = (kind, label) => {
+    const b = button(d, "", null, "tool-button");
+    b.append(icon(d, kind), el(d, "span", label));
+    return b;
+  };
+  const doneButton = button(d, "Done typing", null, "quiet-button done-button");
+  const hintTool = tool("hint", "Hint");
+  const askTool = tool("chat", "Ask");
+  const resultTool = tool("practice", "Result");
+  controlsHost.append(
+    doneButton,
+    hintTool,
+    askTool,
+    resultTool,
+    resetButton,
+    runButton,
+  );
   const editorHeader = el(d, "header", "", "editor-header");
   editorHeader.append(stageNav, controlsHost);
   const editorContext = el(d, "p", "", "breadcrumbs");
   const editorMount = el(d, "div", "", "editor-mount");
-  editorHost.append(editorHeader, editorContext, editorMount);
+  const keyBarHost = el(d, "div", "", "key-bar");
+  keyBarHost.setAttribute("role", "group");
+  keyBarHost.setAttribute("aria-label", "Code keys");
+  editorHost.append(editorHeader, editorContext, keyBarHost, editorMount);
 
   const consoleHost = region(d, "result-panel", "console-region", "Results");
   const inputColumn = el(d, "section", "", "result-column input-column");
@@ -172,11 +181,13 @@ export function createAppShell(root) {
   feedbackHost.setAttribute("aria-live", "polite");
   feedbackHost.setAttribute("role", "status");
   feedbackHost.setAttribute("aria-label", "Run feedback");
-  consoleHost.append(feedbackHost, resultColumns);
+  const closeResults = iconButton(d, "close", "Close the result", null);
+  closeResults.classList.add("close-results");
+  consoleHost.append(closeResults, feedbackHost, resultColumns);
   workspace.append(editorHost, consoleHost);
 
   const chatHost = region(d, "chat-panel", "chat-panel", "Local model chat");
-  levelShell.append(paneNav, missionPanel, workspace, chatHost);
+  levelShell.append(missionPanel, workspace, chatHost);
   main.append(levelShell, pageHost);
 
   const status = el(d, "footer", "", "status-bar");
@@ -249,7 +260,13 @@ export function createAppShell(root) {
     main,
     pageHost,
     levelShell,
-    paneNav,
+    homeLink,
+    doneButton,
+    hintTool,
+    askTool,
+    resultTool,
+    keyBarHost,
+    closeResults,
     missionPanel,
     lessonHeader,
     lessonHost,
